@@ -56,7 +56,7 @@ com-google-android-material = { group = "com.google.android.material", name = "m
 androidx-palette-ktx = { group = "androidx.palette", name = "palette-ktx", version.ref = "paletteKtx" }
 seeker = "com.github.abdallahmehiz:seeker:2.0.1"
 mediainfo-lib = "com.github.marlboro-advance:mediainfoAndroid:v1.0.0-fix"
-mpv-lib = "com.github.sfsakhawat999:mpvRex-libmpv:0.0.9"
+mpv-lib = "com.github.sfsakhawat999:mpvRex-libmpv:v0.1.0"
 
 koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koin" }
 koin-core = { module = "io.insert-koin:koin-core" }
