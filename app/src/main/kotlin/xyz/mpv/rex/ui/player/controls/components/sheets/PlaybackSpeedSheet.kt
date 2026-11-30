@@ -63,6 +63,7 @@ import xyz.mpv.rex.R
 import xyz.mpv.rex.preferences.AudioPreferences
 import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.presentation.components.PlayerSheet
+import xyz.mpv.rex.ui.player.controls.components.PlayerDock
 import xyz.mpv.rex.presentation.components.SliderItem
 import xyz.mpv.rex.ui.theme.spacing
 import `is`.xyz.mpv.MPVLib
@@ -88,11 +89,16 @@ fun PlaybackSpeedSheet(
   onDismissRequest: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  PlayerSheet(onDismissRequest = onDismissRequest) {
+  // PROTOTYPE: right-side dock in landscape, bottom sheet in portrait. Everything below is
+  // unchanged; only the chrome around it differs.
+  PlayerDock(
+    title = stringResource(R.string.playback_speed),
+    onDismissRequest = onDismissRequest,
+  ) {
     Column(
       modifier
         .verticalScroll(rememberScrollState())
-        .padding(vertical = 8.dp),
+        .padding(top = 4.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
       
@@ -136,7 +142,7 @@ fun PlaybackSpeedSheet(
 
       // Speed Label and Value
       Column(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.medium),
+          modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
           horizontalAlignment = Alignment.CenterHorizontally
       ) {
           Text(text = stringResource(R.string.player_sheets_speed_slider_label), style = MaterialTheme.typography.bodyMedium)
@@ -152,7 +158,7 @@ fun PlaybackSpeedSheet(
         modifier =
           Modifier
             .fillMaxWidth()
-            .padding(horizontal = MaterialTheme.spacing.medium),
+            .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
       ) {
@@ -184,7 +190,7 @@ fun PlaybackSpeedSheet(
 
       // Chips and Add/Remove Button
       Row(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.medium),
+          modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
       ) {
@@ -317,7 +323,7 @@ fun PlaybackSpeedSheet(
       Row(
         modifier =
           Modifier
-            .padding(horizontal = MaterialTheme.spacing.medium),
+            .padding(horizontal = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
       ) {
         Button(
