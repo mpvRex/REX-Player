@@ -12,6 +12,7 @@ import android.graphics.drawable.ColorDrawable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -135,6 +137,47 @@ private fun SideSheetHeader(
 }
 
 /**
+ * Horizontal grip that sits above the portrait panel. Drag up to grow, down to shrink; release
+ * while clamped at the minimum to dismiss. Mirrors [ResizeHandle] for the other axis.
+ */
+@Composable
+private fun ResizeHandleVertical(
+  onDrag: (Float) -> Unit,
+  isAtMinimum: () -> Boolean,
+  onDismissRequest: () -> Unit,
+) {
+  Box(
+    modifier =
+      Modifier
+        .fillMaxWidth()
+        .height(20.dp)
+        .pointerInput(Unit) {
+          // -1 = undecided, 1 = growing (up), 0 = starving for height (down)
+          var direction = -1
+          detectVerticalDragGestures(
+            onDragStart = { direction = -1 },
+            onDragEnd = {
+              if (direction == 0 && isAtMinimum()) onDismissRequest()
+            },
+          ) { change, dragAmount ->
+            change.consume()
+            if (dragAmount != 0f) direction = if (dragAmount < 0f) 1 else 0
+            onDrag(dragAmount)
+          }
+        },
+    contentAlignment = Alignment.Center,
+  ) {
+    Box(
+      modifier =
+        Modifier
+          .size(width = 44.dp, height = 4.dp)
+          .clip(RoundedCornerShape(2.dp))
+          .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)),
+    )
+  }
+}
+
+/**
  * Landscape side sheet / portrait bottom sheet. Callers pass the same content; only the chrome differs.
  */
 @Composable
@@ -145,13 +188,89 @@ fun PlayerSideSheet(
   content: @Composable (dismiss: () -> Unit) -> Unit,
 ) {
   if (LocalConfiguration.current.orientation == ORIENTATION_PORTRAIT) {
-    xyz.mpv.rex.presentation.components.PlayerSheet(
+    val configuration = LocalConfiguration.current
+    val density = LocalDensity.current
+    val screenHeightDp = configuration.screenHeightDp.dp
+    // Same bounds as landscape: free resize, flush to the edge, square.
+    val maxSheetHeight = screenHeightDp * 0.92f
+    val minSheetHeight = 240.dp.coerceAtMost(maxSheetHeight)
+
+    var sheetHeightDp by remember(screenHeightDp) {
+      mutableFloatStateOf((screenHeightDp * 0.55f).coerceIn(minSheetHeight, maxSheetHeight).value)
+    }
+
+    Dialog(
       onDismissRequest = onDismissRequest,
-      modifier = modifier.fillMaxWidth(),
-    ) { dismiss ->
-      Column(modifier = Modifier.fillMaxWidth()) {
-        SideSheetHeader(title = title, onDismissRequest = dismiss)
-        content(dismiss)
+      properties =
+        DialogProperties(
+          usePlatformDefaultWidth = false,
+          dismissOnBackPress = true,
+          dismissOnClickOutside = true,
+          decorFitsSystemWindows = false,
+        ),
+    ) {
+      (LocalView.current.parent as? DialogWindowProvider)?.window?.let { window ->
+        window.setDimAmount(0.35f)
+        window.setBackgroundDrawable(ColorDrawable(AndroidColor.TRANSPARENT))
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.attributes.layoutInDisplayCutoutMode =
+          android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+          hide(WindowInsetsCompat.Type.systemBars())
+          systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+      }
+
+      Box(
+        modifier =
+          Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Vertical)),
+        contentAlignment = Alignment.BottomCenter,
+      ) {
+        Box(
+          modifier =
+            Modifier
+              .fillMaxSize()
+              .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onDismissRequest,
+              ),
+        )
+
+        Column(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+          // Top grip lives outside the panel, exactly like the landscape side grip.
+          ResizeHandleVertical(
+            onDrag = { deltaY ->
+              val next = sheetHeightDp - with(density) { deltaY.toDp().value }
+              sheetHeightDp = next.coerceIn(minSheetHeight.value, maxSheetHeight.value)
+            },
+            isAtMinimum = { sheetHeightDp <= minSheetHeight.value + 1f },
+            onDismissRequest = onDismissRequest,
+          )
+
+          Surface(
+            modifier =
+              modifier
+                .fillMaxWidth()
+                .height(sheetHeightDp.dp),
+            // Square and flush to the bottom edge, matching the landscape panel.
+            shape = RectangleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.85f),
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            tonalElevation = 2.dp,
+          ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+              SideSheetHeader(title = title, onDismissRequest = onDismissRequest)
+              content(onDismissRequest)
+            }
+          }
+        }
       }
     }
     return
