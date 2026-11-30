@@ -192,13 +192,8 @@ fun PlaylistSheet(
     onReorderItem(from.index, to.index)
   }
 
-  val screenWidth = LocalConfiguration.current.screenWidthDp.dp
-  val screenHeight = LocalConfiguration.current.screenHeightDp.dp
-
   PlayerSheet(
     onDismissRequest = onDismissRequest,
-    modifier = Modifier.fillMaxSize(),
-    customMaxHeight = screenHeight,
   ) {
     Surface(
       modifier = Modifier.fillMaxSize(),
