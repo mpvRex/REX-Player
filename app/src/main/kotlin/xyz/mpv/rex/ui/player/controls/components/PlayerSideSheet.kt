@@ -1,7 +1,7 @@
 /*
- * PROTOTYPE — right-side dock replacing the bottom sheet for a single sheet (Playback Speed).
- * Landscape: 380–420dp card anchored right, video stays visible.
- * Portrait:  falls back to the existing bottom sheet.
+ * PROTOTYPE — right-side sheet replacing the bottom sheet for a single sheet (Playback Speed).
+ * Landscape: square panel flush to the right edge, resizable via its side grip (280dp .. 85%),
+ * so the video stays visible. Portrait: falls back to the existing bottom sheet.
  * No back-stack, no multi-sheet plumbing — this is just to review the look on device.
  */
 package xyz.mpv.rex.ui.player.controls.components
@@ -61,7 +61,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 /**
- * Vertical grip on the dock's inner edge. Drag sideways to resize, release past the minimum
+ * Vertical grip on the side sheet's inner edge. Drag sideways to resize, release past the minimum
  * to dismiss. Transparent so it reads as panel edge, not as a chrome element.
  */
 @Composable
@@ -103,7 +103,7 @@ private fun ResizeHandle(
 }
 
 @Composable
-private fun DockHeader(
+private fun SideSheetHeader(
   title: String,
   onDismissRequest: () -> Unit,
   modifier: Modifier = Modifier,
@@ -135,10 +135,10 @@ private fun DockHeader(
 }
 
 /**
- * Landscape dock / portrait sheet. Callers pass the same content; only the chrome differs.
+ * Landscape side sheet / portrait bottom sheet. Callers pass the same content; only the chrome differs.
  */
 @Composable
-fun PlayerDock(
+fun PlayerSideSheet(
   title: String,
   onDismissRequest: () -> Unit,
   modifier: Modifier = Modifier,
@@ -150,7 +150,7 @@ fun PlayerDock(
       modifier = modifier.fillMaxWidth(),
     ) { dismiss ->
       Column(modifier = Modifier.fillMaxWidth()) {
-        DockHeader(title = title, onDismissRequest = dismiss)
+        SideSheetHeader(title = title, onDismissRequest = dismiss)
         content(dismiss)
       }
     }
@@ -185,13 +185,13 @@ fun PlayerDock(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
       // Resizable: user drags the left edge between these bounds.
       val density = LocalDensity.current
-      val maxDockWidth = maxWidth * 0.85f
-      val minDockWidth = 280.dp.coerceAtMost(maxDockWidth)
+      val maxSheetWidth = maxWidth * 0.85f
+      val minSheetWidth = 280.dp.coerceAtMost(maxSheetWidth)
       val screenWidthPx = with(density) { maxWidth.toPx() }
 
       // Starts at the MX Player-ish proportion, clamped into the allowed range.
-      var dockWidthDp by remember(screenWidthPx) {
-        mutableFloatStateOf((maxWidth * 0.42f).coerceIn(minDockWidth, maxDockWidth).value)
+      var sheetWidthDp by remember(screenWidthPx) {
+        mutableFloatStateOf((maxWidth * 0.42f).coerceIn(minSheetWidth, maxSheetWidth).value)
       }
 
       Box(
@@ -218,28 +218,29 @@ fun PlayerDock(
           modifier = Modifier.fillMaxHeight(),
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          // Sideways drag handle on the inner edge. Dragging left widens the dock, right shrinks it.
+          // Sideways drag handle on the inner edge. Dragging left widens the sheet, right shrinks it.
           ResizeHandle(
             onDrag = { deltaX ->
-              val next = dockWidthDp - with(density) { deltaX.toDp().value }
-              dockWidthDp = next.coerceIn(minDockWidth.value, maxDockWidth.value)
+              val next = sheetWidthDp - with(density) { deltaX.toDp().value }
+              sheetWidthDp = next.coerceIn(minSheetWidth.value, maxSheetWidth.value)
             },
-            isAtMinimum = { dockWidthDp <= minDockWidth.value + 1f },
+            isAtMinimum = { sheetWidthDp <= minSheetWidth.value + 1f },
             onDismissRequest = onDismissRequest,
           )
 
           Surface(
             modifier =
               modifier
-                .width(dockWidthDp.dp)
+                .width(sheetWidthDp.dp)
                 .fillMaxHeight(),
             shape = RectangleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            // Slightly translucent so the video still reads behind the panel.
+            color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.85f),
             contentColor = MaterialTheme.colorScheme.onSurface,
             tonalElevation = 2.dp,
           ) {
             Column(modifier = Modifier.fillMaxSize()) {
-              DockHeader(title = title, onDismissRequest = onDismissRequest)
+              SideSheetHeader(title = title, onDismissRequest = onDismissRequest)
               content(onDismissRequest)
             }
           }

@@ -63,7 +63,7 @@ import xyz.mpv.rex.R
 import xyz.mpv.rex.preferences.AudioPreferences
 import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.presentation.components.PlayerSheet
-import xyz.mpv.rex.ui.player.controls.components.PlayerDock
+import xyz.mpv.rex.ui.player.controls.components.PlayerSideSheet
 import xyz.mpv.rex.presentation.components.SliderItem
 import xyz.mpv.rex.ui.theme.spacing
 import `is`.xyz.mpv.MPVLib
@@ -89,9 +89,9 @@ fun PlaybackSpeedSheet(
   onDismissRequest: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  // PROTOTYPE: right-side dock in landscape, bottom sheet in portrait. Everything below is
+  // PROTOTYPE: right-side sheet in landscape, bottom sheet in portrait. Everything below is
   // unchanged; only the chrome around it differs.
-  PlayerDock(
+  PlayerSideSheet(
     title = stringResource(R.string.playback_speed),
     onDismissRequest = onDismissRequest,
   ) {
