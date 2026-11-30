@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import xyz.mpv.rex.preferences.AdvancedPreferences
+import xyz.mpv.rex.presentation.components.PlayerSheet
 import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.ui.theme.spacing
 import kotlinx.coroutines.Dispatchers
@@ -120,29 +121,15 @@ fun LuaScriptsPanel(
         preferences.selectedLuaScripts.set(newSelection)
     }
 
-    DraggablePanel(
+    PlayerSheet(
+        onDismissRequest = onDismissRequest,
         modifier = modifier,
-        header = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(MaterialTheme.spacing.medium),
-            ) {
-                Text(
-                    "Lua Scripts",
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = onDismissRequest) {
-                    Icon(Icons.Default.Close, null, modifier = Modifier.size(32.dp))
-                }
-            }
-        }
+        headerTitle = "Lua Scripts",
     ) {
         Column(
             Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = MaterialTheme.spacing.medium)
                 .imePadding(),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),

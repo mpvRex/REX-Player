@@ -1,36 +1,17 @@
 package xyz.mpv.rex.ui.player.controls.components.panels
 
-import android.content.res.Configuration
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Gradient
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.NotInterested
@@ -38,17 +19,12 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -66,170 +42,21 @@ import xyz.mpv.rex.ui.player.Debanding
 import xyz.mpv.rex.ui.player.FilterPreset
 import xyz.mpv.rex.ui.player.VideoFilters
 import xyz.mpv.rex.ui.theme.spacing
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.verticalScroll
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.background
-import androidx.compose.ui.graphics.Color
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun VideoSettingsPanel(
   onDismissRequest: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val configuration = LocalConfiguration.current
-  val isPortrait = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
-
-  if (isPortrait) {
-    PlayerSheet(onDismissRequest = onDismissRequest) {
-      Column(
-        modifier = modifier
-          .fillMaxWidth()
-          .verticalScroll(rememberScrollState())
-          .padding(top = 4.dp),
-      ) {
-        Row(
-          modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = MaterialTheme.spacing.medium)
-            .padding(bottom = MaterialTheme.spacing.small),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-          Text(
-            text = stringResource(R.string.player_sheets_video_settings_title),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-          )
-          IconButton(onClick = onDismissRequest) {
-            Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(24.dp))
-          }
-        }
-
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
-
-        Spacer(Modifier.height(MaterialTheme.spacing.small))
-
-        VideoSettingsContent()
-      }
-    }
-  } else {
-    VideoSettingsSideSheet(
-      onDismissRequest = onDismissRequest,
-      modifier = modifier,
-    )
-  }
-}
-
-@Composable
-private fun VideoSettingsSideSheet(
-  onDismissRequest: () -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  val scope = rememberCoroutineScope()
-  var isVisible by remember { mutableStateOf(false) }
-  val latestOnDismissRequest by rememberUpdatedState(onDismissRequest)
-
-  val scrimAlpha by animateFloatAsState(
-    targetValue = if (isVisible) 0.5f else 0f,
-    animationSpec = tween(durationMillis = 280),
-    label = "side_sheet_scrim",
-  )
-
-  val dismissWithAnimation: () -> Unit = {
-    scope.launch {
-      isVisible = false
-      delay(250)
-      latestOnDismissRequest()
-    }
-  }
-
-  BackHandler(enabled = isVisible, onBack = { dismissWithAnimation() })
-
-  LaunchedEffect(Unit) {
-    isVisible = true
-  }
-
-  Box(
-    modifier = Modifier
-      .fillMaxSize()
-      .background(Color.Black.copy(alpha = scrimAlpha))
-      .clickable(
-        interactionSource = remember { MutableInteractionSource() },
-        indication = null,
-        onClick = { dismissWithAnimation() },
-      ),
-    contentAlignment = Alignment.CenterEnd,
+  PlayerSheet(
+    onDismissRequest = onDismissRequest,
+    modifier = modifier,
+    headerTitle = stringResource(R.string.player_sheets_video_settings_title),
   ) {
-    AnimatedVisibility(
-      visible = isVisible,
-      enter = xyz.mpv.rex.ui.motion.RexMotion.panelEnter(LocalContext.current, fromEnd = true),
-      exit = xyz.mpv.rex.ui.motion.RexMotion.panelExit(LocalContext.current, fromEnd = true),
-    ) {
-      Surface(
-        modifier = modifier
-          .clickable(
-            interactionSource = remember { MutableInteractionSource() },
-            indication = null,
-            onClick = {}, // Prevent clicking through sheet to dismiss
-          )
-          .widthIn(max = 380.dp)
-          .fillMaxHeight()
-          .windowInsetsPadding(
-            WindowInsets.systemBars.only(WindowInsetsSides.Vertical + WindowInsetsSides.End),
-          ),
-        shape = RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.94f),
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        tonalElevation = 2.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
-      ) {
-        Column(
-          modifier = Modifier
-            .fillMaxHeight()
-            .verticalScroll(rememberScrollState()),
-        ) {
-          Row(
-            modifier = Modifier
-              .fillMaxWidth()
-              .padding(horizontal = MaterialTheme.spacing.medium)
-              .padding(top = MaterialTheme.spacing.medium, bottom = MaterialTheme.spacing.small),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-          ) {
-            Text(
-              text = stringResource(R.string.player_sheets_video_settings_title),
-              style = MaterialTheme.typography.titleLarge,
-              fontWeight = FontWeight.Bold,
-            )
-            IconButton(onClick = { dismissWithAnimation() }) {
-              Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(24.dp))
-            }
-          }
-
-          HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
-
-          Spacer(Modifier.height(MaterialTheme.spacing.small))
-
-          VideoSettingsContent()
-        }
-      }
-    }
+    VideoSettingsContent()
   }
 }
 
@@ -242,6 +69,7 @@ private fun VideoSettingsContent(
   Column(
     modifier = modifier
       .fillMaxWidth()
+      .verticalScroll(rememberScrollState())
       .padding(horizontal = MaterialTheme.spacing.medium)
       .padding(bottom = MaterialTheme.spacing.large),
     verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
