@@ -204,15 +204,16 @@ fun PlaybackSpeedSheet(
               val isCurrentSpeed = kotlin.math.abs(presetSpeed - speed) < 0.01f
 
               val containerColor = when {
-                isInCycle -> MaterialTheme.colorScheme.primaryContainer
-                else -> MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f)
+                isCurrentSpeed -> MaterialTheme.colorScheme.primaryContainer
+                else -> androidx.compose.ui.graphics.Color.Transparent
               }
               val contentColor = when {
-                isInCycle -> MaterialTheme.colorScheme.onPrimaryContainer
+                isCurrentSpeed -> MaterialTheme.colorScheme.onPrimaryContainer
+                isInCycle -> MaterialTheme.colorScheme.onSurface
                 else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
               }
               val border = when {
-                isCurrentSpeed -> BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+                isCurrentSpeed -> BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
                 isInCycle -> BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
                 else -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
               }
