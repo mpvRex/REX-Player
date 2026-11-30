@@ -439,6 +439,45 @@ class PlayerViewModel(
       }.getOrElse { 0f },
     )
 
+  // ==================== Layout editor ====================
+
+  private val _isEditingLayout = MutableStateFlow(false)
+  val isEditingLayout: StateFlow<Boolean> = _isEditingLayout.asStateFlow()
+
+  /** Whether playback was running when the layout editor opened; used to restore it on exit. */
+  private var wasPlayingBeforeEdit = false
+
+  /** Node currently selected in the editor, if any. */
+  val layoutEditorSelection = MutableStateFlow<Pair<xyz.mpv.rex.preferences.LayoutRegion, String>?>(null)
+
+  /**
+   * Opens the in-player layout editor: pauses playback, keeps the controls (and the video frame) on
+   * screen, and disables the gesture layer and the auto-hide timer for as long as editing lasts.
+   */
+  fun enterLayoutEditor() {
+    if (_isEditingLayout.value) return
+    wasPlayingBeforeEdit = _playbackManager.pauseForOverlay()
+    sheetShown.value = Sheets.None
+    panelShown.value = Panels.None
+    _areControlsLocked.value = false
+    layoutEditorSelection.value = null
+    _isEditingLayout.value = true
+    showControls()
+  }
+
+  /** Closes the editor and resumes playback if it was running when the editor opened. */
+  fun exitLayoutEditor() {
+    if (!_isEditingLayout.value) return
+    _isEditingLayout.value = false
+    layoutEditorSelection.value = null
+    _playbackManager.resumeAfterOverlay(wasPlayingBeforeEdit)
+    wasPlayingBeforeEdit = false
+  }
+
+  fun selectLayoutNode(region: xyz.mpv.rex.preferences.LayoutRegion, nodeId: String?) {
+    layoutEditorSelection.value = nodeId?.let { region to it }
+  }
+
   val sheetShown = MutableStateFlow(Sheets.None)
   val lastMoreSheetTab = playerPreferences.lastMoreSheetTab
   val panelShown = MutableStateFlow(Panels.None)

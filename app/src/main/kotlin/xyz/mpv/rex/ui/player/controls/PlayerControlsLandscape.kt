@@ -28,17 +28,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import xyz.mpv.rex.preferences.PlayerButton
-import xyz.mpv.rex.ui.player.Panels
-import xyz.mpv.rex.ui.player.PlayerActivity
-import xyz.mpv.rex.ui.player.PlayerViewModel
+import xyz.mpv.rex.preferences.ControlStyle
+import xyz.mpv.rex.preferences.LayoutNode
+import xyz.mpv.rex.preferences.LayoutRegion
+import xyz.mpv.rex.preferences.LocalControlStyle
+import xyz.mpv.rex.preferences.surfaceColors
 import xyz.mpv.rex.ui.player.Sheets
-import xyz.mpv.rex.ui.player.VideoAspect
+import xyz.mpv.rex.ui.player.PlayerViewModel
 import xyz.mpv.rex.ui.player.controls.components.ControlsButton
 import xyz.mpv.rex.ui.player.controls.components.ControlsGroup
-import xyz.mpv.rex.ui.theme.controlColor
 import xyz.mpv.rex.ui.theme.spacing
-import dev.vivvvek.seeker.Segment
 
 @Composable
 fun TopLeftPlayerControlsLandscape(
@@ -51,20 +50,14 @@ fun TopLeftPlayerControlsLandscape(
   val appearancePreferences = org.koin.compose.koinInject<xyz.mpv.rex.preferences.AppearancePreferences>()
   val matchTheme by appearancePreferences.matchPlayerControlsToTheme.collectAsState()
   val enableGlass by appearancePreferences.enableGlassPlayerControls.collectAsState()
+  val style = LocalControlStyle.current
   val playlistModeEnabled = viewModel.hasPlaylistSupport()
   val clickEvent = LocalPlayerButtonsClickEvent.current
 
-  val contentColor = when {
-    matchTheme -> {
-      if (hideBackground) MaterialTheme.colorScheme.primary
-      else MaterialTheme.colorScheme.onPrimaryContainer
-    }
-    else -> if (hideBackground) controlColor else MaterialTheme.colorScheme.onSurface
-  }
+  val contentColor = style.surfaceColors(inDock = true, useGlass = enableGlass, matchTheme = matchTheme).content
 
   ControlsGroup(
-    shape = RoundedCornerShape(16.dp),
-    modifier = Modifier.width(IntrinsicSize.Max).height(42.dp),
+    modifier = Modifier.width(IntrinsicSize.Max).height(ControlStyle.CAPSULE_HEIGHT),
   ) {
     ControlsButton(
       icon = Icons.AutoMirrored.Default.ArrowBack,
@@ -91,7 +84,7 @@ fun TopLeftPlayerControlsLandscape(
       modifier =
         Modifier
           .fillMaxHeight()
-          .clip(RoundedCornerShape(14.dp))
+          .clip(RoundedCornerShape(ControlStyle.coerceRadius(style.cornerRadiusDp - 2f).dp))
           .clickable(
             interactionSource = titleInteractionSource,
             indication = ripple(bounded = true),
@@ -128,158 +121,22 @@ fun TopLeftPlayerControlsLandscape(
   }
 }
 
+/**
+ * Renders the landscape region [region] from its [LayoutNode] tree: explicit groups become capsules,
+ * standalone nodes become bare buttons. An empty tree renders nothing.
+ */
 @Composable
-fun TopRightPlayerControlsLandscape(
-  buttons: List<PlayerButton>,
-  chapters: List<Segment>,
-  currentChapter: Int?,
-  isSpeedNonOne: Boolean,
-  currentZoom: Float,
-  aspect: VideoAspect,
-  mediaTitle: String?,
-  hideBackground: Boolean,
-  decoder: xyz.mpv.rex.ui.player.Decoder,
-  playbackSpeed: Float,
-  onBackPress: () -> Unit,
-  onOpenSheet: (Sheets) -> Unit,
-  onOpenPanel: (Panels) -> Unit,
-  viewModel: PlayerViewModel,
-  activity: PlayerActivity,
+fun LandscapeControlsRegion(
+  region: LayoutRegion,
+  nodes: List<LayoutNode>,
+  context: PlayerButtonContext,
 ) {
-  if (buttons.isNotEmpty()) {
-    ControlsGroup(
-      shape = RoundedCornerShape(16.dp),
-    ) {
-      buttons.forEach { button ->
-        RenderPlayerButton(
-          button = button,
-          chapters = chapters,
-          currentChapter = currentChapter,
-          isPortrait = false,
-          isSpeedNonOne = isSpeedNonOne,
-          currentZoom = currentZoom,
-          aspect = aspect,
-          mediaTitle = mediaTitle,
-          hideBackground = hideBackground,
-          decoder = decoder,
-          playbackSpeed = playbackSpeed,
-          onBackPress = onBackPress,
-          onOpenSheet = onOpenSheet,
-          onOpenPanel = onOpenPanel,
-          viewModel = viewModel,
-          activity = activity,
-          buttonSize = 38.dp,
-        )
-      }
-    }
-  }
-}
-
-@Composable
-fun BottomRightPlayerControlsLandscape(
-  buttons: List<PlayerButton>,
-  chapters: List<Segment>,
-  currentChapter: Int?,
-  isSpeedNonOne: Boolean,
-  currentZoom: Float,
-  aspect: VideoAspect,
-  mediaTitle: String?,
-  hideBackground: Boolean,
-  decoder: xyz.mpv.rex.ui.player.Decoder,
-  playbackSpeed: Float,
-  onBackPress: () -> Unit,
-  onOpenSheet: (Sheets) -> Unit,
-  onOpenPanel: (Panels) -> Unit,
-  viewModel: PlayerViewModel,
-  activity: PlayerActivity,
-) {
-  if (buttons.isNotEmpty()) {
-    ControlsGroup(
-      shape = RoundedCornerShape(16.dp),
-    ) {
-      buttons.forEach { button ->
-        RenderPlayerButton(
-          button = button,
-          chapters = chapters,
-          currentChapter = currentChapter,
-          isPortrait = false,
-          isSpeedNonOne = isSpeedNonOne,
-          currentZoom = currentZoom,
-          aspect = aspect,
-          mediaTitle = mediaTitle,
-          hideBackground = hideBackground,
-          decoder = decoder,
-          playbackSpeed = playbackSpeed,
-          onBackPress = onBackPress,
-          onOpenSheet = onOpenSheet,
-          onOpenPanel = onOpenPanel,
-          viewModel = viewModel,
-          activity = activity,
-          buttonSize = 38.dp,
-        )
-      }
-    }
-  }
-}
-
-@Composable
-fun BottomLeftPlayerControlsLandscape(
-  buttons: List<PlayerButton>,
-  chapters: List<Segment>,
-  currentChapter: Int?,
-  isSpeedNonOne: Boolean,
-  currentZoom: Float,
-  aspect: VideoAspect,
-  mediaTitle: String?,
-  hideBackground: Boolean,
-  decoder: xyz.mpv.rex.ui.player.Decoder,
-  playbackSpeed: Float,
-  onBackPress: () -> Unit,
-  onOpenSheet: (Sheets) -> Unit,
-  onOpenPanel: (Panels) -> Unit,
-  viewModel: PlayerViewModel,
-  activity: PlayerActivity,
-) {
-  if (buttons.isNotEmpty()) {
-    val chunks = if (buttons.size > 4) {
-      buttons.chunked((buttons.size + 1) / 2)
-    } else {
-      listOf(buttons)
-    }
-
-    Row(
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
-    ) {
-      chunks.forEach { buttonGroup ->
-        ControlsGroup(
-          shape = RoundedCornerShape(16.dp),
-        ) {
-          buttonGroup.forEach { button ->
-            RenderPlayerButton(
-              button = button,
-              chapters = chapters,
-              currentChapter = currentChapter,
-              isPortrait = false,
-              isSpeedNonOne = isSpeedNonOne,
-              currentZoom = currentZoom,
-              aspect = aspect,
-              mediaTitle = mediaTitle,
-              hideBackground = hideBackground,
-              decoder = decoder,
-              playbackSpeed = playbackSpeed,
-              onBackPress = onBackPress,
-              onOpenSheet = onOpenSheet,
-              onOpenPanel = onOpenPanel,
-              viewModel = viewModel,
-              activity = activity,
-              buttonSize = 38.dp,
-            )
-          }
-        }
-      }
-    }
-  }
+  RegionRenderer(
+    region = region,
+    nodes = nodes,
+    isPortrait = false,
+    renderButton = { button, _ -> context.Render(button, isPortrait = false) },
+  )
 }
 
 

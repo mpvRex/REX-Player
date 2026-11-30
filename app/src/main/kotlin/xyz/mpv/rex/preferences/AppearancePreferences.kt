@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import xyz.mpv.rex.R
+import xyz.mpv.rex.preferences.preference.Preference
 import xyz.mpv.rex.preferences.preference.PreferenceStore
 import xyz.mpv.rex.preferences.preference.getEnum
 import xyz.mpv.rex.presentation.MotionStyle
@@ -21,6 +22,7 @@ import kotlinx.collections.immutable.ImmutableList
 class AppearancePreferences(
   preferenceStore: PreferenceStore,
 ) {
+
   val darkMode = preferenceStore.getEnum("dark_mode", DarkMode.System)
   val appTheme = preferenceStore.getEnum("app_theme", AppTheme.Default)
   val navigationMotionStyle = preferenceStore.getEnum("navigation_motion_style", MotionStyle.ExpressiveParallax)
@@ -33,7 +35,94 @@ class AppearancePreferences(
   val matchPlayerControlsToTheme = preferenceStore.getBoolean("match_player_controls_to_theme", false)
   val useSystemFont = preferenceStore.getBoolean("use_system_font", false)
   val unlimitedNameLines = preferenceStore.getBoolean("unlimited_name_lines", false)
+  /**
+   * Legacy "hide control backgrounds" flag. It stays the canonical boolean so the More sheet and the
+   * Settings switch keep working unchanged; [controlStyle] mirrors it as `showBackground = !value`.
+   */
   val hidePlayerButtonsBackground = preferenceStore.getBoolean("hide_player_buttons_background", false)
+
+  /** Shape/opacity/border style applied to every player control surface. */
+  val controlStyle: Preference<ControlStyle> =
+    preferenceStore.getObject(
+      key = "control_style",
+      defaultValue = ControlStyle.Default,
+      serializer = ControlStyleJson::encode,
+      deserializer = ControlStyleJson::decode,
+    )
+
+  /**
+   * Editable layout tree (groups + standalone buttons per region). `null` until [playerLayout] is asked
+   * for the first time or the user edits it, so the legacy CSV defaults still apply for fresh installs.
+   */
+  val playerLayoutJson: Preference<PlayerLayout?> =
+    preferenceStore.getObject(
+      key = "player_layout",
+      defaultValue = null,
+      serializer = { if (it == null) "" else PlayerLayoutJson.encode(it) },
+      deserializer = { raw -> if (raw.isBlank()) null else PlayerLayoutJson.decode(raw) },
+    )
+
+  /**
+   * Returns the live layout: the persisted tree if the user has ever edited it, otherwise a one-time
+   * migration from the legacy CSV prefs (each non-empty region becomes a single group).
+   */
+  fun playerLayout(): PlayerLayout {
+    playerLayoutJson.get()?.let { return it }
+    return PlayerLayoutOps.migrateFromCsv(
+      topLeft = topLeftControls.get(),
+      topRight = topRightControls.get(),
+      bottomLeft = bottomLeftControls.get(),
+      bottomRight = bottomRightControls.get(),
+      portraitBottom = portraitBottomControls.get(),
+    )
+  }
+
+  /**
+   * Persists [layout] and mirrors every region back into the legacy CSV prefs so the Settings screen
+   * and More sheet (which still read CSV) stay correct until Phase 5 migrates them.
+   */
+  fun setPlayerLayout(layout: PlayerLayout) {
+    val normalized = PlayerLayoutOps.normalize(layout)
+    playerLayoutJson.set(normalized)
+    topLeftControls.set(PlayerLayoutOps.regionCsv(normalized, LayoutRegion.TOP_LEFT))
+    topRightControls.set(PlayerLayoutOps.regionCsv(normalized, LayoutRegion.TOP_RIGHT))
+    bottomLeftControls.set(PlayerLayoutOps.regionCsv(normalized, LayoutRegion.BOTTOM_LEFT))
+    bottomRightControls.set(PlayerLayoutOps.regionCsv(normalized, LayoutRegion.BOTTOM_RIGHT))
+    portraitBottomControls.set(PlayerLayoutOps.regionCsv(normalized, LayoutRegion.PORTRAIT_BOTTOM))
+  }
+
+  /**
+   * Persists [style] and keeps the legacy [hidePlayerButtonsBackground] flag in sync, so screens that
+   * still write only the flag (More sheet, Settings) keep matching. The flag is only written when it
+   * actually changes to avoid redundant preference notifications.
+   */
+  fun setControlStyle(style: ControlStyle) {
+    val coerced =
+      style.copy(
+        cornerRadiusDp = ControlStyle.coerceRadius(style.cornerRadiusDp),
+        backgroundOpacity = ControlStyle.coerceOpacity(style.backgroundOpacity),
+        borderOpacity = ControlStyle.coerceOpacity(style.borderOpacity),
+      )
+    controlStyle.set(coerced)
+    if (hidePlayerButtonsBackground.get() != !coerced.showBackground) {
+      hidePlayerButtonsBackground.set(!coerced.showBackground)
+    }
+  }
+
+  /**
+   * The single source of truth for the live style. Combines the persisted [controlStyle] with the
+   * legacy flag: when the flag was flipped directly (not through [setControlStyle]) it overrides
+   * `showBackground`.
+   */
+  fun currentControlStyle(): ControlStyle {
+    val stored = controlStyle.get()
+    val legacyShowBackground = !hidePlayerButtonsBackground.get()
+    return if (stored.showBackground != legacyShowBackground) {
+      stored.copy(showBackground = legacyShowBackground)
+    } else {
+      stored
+    }
+  }
   val showNextPreviousButtons = preferenceStore.getBoolean("show_next_previous_buttons", true)
   val enableGlassPlayerControls = preferenceStore.getBoolean("enable_glass_player_controls", false)
   val enableGlassSeekbarBackground = preferenceStore.getBoolean("enable_glass_seekbar_background", false)

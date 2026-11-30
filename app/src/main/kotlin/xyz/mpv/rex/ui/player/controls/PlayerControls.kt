@@ -107,6 +107,9 @@ import xyz.mpv.rex.R
 import xyz.mpv.rex.preferences.AppearancePreferences
 import xyz.mpv.rex.preferences.AudioPreferences
 import xyz.mpv.rex.preferences.GesturePreferences
+import xyz.mpv.rex.preferences.LayoutNode
+import xyz.mpv.rex.preferences.LayoutRegion
+import xyz.mpv.rex.preferences.LocalControlStyle
 import xyz.mpv.rex.preferences.PlayerPreferences
 import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.preferences.preference.deleteAndGet
@@ -156,6 +159,23 @@ import kotlin.math.abs
 @Suppress("CompositionLocalAllowlist")
 val LocalPlayerButtonsClickEvent = staticCompositionLocalOf { {} }
 
+/**
+ * Whether [button] can render in the portrait bottom row: some buttons are meaningless there or are
+ * always reachable through the More sheet.
+ */
+fun isPortraitButtonVisible(
+  button: xyz.mpv.rex.preferences.PlayerButton,
+  viewModel: PlayerViewModel,
+): Boolean =
+  when (button) {
+    xyz.mpv.rex.preferences.PlayerButton.BOOKMARKS_CHAPTERS -> true
+    xyz.mpv.rex.preferences.PlayerButton.SHUFFLE -> viewModel.hasPlaylistSupport()
+    xyz.mpv.rex.preferences.PlayerButton.CURRENT_CHAPTER -> false
+    xyz.mpv.rex.preferences.PlayerButton.MORE_OPTIONS -> false
+    xyz.mpv.rex.preferences.PlayerButton.NONE -> false
+    else -> true
+  }
+
 fun <T> playerControlsExitAnimationSpec(): FiniteAnimationSpec<T> =
   tween(
     durationMillis = 300,
@@ -184,6 +204,7 @@ fun PlayerControls(
   val spacing = MaterialTheme.spacing
   val appearancePreferences = koinInject<AppearancePreferences>()
   val hideBackground by appearancePreferences.hidePlayerButtonsBackground.collectAsState()
+  val controlStyle = rememberControlStyle(appearancePreferences)
   val showNextPreviousButtons by appearancePreferences.showNextPreviousButtons.collectAsState()
   val playerPreferences = koinInject<PlayerPreferences>()
   val audioPreferences = koinInject<AudioPreferences>()
@@ -196,6 +217,7 @@ fun PlayerControls(
   val interactionSource = remember { MutableInteractionSource() }
   val controlsShown by viewModel.controlsShown.collectAsState()
   val areControlsLocked by viewModel.areControlsLocked.collectAsState()
+  val isEditingLayout by viewModel.isEditingLayout.collectAsState()
   val seekBarShown by viewModel.seekBarShown.collectAsState()
   val pausedForCache by MPVLib.propBoolean["paused-for-cache"].collectAsState()
   val seeking by MPVLib.propBoolean["seeking"].collectAsState()
@@ -317,39 +339,39 @@ fun PlayerControls(
     }
   }
 
+  // Layout tree (groups + bare buttons). `null` until the user edits the layout, in which case we fall
+  // back to the one-time CSV migration so existing users see no change.
+  val playerLayoutJsonState by appearancePreferences.playerLayoutJson.collectAsState()
+  val topLeftControlsPref by appearancePreferences.topLeftControls.collectAsState()
   val topRightControlsPref by appearancePreferences.topRightControls.collectAsState()
   val bottomRightControlsPref by appearancePreferences.bottomRightControls.collectAsState()
   val bottomLeftControlsPref by appearancePreferences.bottomLeftControls.collectAsState()
   val portraitBottomControlsPref by appearancePreferences.portraitBottomControls.collectAsState()
 
-  val (topRightButtons, bottomRightButtons, bottomLeftButtons) =
+  val playerLayout =
     remember(
+      playerLayoutJsonState,
+      topLeftControlsPref,
       topRightControlsPref,
       bottomRightControlsPref,
       bottomLeftControlsPref,
+      portraitBottomControlsPref,
     ) {
-      val usedButtons = mutableSetOf<xyz.mpv.rex.preferences.PlayerButton>()
-      val topR = appearancePreferences.parseButtons(topRightControlsPref, usedButtons)
-      val bottomR = appearancePreferences.parseButtons(bottomRightControlsPref, usedButtons)
-      val bottomL = appearancePreferences.parseButtons(bottomLeftControlsPref, usedButtons)
-      listOf(topR, bottomR, bottomL)
+      appearancePreferences.playerLayout()
     }
 
-  val portraitBottomButtonsRaw = remember(portraitBottomControlsPref) {
-    appearancePreferences.parseButtons(portraitBottomControlsPref, mutableSetOf())
-  }
-
-  val portraitVisibleButtons = remember(portraitBottomButtonsRaw, chapters, playlist, viewModel) {
-    portraitBottomButtonsRaw.filter { button ->
-      when (button) {
-        xyz.mpv.rex.preferences.PlayerButton.BOOKMARKS_CHAPTERS -> true
-        xyz.mpv.rex.preferences.PlayerButton.SHUFFLE -> viewModel.hasPlaylistSupport()
-        xyz.mpv.rex.preferences.PlayerButton.CURRENT_CHAPTER -> false
-        xyz.mpv.rex.preferences.PlayerButton.MORE_OPTIONS -> false
-        xyz.mpv.rex.preferences.PlayerButton.NONE -> false
-        else -> true
-      }
-    }
+  val portraitNodes = remember(playerLayout, chapters, playlist, viewModel) {
+    val visible = playerLayout[LayoutRegion.PORTRAIT_BOTTOM]
+    val filtered =
+      visible.nodes
+        .map { node ->
+          when (node) {
+            is LayoutNode.Group -> node.copy(buttons = node.buttons.filter { isPortraitButtonVisible(it, viewModel) })
+            is LayoutNode.Button -> node
+          }
+        }
+        .filter { node -> node !is LayoutNode.Group || node.buttons.isNotEmpty() }
+    filtered
   }
 
   var isUnlockSliderDragging by remember { mutableStateOf(false) }
@@ -362,8 +384,9 @@ fun PlayerControls(
     areControlsLocked,
     isUnlockSliderDragging,
     playerTimeToDisappear,
+    isEditingLayout,
   ) {
-    if (controlsShown && paused == false && !isSeeking && !isUnlockSliderDragging) {
+    if (controlsShown && paused == false && !isSeeking && !isUnlockSliderDragging && !isEditingLayout) {
       if (areControlsLocked) {
         // Use 2 second delay when controls are locked
         delay(2000L)
@@ -388,9 +411,23 @@ fun PlayerControls(
 
   DoubleTapToSeekOvals(doubleTapSeekAmount, seekText, showDoubleTapOvals, showSeekTime, showSeekTime, interactionSource)
 
+  val layoutEditorSelection by viewModel.layoutEditorSelection.collectAsState()
+
   CompositionLocalProvider(
     LocalRippleConfiguration provides playerRippleConfiguration,
     LocalPlayerButtonsClickEvent provides { resetControlsTimestamp = System.currentTimeMillis() },
+    LocalControlStyle provides controlStyle,
+    LocalLayoutEditor provides
+      if (isEditingLayout) {
+        LayoutEditorOverlay(
+          isEditing = true,
+          selectedNodeId = layoutEditorSelection?.second,
+          selectedRegion = layoutEditorSelection?.first,
+          onSelectNode = { nodeId, region -> viewModel.selectLayoutNode(region, nodeId) },
+        )
+      } else {
+        LayoutEditorOverlay.None
+      },
   ) {
     CompositionLocalProvider(
       LocalContentColor provides Color.White,
@@ -419,6 +456,7 @@ fun PlayerControls(
       ) {
         val (topLeftControls, topRightControls) = createRefs()
         val (volumeSlider, brightnessSlider) = createRefs()
+        // Declared before the first region below so every region composable can share it.
         val unlockControlsButton = createRef()
         val (bottomRightControls, bottomLeftControls) = createRefs()
         val playerPauseButton = createRef()
@@ -1629,6 +1667,26 @@ fun PlayerControls(
           }
         }
 
+        // Shared render context for every layout-tree region (landscape top-right / bottom-right /
+        // bottom-left and the portrait bottom row).
+        val regionContext =
+          PlayerButtonContext(
+            chapters = chapters,
+            currentChapter = currentChapter,
+            isSpeedNonOne = isSpeedNonOne,
+            currentZoom = videoZoom,
+            aspect = aspect,
+            mediaTitle = mediaTitle,
+            hideBackground = hideBackground,
+            decoder = decoder,
+            playbackSpeed = playbackSpeed ?: 1f,
+            onBackPress = onBackPress,
+            onOpenSheet = onOpenSheet,
+            onOpenPanel = onOpenPanel,
+            viewModel = viewModel,
+            activity = activity,
+          )
+
         AnimatedVisibility(
           visible = controlsShown && !areControlsLocked,
           enter =
@@ -1677,25 +1735,13 @@ fun PlayerControls(
               onOpenPanel = onOpenPanel,
             )
           } else {
-            TopRightPlayerControlsLandscape(
-              buttons = topRightButtons,
-            chapters = chapters,
-            currentChapter = currentChapter,
-            isSpeedNonOne = isSpeedNonOne,
-            currentZoom = videoZoom,
-            aspect = aspect,
-            mediaTitle = mediaTitle,
-            hideBackground = hideBackground,
-            decoder = decoder,
-            playbackSpeed = playbackSpeed ?: 1f,
-            onBackPress = onBackPress,
-            onOpenSheet = onOpenSheet,
-            onOpenPanel = onOpenPanel,
-            viewModel = viewModel,
-            activity = activity,
-          )
+            LandscapeControlsRegion(
+              region = LayoutRegion.TOP_RIGHT,
+              nodes = playerLayout[LayoutRegion.TOP_RIGHT].nodes,
+              context = regionContext,
+            )
+          }
         }
-      }
 
         AnimatedVisibility(
           visible = controlsShown && !areControlsLocked && !areSlidersShown,
@@ -1761,40 +1807,15 @@ fun PlayerControls(
         ) {
           if (isPortrait) {
             BottomPlayerControlsPortrait(
-              buttons = portraitVisibleButtons,
-              chapters = chapters,
-              currentChapter = currentChapter,
-              isSpeedNonOne = isSpeedNonOne,
-              currentZoom = videoZoom,
-              aspect = aspect,
-              mediaTitle = mediaTitle,
-              hideBackground = hideBackground,
-              decoder = decoder,
-              playbackSpeed = playbackSpeed ?: 1f,
-              onBackPress = onBackPress,
-              onOpenSheet = onOpenSheet,
-              onOpenPanel = onOpenPanel,
-              viewModel = viewModel,
-              activity = activity,
+              nodes = portraitNodes,
+              context = regionContext,
               bottomPadding = if (bottomControlsBelowSeekbar && !isPlaybackControlsAtBottom) spacing.medium else 0.dp,
             )
           } else {
-            BottomRightPlayerControlsLandscape(
-              buttons = bottomRightButtons,
-              chapters = chapters,
-              currentChapter = currentChapter,
-              isSpeedNonOne = isSpeedNonOne,
-              currentZoom = videoZoom,
-              aspect = aspect,
-              mediaTitle = mediaTitle,
-              hideBackground = hideBackground,
-              decoder = decoder,
-              playbackSpeed = playbackSpeed ?: 1f,
-              onBackPress = onBackPress,
-              onOpenSheet = onOpenSheet,
-              onOpenPanel = onOpenPanel,
-              viewModel = viewModel,
-              activity = activity,
+            LandscapeControlsRegion(
+              region = LayoutRegion.BOTTOM_RIGHT,
+              nodes = playerLayout[LayoutRegion.BOTTOM_RIGHT].nodes,
+              context = regionContext,
             )
           }
         }
@@ -1846,22 +1867,10 @@ fun PlayerControls(
                 }
               },
         ) {
-          BottomLeftPlayerControlsLandscape(
-            buttons = bottomLeftButtons,
-            chapters = chapters,
-            currentChapter = currentChapter,
-            isSpeedNonOne = isSpeedNonOne,
-            currentZoom = videoZoom,
-            aspect = aspect,
-            mediaTitle = mediaTitle,
-            hideBackground = hideBackground,
-            decoder = decoder,
-            playbackSpeed = playbackSpeed ?: 1f,
-            onBackPress = onBackPress,
-            onOpenSheet = onOpenSheet,
-            onOpenPanel = onOpenPanel,
-            viewModel = viewModel,
-            activity = activity,
+          LandscapeControlsRegion(
+            region = LayoutRegion.BOTTOM_LEFT,
+            nodes = playerLayout[LayoutRegion.BOTTOM_LEFT].nodes,
+            context = regionContext,
           )
         }
 
@@ -2221,6 +2230,17 @@ fun PlayerControls(
       panelShown = panel,
       onDismissRequest = { onOpenPanel(Panels.None) },
     )
+
+    if (isEditingLayout) {
+      val configurationForEditor = LocalConfiguration.current
+      val editorIsPortrait =
+        configurationForEditor.orientation == ORIENTATION_PORTRAIT
+      LayoutEditorHost(
+        viewModel = viewModel,
+        appearancePreferences = appearancePreferences,
+        isPortrait = editorIsPortrait,
+      )
+    }
 
     val resumePrompt by viewModel.resumePrompt.collectAsState()
     resumePrompt?.let { promptData ->

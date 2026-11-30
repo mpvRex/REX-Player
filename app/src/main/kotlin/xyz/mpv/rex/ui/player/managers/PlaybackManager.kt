@@ -234,6 +234,25 @@ class PlaybackManager(
         }
     }
 
+    /**
+     * Pauses for a transient UI takeover (e.g. the layout editor) without abandoning audio focus, so
+     * playback can resume seamlessly. Returns whether playback was running before the pause.
+     */
+    fun pauseForOverlay(): Boolean {
+        if (!canAccessMpv()) return false
+        val wasPlaying = runCatching { MPVLib.getPropertyBoolean("pause") == false }.getOrDefault(false)
+        if (wasPlaying) {
+            runCatching { MPVLib.setPropertyBoolean("pause", true) }
+        }
+        return wasPlaying
+    }
+
+    /** Resumes playback if it was running before [pauseForOverlay]. */
+    fun resumeAfterOverlay(wasPlaying: Boolean) {
+        if (!wasPlaying || !canAccessMpv()) return
+        runCatching { MPVLib.setPropertyBoolean("pause", false) }
+    }
+
     fun pause(scope: CoroutineScope, onAbandonAudioFocus: () -> Unit) {
         if (!canAccessMpv()) return
         scope.launch(Dispatchers.IO) {

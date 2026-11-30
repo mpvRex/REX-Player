@@ -35,17 +35,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import xyz.mpv.rex.preferences.PlayerButton
+import xyz.mpv.rex.preferences.ControlStyle
+import xyz.mpv.rex.preferences.LayoutNode
+import xyz.mpv.rex.preferences.LayoutRegion
+import xyz.mpv.rex.preferences.LocalControlStyle
+import xyz.mpv.rex.preferences.surfaceColors
 import xyz.mpv.rex.ui.player.Panels
-import xyz.mpv.rex.ui.player.PlayerActivity
 import xyz.mpv.rex.ui.player.PlayerViewModel
 import xyz.mpv.rex.ui.player.Sheets
-import xyz.mpv.rex.ui.player.VideoAspect
 import xyz.mpv.rex.ui.player.controls.components.ControlsButton
 import xyz.mpv.rex.ui.player.controls.components.ControlsGroup
-import xyz.mpv.rex.ui.theme.controlColor
 import xyz.mpv.rex.ui.theme.spacing
-import dev.vivvvek.seeker.Segment
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 
@@ -60,20 +60,14 @@ fun TopPlayerControlsPortrait(
   val appearancePreferences = org.koin.compose.koinInject<xyz.mpv.rex.preferences.AppearancePreferences>()
   val matchTheme by appearancePreferences.matchPlayerControlsToTheme.collectAsState()
   val enableGlass by appearancePreferences.enableGlassPlayerControls.collectAsState()
+  val style = LocalControlStyle.current
   val playlistModeEnabled = viewModel.hasPlaylistSupport()
   val clickEvent = LocalPlayerButtonsClickEvent.current
 
-  val contentColor = when {
-    matchTheme -> {
-      if (hideBackground) MaterialTheme.colorScheme.primary
-      else MaterialTheme.colorScheme.onPrimaryContainer
-    }
-    else -> if (hideBackground) controlColor else MaterialTheme.colorScheme.onSurface
-  }
+  val contentColor = style.surfaceColors(inDock = true, useGlass = enableGlass, matchTheme = matchTheme).content
 
   ControlsGroup(
-    shape = RoundedCornerShape(16.dp),
-    modifier = Modifier.width(IntrinsicSize.Max).height(42.dp),
+    modifier = Modifier.width(IntrinsicSize.Max).height(ControlStyle.CAPSULE_HEIGHT),
   ) {
     ControlsButton(
       icon = Icons.AutoMirrored.Default.ArrowBack,
@@ -100,7 +94,7 @@ fun TopPlayerControlsPortrait(
       modifier =
         Modifier
           .fillMaxHeight()
-          .clip(RoundedCornerShape(14.dp))
+          .clip(RoundedCornerShape(ControlStyle.coerceRadius(style.cornerRadiusDp - 2f).dp))
           .clickable(
             interactionSource = titleInteractionSource,
             indication = ripple(bounded = true),
@@ -142,9 +136,7 @@ fun TopRightPlayerControlsPortrait(
   onOpenSheet: (Sheets) -> Unit,
   onOpenPanel: (Panels) -> Unit,
 ) {
-  ControlsGroup(
-    shape = RoundedCornerShape(16.dp),
-  ) {
+  ControlsGroup {
     ControlsButton(
       icon = Icons.Default.MoreVert,
       onClick = { onOpenSheet(Sheets.More) },
@@ -156,21 +148,8 @@ fun TopRightPlayerControlsPortrait(
 
 @Composable
 fun BottomPlayerControlsPortrait(
-  buttons: List<PlayerButton>,
-  chapters: List<Segment>,
-  currentChapter: Int?,
-  isSpeedNonOne: Boolean,
-  currentZoom: Float,
-  aspect: VideoAspect,
-  mediaTitle: String?,
-  hideBackground: Boolean,
-  decoder: xyz.mpv.rex.ui.player.Decoder,
-  playbackSpeed: Float,
-  onBackPress: () -> Unit,
-  onOpenSheet: (Sheets) -> Unit,
-  onOpenPanel: (Panels) -> Unit,
-  viewModel: PlayerViewModel,
-  activity: PlayerActivity,
+  nodes: List<LayoutNode>,
+  context: PlayerButtonContext,
   bottomPadding: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
   val scrollState = rememberScrollState()
@@ -186,7 +165,7 @@ fun BottomPlayerControlsPortrait(
     }
   }
 
-  if (buttons.isNotEmpty()) {
+  if (nodes.isNotEmpty()) {
     Row(
       modifier = Modifier
         .fillMaxWidth()
@@ -199,31 +178,12 @@ fun BottomPlayerControlsPortrait(
       // Start padding
       Spacer(modifier = Modifier.width(spacing.medium))
 
-      ControlsGroup(
-        shape = RoundedCornerShape(16.dp),
-      ) {
-        buttons.forEach { button ->
-          RenderPlayerButton(
-            button = button,
-            chapters = chapters,
-            currentChapter = currentChapter,
-            isPortrait = true,
-            isSpeedNonOne = isSpeedNonOne,
-            currentZoom = currentZoom,
-            aspect = aspect,
-            mediaTitle = mediaTitle,
-            hideBackground = hideBackground,
-            onBackPress = onBackPress,
-            onOpenSheet = onOpenSheet,
-            onOpenPanel = onOpenPanel,
-            viewModel = viewModel,
-            activity = activity,
-            decoder = decoder,
-            playbackSpeed = playbackSpeed,
-            buttonSize = 38.dp,
-          )
-        }
-      }
+      RegionRenderer(
+        region = LayoutRegion.PORTRAIT_BOTTOM,
+        nodes = nodes,
+        isPortrait = true,
+        renderButton = { button, _ -> context.Render(button, isPortrait = true) },
+      )
 
       // End padding
       Spacer(modifier = Modifier.width(spacing.medium))

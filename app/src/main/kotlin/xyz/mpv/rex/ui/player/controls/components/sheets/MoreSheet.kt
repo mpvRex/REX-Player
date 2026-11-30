@@ -26,6 +26,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.ScreenRotation
@@ -38,6 +39,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.text.KeyboardOptions
@@ -52,8 +54,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.draw.alpha
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.collectAsState as collectStateFlowAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,6 +76,8 @@ import xyz.mpv.rex.R
 import xyz.mpv.rex.domain.anime4k.Anime4KManager
 import xyz.mpv.rex.preferences.AdvancedPreferences
 import xyz.mpv.rex.preferences.AppearancePreferences
+import xyz.mpv.rex.preferences.ControlStyle
+import xyz.mpv.rex.preferences.LocalControlStyle
 import xyz.mpv.rex.preferences.DecoderPreferences
 import xyz.mpv.rex.preferences.GesturePreferences
 import xyz.mpv.rex.preferences.PlayerButton
@@ -132,6 +138,9 @@ fun MoreSheet(
     modifier,
     headerTitle = stringResource(R.string.player_sheets_more_title),
   ) {
+    // Sheet chips keep the neutral, un-themed look: the in-player layout/style editor must not leak
+    // into the More sheet. Re-provide the default style for the whole sheet body.
+    CompositionLocalProvider(LocalControlStyle provides sheetChipStyle) {
     Column(
       modifier = Modifier
         .fillMaxWidth()
@@ -212,8 +221,15 @@ fun MoreSheet(
 
       Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
     }
+    }
   }
 }
+
+/**
+ * More-sheet chips always use the stock radius/border/opacity; only the background/glass/theme
+ * toggles inside the sheet's own Aesthetics tab affect them.
+ */
+private val sheetChipStyle = ControlStyle.Default
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -462,9 +478,12 @@ fun ControlsTab(
   val hasPlaylistSupport = playlist.size > 1
   val hasMultipleQualities = availableVideoQualities.size > 1
 
-  // 1. Determine what's on screen (to hide from sheet)
+  // 1. Determine what's on screen (to hide from sheet). Reads the layout tree directly, so groups
+  // placed through the in-player editor are honoured even before the CSV mirrors are refreshed.
+  val playerLayoutJson by appearancePreferences.playerLayoutJson.collectAsState()
   val visibleOnScreen = remember(
       isPortrait,
+      playerLayoutJson,
       topRightControlsPref,
       bottomRightControlsPref,
       bottomLeftControlsPref,
@@ -473,10 +492,10 @@ fun ControlsTab(
       hasPlaylistSupport,
       hasMultipleQualities,
   ) {
+      val layout = appearancePreferences.playerLayout()
       val visible = mutableSetOf<PlayerButton>()
       if (isPortrait) {
-          val allPortrait = appearancePreferences.parseButtons(portraitBottomControlsPref, mutableSetOf())
-          val visibleInRow = allPortrait.filter { button ->
+          val visibleInRow = layout[xyz.mpv.rex.preferences.LayoutRegion.PORTRAIT_BOTTOM].allButtons().filter { button ->
               when (button) {
                   PlayerButton.BOOKMARKS_CHAPTERS -> true
                   PlayerButton.SHUFFLE -> hasPlaylistSupport
@@ -489,9 +508,9 @@ fun ControlsTab(
           visible.addAll(visibleInRow)
       } else {
           val allLandscape = mutableSetOf<PlayerButton>()
-          allLandscape.addAll(appearancePreferences.parseButtons(topRightControlsPref, mutableSetOf()))
-          allLandscape.addAll(appearancePreferences.parseButtons(bottomRightControlsPref, mutableSetOf()))
-          allLandscape.addAll(appearancePreferences.parseButtons(bottomLeftControlsPref, mutableSetOf()))
+          allLandscape.addAll(layout[xyz.mpv.rex.preferences.LayoutRegion.TOP_RIGHT].allButtons())
+          allLandscape.addAll(layout[xyz.mpv.rex.preferences.LayoutRegion.BOTTOM_RIGHT].allButtons())
+          allLandscape.addAll(layout[xyz.mpv.rex.preferences.LayoutRegion.BOTTOM_LEFT].allButtons())
           val visibleInLandscape = allLandscape.filter { button ->
               when (button) {
                   PlayerButton.BOOKMARKS_CHAPTERS -> true
@@ -631,6 +650,20 @@ fun ControlsTab(
       Spacer(modifier = Modifier.height(MaterialTheme.spacing.smaller))
 
       PlaybackControlsPositionPreferenceItem()
+
+      Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
+
+      FilledTonalButton(
+        onClick = {
+          onDismissRequest()
+          viewModel.enterLayoutEditor()
+        },
+        modifier = Modifier.fillMaxWidth(),
+      ) {
+        Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(modifier = Modifier.width(MaterialTheme.spacing.smaller))
+        Text(stringResource(R.string.player_layout_editor_open))
+      }
   }
 }
 

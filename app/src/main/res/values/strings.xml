@@ -1158,6 +1158,41 @@
     <string name="btn_label_quality">Video Quality</string>
     <string name="btn_label_none">None</string>
 
+    <!-- In-player layout editor -->
+    <string name="player_layout_editor_open">Edit layout</string>
+    <string name="player_layout_editor_title">Edit player controls</string>
+    <string name="player_layout_editor_cancel">Cancel</string>
+    <string name="player_layout_editor_done">Done</string>
+    <string name="player_layout_editor_tab_layout">Layout</string>
+    <string name="player_layout_editor_tab_style">Style</string>
+    <string name="player_layout_editor_region">Region</string>
+    <string name="player_layout_editor_region_top_left">Top left</string>
+    <string name="player_layout_editor_region_top_right">Top right</string>
+    <string name="player_layout_editor_region_bottom_left">Bottom left</string>
+    <string name="player_layout_editor_region_bottom_right">Bottom right</string>
+    <string name="player_layout_editor_region_portrait_bottom">Portrait bottom</string>
+    <string name="player_layout_editor_empty_region">This region is empty.</string>
+    <string name="player_layout_editor_hint">Tap a button or group to select it.</string>
+    <string name="player_layout_editor_add_group">Add group</string>
+    <string name="player_layout_editor_add_button_to">Add button</string>
+    <string name="player_layout_editor_move_left">Move left</string>
+    <string name="player_layout_editor_move_right">Move right</string>
+    <string name="player_layout_editor_remove">Remove</string>
+    <string name="player_layout_editor_ungroup">Ungroup</string>
+    <string name="player_layout_editor_move_into_group">Move into group</string>
+    <string name="player_layout_editor_group_label">Group %1$d</string>
+    <string name="player_layout_editor_group_summary">Group (%1$d buttons)</string>
+    <string name="player_layout_editor_button_label">Button: %1$s</string>
+    <string name="player_layout_editor_buttons_in_group">Buttons in group:</string>
+    <string name="player_layout_editor_add_button_to_group">Add button to this group:</string>
+    <string name="player_layout_editor_corner_radius">Corner radius: %1$d dp</string>
+    <string name="player_layout_editor_show_background">Show background</string>
+    <string name="player_layout_editor_background_opacity">Background opacity: %1$d%%</string>
+    <string name="player_layout_editor_show_border">Show border</string>
+    <string name="player_layout_editor_border_opacity">Border opacity: %1$d%%</string>
+    <string name="player_layout_editor_reset_style">Reset style</string>
+    <string name="player_layout_editor_selection_gone">Selection no longer exists.</string>
+
     <string name="video_quality">Video Quality</string>
     <string name="video_quality_auto">Auto</string>
     <string name="video_quality_not_available">No stream qualities available for this media</string>

@@ -31,10 +31,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import xyz.mpv.rex.preferences.AppearancePreferences
+import xyz.mpv.rex.preferences.ControlStyle
+import xyz.mpv.rex.preferences.LocalControlStyle
+import xyz.mpv.rex.preferences.surfaceColors
 import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.ui.player.controls.LocalPlayerButtonsClickEvent
 import xyz.mpv.rex.ui.motion.RexPress
-import xyz.mpv.rex.ui.theme.controlColor
 import xyz.mpv.rex.ui.theme.spacing
 import org.koin.compose.koinInject
 
@@ -59,19 +61,24 @@ fun ControlsButton(
 ) {
   val interactionSource = remember { MutableInteractionSource() }
   val appearancePreferences = koinInject<AppearancePreferences>()
-  val hideBackground by appearancePreferences.hidePlayerButtonsBackground.collectAsState()
   val enableGlass by appearancePreferences.enableGlassPlayerControls.collectAsState()
   val matchTheme by appearancePreferences.matchPlayerControlsToTheme.collectAsState()
+  val style = LocalControlStyle.current
   val inDock = LocalInControlsDock.current
   val clickEvent = LocalPlayerButtonsClickEvent.current
 
-  val buttonShape = if (inDock) RoundedCornerShape(14.dp) else RoundedCornerShape(12.dp)
+  // Inset standalone buttons so they read as separate pills inside a capsule-less region.
+  val buttonShape =
+    if (inDock) style.shape else RoundedCornerShape(ControlStyle.coerceRadius(style.cornerRadiusDp - 4f).dp)
+
+  val colors = style.surfaceColors(inDock = inDock, useGlass = enableGlass, matchTheme = matchTheme)
+  val hideBackground = !style.showBackground
 
   val activeSurfaceColor = when {
     hideBackground -> Color.Transparent
-    enableGlass -> Color.White.copy(alpha = 0.20f)
-    matchTheme -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f)
-    else -> MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.90f)
+    enableGlass -> Color.White.copy(alpha = 0.20f * style.backgroundOpacity)
+    matchTheme -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f * style.backgroundOpacity)
+    else -> MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.90f * style.backgroundOpacity)
   }
 
   val activeContentColor = when {
@@ -83,49 +90,29 @@ fun ControlsButton(
     else -> MaterialTheme.colorScheme.primary
   }
 
+  val activeBorderAlpha = if (style.showBorder) style.borderOpacity else 0f
   val activeBorderColor = when {
-    hideBackground -> null
-    enableGlass -> BorderStroke(1.dp, Color.White.copy(alpha = 0.35f))
-    matchTheme -> BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f))
-    else -> BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+    hideBackground || activeBorderAlpha <= 0f -> null
+    enableGlass -> BorderStroke(1.dp, Color.White.copy(alpha = 0.35f * activeBorderAlpha))
+    matchTheme -> BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f * activeBorderAlpha))
+    else -> BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f * activeBorderAlpha))
   }
 
-  val normalSurfaceColor = when {
-    inDock -> Color.Transparent
-    enableGlass && !hideBackground -> Color.Transparent
-    hideBackground -> Color.Transparent
-    matchTheme -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
-    else -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f)
-  }
+  val normalSurfaceColor = colors.surface
 
-  val normalContentColor = when {
-    color != null -> color
-    matchTheme -> {
-      if (hideBackground) MaterialTheme.colorScheme.primary
-      else MaterialTheme.colorScheme.onPrimaryContainer
-    }
-    else -> if (hideBackground) controlColor else MaterialTheme.colorScheme.onSurface
-  }
+  val normalContentColor = color ?: colors.content
 
-  val normalBorderColor = if (inDock || enableGlass || hideBackground) {
-    null
-  } else {
-    BorderStroke(
-      1.dp,
-      if (matchTheme) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
-      else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-    )
-  }
+  val normalBorderColor = colors.border
 
   val surfaceColor = if (isActive) activeSurfaceColor else normalSurfaceColor
   val contentColor = if (isActive) activeContentColor else normalContentColor
   val border = if (isActive) activeBorderColor else normalBorderColor
 
-  val glassModifier = if (enableGlass && !inDock && !hideBackground) {
+  val glassModifier = if (colors.useGlass) {
     Modifier.glassSurface(
       shape = buttonShape,
-      backgroundColor = if (isActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f) else Color.White.copy(alpha = 0.05f),
-      borderColor = if (isActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.15f),
+      backgroundColor = if (isActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f) else colors.glassBackground,
+      borderColor = if (isActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f) else colors.glassBorder,
       borderWidth = 1.dp,
       outerShadowColor = Color.Black.copy(alpha = 0.00f),
       outerShadowBlur = 0.dp,
@@ -202,40 +189,26 @@ fun ControlsButton(
 @Composable
 fun ControlsGroup(
   modifier: Modifier = Modifier,
-  shape: RoundedCornerShape = RoundedCornerShape(16.dp),
+  shape: RoundedCornerShape = LocalControlStyle.current.shape,
   content: @Composable RowScope.() -> Unit,
 ) {
   val appearancePreferences = koinInject<AppearancePreferences>()
-  val hideBackground by appearancePreferences.hidePlayerButtonsBackground.collectAsState()
   val enableGlass by appearancePreferences.enableGlassPlayerControls.collectAsState()
   val matchTheme by appearancePreferences.matchPlayerControlsToTheme.collectAsState()
+  val style = LocalControlStyle.current
 
-  val surfaceColor = when {
-    hideBackground -> Color.Transparent
-    enableGlass -> Color.Transparent
-    matchTheme -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
-    else -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f)
-  }
+  val colors = style.surfaceColors(useGlass = enableGlass, matchTheme = matchTheme)
+  val hideBackground = !style.showBackground
 
-  val contentColor = when {
-    matchTheme -> {
-      if (hideBackground) MaterialTheme.colorScheme.primary
-      else MaterialTheme.colorScheme.onPrimaryContainer
-    }
-    else -> if (hideBackground) controlColor else MaterialTheme.colorScheme.onSurface
-  }
+  val surfaceColor = colors.surface
+  val contentColor = colors.content
+  val borderColor = colors.border
 
-  val borderColor = if (hideBackground || enableGlass) null else BorderStroke(
-    1.dp,
-    if (matchTheme) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
-    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-  )
-
-  val glassModifier = if (enableGlass && !hideBackground) {
+  val glassModifier = if (colors.useGlass) {
     Modifier.glassSurface(
       shape = shape,
-      backgroundColor = Color.White.copy(alpha = 0.05f),
-      borderColor = Color.White.copy(alpha = 0.15f),
+      backgroundColor = colors.glassBackground,
+      borderColor = colors.glassBorder,
       borderWidth = 1.dp,
       outerShadowColor = Color.Black.copy(alpha = 0.00f),
       outerShadowBlur = 0.dp,
@@ -254,10 +227,37 @@ fun ControlsGroup(
     Modifier
   }
 
+  // One visual treatment for both backgrounds. With a background we always draw the Surface wrapper
+  // so an empty group (one whose children draw their own active pills) still shows a single capsule
+  // instead of each child painting its own. Without a background, children render bare.
+  val glassSurfaceModifier =
+    if (colors.useGlass) {
+      Modifier.glassSurface(
+        shape = shape,
+        backgroundColor = colors.glassBackground,
+        borderColor = colors.glassBorder,
+        borderWidth = 1.dp,
+        outerShadowColor = Color.Black.copy(alpha = 0.00f),
+        outerShadowBlur = 0.dp,
+        outerShadowOffsetX = 0.dp,
+        outerShadowOffsetY = 0.dp,
+        innerHighlightColor = Color.White.copy(alpha = 0.35f),
+        innerHighlightBlur = 5.dp,
+        innerHighlightOffsetX = (-2).dp,
+        innerHighlightOffsetY = (-2).dp,
+        innerShadowColor = Color.Black.copy(alpha = 0.35f),
+        innerShadowBlur = 5.dp,
+        innerShadowOffsetX = 2.dp,
+        innerShadowOffsetY = 2.dp,
+      )
+    } else {
+      Modifier
+    }
+
   CompositionLocalProvider(LocalInControlsDock provides true) {
     if (hideBackground) {
       Row(
-        modifier = modifier.height(42.dp),
+        modifier = modifier.height(ControlStyle.CAPSULE_HEIGHT),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
         content = content,
@@ -265,8 +265,8 @@ fun ControlsGroup(
     } else {
       Surface(
         modifier = modifier
-          .height(42.dp)
-          .then(glassModifier),
+          .height(ControlStyle.CAPSULE_HEIGHT)
+          .then(glassSurfaceModifier),
         shape = shape,
         color = surfaceColor,
         contentColor = contentColor,

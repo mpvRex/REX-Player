@@ -46,7 +46,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import xyz.mpv.rex.R
 import xyz.mpv.rex.preferences.AppearancePreferences
+import xyz.mpv.rex.preferences.LayoutNode
+import xyz.mpv.rex.preferences.LayoutRegion
 import xyz.mpv.rex.preferences.PlayerButton
+import xyz.mpv.rex.preferences.RegionLayout
 import xyz.mpv.rex.preferences.allPlayerButtons
 import xyz.mpv.rex.preferences.preference.Preference
 import xyz.mpv.rex.preferences.preference.deleteAndGet
@@ -154,6 +157,26 @@ data class ControlLayoutEditorScreen(
       onDispose {
         if (!isReset) {
           prefToEdit.set(selectedButtons.joinToString(","))
+          // Keep the shared layout tree in sync so the in-player editor sees the same thing. The More
+          // sheet is not part of the tree (it is its own ordered list), so skip it.
+          val treeRegion =
+            when (region) {
+              ControlRegion.TOP_RIGHT -> LayoutRegion.TOP_RIGHT
+              ControlRegion.BOTTOM_RIGHT -> LayoutRegion.BOTTOM_RIGHT
+              ControlRegion.BOTTOM_LEFT -> LayoutRegion.BOTTOM_LEFT
+              ControlRegion.PORTRAIT_BOTTOM -> LayoutRegion.PORTRAIT_BOTTOM
+              ControlRegion.MORE_SHEET -> null
+            }
+          if (treeRegion != null) {
+            val current = preferences.playerLayout()
+            val nodes =
+              if (selectedButtons.isEmpty()) {
+                emptyList()
+              } else {
+                listOf(LayoutNode.Group(buttons = selectedButtons))
+              }
+            preferences.setPlayerLayout(current.with(treeRegion, RegionLayout(nodes)))
+          }
         }
       }
     }

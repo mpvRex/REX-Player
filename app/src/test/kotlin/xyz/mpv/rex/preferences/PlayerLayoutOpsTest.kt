@@ -1,0 +1,184 @@
+package xyz.mpv.rex.preferences
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class PlayerLayoutOpsTest {
+  private fun group(vararg buttons: PlayerButton) = LayoutNode.Group(buttons = buttons.toList())
+
+  private fun layout(vararg regions: Pair<LayoutRegion, List<LayoutNode>>) =
+    PlayerLayout(regions = regions.toMap().mapValues { RegionLayout(it.value) })
+
+  @Test
+  fun `migrateFromCsv dedupes within portrait too`() {
+    val layout =
+      PlayerLayoutOps.migrateFromCsv(
+        topLeft = "BACK_ARROW,VIDEO_TITLE",
+        topRight = "AUDIO_TRACK,SUBTITLES",
+        bottomLeft = "LOCK_CONTROLS",
+        bottomRight = "PICTURE_IN_PICTURE",
+        portraitBottom = "AUDIO_TRACK,LOCK_CONTROLS,AUDIO_TRACK",
+      )
+
+    val topLeft = layout[LayoutRegion.TOP_LEFT]
+    assertEquals(1, topLeft.nodes.size)
+    assertTrue(topLeft.nodes.single() is LayoutNode.Group)
+    assertEquals(listOf(PlayerButton.BACK_ARROW, PlayerButton.VIDEO_TITLE), topLeft.allButtons())
+    assertEquals(listOf(PlayerButton.LOCK_CONTROLS), layout[LayoutRegion.BOTTOM_LEFT].allButtons())
+    // The portrait row is a separate tree, deduped on its own (no cross-orientation removal).
+    assertEquals(
+      listOf(PlayerButton.AUDIO_TRACK, PlayerButton.LOCK_CONTROLS),
+      layout[LayoutRegion.PORTRAIT_BOTTOM].allButtons(),
+    )
+  }
+
+  @Test
+  fun `migrateFromCsv dedupes across landscape regions`() {
+    val layout =
+      PlayerLayoutOps.migrateFromCsv(
+        topLeft = "",
+        topRight = "AUDIO_TRACK,SUBTITLES",
+        bottomLeft = "AUDIO_TRACK,LOCK_CONTROLS",
+        bottomRight = "SUBTITLES",
+        portraitBottom = "",
+      )
+
+    assertEquals(listOf(PlayerButton.AUDIO_TRACK, PlayerButton.SUBTITLES), layout[LayoutRegion.TOP_RIGHT].allButtons())
+    assertEquals(listOf(PlayerButton.LOCK_CONTROLS), layout[LayoutRegion.BOTTOM_LEFT].allButtons())
+    assertTrue(layout[LayoutRegion.BOTTOM_RIGHT].isEmpty)
+    assertTrue(layout[LayoutRegion.PORTRAIT_BOTTOM].isEmpty)
+  }
+
+  @Test
+  fun `migrateFromCsv ignores unknown names and NONE`() {
+    val layout = PlayerLayoutOps.migrateFromCsv("NOT_A_BUTTON,NONE,SHUFFLE", "", "", "", "")
+    assertEquals(listOf(PlayerButton.SHUFFLE), layout[LayoutRegion.TOP_LEFT].allButtons())
+  }
+
+  @Test
+  fun `normalize drops empty groups and cross-region duplicates`() {
+    val raw =
+      layout(
+        LayoutRegion.TOP_RIGHT to listOf(group(PlayerButton.AUDIO_TRACK), group()),
+        LayoutRegion.BOTTOM_RIGHT to listOf(LayoutNode.Button(button = PlayerButton.AUDIO_TRACK), LayoutNode.Button(button = PlayerButton.SHUFFLE)),
+      )
+
+    val normalized = PlayerLayoutOps.normalize(raw)
+    assertEquals(listOf(PlayerButton.AUDIO_TRACK), normalized[LayoutRegion.TOP_RIGHT].allButtons())
+    // Top-right is visited before bottom-right, so the duplicate there is dropped.
+    assertEquals(listOf(PlayerButton.SHUFFLE), normalized[LayoutRegion.BOTTOM_RIGHT].allButtons())
+  }
+
+  @Test
+  fun `unusedButtons excludes everything placed in the same orientation`() {
+    val l =
+      layout(
+        LayoutRegion.TOP_RIGHT to listOf(LayoutNode.Button(button = PlayerButton.AUDIO_TRACK)),
+        LayoutRegion.BOTTOM_LEFT to listOf(group(PlayerButton.SHUFFLE)),
+        LayoutRegion.PORTRAIT_BOTTOM to listOf(group(PlayerButton.LOCK_CONTROLS)),
+      )
+
+    val landscapeUnused = PlayerLayoutOps.unusedButtons(l, LayoutRegion.BOTTOM_RIGHT)
+    assertFalse(landscapeUnused.contains(PlayerButton.AUDIO_TRACK))
+    assertFalse(landscapeUnused.contains(PlayerButton.SHUFFLE))
+    // Portrait placement does not block the landscape picker.
+    assertTrue(landscapeUnused.contains(PlayerButton.LOCK_CONTROLS))
+    // Constants are never offered.
+    assertFalse(landscapeUnused.contains(PlayerButton.BACK_ARROW))
+    assertFalse(landscapeUnused.contains(PlayerButton.VIDEO_TITLE))
+
+    val portraitUnused = PlayerLayoutOps.unusedButtons(l, LayoutRegion.PORTRAIT_BOTTOM)
+    assertFalse(portraitUnused.contains(PlayerButton.LOCK_CONTROLS))
+    assertTrue(portraitUnused.contains(PlayerButton.AUDIO_TRACK))
+  }
+
+  @Test
+  fun `moveButtonIntoGroup keeps relative order and removes the standalone node`() {
+    val g = group(PlayerButton.SHUFFLE, PlayerButton.REPEAT_MODE)
+    val l =
+      PlayerLayout(
+        regions =
+          mapOf(
+            LayoutRegion.TOP_RIGHT to
+              RegionLayout(listOf(g, LayoutNode.Button(button = PlayerButton.AUDIO_TRACK))),
+          ),
+      )
+
+    val moved = PlayerLayoutOps.moveButtonIntoGroup(l, LayoutRegion.TOP_RIGHT, PlayerButton.AUDIO_TRACK, g.id, 1)
+    val nodes = moved[LayoutRegion.TOP_RIGHT].nodes
+    assertEquals(1, nodes.size)
+    val group = nodes.single() as LayoutNode.Group
+    assertEquals(
+      listOf(PlayerButton.SHUFFLE, PlayerButton.AUDIO_TRACK, PlayerButton.REPEAT_MODE),
+      group.buttons,
+    )
+  }
+
+  @Test
+  fun `removeButton drops a now-empty group`() {
+    val g = group(PlayerButton.SHUFFLE)
+    val l = PlayerLayout(regions = mapOf(LayoutRegion.TOP_RIGHT to RegionLayout(listOf(g))))
+    val removed = PlayerLayoutOps.removeButton(l, LayoutRegion.TOP_RIGHT, PlayerButton.SHUFFLE)
+    assertTrue(removed[LayoutRegion.TOP_RIGHT].isEmpty)
+  }
+
+  @Test
+  fun `ungroupButton places a standalone node after its group`() {
+    val g = group(PlayerButton.SHUFFLE, PlayerButton.REPEAT_MODE)
+    val l = PlayerLayout(regions = mapOf(LayoutRegion.TOP_RIGHT to RegionLayout(listOf(g))))
+    val ungrouped = PlayerLayoutOps.ungroupButton(l, LayoutRegion.TOP_RIGHT, PlayerButton.SHUFFLE)
+    val nodes = ungrouped[LayoutRegion.TOP_RIGHT].nodes
+    assertEquals(2, nodes.size)
+    assertEquals(PlayerButton.REPEAT_MODE, (nodes[0] as LayoutNode.Group).buttons.single())
+    assertEquals(PlayerButton.SHUFFLE, (nodes[1] as LayoutNode.Button).button)
+  }
+
+  @Test
+  fun `moveButton clamps at the ends instead of wrapping`() {
+    val g = group(PlayerButton.SHUFFLE, PlayerButton.REPEAT_MODE)
+    val l = PlayerLayout(regions = mapOf(LayoutRegion.TOP_RIGHT to RegionLayout(listOf(g))))
+    val moved = PlayerLayoutOps.moveButton(l, LayoutRegion.TOP_RIGHT, PlayerButton.SHUFFLE, -1)
+    val buttons = (moved[LayoutRegion.TOP_RIGHT].nodes.single() as LayoutNode.Group).buttons
+    assertEquals(listOf(PlayerButton.SHUFFLE, PlayerButton.REPEAT_MODE), buttons)
+  }
+
+  @Test
+  fun `moveButton reorders inside a group`() {
+    val g = group(PlayerButton.SHUFFLE, PlayerButton.REPEAT_MODE)
+    val l = PlayerLayout(regions = mapOf(LayoutRegion.TOP_RIGHT to RegionLayout(listOf(g))))
+    val moved = PlayerLayoutOps.moveButton(l, LayoutRegion.TOP_RIGHT, PlayerButton.SHUFFLE, 1)
+    val buttons = (moved[LayoutRegion.TOP_RIGHT].nodes.single() as LayoutNode.Group).buttons
+    assertEquals(listOf(PlayerButton.REPEAT_MODE, PlayerButton.SHUFFLE), buttons)
+  }
+
+  @Test
+  fun `moveButtonToRegion appends as standalone and dedupes`() {
+    val l =
+      layout(
+        LayoutRegion.TOP_RIGHT to listOf(group(PlayerButton.AUDIO_TRACK, PlayerButton.SUBTITLES)),
+        LayoutRegion.PORTRAIT_BOTTOM to listOf(group(PlayerButton.LOCK_CONTROLS)),
+      )
+
+    val moved =
+      PlayerLayoutOps.moveButtonToRegion(l, LayoutRegion.TOP_RIGHT, LayoutRegion.PORTRAIT_BOTTOM, PlayerButton.SUBTITLES)
+    assertEquals(listOf(PlayerButton.AUDIO_TRACK), moved[LayoutRegion.TOP_RIGHT].allButtons())
+    assertEquals(
+      listOf(PlayerButton.LOCK_CONTROLS, PlayerButton.SUBTITLES),
+      moved[LayoutRegion.PORTRAIT_BOTTOM].allButtons(),
+    )
+  }
+
+  @Test
+  fun `layout survives a JSON round trip`() {
+    val l = PlayerLayoutOps.migrateFromCsv("", "AUDIO_TRACK,SUBTITLES", "SHUFFLE", "", "LOCK_CONTROLS")
+    val round = PlayerLayoutJson.decode(PlayerLayoutJson.encode(l))
+    assertEquals(l, round)
+  }
+
+  @Test
+  fun `corrupt layout JSON falls back to empty`() {
+    assertEquals(PlayerLayout.Empty, PlayerLayoutJson.decode("{not json"))
+  }
+}

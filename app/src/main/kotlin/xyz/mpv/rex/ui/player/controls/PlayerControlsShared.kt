@@ -83,6 +83,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import xyz.mpv.rex.R
 import xyz.mpv.rex.preferences.PlayerButton
+import xyz.mpv.rex.preferences.surfaceColors
 import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.ui.player.Panels
 import xyz.mpv.rex.ui.player.PlayerActivity
@@ -123,51 +124,39 @@ fun RenderPlayerButton(
   val doubleTapChapterToSkip by gesturePreferences.doubleTapChapterToSkip.collectAsState()
   val matchTheme by appearancePreferences.matchPlayerControlsToTheme.collectAsState()
   val enableGlass by appearancePreferences.enableGlassPlayerControls.collectAsState()
+  val style = xyz.mpv.rex.preferences.LocalControlStyle.current
   val inDock = xyz.mpv.rex.ui.player.controls.components.LocalInControlsDock.current
-  val itemShape = if (inDock) RoundedCornerShape(14.dp) else RoundedCornerShape(12.dp)
-  
-  val surfaceColor = when {
-    hideBackground -> Color.Transparent
-    enableGlass -> Color.Transparent
-    matchTheme -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
-    else -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f)
-  }
-  
-  val contentColor = when {
-    matchTheme -> {
-      if (hideBackground) MaterialTheme.colorScheme.primary
-      else MaterialTheme.colorScheme.onPrimaryContainer
-    }
-    else -> if (hideBackground) controlColor else MaterialTheme.colorScheme.onSurface
-  }
-  
+  val itemShape = if (inDock) style.shape else RoundedCornerShape(xyz.mpv.rex.preferences.ControlStyle.coerceRadius(style.cornerRadiusDp - 4f).dp)
+
+  // More-sheet chips sit on an opaque sheet, so they keep a background unless the user hid it.
+  val resolved = style.surfaceColors(inDock = inDock, useGlass = enableGlass, matchTheme = matchTheme)
+  val surfaceColor = resolved.surface
+  val contentColor = resolved.content
+  val borderColor = resolved.border
+  val hideBackground = !style.showBackground
+
+  val activeBorderAlpha = if (style.showBorder) style.borderOpacity else 0f
   val activeSurfaceColor = when {
-    hideBackground -> Color.Transparent
-    enableGlass -> Color.White.copy(alpha = 0.20f)
-    matchTheme -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f)
-    else -> MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.90f)
+    !style.showBackground -> Color.Transparent
+    enableGlass -> Color.White.copy(alpha = 0.20f * style.backgroundOpacity)
+    matchTheme -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f * style.backgroundOpacity)
+    else -> MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.90f * style.backgroundOpacity)
   }
-  
+
   val activeContentColor = when {
     enableGlass -> Color.White
     matchTheme -> {
-      if (hideBackground) MaterialTheme.colorScheme.secondary
+      if (!style.showBackground) MaterialTheme.colorScheme.secondary
       else MaterialTheme.colorScheme.onSecondaryContainer
     }
     else -> MaterialTheme.colorScheme.primary
   }
-  
-  val borderColor = if (hideBackground || enableGlass) null else BorderStroke(
-    1.dp,
-    if (matchTheme) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
-    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-  )
-  
+
   val activeBorderColor = when {
-    hideBackground -> null
-    enableGlass -> BorderStroke(1.dp, Color.White.copy(alpha = 0.35f))
-    matchTheme -> BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f))
-    else -> BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+    !style.showBackground || activeBorderAlpha <= 0f -> null
+    enableGlass -> BorderStroke(1.dp, Color.White.copy(alpha = 0.35f * activeBorderAlpha))
+    matchTheme -> BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f * activeBorderAlpha))
+    else -> BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f * activeBorderAlpha))
   }
 
   val clickEvent = LocalPlayerButtonsClickEvent.current
@@ -1434,49 +1423,23 @@ fun Surface(
     border: androidx.compose.foundation.BorderStroke? = null,
     content: @Composable () -> Unit
 ) {
+    val inDock = xyz.mpv.rex.ui.player.controls.components.LocalInControlsDock.current
     val appearancePreferences = org.koin.compose.koinInject<xyz.mpv.rex.preferences.AppearancePreferences>()
     val enableGlass by appearancePreferences.enableGlassPlayerControls.collectAsState()
-    val hideBackground by appearancePreferences.hidePlayerButtonsBackground.collectAsState()
-    val matchTheme by appearancePreferences.matchPlayerControlsToTheme.collectAsState()
-    val inDock = xyz.mpv.rex.ui.player.controls.components.LocalInControlsDock.current
+    val style = xyz.mpv.rex.preferences.LocalControlStyle.current
 
-    val activeSurfaceColor = when {
-        hideBackground -> androidx.compose.ui.graphics.Color.Transparent
-        enableGlass -> androidx.compose.ui.graphics.Color.White.copy(alpha = 0.20f)
-        matchTheme -> androidx.compose.material3.MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f)
-        else -> androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.90f)
-    }
+    // Material `Surface` only honours `clip` when the colour is translucent, otherwise it leaves
+    // `shape` unclipped. Keep the caller's shape but insets handle the "standalone" look.
+    val effectiveShape = shape
 
-    val isActive = color == activeSurfaceColor || (
-        color != androidx.compose.ui.graphics.Color.Transparent &&
-        color != androidx.compose.ui.graphics.Color.Unspecified &&
-        color != androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f) &&
-        color != androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
-    )
-    
-    val finalColor = when {
-        inDock && !isActive -> androidx.compose.ui.graphics.Color.Transparent
-        enableGlass && !isActive && color != androidx.compose.ui.graphics.Color.Transparent -> androidx.compose.ui.graphics.Color.Transparent
-        else -> color
-    }
+    // A transparent colour means the caller wants no fill (e.g. an inactive chip inside a capsule).
+    val wantsFill = color != androidx.compose.ui.graphics.Color.Transparent
 
-    val finalBorder = when {
-        inDock && !isActive -> null
-        enableGlass && !isActive && color != androidx.compose.ui.graphics.Color.Transparent -> null
-        else -> border
-    }
-
-    val effectiveShape = when {
-        inDock -> RoundedCornerShape(14.dp)
-        shape == CircleShape -> RoundedCornerShape(12.dp)
-        else -> shape
-    }
-
-    val glassModifier = if (enableGlass && !inDock && color != androidx.compose.ui.graphics.Color.Transparent) {
+    val glassModifier = if (enableGlass && style.showBackground && !inDock && wantsFill) {
         Modifier.glassSurface(
             shape = effectiveShape as? RoundedCornerShape ?: RoundedCornerShape(12.dp),
-            backgroundColor = if (isActive) androidx.compose.material3.MaterialTheme.colorScheme.primary.copy(alpha = 0.25f) else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.05f),
-            borderColor = if (isActive) androidx.compose.material3.MaterialTheme.colorScheme.primary.copy(alpha = 0.35f) else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.15f),
+            backgroundColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.05f * style.backgroundOpacity),
+            borderColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.15f * (if (style.showBorder) style.borderOpacity else 0f)),
             borderWidth = 1.dp,
             outerShadowColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.00f),
             outerShadowBlur = 0.dp,
@@ -1498,11 +1461,11 @@ fun Surface(
     M3Surface(
         modifier = modifier.then(glassModifier),
         shape = effectiveShape,
-        color = finalColor,
+        color = color,
         contentColor = contentColor,
         tonalElevation = tonalElevation,
         shadowElevation = shadowElevation,
-        border = finalBorder,
+        border = border,
         content = content
     )
 }

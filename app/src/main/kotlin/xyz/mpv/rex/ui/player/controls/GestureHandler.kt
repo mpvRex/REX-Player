@@ -44,6 +44,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
@@ -124,6 +125,10 @@ fun GestureHandler(
   val playbackSpeed by MPVLib.propFloat["speed"].collectAsState()
   val controlsShown by viewModel.controlsShown.collectAsState()
   val areControlsLocked by viewModel.areControlsLocked.collectAsState()
+  val isEditingLayout by viewModel.isEditingLayout.collectAsState()
+  // While the layout editor is open the gesture layer must stay inert, otherwise a tap meant to
+  // select a control would also play/pause or toggle the controls.
+  val gesturesBlocked by remember { derivedStateOf { areControlsLocked || isEditingLayout } }
   val sheetShown by viewModel.sheetShown.collectAsState()
   val seekAmount by viewModel.doubleTapSeekAmount.collectAsState()
   val isSeekingForwards by viewModel.isSeekingForwards.collectAsState()
@@ -208,7 +213,7 @@ fun GestureHandler(
   // values only. Read the live visibility through rememberUpdatedState so a long-lived lambda can't
   // act on a stale snapshot.
   val currentControlsShown by rememberUpdatedState(controlsShown)
-  val currentAreControlsLocked by rememberUpdatedState(areControlsLocked)
+  val currentAreControlsLocked by rememberUpdatedState(gesturesBlocked)
   val currentPanelShown by rememberUpdatedState(panelShown)
   val currentSheetShown by rememberUpdatedState(sheetShown)
   val currentUseSingleTapForCenter by rememberUpdatedState(useSingleTapForCenter)
@@ -322,7 +327,7 @@ fun GestureHandler(
       // coordinates (and the height) were 16.dp off, which shifted every estimated box.
       .subtitleTouchOwner(
         gate = subtitleGate,
-        enabled = !areControlsLocked && (panelShown == Panels.None || allowGesturesInPanels),
+        enabled = !gesturesBlocked && (panelShown == Panels.None || allowGesturesInPanels),
         dragEnabled = moveSubtitleByDragging,
         pinchEnabled = pinchToResizeSubtitle,
         prefs = subtitlesPreferences,
@@ -330,7 +335,7 @@ fun GestureHandler(
         ui = subtitleUi,
       )
       .padding(horizontal = 16.dp, vertical = 16.dp)
-      .pointerInput(areControlsLocked, doubleTapSeekAreaWidth, reverseDoubleTap) {
+      .pointerInput(gesturesBlocked, doubleTapSeekAreaWidth, reverseDoubleTap) {
         // Isolated double-tap detection that doesn't interfere with other gestures. The live value
         // is read here rather than the remembered one: this block is keyed on a few values only,
         // and a stale `true` would silently kill tap handling for the block's whole lifetime.
@@ -396,8 +401,8 @@ fun GestureHandler(
           )
         }
       }
-      .pointerInput(areControlsLocked, multipleSpeedGesture, brightnessGesture, volumeGesture, longPressSpeedMemoryMode, mediaIdentifier) {
-        if ((!brightnessGesture && !volumeGesture && multipleSpeedGesture <= 0f) || areControlsLocked) return@pointerInput
+      .pointerInput(gesturesBlocked, multipleSpeedGesture, brightnessGesture, volumeGesture, longPressSpeedMemoryMode, mediaIdentifier) {
+        if ((!brightnessGesture && !volumeGesture && multipleSpeedGesture <= 0f) || gesturesBlocked) return@pointerInput
 
         awaitEachGesture {
           val down = awaitFirstDown(requireUnconsumed = false)
@@ -775,8 +780,8 @@ fun GestureHandler(
           }
         }
       }
-      .pointerInput(pinchToZoomGesture, panAndZoomEnabled, areControlsLocked, isVerticalGestureActive, advancedZoomEnabled) {
-        if (!pinchToZoomGesture || areControlsLocked || isVerticalGestureActive || advancedZoomEnabled) return@pointerInput
+      .pointerInput(pinchToZoomGesture, panAndZoomEnabled, gesturesBlocked, isVerticalGestureActive, advancedZoomEnabled) {
+        if (!pinchToZoomGesture || gesturesBlocked || isVerticalGestureActive || advancedZoomEnabled) return@pointerInput
 
         awaitEachGesture {
           var zoom = 0f
@@ -859,8 +864,8 @@ fun GestureHandler(
         }
       }
       // Single-finger pan (only when Pan & Zoom enabled and zoomed in)
-      .pointerInput(panAndZoomEnabled, pinchToZoomGesture, areControlsLocked, isVerticalGestureActive, advancedZoomEnabled) {
-        if (!panAndZoomEnabled || !pinchToZoomGesture || areControlsLocked || isVerticalGestureActive || advancedZoomEnabled) return@pointerInput
+      .pointerInput(panAndZoomEnabled, pinchToZoomGesture, gesturesBlocked, isVerticalGestureActive, advancedZoomEnabled) {
+        if (!panAndZoomEnabled || !pinchToZoomGesture || gesturesBlocked || isVerticalGestureActive || advancedZoomEnabled) return@pointerInput
 
         awaitEachGesture {
           val down = awaitFirstDown(requireUnconsumed = false)
@@ -945,8 +950,8 @@ fun GestureHandler(
           } while (event.changes.any { it.pressed })
         }
       }
-      .pointerInput(horizontalSwipeToSeek, swipeToSubtitleSeek, areControlsLocked, gesturePreferences, isVerticalGestureActive) {
-        if ((!horizontalSwipeToSeek && !swipeToSubtitleSeek) || areControlsLocked || isVerticalGestureActive) return@pointerInput
+      .pointerInput(horizontalSwipeToSeek, swipeToSubtitleSeek, gesturesBlocked, gesturePreferences, isVerticalGestureActive) {
+        if ((!horizontalSwipeToSeek && !swipeToSubtitleSeek) || gesturesBlocked || isVerticalGestureActive) return@pointerInput
 
         awaitEachGesture {
           val down = awaitFirstDown(requireUnconsumed = false)
