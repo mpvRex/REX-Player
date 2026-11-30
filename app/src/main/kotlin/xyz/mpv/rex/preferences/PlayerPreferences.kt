@@ -114,6 +114,11 @@ class PlayerPreferences(
 
   val includeSubtitlesInSnapshot = preferenceStore.getBoolean("include_subtitles_in_snapshot", false)
 
+  // Remembered player panel sizes, as a fraction of the screen. 0 means "not set yet", so the
+  // sheet falls back to its built-in default. Landscape and portrait are independent.
+  val playerSheetWidthFraction = preferenceStore.getFloat("player_sheet_width_fraction", 0f)
+  val playerSheetHeightFraction = preferenceStore.getFloat("player_sheet_height_fraction", 0f)
+
   val playlistMode = preferenceStore.getBoolean("playlist_mode", true)
   val playlistViewMode = preferenceStore.getBoolean("playlist_view_mode_list", true) // true = list, false = grid
 

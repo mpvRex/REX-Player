@@ -56,6 +56,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.koin.compose.koinInject
+import xyz.mpv.rex.preferences.PlayerPreferences
 
 private val sheetAnimationSpec = tween<Float>(350)
 
@@ -154,9 +156,28 @@ private fun LandscapePanel(
     val maxSheetWidth = customMaxWidth ?: (maxWidth * 0.85f).coerceAtMost(720.dp)
     val minSheetWidth = 280.dp.coerceAtMost(maxSheetWidth)
     val screenWidthPx = with(density) { maxWidth.toPx() }
+    val screenWidth = maxWidth
+
+    val playerPreferences = koinInject<PlayerPreferences>()
 
     var sheetWidthDp by remember(screenWidthPx) {
-      mutableFloatStateOf((maxWidth * 0.42f).coerceIn(minSheetWidth, maxSheetWidth).value)
+      // Restore the remembered width as a fraction of the screen so a resolution change cannot
+      // pin the panel at a stale pixel size.
+      val savedFraction = playerPreferences.playerSheetWidthFraction.get()
+      val initial =
+        if (savedFraction > 0f) {
+          screenWidth * savedFraction
+        } else {
+          screenWidth * 0.42f
+        }
+      mutableFloatStateOf(initial.coerceIn(minSheetWidth, maxSheetWidth).value)
+    }
+
+    // Persist once the drag settles instead of on every frame.
+    LaunchedEffect(sheetWidthDp) {
+      if (screenWidth.value > 0f) {
+        playerPreferences.playerSheetWidthFraction.set(sheetWidthDp / screenWidth.value)
+      }
     }
 
     Box(
@@ -228,8 +249,24 @@ private fun PortraitPanel(
   val maxSheetHeight = maxHeight ?: (screenHeightDp * 0.92f)
   val minSheetHeight = 240.dp.coerceAtMost(maxSheetHeight)
 
+  val playerPreferences = koinInject<PlayerPreferences>()
+
   var sheetHeightDp by remember(screenHeightDp) {
-    mutableFloatStateOf((screenHeightDp * 0.55f).coerceIn(minSheetHeight, maxSheetHeight).value)
+    // Independent of the landscape width: rotating does not carry one size into the other.
+    val savedFraction = playerPreferences.playerSheetHeightFraction.get()
+    val initial =
+      if (savedFraction > 0f) {
+        screenHeightDp * savedFraction
+      } else {
+        screenHeightDp * 0.55f
+      }
+    mutableFloatStateOf(initial.coerceIn(minSheetHeight, maxSheetHeight).value)
+  }
+
+  LaunchedEffect(sheetHeightDp) {
+    if (screenHeightDp.value > 0f) {
+      playerPreferences.playerSheetHeightFraction.set(sheetHeightDp / screenHeightDp.value)
+    }
   }
 
   Box(
