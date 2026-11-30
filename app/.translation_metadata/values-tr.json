@@ -6258,5 +6258,10 @@
   "field_subtitle_indicator": {
     "source_hash": "5ce5506960e14df7bbd2430efc8cfb8767737bafe1c1a707d025932596fc4f71",
     "translated_value": "Altyazı Göstergesi"
+  },
+  "playlist_title": {
+    "source_hash": "7af36c508516cf272af6f3f98b4977910b0efd7b2a5ac5976ff2a0fbf9771113",
+    "translated_value": "Çalma Listesi",
+    "ignore_warnings": false
   }
 }

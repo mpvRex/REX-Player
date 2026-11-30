@@ -53,22 +53,18 @@ fun ClipExportSheet(
   val endFormatted = formatHighPrecisionTime(endSec)
   val durationSec = String.format(Locale.US, "%.2fs", maxOf(0.0, endSec - startSec))
 
-  PlayerSheet(onDismissRequest = onDismissRequest) {
+  PlayerSheet(
+    onDismissRequest = onDismissRequest,
+    modifier = modifier,
+    headerTitle = stringResource(R.string.clip_export_title),
+  ) {
     Column(
-      modifier = modifier
-        .verticalScroll(rememberScrollState())
-        .padding(horizontal = MaterialTheme.spacing.medium, vertical = 8.dp),
+      modifier =
+        Modifier
+          .verticalScroll(rememberScrollState())
+          .padding(horizontal = MaterialTheme.spacing.medium, vertical = 8.dp),
       verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-      // Header (clean, no emoji/icon)
-      Text(
-        text = stringResource(R.string.clip_export_title),
-        style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
-      )
-
       // Interval & Duration Summary Badge (borderless)
       Surface(
         modifier = Modifier.fillMaxWidth(),

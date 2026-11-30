@@ -1,6 +1,5 @@
 package xyz.mpv.rex.ui.player.controls.components.sheets
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -59,6 +58,7 @@ fun SubtitlesSheet(
   }
   GenericTracksSheet(
     tracks = items,
+    title = stringResource(R.string.subtitles),
     onDismissRequest = onDismissRequest,
     header = {
       AddTrackRow(

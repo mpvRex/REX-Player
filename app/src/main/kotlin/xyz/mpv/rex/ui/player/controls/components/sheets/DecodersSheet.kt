@@ -30,6 +30,7 @@ fun DecodersSheet(
 ) {
   GenericTracksSheet(
     Decoder.entries.minusElement(Decoder.Auto).toImmutableList(),
+    title = stringResource(R.string.pref_decoder),
     track = {
       DecoderCard(
         decoder = it,

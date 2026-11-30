@@ -37,7 +37,6 @@ import xyz.mpv.rex.R
 import xyz.mpv.rex.preferences.PlayerPreferences
 import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.presentation.components.PlayerSheet
-import xyz.mpv.rex.presentation.components.SliderItem
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.filled.Check
@@ -72,7 +71,11 @@ fun VideoZoomSheet(
     currentOnSetVideoZoom(zoom)
   }
 
-  PlayerSheet(onDismissRequest = onDismissRequest) {
+  PlayerSheet(
+    onDismissRequest = onDismissRequest,
+    modifier = modifier,
+    headerTitle = stringResource(R.string.video_zoom),
+  ) {
     ZoomVideoSheet(
       zoom = zoom,
       defaultZoom = defaultZoom,
@@ -126,10 +129,6 @@ private fun ZoomVideoSheet(
         .padding(horizontal = MaterialTheme.spacing.medium),
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-      Text(
-        text = stringResource(id = R.string.player_sheets_zoom_slider_label),
-        style = MaterialTheme.typography.bodyMedium,
-      )
       Text(
         text = "%.2fx".format(zoom),
         style = MaterialTheme.typography.headlineMedium,

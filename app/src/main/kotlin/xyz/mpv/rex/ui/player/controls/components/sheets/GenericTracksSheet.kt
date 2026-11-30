@@ -1,13 +1,11 @@
 package xyz.mpv.rex.ui.player.controls.components.sheets
 
 import android.net.Uri
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,10 +31,10 @@ import kotlinx.collections.immutable.ImmutableList
 @Composable
 fun <T> GenericTracksSheet(
   tracks: ImmutableList<T>,
+  title: String,
   onDismissRequest: () -> Unit,
   modifier: Modifier = Modifier,
   lazyListState: LazyListState? = null,
-  customMaxWidth: androidx.compose.ui.unit.Dp? = null,
   header: @Composable () -> Unit = {},
   track: @Composable (T) -> Unit = {},
   footer: @Composable () -> Unit = {},
@@ -45,7 +43,7 @@ fun <T> GenericTracksSheet(
 ) {
   val listState = lazyListState ?: rememberLazyListState()
 
-  PlayerSheet(onDismissRequest, customMaxWidth = customMaxWidth) { dismissSheet ->
+  PlayerSheet(onDismissRequest = onDismissRequest, modifier = modifier, headerTitle = title) { dismissSheet ->
     Column(modifier) {
       header()
       LazyColumn(

@@ -57,7 +57,16 @@ fun SleepTimerSheet(
 
   var targetMinutes by remember(currentTimeMinutes) { mutableIntStateOf(currentTimeMinutes) }
 
-  PlayerSheet(onDismissRequest = onDismissRequest) {
+  PlayerSheet(
+    onDismissRequest = onDismissRequest,
+    modifier = modifier,
+    headerTitle =
+      if (isRunning) {
+        stringResource(R.string.timer_title) + " (Remaining)"
+      } else {
+        stringResource(R.string.timer_title)
+      },
+  ) {
     Column(
       modifier = modifier
         .verticalScroll(rememberScrollState())
@@ -65,21 +74,13 @@ fun SleepTimerSheet(
       verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
 
-      // Title and Value display (centered Column matching PlaybackSpeedSheet)
+      // Value display (centered Column matching PlaybackSpeedSheet)
       Column(
         modifier = Modifier
           .fillMaxWidth()
           .padding(horizontal = MaterialTheme.spacing.medium),
         horizontalAlignment = Alignment.CenterHorizontally
       ) {
-        Text(
-          text = if (isRunning) {
-            stringResource(R.string.timer_title) + " (Remaining)"
-          } else {
-            stringResource(R.string.timer_title)
-          },
-          style = MaterialTheme.typography.bodyMedium
-        )
         Text(
           text = if (isRunning) {
             DateUtils.formatElapsedTime(remainingTime.toLong())

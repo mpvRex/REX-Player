@@ -2,13 +2,10 @@ package xyz.mpv.rex.ui.player.controls.components.sheets
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -41,22 +38,22 @@ fun CustomSkipDurationSheet(
 ) {
   val presets = remember { listOf(5, 10, 30, 60, 90, 120, 180) }
 
-  PlayerSheet(onDismissRequest = onDismissRequest) {
+  PlayerSheet(
+    onDismissRequest = onDismissRequest,
+    modifier = modifier,
+    headerTitle = stringResource(R.string.pref_player_custom_skip_duration_title),
+  ) {
     Column(
-      modifier
+      Modifier
         .verticalScroll(rememberScrollState())
         .padding(vertical = 8.dp),
       verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-      // Label and Value
+      // Value
       Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.medium),
         horizontalAlignment = Alignment.CenterHorizontally
       ) {
-        Text(
-          text = stringResource(R.string.pref_player_custom_skip_duration_title),
-          style = MaterialTheme.typography.bodyMedium
-        )
         Text(
           text = "${duration}s",
           style = MaterialTheme.typography.headlineMedium,

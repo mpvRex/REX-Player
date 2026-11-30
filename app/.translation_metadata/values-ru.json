@@ -4759,5 +4759,10 @@
   "pref_gesture_double_tap_right": {
     "source_hash": "883361d5d682a1574410961ce51450b6e036a779c9f098dec71e28aec832bfa6",
     "translated_value": "Вправо"
+  },
+  "playlist_title": {
+    "source_hash": "7af36c508516cf272af6f3f98b4977910b0efd7b2a5ac5976ff2a0fbf9771113",
+    "translated_value": "Плейлист",
+    "ignore_warnings": false
   }
 }

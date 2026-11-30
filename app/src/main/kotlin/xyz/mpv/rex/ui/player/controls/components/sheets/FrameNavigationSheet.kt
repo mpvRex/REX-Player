@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -23,12 +22,8 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardColors
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -145,7 +140,11 @@ fun FrameNavigationSheet(
     }
   }
 
-  PlayerSheet(onDismissRequest = onDismissRequest) {
+  PlayerSheet(
+    onDismissRequest = onDismissRequest,
+    modifier = modifier,
+    headerTitle = stringResource(R.string.player_sheets_frame_navigation_title),
+  ) {
     FrameNavigationContent(
       onPreviousFrame = {
         if (!isFrameStepping) {
@@ -201,7 +200,6 @@ fun FrameNavigationSheet(
       onSeekTo = onSeekTo,
       title = {
         Column {
-          FrameNavigationTitle()
           IncludeSubsToggle(
             includeSubs = includeSubtitlesInSnapshot,
             setIncludeSubs = { checked ->
@@ -536,25 +534,6 @@ private fun ControlButtons(
     }
   }
 }
-
-@Composable
-private fun FrameNavigationTitle(
-  modifier: Modifier = Modifier,
-) {
-  Row(
-    modifier = modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.Start,
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Text(
-      stringResource(R.string.player_sheets_frame_navigation_title),
-      style = MaterialTheme.typography.titleLarge,
-      fontWeight = FontWeight.Bold,
-      color = MaterialTheme.colorScheme.primary,
-    )
-  }
-}
-
 
 @Composable
 private fun IncludeSubsToggle(

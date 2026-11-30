@@ -202,6 +202,7 @@ fun ChaptersSheet(
 
   GenericTracksSheet(
     tracks = items,
+    title = stringResource(R.string.chapters),
     lazyListState = listState,
     key = { _, item -> item.key() },
     header = {

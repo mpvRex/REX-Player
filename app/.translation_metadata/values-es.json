@@ -5802,5 +5802,10 @@
     "source_hash": "2c10abe777d88039b2d78b7af37cd3acb0fa6832cf14abd2021d142e03d86c69",
     "translated_value": "Extensión de archivo",
     "ignore_warnings": false
+  },
+  "playlist_title": {
+    "source_hash": "7af36c508516cf272af6f3f98b4977910b0efd7b2a5ac5976ff2a0fbf9771113",
+    "translated_value": "Lista de reproducción",
+    "ignore_warnings": false
   }
 }

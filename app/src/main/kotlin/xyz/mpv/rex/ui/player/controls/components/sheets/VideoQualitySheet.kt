@@ -39,7 +39,10 @@ fun VideoQualitySheet(
   onDismissRequest: () -> Unit,
 ) {
   if (qualities.isEmpty()) {
-    PlayerSheet(onDismissRequest) {
+    PlayerSheet(
+      onDismissRequest = onDismissRequest,
+      headerTitle = stringResource(R.string.video_quality),
+    ) {
       Column(
         modifier = Modifier
           .fillMaxWidth()
@@ -47,12 +50,6 @@ fun VideoQualitySheet(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
       ) {
-        Text(
-          text = stringResource(R.string.video_quality),
-          style = MaterialTheme.typography.titleMedium,
-          fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.onSurface,
-        )
         Text(
           text = stringResource(R.string.video_quality_addon_outdated),
           style = MaterialTheme.typography.bodyMedium,
@@ -68,22 +65,15 @@ fun VideoQualitySheet(
   val context = LocalContext.current
   val ytdlPreferences = koinInject<YtdlPreferences>()
 
-  PlayerSheet(onDismissRequest = onDismissRequest) {
+  PlayerSheet(
+    onDismissRequest = onDismissRequest,
+    headerTitle = stringResource(R.string.video_quality),
+  ) {
     LazyColumn(
       state = rememberLazyListState(),
       contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
       verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-      item {
-        Text(
-          text = stringResource(R.string.video_quality),
-          style = MaterialTheme.typography.titleMedium,
-          fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.primary,
-          modifier = Modifier.padding(bottom = 6.dp)
-        )
-      }
-
       // "Auto" Option card
       item {
         QualityCard(

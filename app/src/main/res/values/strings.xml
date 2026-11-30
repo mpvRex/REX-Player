@@ -573,6 +573,7 @@
     <string name="diagnostics_playback_cache_value">Buffered %1$.1f s | Packets %2$s | File %3$s</string>
     <string name="player_speed" translatable="false">%.2fx</string>
 
+    <string name="playlist_title">Playlist</string>
     <string name="playlist_now_playing">Now Playing</string>
     <string name="playlist_playing">Playing</string>
     <string name="playlist_reorder">Reorder Playlist</string>

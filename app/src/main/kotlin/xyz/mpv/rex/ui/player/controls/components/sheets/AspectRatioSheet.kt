@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -101,22 +99,17 @@ fun AspectRatioSheet(
       AspectRatio(stringResource(R.string.player_sheets_aspect_ratio_preset_2_39_1), 2.39),
     )
 
-  PlayerSheet(onDismissRequest) {
+  PlayerSheet(
+    onDismissRequest = onDismissRequest,
+    modifier = modifier,
+    headerTitle = stringResource(R.string.player_sheets_aspect_ratio_title),
+  ) {
     Column(
       modifier =
-        modifier
+        Modifier
           .verticalScroll(rememberScrollState())
           .padding(vertical = MaterialTheme.spacing.medium),
     ) {
-      Text(
-        text = stringResource(R.string.player_sheets_aspect_ratio_title),
-        style = MaterialTheme.typography.headlineSmall,
-        modifier =
-          Modifier
-            .padding(horizontal = MaterialTheme.spacing.medium)
-            .padding(bottom = MaterialTheme.spacing.small),
-      )
-
       // Preset ratios
       Text(
         text = stringResource(R.string.player_sheets_aspect_ratio_presets),

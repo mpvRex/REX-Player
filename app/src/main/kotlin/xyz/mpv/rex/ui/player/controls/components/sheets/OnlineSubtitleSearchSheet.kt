@@ -89,6 +89,7 @@ fun OnlineSubtitleSearchSheet(
 
   GenericTracksSheet(
     tracks = items,
+    title = stringResource(R.string.pref_subtitles_online_search_title),
     onDismissRequest = onDismissRequest,
     header = {
       val keyboardController = LocalSoftwareKeyboardController.current
