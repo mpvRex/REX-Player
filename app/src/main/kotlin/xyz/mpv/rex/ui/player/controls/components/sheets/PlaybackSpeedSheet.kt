@@ -89,8 +89,6 @@ fun PlaybackSpeedSheet(
   onDismissRequest: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  // PROTOTYPE: right-side sheet in landscape, bottom sheet in portrait. Everything below is
-  // unchanged; only the chrome around it differs.
   PlayerSideSheet(
     title = stringResource(R.string.playback_speed),
     onDismissRequest = onDismissRequest,

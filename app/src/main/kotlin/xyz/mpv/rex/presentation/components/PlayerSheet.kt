@@ -3,263 +3,390 @@
 package xyz.mpv.rex.presentation.components
 
 import android.annotation.SuppressLint
-import android.content.res.Configuration.ORIENTATION_LANDSCAPE
 import android.content.res.Configuration.ORIENTATION_PORTRAIT
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.AnchoredDraggableState
-import androidx.compose.foundation.gestures.DraggableAnchors
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.anchoredDraggable
-import androidx.compose.foundation.gestures.animateTo
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.ZeroCornerSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 private val sheetAnimationSpec = tween<Float>(350)
 
-@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+/** Fill shared by every player panel so all surfaces read as one system. */
+private const val SHEET_FILL_ALPHA = 0.85f
+
+/**
+ * The standard player panel.
+ *
+ * Landscape docks it to the right edge; portrait docks it to the bottom edge. Both are square,
+ * flush to the screen edge, 85% opaque, and resizable by an exterior grip (side grip in
+ * landscape, top grip in portrait) so the video stays visible while adjusting.
+ *
+ * [headerTitle] is optional: sheets that draw their own heading pass null and keep the chrome bare.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
 fun PlayerSheet(
   onDismissRequest: () -> Unit,
   modifier: Modifier = Modifier,
-  tonalElevation: Dp = 1.dp,
+  tonalElevation: Dp = 2.dp,
   customMaxWidth: Dp? = null,
   customMaxHeight: Dp? = null,
   surfaceColor: Color? = null,
+  headerTitle: String? = null,
+  headerIcon: ImageVector? = null,
   content: @Composable (() -> Unit) -> Unit,
 ) {
-  val scope = rememberCoroutineScope()
-  val density = LocalDensity.current
-  val latestOnDismissRequest by rememberUpdatedState(onDismissRequest)
-  val maxWidth = customMaxWidth ?:
-  if (LocalConfiguration.current.orientation == ORIENTATION_LANDSCAPE) {
-    640.dp
-  } else {
-    420.dp
-  }
-  val isImeVisible = WindowInsets.ime.getBottom(density) > 0
-  val maxHeight = customMaxHeight ?: when {
-    isImeVisible -> LocalConfiguration.current.screenHeightDp.dp
-    LocalConfiguration.current.orientation == ORIENTATION_PORTRAIT ->
-      LocalConfiguration.current.screenHeightDp.dp * .90f
-    else -> LocalConfiguration.current.screenHeightDp.dp
-  }
+  val sheetColor = surfaceColor ?: MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = SHEET_FILL_ALPHA)
+  val isPortrait = LocalConfiguration.current.orientation == ORIENTATION_PORTRAIT
 
-  var backgroundAlpha by remember { mutableFloatStateOf(0f) }
-  val alpha by animateFloatAsState(
-    backgroundAlpha,
-    animationSpec = sheetAnimationSpec,
-    label = "alpha",
-  )
+  var backdropAlpha by remember { mutableFloatStateOf(0f) }
+  val scrimAlpha by animateFloatAsState(backdropAlpha, animationSpec = sheetAnimationSpec, label = "scrim")
 
-  val decayAnimationSpec = rememberSplineBasedDecay<Float>()
-  val anchoredDraggableState =
-    remember {
-      AnchoredDraggableState(
-        initialValue = 1,
-        snapAnimationSpec = sheetAnimationSpec,
-        decayAnimationSpec = decayAnimationSpec,
-        positionalThreshold = { with(density) { 56.dp.toPx() } },
-        velocityThreshold = { with(density) { 125.dp.toPx() } },
-      )
-    }
-  val internalOnDismissRequest = {
-    if (anchoredDraggableState.currentValue == 0) {
-      scope.launch {
-        backgroundAlpha = 0f
-        anchoredDraggableState.animateTo(1)
-      }
-    }
-  }
+  val dismiss: () -> Unit = onDismissRequest
+
+  // Scrim and tap-to-dismiss are siblings, not nested. As children of a clickable Box they would
+  // be drawn above its pointer input, so taps inside the panel reach the background and dismiss it.
   Box(
-    modifier =
-      Modifier
-        .clickable(
-          interactionSource = remember { MutableInteractionSource() },
-          indication = null,
-          onClick = internalOnDismissRequest,
-        ).fillMaxSize()
-        .background(Color.Black.copy(alpha))
-        .onSizeChanged {
-          val anchors =
-            DraggableAnchors {
-              0 at 0f
-              1 at it.height.toFloat()
-            }
-          anchoredDraggableState.updateAnchors(anchors)
-        },
-    contentAlignment = Alignment.BottomCenter,
+    modifier = Modifier.fillMaxSize(),
+    contentAlignment = if (isPortrait) Alignment.BottomCenter else Alignment.CenterEnd,
   ) {
-    Surface(
+    Box(
       modifier =
         Modifier
-          .sizeIn(maxWidth = maxWidth, maxHeight = maxHeight)
+          .matchParentSize()
+          .background(Color.Black.copy(scrimAlpha * 0.5f))
           .clickable(
             interactionSource = remember { MutableInteractionSource() },
             indication = null,
-            onClick = {},
-          ).nestedScroll(
-            remember(anchoredDraggableState) {
-              anchoredDraggableState.preUpPostDownNestedScrollConnection()
-            },
-          ).then(modifier)
-          .offset {
-            IntOffset(
-              0,
-              anchoredDraggableState.offset
-                .takeIf { it.isFinite() }
-                ?.roundToInt()
-                ?: 0,
-            )
-          }.anchoredDraggable(
-            state = anchoredDraggableState,
-            orientation = Orientation.Vertical,
-          ).windowInsetsPadding(
-            WindowInsets.systemBars
-              .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
-          ).imePadding(),
-      shape = MaterialTheme.shapes.extraLargeIncreased.copy(bottomEnd = ZeroCornerSize, bottomStart = ZeroCornerSize),
-      color = surfaceColor ?: MaterialTheme.colorScheme.surfaceContainerLow,
-      tonalElevation = tonalElevation,
-      content = {
-        BackHandler(
-          enabled = anchoredDraggableState.targetValue == 0,
-          onBack = internalOnDismissRequest,
-        )
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Box(
-                modifier = Modifier
-                    .padding(vertical = 12.dp)
-                    .size(width = 36.dp, height = 4.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                        shape = xyz.mpv.rex.ui.theme.pillShape
-                    )
-            )
-            content(internalOnDismissRequest)
-        }
-      },
+            onClick = dismiss,
+          ),
     )
+    LaunchedEffect(Unit) { backdropAlpha = 1f }
 
-    LaunchedEffect(true) {
-      backgroundAlpha = 0.5f
-    }
-
-    LaunchedEffect(anchoredDraggableState) {
-      scope.launch { anchoredDraggableState.animateTo(0) }
-      snapshotFlow { anchoredDraggableState.currentValue }
-        .drop(1)
-        .filter { it == 1 }
-        .collectLatest { latestOnDismissRequest() }
+    if (isPortrait) {
+      PortraitPanel(
+        onDismissRequest = dismiss,
+        modifier = modifier,
+        tonalElevation = tonalElevation,
+        color = sheetColor,
+        maxHeight = customMaxHeight,
+        headerTitle = headerTitle,
+        headerIcon = headerIcon,
+        content = content,
+      )
+    } else {
+      LandscapePanel(
+        onDismissRequest = dismiss,
+        modifier = modifier,
+        tonalElevation = tonalElevation,
+        color = sheetColor,
+        customMaxWidth = customMaxWidth,
+        headerTitle = headerTitle,
+        headerIcon = headerIcon,
+        content = content,
+      )
     }
   }
 }
 
-private fun <T> AnchoredDraggableState<T>.preUpPostDownNestedScrollConnection() =
-  object : NestedScrollConnection {
-    override fun onPreScroll(
-      available: Offset,
-      source: NestedScrollSource,
-    ): Offset {
-      val delta = available.toFloat()
-      return if (delta < 0 && source == NestedScrollSource.UserInput) {
-        dispatchRawDelta(delta).toOffset()
-      } else {
-        Offset.Zero
-      }
+@Composable
+private fun LandscapePanel(
+  onDismissRequest: () -> Unit,
+  modifier: Modifier,
+  tonalElevation: Dp,
+  color: Color,
+  customMaxWidth: Dp?,
+  headerTitle: String?,
+  headerIcon: ImageVector?,
+  content: @Composable (() -> Unit) -> Unit,
+) {
+  BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+    val density = LocalDensity.current
+    val maxSheetWidth = customMaxWidth ?: (maxWidth * 0.85f).coerceAtMost(720.dp)
+    val minSheetWidth = 280.dp.coerceAtMost(maxSheetWidth)
+    val screenWidthPx = with(density) { maxWidth.toPx() }
+
+    var sheetWidthDp by remember(screenWidthPx) {
+      mutableFloatStateOf((maxWidth * 0.42f).coerceIn(minSheetWidth, maxSheetWidth).value)
     }
 
-    override fun onPostScroll(
-      consumed: Offset,
-      available: Offset,
-      source: NestedScrollSource,
-    ): Offset =
-      if (source == NestedScrollSource.UserInput) {
-        dispatchRawDelta(available.toFloat()).toOffset()
-      } else {
-        Offset.Zero
-      }
+    Box(
+      modifier =
+        Modifier
+          .fillMaxSize()
+          .clickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = null,
+            onClick = onDismissRequest,
+          ),
+    )
 
-    override suspend fun onPreFling(available: Velocity): Velocity {
-      val toFling = available.toFloat()
-      return if (toFling < 0 && offset > anchors.minPosition()) {
-        settle(toFling)
-        available
-      } else {
-        Velocity.Zero
+    Row(
+      modifier =
+        Modifier
+          .align(Alignment.CenterEnd)
+          .fillMaxHeight()
+          .windowInsetsPadding(
+            WindowInsets.systemBars.only(WindowInsetsSides.Vertical + WindowInsetsSides.End),
+          ),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      ResizeGrip(
+        horizontal = true,
+        onDrag = { delta ->
+          val next = sheetWidthDp - with(density) { delta.toDp().value }
+          sheetWidthDp = next.coerceIn(minSheetWidth.value, maxSheetWidth.value)
+        },
+        isAtMinimum = { sheetWidthDp <= minSheetWidth.value + 1f },
+        onDismissRequest = onDismissRequest,
+      )
+
+      Surface(
+        modifier =
+          modifier
+            .width(sheetWidthDp.dp)
+            .fillMaxHeight()
+            .consumeTaps(),
+        shape = RectangleShape,
+        color = color,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        tonalElevation = tonalElevation,
+      ) {
+
+        BackHandler(enabled = true, onBack = onDismissRequest)
+        Column(modifier = Modifier.fillMaxSize()) {
+          PlayerSheetHeader(headerIcon, headerTitle, onDismissRequest)
+          content(onDismissRequest)
+        }
       }
     }
-
-    override suspend fun onPostFling(
-      consumed: Velocity,
-      available: Velocity,
-    ): Velocity {
-      val toFling = available.toFloat()
-      return if (toFling > 0) {
-        settle(toFling)
-        available
-      } else {
-        Velocity.Zero
-      }
-    }
-
-    private fun Float.toOffset(): Offset = Offset(0f, this)
-
-    @JvmName("velocityToFloat")
-    private fun Velocity.toFloat() = y
-
-    private fun Offset.toFloat(): Float = y
   }
+}
+
+@Composable
+private fun PortraitPanel(
+  onDismissRequest: () -> Unit,
+  modifier: Modifier,
+  tonalElevation: Dp,
+  color: Color,
+  maxHeight: Dp?,
+  headerTitle: String?,
+  headerIcon: ImageVector?,
+  content: @Composable (() -> Unit) -> Unit,
+) {
+  val density = LocalDensity.current
+  val screenHeightDp = LocalConfiguration.current.screenHeightDp.dp
+  val maxSheetHeight = maxHeight ?: (screenHeightDp * 0.92f)
+  val minSheetHeight = 240.dp.coerceAtMost(maxSheetHeight)
+
+  var sheetHeightDp by remember(screenHeightDp) {
+    mutableFloatStateOf((screenHeightDp * 0.55f).coerceIn(minSheetHeight, maxSheetHeight).value)
+  }
+
+  Box(
+    modifier =
+      Modifier
+        .fillMaxSize()
+        .clickable(
+          interactionSource = remember { MutableInteractionSource() },
+          indication = null,
+          onClick = onDismissRequest,
+        ),
+    contentAlignment = Alignment.BottomCenter,
+  ) {
+    Column(
+      modifier =
+        Modifier
+          .fillMaxWidth()
+          .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Vertical))
+          .imePadding(),
+      horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+      // Exterior grip, mirroring the landscape side grip.
+      ResizeGrip(
+        horizontal = false,
+        onDrag = { delta ->
+          val next = sheetHeightDp - with(density) { delta.toDp().value }
+          sheetHeightDp = next.coerceIn(minSheetHeight.value, maxSheetHeight.value)
+        },
+        isAtMinimum = { sheetHeightDp <= minSheetHeight.value + 1f },
+        onDismissRequest = onDismissRequest,
+      )
+
+      Surface(
+        modifier =
+          modifier
+            .fillMaxWidth()
+            .height(sheetHeightDp.dp)
+            .consumeTaps(),
+        shape = RectangleShape,
+        color = color,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        tonalElevation = tonalElevation,
+      ) {
+
+        BackHandler(enabled = true, onBack = onDismissRequest)
+        Column(modifier = Modifier.fillMaxWidth()) {
+          PlayerSheetHeader(headerIcon, headerTitle, onDismissRequest)
+          content(onDismissRequest)
+        }
+      }
+    }
+  }
+}
+
+/** Optional title row. Sheets that draw their own heading pass null. */
+@Composable
+private fun PlayerSheetHeader(
+  icon: ImageVector?,
+  title: String?,
+  onDismissRequest: () -> Unit,
+) {
+  if (title == null && icon == null) return
+  Row(
+    modifier =
+      Modifier
+        .fillMaxWidth()
+        .padding(start = 16.dp, end = 4.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    if (icon != null) {
+      Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(20.dp).padding(end = 8.dp),
+      )
+    }
+    Text(
+      text = title.orEmpty(),
+      style = MaterialTheme.typography.titleMedium,
+      fontWeight = FontWeight.Bold,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.weight(1f),
+    )
+    IconButton(onClick = onDismissRequest, modifier = Modifier.size(40.dp)) {
+      Icon(
+        imageVector = Icons.Default.Close,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.size(20.dp),
+      )
+    }
+  }
+}
+
+/**
+ * Swallow taps on a panel surface so only the area around it dismisses. Without this the tap lands
+ * on the scrim behind and closes the panel.
+ */
+private fun Modifier.consumeTaps(): Modifier =
+  clickable(interactionSource = MutableInteractionSource(), indication = null, onClick = {})
+
+/**
+ * Outside-the-panel resize grip. [horizontal] = a vertical bar on the left edge (landscape);
+ * otherwise a horizontal bar above the panel (portrait).
+ */
+@Composable
+private fun ResizeGrip(
+  horizontal: Boolean,
+  onDrag: (Float) -> Unit,
+  isAtMinimum: () -> Boolean,
+  onDismissRequest: () -> Unit,
+) {
+  val gripModifier =
+    if (horizontal) {
+      Modifier
+        .fillMaxHeight()
+        .width(16.dp)
+        .pointerInput(Unit) {
+          var direction = -1
+          detectHorizontalDragGestures(
+            onDragStart = { direction = -1 },
+            onDragEnd = { if (direction == 0 && isAtMinimum()) onDismissRequest() },
+          ) { change, dragAmount ->
+            change.consume()
+            if (dragAmount != 0f) direction = if (dragAmount < 0f) 1 else 0
+            onDrag(dragAmount)
+          }
+        }
+    } else {
+      Modifier
+        .fillMaxWidth()
+        .height(20.dp)
+        .pointerInput(Unit) {
+          var direction = -1
+          detectVerticalDragGestures(
+            onDragStart = { direction = -1 },
+            onDragEnd = { if (direction == 0 && isAtMinimum()) onDismissRequest() },
+          ) { change, dragAmount ->
+            change.consume()
+            if (dragAmount != 0f) direction = if (dragAmount < 0f) 1 else 0
+            onDrag(dragAmount)
+          }
+        }
+    }
+
+  Box(modifier = gripModifier, contentAlignment = Alignment.Center) {
+    Box(
+      modifier =
+        Modifier
+          .then(
+            if (horizontal) Modifier.size(width = 4.dp, height = 44.dp)
+            else Modifier.size(width = 44.dp, height = 4.dp),
+          )
+          .clip(RoundedCornerShape(2.dp))
+          .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)),
+    )
+  }
+}
