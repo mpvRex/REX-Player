@@ -344,6 +344,10 @@ private fun ResizeGrip(
   isAtMinimum: () -> Boolean,
   onDismissRequest: () -> Unit,
 ) {
+  // Same bar in both themes: the grip floats over the video on a dim scrim, which stays dark
+  // regardless of theme, so a light bar reads the same way in light mode as it does in dark.
+  val gripColor = Color.White.copy(alpha = 0.6f)
+
   val gripModifier =
     if (horizontal) {
       Modifier
@@ -386,7 +390,7 @@ private fun ResizeGrip(
             else Modifier.size(width = 44.dp, height = 4.dp),
           )
           .clip(RoundedCornerShape(2.dp))
-          .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)),
+          .background(gripColor),
     )
   }
 }
