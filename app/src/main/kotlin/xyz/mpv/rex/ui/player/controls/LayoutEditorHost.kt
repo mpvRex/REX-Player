@@ -34,10 +34,10 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.LinkOff
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -48,8 +48,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -240,7 +243,6 @@ fun LayoutEditorHost(
         Row(
           modifier = leftPanelModifier,
           verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           UnusedButtonsContainer(
             unusedButtons = unusedButtons,
@@ -252,36 +254,12 @@ fun LayoutEditorHost(
               pendingAddItem = if (pendingAddItem == item) null else item
             },
           )
-
-          pendingAddItem?.let { item ->
-            RegionPickerCard(
-              item = item,
-              isPortrait = snapshot.isPortrait,
-              onSelectRegion = { targetRegion ->
-                when (item) {
-                  PendingPaletteItem.Group -> {
-                    val (nextLayout, groupId) =
-                      PlayerLayoutOps.addEmptyGroup(draftLayout, targetRegion)
-                    draftLayout = nextLayout
-                    selection = LayoutSelection(targetRegion, groupId, null)
-                  }
-                  is PendingPaletteItem.Button -> {
-                    val (nextLayout, nodeId) =
-                      PlayerLayoutOps.addButtonToRegion(draftLayout, targetRegion, item.button)
-                    draftLayout = nextLayout
-                    selection = LayoutSelection(targetRegion, nodeId, item.button)
-                  }
-                }
-                pendingAddItem = null
-              },
-            )
-          }
         }
 
         Column(
           modifier = rightPanelModifier,
           horizontalAlignment = Alignment.End,
-          verticalArrangement = Arrangement.spacedBy(8.dp),
+          verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
           RightSideStyleButton(
             isActive = showStyleSheet,
@@ -365,6 +343,48 @@ fun LayoutEditorHost(
           )
         }
 
+        // Region picker overlay is drawn after the right-hand column so its options always sit on
+        // top of the side buttons instead of being painted over by them.
+        pendingAddItem?.let { item ->
+          Box(
+            modifier =
+              if (snapshot.isPortrait) {
+                Modifier
+                  .align(Alignment.BottomStart)
+                  .padding(
+                    start = MaterialTheme.spacing.medium + PaletteWidthPortrait + 6.dp,
+                    bottom = 84.dp,
+                  )
+              } else {
+                Modifier
+                  .align(Alignment.CenterStart)
+                  .padding(start = MaterialTheme.spacing.large + PaletteWidthLandscape + 6.dp)
+              },
+          ) {
+            RegionPickerCard(
+              item = item,
+              isPortrait = snapshot.isPortrait,
+              onSelectRegion = { targetRegion ->
+                when (item) {
+                  PendingPaletteItem.Group -> {
+                    val (nextLayout, groupId) =
+                      PlayerLayoutOps.addEmptyGroup(draftLayout, targetRegion)
+                    draftLayout = nextLayout
+                    selection = LayoutSelection(targetRegion, groupId, null)
+                  }
+                  is PendingPaletteItem.Button -> {
+                    val (nextLayout, nodeId) =
+                      PlayerLayoutOps.addButtonToRegion(draftLayout, targetRegion, item.button)
+                    draftLayout = nextLayout
+                    selection = LayoutSelection(targetRegion, nodeId, item.button)
+                  }
+                }
+                pendingAddItem = null
+              },
+            )
+          }
+        }
+
         if (showStyleSheet) {
           LayoutEditorStyleSheet(
             style = draftStyle,
@@ -382,6 +402,9 @@ private sealed interface PendingPaletteItem {
   data class Button(val button: PlayerButton) : PendingPaletteItem
 }
 
+private val PaletteWidthLandscape = 222.dp
+private val PaletteWidthPortrait = 196.dp
+
 @Composable
 private fun UnusedButtonsContainer(
   unusedButtons: List<PlayerButton>,
@@ -391,7 +414,7 @@ private fun UnusedButtonsContainer(
   modifier: Modifier = Modifier,
 ) {
   val containerInteraction = remember { MutableInteractionSource() }
-  val containerWidth = if (isPortrait) 196.dp else 222.dp
+  val containerWidth = if (isPortrait) PaletteWidthPortrait else PaletteWidthLandscape
   val tileSize = if (isPortrait) 34.dp else 38.dp
   Surface(
     modifier =
@@ -576,28 +599,26 @@ private fun RegionPickerCard(
       )
     }
 
-  Surface(
+  Box(
     modifier =
       modifier
-        .widthIn(min = 148.dp, max = 180.dp)
+        .widthIn(min = 132.dp, max = 160.dp)
+        .shadow(10.dp, RoundedCornerShape(14.dp))
+        .clip(RoundedCornerShape(14.dp))
+        .background(Color(0xFF1C1C1E).copy(alpha = 0.95f))
+        .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(14.dp))
         .clickable(
           interactionSource = cardInteraction,
           indication = null,
           onClick = {},
         ),
-    shape = RoundedCornerShape(16.dp),
-    color = Color(0xFF1C1C1E).copy(alpha = 0.92f),
-    contentColor = Color.White,
-    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
-    tonalElevation = 0.dp,
-    shadowElevation = 0.dp,
   ) {
     Column(
-      modifier = Modifier.padding(8.dp),
-      verticalArrangement = Arrangement.spacedBy(4.dp),
+      modifier = Modifier.padding(4.dp),
+      verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
       Row(
-        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+        modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
       ) {
@@ -631,21 +652,28 @@ private fun RegionPickerCard(
       }
 
       regions.forEach { (region, labelRes) ->
-        val rowShape = RoundedCornerShape(10.dp)
-        Surface(
-          modifier = Modifier.fillMaxWidth().clip(rowShape),
-          onClick = { onSelectRegion(region) },
-          shape = rowShape,
-          color = Color.White.copy(alpha = 0.10f),
-          contentColor = Color.White,
-          tonalElevation = 0.dp,
-          shadowElevation = 0.dp,
+        val rowShape = RoundedCornerShape(8.dp)
+        val rowInteraction = remember { MutableInteractionSource() }
+        Box(
+          modifier =
+            Modifier
+              .fillMaxWidth()
+              .clip(rowShape)
+              .background(Color.White.copy(alpha = 0.10f))
+              .clickable(
+                interactionSource = rowInteraction,
+                indication = ripple(),
+                onClick = { onSelectRegion(region) },
+              ),
+          contentAlignment = Alignment.CenterStart,
         ) {
           Text(
             text = stringResource(labelRes),
             style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
           )
         }
       }
@@ -673,15 +701,12 @@ private fun RightSideStyleButton(
       BorderStroke(1.dp, Color.White.copy(alpha = 0.22f))
     }
 
-  Surface(
-    modifier = modifier.clip(shape),
+  LayoutEditorPill(
     onClick = onClick,
+    modifier = modifier,
     shape = shape,
-    color = bg,
-    contentColor = Color.White,
+    background = bg,
     border = border,
-    tonalElevation = 0.dp,
-    shadowElevation = 0.dp,
   ) {
     Row(
       modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -702,6 +727,48 @@ private fun RightSideStyleButton(
   }
 }
 
+/**
+ * Compact pill used by every right-side control.
+ *
+ * Material3's clickable [Surface] wraps its content in `minimumInteractiveComponentSize()` (a 48dp
+ * minimum), which silently padded each pill and produced large gaps between them. A plain box keeps
+ * the visual height at the content's height while still being clickable.
+ */
+@Composable
+private fun LayoutEditorPill(
+  onClick: (() -> Unit)? = null,
+  modifier: Modifier = Modifier,
+  shape: Shape = RoundedCornerShape(50),
+  background: Color = Color(0xFF1C1C1E).copy(alpha = 0.82f),
+  border: BorderStroke? = null,
+  enabled: Boolean = true,
+  content: @Composable () -> Unit,
+) {
+  val interaction = remember { MutableInteractionSource() }
+  Box(
+    modifier =
+      modifier
+        .clip(shape)
+        .background(background)
+        .then(if (border != null) Modifier.border(border, shape) else Modifier)
+        .then(
+          if (onClick != null) {
+            Modifier.clickable(
+              interactionSource = interaction,
+              indication = ripple(),
+              enabled = enabled,
+              onClick = onClick,
+            )
+          } else {
+            Modifier
+          },
+        ),
+    contentAlignment = Alignment.Center,
+  ) {
+    content()
+  }
+}
+
 @Composable
 private fun RightSideMoverBar(
   canMoveLeft: Boolean,
@@ -710,43 +777,59 @@ private fun RightSideMoverBar(
   onMoveRight: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Surface(
+  LayoutEditorPill(
     modifier = modifier,
-    shape = RoundedCornerShape(50),
-    color = Color(0xFF1C1C1E).copy(alpha = 0.82f),
-    contentColor = Color.White,
     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
-    tonalElevation = 0.dp,
-    shadowElevation = 0.dp,
   ) {
     Row(
-      modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+      modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-      IconButton(
-        onClick = onMoveLeft,
+      MoverArrow(
+        icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+        contentDescription = stringResource(R.string.player_layout_editor_move_left),
         enabled = canMoveLeft,
-        modifier = Modifier.size(40.dp),
-      ) {
-        Icon(
-          imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-          contentDescription = stringResource(R.string.player_layout_editor_move_left),
-          tint = Color.White.copy(alpha = if (canMoveLeft) 1f else 0.35f),
-        )
-      }
-      IconButton(
-        onClick = onMoveRight,
+        onClick = onMoveLeft,
+      )
+      MoverArrow(
+        icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+        contentDescription = stringResource(R.string.player_layout_editor_move_right),
         enabled = canMoveRight,
-        modifier = Modifier.size(40.dp),
-      ) {
-        Icon(
-          imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-          contentDescription = stringResource(R.string.player_layout_editor_move_right),
-          tint = Color.White.copy(alpha = if (canMoveRight) 1f else 0.35f),
-        )
-      }
+        onClick = onMoveRight,
+      )
     }
+  }
+}
+
+/** Compact arrow that matches the height of the other right-side pills. */
+@Composable
+private fun MoverArrow(
+  icon: ImageVector,
+  contentDescription: String,
+  enabled: Boolean,
+  onClick: () -> Unit,
+) {
+  val interaction = remember { MutableInteractionSource() }
+  Box(
+    modifier =
+      Modifier
+        .size(22.dp)
+        .clip(RoundedCornerShape(50))
+        .clickable(
+          interactionSource = interaction,
+          indication = ripple(bounded = true),
+          enabled = enabled,
+          onClick = onClick,
+        ),
+    contentAlignment = Alignment.Center,
+  ) {
+    Icon(
+      imageVector = icon,
+      contentDescription = contentDescription,
+      tint = Color.White.copy(alpha = if (enabled) 1f else 0.35f),
+      modifier = Modifier.size(20.dp),
+    )
   }
 }
 
@@ -758,16 +841,13 @@ private fun RightSideRemoveGroupButton(
 ) {
   val shape = RoundedCornerShape(50)
   val alpha = if (enabled) 1f else 0.38f
-  Surface(
-    modifier = modifier.clip(shape),
+  LayoutEditorPill(
     onClick = onClick,
-    enabled = enabled,
+    modifier = modifier,
     shape = shape,
-    color = Color(0xFF1C1C1E).copy(alpha = if (enabled) 0.82f else 0.50f),
-    contentColor = Color.White.copy(alpha = alpha),
+    background = Color(0xFF1C1C1E).copy(alpha = if (enabled) 0.82f else 0.50f),
     border = BorderStroke(1.dp, Color.White.copy(alpha = if (enabled) 0.22f else 0.10f)),
-    tonalElevation = 0.dp,
-    shadowElevation = 0.dp,
+    enabled = enabled,
   ) {
     Row(
       modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -778,11 +858,13 @@ private fun RightSideRemoveGroupButton(
         imageVector = Icons.Outlined.LinkOff,
         contentDescription = stringResource(R.string.player_layout_editor_remove_group),
         modifier = Modifier.size(18.dp),
+        tint = Color.White.copy(alpha = alpha),
       )
       Text(
         text = stringResource(R.string.player_layout_editor_remove_group),
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.SemiBold,
+        color = Color.White.copy(alpha = alpha),
       )
     }
   }
@@ -808,15 +890,12 @@ private fun RightSideRemoveButton(
       BorderStroke(1.dp, Color.White.copy(alpha = 0.22f))
     }
 
-  Surface(
-    modifier = modifier.clip(shape),
+  LayoutEditorPill(
     onClick = onClick,
+    modifier = modifier,
     shape = shape,
-    color = bg,
-    contentColor = Color.White,
+    background = bg,
     border = border,
-    tonalElevation = 0.dp,
-    shadowElevation = 0.dp,
   ) {
     Row(
       modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -846,16 +925,9 @@ private fun RightSideSaveCancelActions(
   modifier: Modifier = Modifier,
 ) {
   val cancelButton: @Composable () -> Unit = {
-    val shape = RoundedCornerShape(50)
-    Surface(
-      modifier = Modifier.clip(shape),
+    LayoutEditorPill(
       onClick = onCancel,
-      shape = shape,
-      color = Color(0xFF1C1C1E).copy(alpha = 0.82f),
-      contentColor = Color.White,
       border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
-      tonalElevation = 0.dp,
-      shadowElevation = 0.dp,
     ) {
       Row(
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -877,16 +949,10 @@ private fun RightSideSaveCancelActions(
   }
 
   val saveButton: @Composable () -> Unit = {
-    val shape = RoundedCornerShape(50)
-    Surface(
-      modifier = Modifier.clip(shape),
+    LayoutEditorPill(
       onClick = onSave,
-      shape = shape,
-      color = MaterialTheme.colorScheme.primary,
-      contentColor = MaterialTheme.colorScheme.onPrimary,
+      background = MaterialTheme.colorScheme.primary,
       border = BorderStroke(1.dp, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)),
-      tonalElevation = 0.dp,
-      shadowElevation = 0.dp,
     ) {
       Row(
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -897,11 +963,13 @@ private fun RightSideSaveCancelActions(
           imageVector = Icons.Filled.Check,
           contentDescription = stringResource(R.string.player_layout_editor_save),
           modifier = Modifier.size(18.dp),
+          tint = MaterialTheme.colorScheme.onPrimary,
         )
         Text(
           text = stringResource(R.string.player_layout_editor_save),
           style = MaterialTheme.typography.labelMedium,
           fontWeight = FontWeight.SemiBold,
+          color = MaterialTheme.colorScheme.onPrimary,
         )
       }
     }
