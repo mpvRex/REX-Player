@@ -15,7 +15,7 @@ internal object PlayerLayoutJson {
 
   fun encode(layout: PlayerLayout): String = json.encodeToString(PlayerLayout.serializer(), layout)
 
-  fun decode(raw: String): PlayerLayout =
-    runCatching { json.decodeFromString(PlayerLayout.serializer(), raw) }
-      .getOrElse { PlayerLayout.Empty }
+  /** `null` when [raw] is corrupt, so callers fall back to the CSV migration instead of no controls. */
+  fun decode(raw: String): PlayerLayout? =
+    runCatching { json.decodeFromString(PlayerLayout.serializer(), raw) }.getOrNull()
 }

@@ -138,6 +138,135 @@ object PlayerLayoutOps {
     }
 
   /**
+   * Swaps [oldButton] for [newButton] where it sits, keeping its position and its node's id. Any other
+   * copy of [newButton] in the same orientation is evicted first so the per-orientation "at most once"
+   * invariant holds. The other orientation is never touched. No-op if [oldButton] is absent.
+   */
+  fun replaceButton(
+    layout: PlayerLayout,
+    region: LayoutRegion,
+    oldButton: PlayerButton,
+    newButton: PlayerButton,
+  ): PlayerLayout {
+    if (oldButton == newButton) return layout
+    val rl = layout[region]
+    val present =
+      rl.nodes.any { node ->
+        when (node) {
+          is LayoutNode.Button -> node.button == oldButton
+          is LayoutNode.Group -> node.buttons.contains(oldButton)
+        }
+      }
+    if (!present) return layout
+
+    // Remove only the incoming button; the outgoing one must stay until it is overwritten below.
+    val orientation = if (region.isPortrait) listOf(LayoutRegion.PORTRAIT_BOTTOM) else dedupeOrder.filter { it.isLandscape }
+    val withoutNew =
+      PlayerLayout(
+        regions =
+          layout.regions.mapValues { (r, value) ->
+            if (r in orientation) stripButton(value, newButton, includeGroups = true) else value
+          },
+      )
+    val swapped =
+      withoutNew.with(
+        region,
+        withoutNew[region].copy(
+          nodes =
+            withoutNew[region].nodes.map { node ->
+              when (node) {
+                is LayoutNode.Button -> if (node.button == oldButton) node.copy(button = newButton) else node
+                is LayoutNode.Group ->
+                  if (node.buttons.contains(oldButton)) {
+                    node.copy(buttons = node.buttons.map { if (it == oldButton) newButton else it })
+                  } else {
+                    node
+                  }
+              }
+            },
+        ),
+      )
+    // Only this orientation is deduped; the portrait tree may legitimately reuse landscape buttons.
+    return swapped
+  }
+
+  /**
+   * Re-establishes the per-orientation invariant for [edited] without dropping freshly created empty
+   * groups, which the editor needs to exist before they can be filled. Regions of the other
+   * orientation are copied through untouched.
+   */
+  fun settle(layout: PlayerLayout, edited: LayoutRegion): PlayerLayout {
+    val seen = mutableSetOf<PlayerButton>()
+    val order = listOf(edited) + dedupeOrder.filter { it != edited && it.isPortrait == edited.isPortrait }
+    val regions = LinkedHashMap<LayoutRegion, RegionLayout>()
+    fun settleRegion(region: LayoutRegion) {
+      val source = layout[region]
+      if (source.nodes.isEmpty()) return
+      val nodes =
+        source.nodes.mapNotNull { node ->
+          when (node) {
+            is LayoutNode.Group -> {
+              val buttons = node.buttons.filter { it != PlayerButton.NONE && seen.add(it) }
+              // Keep an empty group unless this pass is what emptied it.
+              if (buttons.isEmpty() && node.buttons.isNotEmpty()) null else node.copy(buttons = buttons)
+            }
+            is LayoutNode.Button ->
+              if (node.button == PlayerButton.NONE || !seen.add(node.button)) null else node
+          }
+        }
+      if (nodes.isNotEmpty()) regions[region] = RegionLayout(nodes)
+    }
+    order.forEach(::settleRegion)
+    // The other orientation has its own tree; copy it through and dedupe it with its own `seen`.
+    for (region in dedupeOrder.filter { it.isPortrait != edited.isPortrait }) {
+      val source = layout[region]
+      if (source.nodes.isEmpty()) continue
+      val kept = LinkedHashSet<PlayerButton>()
+      val nodes =
+        source.nodes.mapNotNull { node ->
+          when (node) {
+            is LayoutNode.Group ->
+              node.copy(buttons = node.buttons.filter { it != PlayerButton.NONE && kept.add(it) })
+            is LayoutNode.Button ->
+              if (node.button != PlayerButton.NONE && kept.add(node.button)) node else null
+          }
+        }
+      if (nodes.isNotEmpty()) regions[region] = RegionLayout(nodes)
+    }
+    return PlayerLayout(regions = regions)
+  }
+
+  /**
+   * Settles both orientations for a full-tree save, each with its own dedupe scope. Unlike
+   * [normalize] this keeps groups the user has just created but not yet filled.
+   */
+  fun settleAll(layout: PlayerLayout): PlayerLayout {
+    val landscape = dedupeOrder.filter { it.isLandscape }
+    val seen = LinkedHashSet<PlayerButton>()
+    val portraitSeen = LinkedHashSet<PlayerButton>()
+    val regions = LinkedHashMap<LayoutRegion, RegionLayout>()
+    for (region in landscape + LayoutRegion.PORTRAIT_BOTTOM) {
+      val source = layout[region]
+      if (source.nodes.isEmpty()) continue
+      // One `seen` for all landscape regions, a fresh one for the portrait tree.
+      val scope = if (region.isPortrait) portraitSeen else seen
+      val nodes =
+        source.nodes.mapNotNull { node ->
+          when (node) {
+            is LayoutNode.Group -> {
+              val buttons = node.buttons.filter { it != PlayerButton.NONE && scope.add(it) }
+              if (buttons.isEmpty() && node.buttons.isNotEmpty()) null else node.copy(buttons = buttons)
+            }
+            is LayoutNode.Button ->
+              if (node.button == PlayerButton.NONE || !scope.add(node.button)) null else node
+          }
+        }
+      if (nodes.isNotEmpty()) regions[region] = RegionLayout(nodes)
+    }
+    return PlayerLayout(regions = regions)
+  }
+
+  /**
    * Moves a standalone button into group [groupId] at [index] (default: end of the group).
    * No-op if the button is already inside that group.
    */

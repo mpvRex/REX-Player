@@ -3,68 +3,91 @@ package xyz.mpv.rex.ui.player.controls
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import xyz.mpv.rex.preferences.AppearancePreferences
-import xyz.mpv.rex.preferences.LayoutRegion
-import xyz.mpv.rex.preferences.preference.collectAsState as collectPreferenceAsState
+import xyz.mpv.rex.preferences.LocalControlStyle
+import xyz.mpv.rex.preferences.PlayerPreferences
+import xyz.mpv.rex.preferences.preference.collectAsState
+import xyz.mpv.rex.ui.player.PlaybackControlsPosition
 import xyz.mpv.rex.ui.player.PlayerViewModel
-import xyz.mpv.rex.ui.theme.spacing
+import xyz.mpv.rex.ui.player.controls.components.sheets.toSegment
 
 /**
- * Owns the draft while the in-player editor is open.
+ * Full-screen layout editor.
  *
- * - Layout edits are applied and persisted immediately so the regions under the panel re-render as a
- *   live preview.
- * - Style edits are also applied live; the pre-edit style is snapshotted so "Cancel" restores it.
- * - "Done" keeps everything, exits edit mode and resumes playback if it was playing on entry.
+ * At this stage it is **only a replica**: it draws exactly what the player draws - the four corner
+ * regions, the centre transport row and the seekbar with the real position and duration - with
+ * every button inert. Editing controls are added later.
  */
 @Composable
 fun LayoutEditorHost(
   viewModel: PlayerViewModel,
   appearancePreferences: AppearancePreferences,
-  isPortrait: Boolean,
+  playerPreferences: PlayerPreferences,
+  snapshot: LayoutEditorSnapshot,
 ) {
-  val selection by viewModel.layoutEditorSelection.collectAsState()
-  val initialStyle = remember { appearancePreferences.currentControlStyle() }
-  // Layout edits are persisted immediately, so re-reading the live tree keeps the panel in sync with
-  // both its own commits and any change from elsewhere.
-  val layoutState by appearancePreferences.playerLayoutJson.collectPreferenceAsState()
-  val draftLayout = remember(layoutState) { appearancePreferences.playerLayout() }
+  // Drafts: kept so a later step can edit them and save on demand.
+  var draftLayout by remember { mutableStateOf(snapshot.layout) }
+  var draftStyle by remember { mutableStateOf(appearancePreferences.currentControlStyle()) }
+  val selection = null
 
-  // Back while editing cancels (same as the panel's Cancel button) instead of leaving the player.
-  BackHandler {
-    appearancePreferences.setControlStyle(initialStyle)
-    viewModel.exitLayoutEditor()
-  }
+  val precisePosition by viewModel.precisePosition.collectAsState()
+  val preciseDuration by viewModel.preciseDuration.collectAsState()
+  val paused = viewModel.paused ?: false
+  val chapters by viewModel.chapters.collectAsState()
+  val bookmarks by viewModel.bookmarks.collectAsState()
 
-  Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-    LayoutEditorPanel(
-      modifier = Modifier.padding(bottom = MaterialTheme.spacing.medium),
-      layout = draftLayout,
-      selected = selection,
-      style = appearancePreferences.currentControlStyle(),
-      isPortrait = isPortrait,
-      onSelectionChange = { selected ->
-        viewModel.selectLayoutNode(
-          region = selected?.first ?: LayoutRegion.TOP_RIGHT,
-          nodeId = selected?.second,
-        )
-      },
-      onLayoutCommit = { appearancePreferences.setPlayerLayout(it) },
-      onStylePreview = { appearancePreferences.setControlStyle(it) },
-      onStyleCommit = { appearancePreferences.setControlStyle(it) },
-      onDone = { viewModel.exitLayoutEditor() },
-      onCancel = {
-        appearancePreferences.setControlStyle(initialStyle)
-        viewModel.exitLayoutEditor()
-      },
+  val seekbarStyle by appearancePreferences.seekbarStyle.collectAsState()
+  val invertDuration by playerPreferences.invertDuration.collectAsState()
+  val speedAdjustedRemaining by playerPreferences.speedAdjustedRemainingTime.collectAsState()
+  val playbackControlsPosition by playerPreferences.playbackControlsPosition.collectAsState()
+  val invertPosition = false
+
+  val duration = if (preciseDuration > 0f) preciseDuration else viewModel.duration?.toFloat() ?: 0f
+  val speed = runCatching { `is`.xyz.mpv.MPVLib.getPropertyFloat("speed") }.getOrNull() ?: 1f
+
+  val timeline =
+    ReplicaTimeline(
+      paused = paused,
+      hasPrevious = viewModel.hasPrevious(),
+      hasNext = viewModel.hasNext(),
+      controlsAtBottom = playbackControlsPosition == PlaybackControlsPosition.Bottom,
+      chapters = chapters,
+      bookmarks = bookmarks.map { it.toSegment() },
+      seekbarStyle = seekbarStyle,
+      invertPosition = invertPosition,
+      invertDuration = invertDuration,
+      speed = speed,
+      speedAdjustedRemaining = speedAdjustedRemaining,
     )
+
+  BackHandler(onBack = viewModel::exitLayoutEditor)
+
+  Surface(modifier = Modifier.fillMaxSize(), color = Color.Black) {
+    CompositionLocalProvider(LocalControlStyle provides draftStyle) {
+      Box(modifier = Modifier.fillMaxSize()) {
+        PlayerControlsReplica(
+          layout = draftLayout,
+          selection = selection,
+          isPortrait = snapshot.isPortrait,
+          mediaTitle = snapshot.mediaTitle,
+          hasPlaylist = snapshot.viewModel.hasPlaylistSupport(),
+          position = { precisePosition },
+          duration = duration,
+          timeline = timeline,
+          onSelect = { /* nothing is selectable until the next step */ },
+          modifier = Modifier.fillMaxSize(),
+        )
+      }
+    }
   }
 }

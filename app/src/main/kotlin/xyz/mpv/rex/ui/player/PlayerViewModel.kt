@@ -447,12 +447,23 @@ class PlayerViewModel(
   /** Whether playback was running when the layout editor opened; used to restore it on exit. */
   private var wasPlayingBeforeEdit = false
 
-  /** Node currently selected in the editor, if any. */
-  val layoutEditorSelection = MutableStateFlow<Pair<xyz.mpv.rex.preferences.LayoutRegion, String>?>(null)
+  /**
+   * What is selected in the editor: the region, the node that owns it (a group or a standalone
+   * button) and, when an individual chip was tapped, that button. `button` is `null` when the whole
+   * capsule is selected.
+   */
+  data class LayoutSelection(
+    val region: xyz.mpv.rex.preferences.LayoutRegion,
+    val nodeId: String,
+    val button: xyz.mpv.rex.preferences.PlayerButton? = null,
+  )
+
+  /** Node / button currently selected in the editor, if any. */
+  val layoutEditorSelection = MutableStateFlow<LayoutSelection?>(null)
 
   /**
-   * Opens the in-player layout editor: pauses playback, keeps the controls (and the video frame) on
-   * screen, and disables the gesture layer and the auto-hide timer for as long as editing lasts.
+   * Opens the full-screen layout editor: pauses playback and hides both system bars so the replica
+   * gets the whole screen, exactly like the player. Nothing on the live player becomes editable.
    */
   fun enterLayoutEditor() {
     if (_isEditingLayout.value) return
@@ -463,6 +474,14 @@ class PlayerViewModel(
     layoutEditorSelection.value = null
     _isEditingLayout.value = true
     showControls()
+    // Immersive: no status bar, no navigation bar, no chrome around the replica.
+    try {
+      host.windowInsetsController.hide(
+        WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.navigationBars(),
+      )
+    } catch (e: Exception) {
+      Log.e(TAG, "Failed to hide system bars for the layout editor", e)
+    }
   }
 
   /** Closes the editor and resumes playback if it was running when the editor opened. */
@@ -470,12 +489,19 @@ class PlayerViewModel(
     if (!_isEditingLayout.value) return
     _isEditingLayout.value = false
     layoutEditorSelection.value = null
+    // Re-apply the player's own system-bar policy now that the immersive editor is gone.
+    if (_controlsShown.value) showControls() else hideControls()
     _playbackManager.resumeAfterOverlay(wasPlayingBeforeEdit)
     wasPlayingBeforeEdit = false
   }
 
-  fun selectLayoutNode(region: xyz.mpv.rex.preferences.LayoutRegion, nodeId: String?) {
-    layoutEditorSelection.value = nodeId?.let { region to it }
+  fun selectLayoutNode(
+    region: xyz.mpv.rex.preferences.LayoutRegion,
+    nodeId: String?,
+    button: xyz.mpv.rex.preferences.PlayerButton? = null,
+  ) {
+    layoutEditorSelection.value =
+      nodeId?.let { LayoutSelection(region = region, nodeId = it, button = button) }
   }
 
   val sheetShown = MutableStateFlow(Sheets.None)

@@ -33,7 +33,6 @@ fun RegionRenderer(
 ) {
   if (nodes.isEmpty()) return
 
-  val editor = LocalLayoutEditor.current
   Row(
     modifier = modifier,
     verticalAlignment = Alignment.CenterVertically,
@@ -43,29 +42,12 @@ fun RegionRenderer(
       when (node) {
         is LayoutNode.Group -> {
           if (node.buttons.isNotEmpty()) {
-            val selected = editor.isEditing && editor.selectedNodeId == node.id
-            ControlsGroup(
-              modifier = if (editor.isEditing) Modifier.editSelectable(selected) { editor.onSelectNode(node.id, region) } else Modifier,
-            ) {
-              node.buttons.forEach { button ->
-                renderButton(button, true)
-              }
+            ControlsGroup {
+              node.buttons.forEach { button -> renderButton(button, true) }
             }
           }
         }
-        is LayoutNode.Button -> {
-          val selected = editor.isEditing && editor.selectedNodeId == node.id
-          Box(
-            modifier =
-              if (editor.isEditing) {
-                Modifier.editSelectable(selected) { editor.onSelectNode(node.id, region) }
-              } else {
-                Modifier
-              },
-          ) {
-            renderButton(node.button, false)
-          }
-        }
+        is LayoutNode.Button -> Box { renderButton(node.button, false) }
       }
     }
   }

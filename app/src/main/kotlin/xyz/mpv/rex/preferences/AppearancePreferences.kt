@@ -68,8 +68,7 @@ class AppearancePreferences(
    */
   fun playerLayout(): PlayerLayout {
     playerLayoutJson.get()?.let { return it }
-    return PlayerLayoutOps.migrateFromCsv(
-      topLeft = topLeftControls.get(),
+    return PlayerLayoutOps.migrateFromCsv(      topLeft = topLeftControls.get(),
       topRight = topRightControls.get(),
       bottomLeft = bottomLeftControls.get(),
       bottomRight = bottomRightControls.get(),
@@ -81,8 +80,32 @@ class AppearancePreferences(
    * Persists [layout] and mirrors every region back into the legacy CSV prefs so the Settings screen
    * and More sheet (which still read CSV) stay correct until Phase 5 migrates them.
    */
+  /**
+   * Persists [layout] with the stricter [PlayerLayoutOps.normalize] (empty groups dropped, global
+   * dedupe). The editor uses [setPlayerLayoutSettled] instead so a new empty capsule survives.
+   */
   fun setPlayerLayout(layout: PlayerLayout) {
-    val normalized = PlayerLayoutOps.normalize(layout)
+    persistLayout(PlayerLayoutOps.normalize(layout))
+  }
+
+  /**
+   * Persists [layout] keeping empty groups, deduping only within [edited]'s orientation. Used by the
+   * full-screen editor, which creates a capsule and fills it afterwards.
+   */
+  fun setPlayerLayoutSettled(layout: PlayerLayout, edited: LayoutRegion) {
+    persistLayout(PlayerLayoutOps.settle(layout, edited))
+  }
+
+  /**
+   * Writes a fully edited layout: both orientations settled, empty groups kept so a capsule the user
+   * just created still exists when the editor reopens.
+   */
+  fun setPlayerLayoutFromEditor(layout: PlayerLayout) {
+    persistLayout(PlayerLayoutOps.settleAll(layout))
+  }
+
+  /** Writes the tree and mirrors every region back into the legacy CSV prefs other screens still read. */
+  private fun persistLayout(normalized: PlayerLayout) {
     playerLayoutJson.set(normalized)
     topLeftControls.set(PlayerLayoutOps.regionCsv(normalized, LayoutRegion.TOP_LEFT))
     topRightControls.set(PlayerLayoutOps.regionCsv(normalized, LayoutRegion.TOP_RIGHT))

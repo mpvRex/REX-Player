@@ -411,23 +411,10 @@ fun PlayerControls(
 
   DoubleTapToSeekOvals(doubleTapSeekAmount, seekText, showDoubleTapOvals, showSeekTime, showSeekTime, interactionSource)
 
-  val layoutEditorSelection by viewModel.layoutEditorSelection.collectAsState()
-
   CompositionLocalProvider(
     LocalRippleConfiguration provides playerRippleConfiguration,
     LocalPlayerButtonsClickEvent provides { resetControlsTimestamp = System.currentTimeMillis() },
     LocalControlStyle provides controlStyle,
-    LocalLayoutEditor provides
-      if (isEditingLayout) {
-        LayoutEditorOverlay(
-          isEditing = true,
-          selectedNodeId = layoutEditorSelection?.second,
-          selectedRegion = layoutEditorSelection?.first,
-          onSelectNode = { nodeId, region -> viewModel.selectLayoutNode(region, nodeId) },
-        )
-      } else {
-        LayoutEditorOverlay.None
-      },
   ) {
     CompositionLocalProvider(
       LocalContentColor provides Color.White,
@@ -2238,7 +2225,14 @@ fun PlayerControls(
       LayoutEditorHost(
         viewModel = viewModel,
         appearancePreferences = appearancePreferences,
-        isPortrait = editorIsPortrait,
+        playerPreferences = playerPreferences,
+        snapshot =
+          LayoutEditorSnapshot(
+            layout = playerLayout,
+            isPortrait = editorIsPortrait,
+            viewModel = viewModel,
+            mediaTitle = mediaTitle,
+          ),
       )
     }
 

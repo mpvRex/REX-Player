@@ -1163,6 +1163,7 @@
     <string name="player_layout_editor_title">Edit player controls</string>
     <string name="player_layout_editor_cancel">Cancel</string>
     <string name="player_layout_editor_done">Done</string>
+    <string name="player_layout_editor_save">Save</string>
     <string name="player_layout_editor_tab_layout">Layout</string>
     <string name="player_layout_editor_tab_style">Style</string>
     <string name="player_layout_editor_region">Region</string>

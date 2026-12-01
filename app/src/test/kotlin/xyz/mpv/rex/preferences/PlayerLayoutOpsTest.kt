@@ -2,6 +2,7 @@ package xyz.mpv.rex.preferences
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -178,7 +179,8 @@ class PlayerLayoutOpsTest {
   }
 
   @Test
-  fun `corrupt layout JSON falls back to empty`() {
-    assertEquals(PlayerLayout.Empty, PlayerLayoutJson.decode("{not json"))
+  fun `corrupt layout JSON falls back to the CSV migration`() {
+    // `null` makes AppearancePreferences.playerLayout() re-migrate instead of showing no controls.
+    assertNull(PlayerLayoutJson.decode("{not json"))
   }
 }
