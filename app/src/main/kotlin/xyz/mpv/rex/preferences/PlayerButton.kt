@@ -2,6 +2,9 @@ package xyz.mpv.rex.preferences
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.automirrored.outlined.Segment
 import androidx.compose.material.icons.outlined.AspectRatio
 import androidx.compose.material.icons.outlined.Audiotrack
@@ -61,6 +64,9 @@ enum class PlayerButton(
   AMBIENT_MODE(Icons.Outlined.BlurOn),
   SLEEP_TIMER(Icons.Outlined.Timer),
   VIDEO_QUALITY(Icons.Outlined.HighQuality),
+  MEDIA_PREVIOUS(Icons.Filled.SkipPrevious),
+  MEDIA_PLAY_PAUSE(Icons.Filled.PlayArrow),
+  MEDIA_NEXT(Icons.Filled.SkipNext),
   NONE(Icons.Outlined.Bookmarks),
 }
 
@@ -72,7 +78,10 @@ val allPlayerButtons =
   PlayerButton.values().filter {
     it != PlayerButton.NONE &&
       it != PlayerButton.BACK_ARROW &&
-      it != PlayerButton.VIDEO_TITLE
+      it != PlayerButton.VIDEO_TITLE &&
+      it != PlayerButton.MEDIA_PREVIOUS &&
+      it != PlayerButton.MEDIA_PLAY_PAUSE &&
+      it != PlayerButton.MEDIA_NEXT
   }
 
 /**
@@ -106,5 +115,8 @@ fun getPlayerButtonLabel(button: PlayerButton): String =
     PlayerButton.AMBIENT_MODE -> stringResource(R.string.btn_label_ambient_mode)
     PlayerButton.SLEEP_TIMER -> stringResource(R.string.btn_label_sleep_timer)
     PlayerButton.VIDEO_QUALITY -> stringResource(R.string.btn_label_quality)
+    PlayerButton.MEDIA_PREVIOUS -> stringResource(R.string.btn_label_previous)
+    PlayerButton.MEDIA_PLAY_PAUSE -> stringResource(R.string.btn_label_play_pause)
+    PlayerButton.MEDIA_NEXT -> stringResource(R.string.btn_label_next)
     PlayerButton.NONE -> stringResource(R.string.btn_label_none)
   }

@@ -50,7 +50,11 @@ import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOutMap
 import androidx.compose.material.icons.filled.Flip
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Headset
 import androidx.compose.material.icons.filled.HeadsetOff
 import androidx.compose.material.icons.filled.BlurOn
@@ -1461,6 +1465,34 @@ fun RenderPlayerButton(
           }
         }
       }
+    }
+
+    PlayerButton.MEDIA_PREVIOUS -> {
+      ControlsButton(
+        icon = Icons.Default.SkipPrevious,
+        onClick = { viewModel.handleMediaPrevious() },
+        enabled = interactive,
+        modifier = Modifier.size(buttonSize),
+      )
+    }
+
+    PlayerButton.MEDIA_PLAY_PAUSE -> {
+      val isPaused = if (interactive) (viewModel.paused ?: false) else true
+      ControlsButton(
+        icon = if (isPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
+        onClick = { viewModel.handleMediaPlayPause() },
+        enabled = interactive,
+        modifier = Modifier.size(buttonSize),
+      )
+    }
+
+    PlayerButton.MEDIA_NEXT -> {
+      ControlsButton(
+        icon = Icons.Default.SkipNext,
+        onClick = { viewModel.handleMediaNext() },
+        enabled = interactive,
+        modifier = Modifier.size(buttonSize),
+      )
     }
 
     PlayerButton.NONE -> { /* Do nothing */

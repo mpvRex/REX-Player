@@ -10,9 +10,25 @@ object PlayerLayoutOps {
     listOf(
       LayoutRegion.TOP_LEFT,
       LayoutRegion.TOP_RIGHT,
+      LayoutRegion.CENTER,
       LayoutRegion.BOTTOM_LEFT,
       LayoutRegion.BOTTOM_RIGHT,
       LayoutRegion.PORTRAIT_BOTTOM,
+    )
+
+  /** Default transport buttons shown in [LayoutRegion.CENTER] when unconfigured. */
+  fun defaultCenterRegion(): RegionLayout =
+    RegionLayout(
+      listOf(
+        LayoutNode.Group(
+          buttons =
+            listOf(
+              PlayerButton.MEDIA_PREVIOUS,
+              PlayerButton.MEDIA_PLAY_PAUSE,
+              PlayerButton.MEDIA_NEXT,
+            ),
+        ),
+      ),
     )
 
   /**
@@ -59,17 +75,29 @@ object PlayerLayoutOps {
   fun unusedButtonsForEditor(layout: PlayerLayout, isPortrait: Boolean): List<PlayerButton> {
     val used =
       if (isPortrait) {
-        (layout[LayoutRegion.TOP_LEFT].allButtons() + layout[LayoutRegion.PORTRAIT_BOTTOM].allButtons()).toSet()
+        (
+          layout[LayoutRegion.TOP_LEFT].allButtons() +
+            layout[LayoutRegion.CENTER].allButtons() +
+            layout[LayoutRegion.PORTRAIT_BOTTOM].allButtons()
+        ).toSet()
       } else {
         dedupeOrder.filter { it.isLandscape }.flatMap { layout[it].allButtons() }.toSet()
       }
-    return (allPlayerButtons + listOf(PlayerButton.BACK_ARROW, PlayerButton.VIDEO_TITLE))
-      .filter { it !in used }
+    return (
+      allPlayerButtons +
+        listOf(
+          PlayerButton.BACK_ARROW,
+          PlayerButton.VIDEO_TITLE,
+          PlayerButton.MEDIA_PREVIOUS,
+          PlayerButton.MEDIA_PLAY_PAUSE,
+          PlayerButton.MEDIA_NEXT,
+        )
+    ).filter { it !in used }
   }
 
   /**
-   * Adds [button] to [region] inside the editor, appending to the last [LayoutNode.Group] if one
-   * exists or creating a new group otherwise, without touching the other orientation.
+   * Adds [button] to [region] inside the editor as a standalone [LayoutNode.Button] outside any
+   * existing group, without touching the other orientation.
    */
   fun addButtonToRegion(
     layout: PlayerLayout,
@@ -77,27 +105,19 @@ object PlayerLayoutOps {
     button: PlayerButton,
   ): Pair<PlayerLayout, String> {
     val rl = layout[region]
-    val existingGroup = rl.nodes.lastOrNull { it is LayoutNode.Group } as? LayoutNode.Group
-    val targetGroupId: String
-    val updatedRegion =
-      if (existingGroup != null) {
-        targetGroupId = existingGroup.id
-        rl.copy(
-          nodes =
-            rl.nodes.map { node ->
-              if (node is LayoutNode.Group && node.id == targetGroupId) {
-                node.copy(buttons = node.buttons + button)
-              } else {
-                node
-              }
-            },
-        )
-      } else {
-        val group = LayoutNode.Group(buttons = listOf(button))
-        targetGroupId = group.id
-        rl.copy(nodes = rl.nodes + group)
-      }
-    return settle(layout.with(region, updatedRegion), region) to targetGroupId
+    val node = LayoutNode.Button(button = button)
+    val updatedRegion = rl.copy(nodes = rl.nodes + node)
+    return settle(layout.with(region, updatedRegion), region) to node.id
+  }
+
+  /**
+   * Appends a new empty [LayoutNode.Group] to [region] without wrapping existing buttons or
+   * dropping other empty groups.
+   */
+  fun addEmptyGroup(layout: PlayerLayout, region: LayoutRegion): Pair<PlayerLayout, String> {
+    val group = LayoutNode.Group()
+    val rl = layout[region]
+    return layout.with(region, rl.copy(nodes = rl.nodes + group)) to group.id
   }
 
   /** Removes [button] from [region] without touching the other orientation's layout. */
@@ -113,11 +133,61 @@ object PlayerLayoutOps {
           is LayoutNode.Button -> if (node.button == button) null else node
           is LayoutNode.Group -> {
             val buttons = node.buttons.filter { it != button }
-            if (buttons.isEmpty()) null else node.copy(buttons = buttons)
+            if (node.buttons.contains(button) && buttons.isEmpty()) null else node.copy(buttons = buttons)
           }
         }
       }
     return settle(layout.with(region, rl.copy(nodes = nodes)), region)
+  }
+
+  /** Removes a node (such as an empty group) from [region] without touching the other orientation. */
+  fun removeNodeInOrientation(
+    layout: PlayerLayout,
+    region: LayoutRegion,
+    nodeId: String,
+  ): PlayerLayout {
+    val rl = layout[region]
+    val nodes = rl.nodes.filterNot { it.id == nodeId }
+    return layout.with(region, rl.copy(nodes = nodes))
+  }
+
+  /** Returns the owning [LayoutNode.Group.id] if [button] is inside a group in [region], else null. */
+  fun findGroupIdForButton(
+    layout: PlayerLayout,
+    region: LayoutRegion,
+    button: PlayerButton,
+  ): String? =
+    layout[region].nodes
+      .firstOrNull { it is LayoutNode.Group && button in it.buttons }
+      ?.id
+
+  /**
+   * Dissolves [groupId] in [region], replacing it in-place with standalone [LayoutNode.Button]s
+   * for all its members (or deleting it if empty). Returns the updated layout and the new node id
+   * for [keepSelectedButton] when present.
+   */
+  fun dissolveGroup(
+    layout: PlayerLayout,
+    region: LayoutRegion,
+    groupId: String,
+    keepSelectedButton: PlayerButton? = null,
+  ): Pair<PlayerLayout, String?> {
+    val rl = layout[region]
+    if (rl.nodes.none { it is LayoutNode.Group && it.id == groupId }) return layout to null
+    var newSelectedNodeId: String? = null
+    val out = mutableListOf<LayoutNode>()
+    for (node in rl.nodes) {
+      if (node is LayoutNode.Group && node.id == groupId) {
+        for (btn in node.buttons) {
+          val standalone = LayoutNode.Button(button = btn)
+          if (btn == keepSelectedButton) newSelectedNodeId = standalone.id
+          out += standalone
+        }
+      } else {
+        out += node
+      }
+    }
+    return layout.with(region, rl.copy(nodes = out)) to newSelectedNodeId
   }
 
   /**
@@ -445,6 +515,107 @@ object PlayerLayoutOps {
       }
     // Pure in-region reorder: skip `normalize` (see [moveNode]).
     return layout.with(region, rl.copy(nodes = nodes))
+  }
+
+  /**
+   * Returns true if [button] in [region] can step by [delta] (-1 left, +1 right) in the editor,
+   * including stepping out of a group edge or stepping from standalone into an adjacent group.
+   */
+  fun canMoveButtonInEditor(
+    layout: PlayerLayout,
+    region: LayoutRegion,
+    button: PlayerButton,
+    delta: Int,
+  ): Boolean {
+    if (delta == 0) return false
+    val nodes = layout[region].nodes
+    val standaloneIndex = nodes.indexOfFirst { it is LayoutNode.Button && it.button == button }
+    if (standaloneIndex >= 0) {
+      return (standaloneIndex + delta) in nodes.indices
+    }
+    val groupIndex = nodes.indexOfFirst { it is LayoutNode.Group && button in it.buttons }
+    return groupIndex >= 0
+  }
+
+  /**
+   * Steps [button] in [region] by [delta] (-1 left, +1 right), crossing group boundaries:
+   * - Inside a group: moves internally, or pops out as standalone when stepping past an edge
+   *   (preserving the group capsule even if it becomes empty).
+   * - Standalone: swaps with an adjacent standalone button, or enters an adjacent group at its
+   *   near edge (end when moving left, start when moving right).
+   *
+   * Returns the updated layout and the node id now holding [button].
+   */
+  fun moveButtonInEditor(
+    layout: PlayerLayout,
+    region: LayoutRegion,
+    button: PlayerButton,
+    delta: Int,
+  ): Pair<PlayerLayout, String?> {
+    if (delta == 0) return layout to null
+    val step = if (delta < 0) -1 else 1
+    val rl = layout[region]
+    val nodes = rl.nodes
+
+    val standaloneIdx = nodes.indexOfFirst { it is LayoutNode.Button && it.button == button }
+    if (standaloneIdx >= 0) {
+      val neighborIdx = standaloneIdx + step
+      if (neighborIdx !in nodes.indices) return layout to nodes[standaloneIdx].id
+      val current = nodes[standaloneIdx] as LayoutNode.Button
+      val neighbor = nodes[neighborIdx]
+      return when (neighbor) {
+        is LayoutNode.Button -> {
+          val updated = reorder(nodes, standaloneIdx, neighborIdx)
+          layout.with(region, rl.copy(nodes = updated)) to current.id
+        }
+        is LayoutNode.Group -> {
+          val nextButtons =
+            if (step < 0) neighbor.buttons + button else listOf(button) + neighbor.buttons
+          val updated =
+            nodes.mapIndexedNotNull { index, node ->
+              when (index) {
+                standaloneIdx -> null
+                neighborIdx -> neighbor.copy(buttons = nextButtons)
+                else -> node
+              }
+            }
+          layout.with(region, rl.copy(nodes = updated)) to neighbor.id
+        }
+      }
+    }
+
+    val groupIdx = nodes.indexOfFirst { it is LayoutNode.Group && button in it.buttons }
+    if (groupIdx < 0) return layout to null
+    val group = nodes[groupIdx] as LayoutNode.Group
+    val btnIdx = group.buttons.indexOf(button)
+    val nextBtnIdx = btnIdx + step
+    if (nextBtnIdx in group.buttons.indices) {
+      val updatedGroup = group.copy(buttons = reorder(group.buttons, btnIdx, nextBtnIdx))
+      val updated = nodes.toMutableList().apply { set(groupIdx, updatedGroup) }
+      return layout.with(region, rl.copy(nodes = updated)) to group.id
+    }
+
+    // Edge of group: pull button out as a standalone node before (step < 0) or after (step > 0).
+    val remaining = group.buttons.filter { it != button }
+    val standalone = LayoutNode.Button(button = button)
+    val updated = nodes.toMutableList()
+    updated[groupIdx] = group.copy(buttons = remaining)
+    val insertAt = if (step < 0) groupIdx else groupIdx + 1
+    updated.add(insertAt, standalone)
+    return layout.with(region, rl.copy(nodes = updated)) to standalone.id
+  }
+
+  /** Returns true if a top-level node (e.g. an empty group) can move by [delta] inside [region]. */
+  fun canMoveNodeInEditor(
+    layout: PlayerLayout,
+    region: LayoutRegion,
+    nodeId: String,
+    delta: Int,
+  ): Boolean {
+    if (delta == 0) return false
+    val nodes = layout[region].nodes
+    val idx = nodes.indexOfFirst { it.id == nodeId }
+    return idx >= 0 && (idx + delta) in nodes.indices
   }
 
   /** Moves a button (and, if needed, its whole standalone node) to another region. */

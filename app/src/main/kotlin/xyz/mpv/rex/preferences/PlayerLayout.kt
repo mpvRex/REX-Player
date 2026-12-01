@@ -12,6 +12,7 @@ import kotlinx.serialization.Serializable
 enum class LayoutRegion {
   TOP_LEFT,
   TOP_RIGHT,
+  CENTER,
   BOTTOM_LEFT,
   BOTTOM_RIGHT,
   PORTRAIT_BOTTOM,

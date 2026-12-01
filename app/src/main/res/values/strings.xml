@@ -1156,6 +1156,9 @@
     <string name="btn_label_ambient_mode">Ambience Mode</string>
     <string name="btn_label_sleep_timer">Sleep Timer</string>
     <string name="btn_label_quality">Video Quality</string>
+    <string name="btn_label_previous">Previous</string>
+    <string name="btn_label_play_pause">Play / Pause</string>
+    <string name="btn_label_next">Next</string>
     <string name="btn_label_none">None</string>
 
     <!-- In-player layout editor -->
@@ -1169,6 +1172,7 @@
     <string name="player_layout_editor_region">Region</string>
     <string name="player_layout_editor_region_top_left">Top left</string>
     <string name="player_layout_editor_region_top_right">Top right</string>
+    <string name="player_layout_editor_region_center">Center</string>
     <string name="player_layout_editor_region_bottom_left">Bottom left</string>
     <string name="player_layout_editor_region_bottom_right">Bottom right</string>
     <string name="player_layout_editor_region_portrait_bottom">Portrait bottom</string>
@@ -1179,6 +1183,8 @@
     <string name="player_layout_editor_move_left">Move left</string>
     <string name="player_layout_editor_move_right">Move right</string>
     <string name="player_layout_editor_remove">Remove</string>
+    <string name="player_layout_editor_remove_group">Remove group</string>
+    <string name="player_layout_editor_group">Group</string>
     <string name="player_layout_editor_ungroup">Ungroup</string>
     <string name="player_layout_editor_move_into_group">Move into group</string>
     <string name="player_layout_editor_group_label">Group %1$d</string>

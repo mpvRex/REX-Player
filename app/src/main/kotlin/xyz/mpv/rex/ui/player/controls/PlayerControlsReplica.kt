@@ -1,6 +1,7 @@
 package xyz.mpv.rex.ui.player.controls
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface as M3Surface
 import androidx.compose.material3.Text
@@ -142,6 +145,17 @@ private fun BoxScope.ReplicaLandscape(
   )
 
   ReplicaRegion(
+    region = LayoutRegion.CENTER,
+    layout = layout,
+    isPortrait = false,
+    buttonContext = buttonContext,
+    selection = selection,
+    onSelect = onSelect,
+    spacing = MaterialTheme.spacing.small,
+    modifier = Modifier.align(Alignment.Center),
+  )
+
+  ReplicaRegion(
     region = LayoutRegion.BOTTOM_RIGHT,
     layout = layout,
     isPortrait = false,
@@ -171,6 +185,17 @@ private fun BoxScope.ReplicaPortrait(
     buttonContext = buttonContext,
     onSelect = onSelect,
     modifier = Modifier.align(Alignment.TopCenter),
+  )
+
+  ReplicaRegion(
+    region = LayoutRegion.CENTER,
+    layout = layout,
+    isPortrait = true,
+    buttonContext = buttonContext,
+    selection = selection,
+    onSelect = onSelect,
+    spacing = MaterialTheme.spacing.small,
+    modifier = Modifier.align(Alignment.Center),
   )
 
   ReplicaRegion(
@@ -359,21 +384,49 @@ private fun ReplicaRegion(
     nodes.forEach { node ->
       when (node) {
         is LayoutNode.Group -> {
-          if (node.buttons.isEmpty()) return@forEach
-          ControlsGroup {
-            node.buttons.forEach { button ->
-              val selected =
-                selection?.region == region && selection.nodeId == node.id && selection.button == button
-              ReplicaSelectable(
-                selected = selected,
-                onSelect = { onSelect(LayoutSelection(region, node.id, button)) },
-                modifier = Modifier.replicaButtonRing(selected),
-              ) {
-                ReplicaButtonSlot(
-                  button = button,
-                  isPortrait = isPortrait,
-                  buttonContext = buttonContext,
-                )
+          if (node.buttons.isEmpty()) {
+            val selected =
+              selection?.region == region && selection.nodeId == node.id && selection.button == null
+            val shape = LocalControlStyle.current.shape
+            ReplicaSelectable(
+              selected = selected,
+              onSelect = { onSelect(LayoutSelection(region, node.id, null)) },
+              modifier = Modifier.replicaButtonRing(selected),
+            ) {
+              ControlsGroup {
+                Box(
+                  modifier =
+                    Modifier
+                      .width(44.dp)
+                      .height(38.dp)
+                      .border(1.dp, Color.White.copy(alpha = 0.35f), shape),
+                  contentAlignment = Alignment.Center,
+                ) {
+                  Icon(
+                    imageVector = Icons.Filled.Add,
+                    contentDescription = stringResource(R.string.player_layout_editor_group),
+                    tint = Color.White.copy(alpha = 0.55f),
+                    modifier = Modifier.size(16.dp),
+                  )
+                }
+              }
+            }
+          } else {
+            ControlsGroup {
+              node.buttons.forEach { button ->
+                val selected =
+                  selection?.region == region && selection.nodeId == node.id && selection.button == button
+                ReplicaSelectable(
+                  selected = selected,
+                  onSelect = { onSelect(LayoutSelection(region, node.id, button)) },
+                  modifier = Modifier.replicaButtonRing(selected),
+                ) {
+                  ReplicaButtonSlot(
+                    button = button,
+                    isPortrait = isPortrait,
+                    buttonContext = buttonContext,
+                  )
+                }
               }
             }
           }

@@ -3,6 +3,7 @@ package xyz.mpv.rex.ui.player.controls
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,7 +27,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.LinkOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -72,27 +76,49 @@ fun LayoutEditorHost(
   snapshot: LayoutEditorSnapshot,
   gradientOpacity: Float = 1f,
 ) {
-  // Seed TOP_LEFT if legacy layout had no nodes there so its buttons are selectable/movable.
+  // Seed TOP_LEFT and CENTER if legacy layout had no nodes there so their buttons are editable.
   val initialLayout =
-    remember(snapshot.layout) {
-      if (snapshot.layout[LayoutRegion.TOP_LEFT].isEmpty) {
+    remember(snapshot.layout, snapshot.isPortrait) {
+      var seeded = snapshot.layout
+      if (seeded[LayoutRegion.TOP_LEFT].nodes.isEmpty()) {
         val topLeftButtons = PlayerLayoutOps.parseCsv(appearancePreferences.topLeftControls.get())
-        if (topLeftButtons.isEmpty()) {
-          snapshot.layout
-        } else {
-          snapshot.layout.with(
-            LayoutRegion.TOP_LEFT,
-            RegionLayout(listOf(LayoutNode.Group(buttons = topLeftButtons))),
-          )
+        if (topLeftButtons.isNotEmpty()) {
+          seeded =
+            seeded.with(
+              LayoutRegion.TOP_LEFT,
+              RegionLayout(listOf(LayoutNode.Group(buttons = topLeftButtons))),
+            )
         }
-      } else {
-        snapshot.layout
       }
+      val mediaButtons =
+        setOf(
+          PlayerButton.MEDIA_PREVIOUS,
+          PlayerButton.MEDIA_PLAY_PAUSE,
+          PlayerButton.MEDIA_NEXT,
+        )
+      val placedInOrientation =
+        if (snapshot.isPortrait) {
+          seeded[LayoutRegion.TOP_LEFT].allButtons() +
+            seeded[LayoutRegion.CENTER].allButtons() +
+            seeded[LayoutRegion.PORTRAIT_BOTTOM].allButtons()
+        } else {
+          listOf(
+            LayoutRegion.TOP_LEFT,
+            LayoutRegion.TOP_RIGHT,
+            LayoutRegion.CENTER,
+            LayoutRegion.BOTTOM_LEFT,
+            LayoutRegion.BOTTOM_RIGHT,
+          ).flatMap { seeded[it].allButtons() }
+        }
+      if (seeded[LayoutRegion.CENTER].nodes.isEmpty() && placedInOrientation.none { it in mediaButtons }) {
+        seeded = seeded.with(LayoutRegion.CENTER, PlayerLayoutOps.defaultCenterRegion())
+      }
+      seeded
     }
   var draftLayout by remember { mutableStateOf(initialLayout) }
   var draftStyle by remember { mutableStateOf(appearancePreferences.currentControlStyle()) }
   var selection by remember { mutableStateOf<LayoutSelection?>(null) }
-  var pendingAddButton by remember { mutableStateOf<PlayerButton?>(null) }
+  var pendingAddItem by remember { mutableStateOf<PendingPaletteItem?>(null) }
   var isRemoveMode by remember { mutableStateOf(false) }
   val backdropInteraction = remember { MutableInteractionSource() }
 
@@ -101,15 +127,34 @@ fun LayoutEditorHost(
       PlayerLayoutOps.unusedButtonsForEditor(draftLayout, snapshot.isPortrait)
     }
 
-  val selectedButton = selection?.button
+  val activeSelection = selection
+  val selectedButton = activeSelection?.button
   val canMoveLeft =
-    selection != null &&
-      selectedButton != null &&
-      PlayerLayoutOps.canMoveButton(draftLayout, selection!!.region, selectedButton, -1)
+    when {
+      activeSelection == null -> false
+      selectedButton != null ->
+        PlayerLayoutOps.canMoveButtonInEditor(draftLayout, activeSelection.region, selectedButton, -1)
+      else ->
+        PlayerLayoutOps.canMoveNodeInEditor(draftLayout, activeSelection.region, activeSelection.nodeId, -1)
+    }
   val canMoveRight =
-    selection != null &&
-      selectedButton != null &&
-      PlayerLayoutOps.canMoveButton(draftLayout, selection!!.region, selectedButton, 1)
+    when {
+      activeSelection == null -> false
+      selectedButton != null ->
+        PlayerLayoutOps.canMoveButtonInEditor(draftLayout, activeSelection.region, selectedButton, 1)
+      else ->
+        PlayerLayoutOps.canMoveNodeInEditor(draftLayout, activeSelection.region, activeSelection.nodeId, 1)
+    }
+  val selectedGroupId: String? =
+    when {
+      activeSelection == null -> null
+      selectedButton != null ->
+        PlayerLayoutOps.findGroupIdForButton(draftLayout, activeSelection.region, selectedButton)
+      else ->
+        draftLayout[activeSelection.region].nodes
+          .firstOrNull { it is LayoutNode.Group && it.id == activeSelection.nodeId }
+          ?.id
+    }
 
   BackHandler(onBack = viewModel::exitLayoutEditor)
 
@@ -137,7 +182,7 @@ fun LayoutEditorHost(
               indication = null,
               onClick = {
                 selection = null
-                pendingAddButton = null
+                pendingAddItem = null
                 isRemoveMode = false
               },
             ),
@@ -149,13 +194,15 @@ fun LayoutEditorHost(
           mediaTitle = snapshot.mediaTitle,
           buttonContext = snapshot.buttonContext,
           onSelect = { tapped ->
-            pendingAddButton = null
+            pendingAddItem = null
             if (isRemoveMode) {
               val btn = tapped.button
-              if (btn != null) {
-                draftLayout =
+              draftLayout =
+                if (btn != null) {
                   PlayerLayoutOps.removeButtonInOrientation(draftLayout, tapped.region, btn)
-              }
+                } else {
+                  PlayerLayoutOps.removeNodeInOrientation(draftLayout, tapped.region, tapped.nodeId)
+                }
               selection = null
             } else {
               selection = tapped
@@ -164,44 +211,70 @@ fun LayoutEditorHost(
           modifier = Modifier.fillMaxSize(),
         )
 
-        Row(
-          modifier =
+        val leftPanelModifier =
+          if (snapshot.isPortrait) {
+            Modifier
+              .align(Alignment.BottomStart)
+              .padding(start = MaterialTheme.spacing.medium, bottom = 84.dp)
+          } else {
             Modifier
               .align(Alignment.CenterStart)
-              .padding(start = MaterialTheme.spacing.large),
+              .padding(start = MaterialTheme.spacing.large)
+          }
+        val rightPanelModifier =
+          if (snapshot.isPortrait) {
+            Modifier
+              .align(Alignment.BottomEnd)
+              .padding(end = MaterialTheme.spacing.medium, bottom = 84.dp)
+          } else {
+            Modifier
+              .align(Alignment.CenterEnd)
+              .padding(end = MaterialTheme.spacing.large)
+          }
+
+        Row(
+          modifier = leftPanelModifier,
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           UnusedButtonsContainer(
             unusedButtons = unusedButtons,
-            selectedButton = pendingAddButton,
-            onButtonClick = { button ->
+            selectedItem = pendingAddItem,
+            isPortrait = snapshot.isPortrait,
+            onItemClick = { item ->
               isRemoveMode = false
               selection = null
-              pendingAddButton = if (pendingAddButton == button) null else button
+              pendingAddItem = if (pendingAddItem == item) null else item
             },
           )
 
-          pendingAddButton?.let { button ->
+          pendingAddItem?.let { item ->
             RegionPickerCard(
-              button = button,
+              item = item,
               isPortrait = snapshot.isPortrait,
               onSelectRegion = { targetRegion ->
-                val (nextLayout, groupId) =
-                  PlayerLayoutOps.addButtonToRegion(draftLayout, targetRegion, button)
-                draftLayout = nextLayout
-                selection = LayoutSelection(targetRegion, groupId, button)
-                pendingAddButton = null
+                when (item) {
+                  PendingPaletteItem.Group -> {
+                    val (nextLayout, groupId) =
+                      PlayerLayoutOps.addEmptyGroup(draftLayout, targetRegion)
+                    draftLayout = nextLayout
+                    selection = LayoutSelection(targetRegion, groupId, null)
+                  }
+                  is PendingPaletteItem.Button -> {
+                    val (nextLayout, nodeId) =
+                      PlayerLayoutOps.addButtonToRegion(draftLayout, targetRegion, item.button)
+                    draftLayout = nextLayout
+                    selection = LayoutSelection(targetRegion, nodeId, item.button)
+                  }
+                }
+                pendingAddItem = null
               },
             )
           }
         }
 
         Column(
-          modifier =
-            Modifier
-              .align(Alignment.CenterEnd)
-              .padding(end = MaterialTheme.spacing.large),
+          modifier = rightPanelModifier,
           horizontalAlignment = Alignment.End,
           verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -210,13 +283,51 @@ fun LayoutEditorHost(
             canMoveRight = canMoveRight,
             onMoveLeft = {
               val sel = selection ?: return@RightSideMoverBar
-              val btn = sel.button ?: return@RightSideMoverBar
-              draftLayout = PlayerLayoutOps.moveButton(draftLayout, sel.region, btn, -1)
+              val btn = sel.button
+              if (btn != null) {
+                val (nextLayout, nextNodeId) =
+                  PlayerLayoutOps.moveButtonInEditor(draftLayout, sel.region, btn, -1)
+                draftLayout = nextLayout
+                if (nextNodeId != null) selection = sel.copy(nodeId = nextNodeId)
+              } else {
+                val idx = draftLayout[sel.region].nodes.indexOfFirst { it.id == sel.nodeId }
+                if (idx > 0) {
+                  draftLayout = PlayerLayoutOps.moveNode(draftLayout, sel.region, sel.nodeId, idx - 1)
+                }
+              }
             },
             onMoveRight = {
               val sel = selection ?: return@RightSideMoverBar
-              val btn = sel.button ?: return@RightSideMoverBar
-              draftLayout = PlayerLayoutOps.moveButton(draftLayout, sel.region, btn, 1)
+              val btn = sel.button
+              if (btn != null) {
+                val (nextLayout, nextNodeId) =
+                  PlayerLayoutOps.moveButtonInEditor(draftLayout, sel.region, btn, 1)
+                draftLayout = nextLayout
+                if (nextNodeId != null) selection = sel.copy(nodeId = nextNodeId)
+              } else {
+                val nodes = draftLayout[sel.region].nodes
+                val idx = nodes.indexOfFirst { it.id == sel.nodeId }
+                if (idx >= 0 && idx < nodes.lastIndex) {
+                  draftLayout = PlayerLayoutOps.moveNode(draftLayout, sel.region, sel.nodeId, idx + 1)
+                }
+              }
+            },
+          )
+
+          RightSideRemoveGroupButton(
+            enabled = selectedGroupId != null,
+            onClick = {
+              val sel = selection ?: return@RightSideRemoveGroupButton
+              val gid = selectedGroupId ?: return@RightSideRemoveGroupButton
+              val (nextLayout, newNodeId) =
+                PlayerLayoutOps.dissolveGroup(draftLayout, sel.region, gid, sel.button)
+              draftLayout = nextLayout
+              selection =
+                if (sel.button != null && newNodeId != null) {
+                  LayoutSelection(sel.region, newNodeId, sel.button)
+                } else {
+                  null
+                }
             },
           )
 
@@ -226,7 +337,7 @@ fun LayoutEditorHost(
               isRemoveMode = !isRemoveMode
               if (isRemoveMode) {
                 selection = null
-                pendingAddButton = null
+                pendingAddItem = null
               }
             },
           )
@@ -236,18 +347,26 @@ fun LayoutEditorHost(
   }
 }
 
+private sealed interface PendingPaletteItem {
+  data object Group : PendingPaletteItem
+  data class Button(val button: PlayerButton) : PendingPaletteItem
+}
+
 @Composable
 private fun UnusedButtonsContainer(
   unusedButtons: List<PlayerButton>,
-  selectedButton: PlayerButton?,
-  onButtonClick: (PlayerButton) -> Unit,
+  selectedItem: PendingPaletteItem?,
+  isPortrait: Boolean,
+  onItemClick: (PendingPaletteItem) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val containerInteraction = remember { MutableInteractionSource() }
+  val containerWidth = if (isPortrait) 196.dp else 222.dp
+  val tileSize = if (isPortrait) 34.dp else 38.dp
   Surface(
     modifier =
       modifier
-        .width(222.dp)
+        .width(containerWidth)
         .heightIn(max = 180.dp)
         .clickable(
           interactionSource = containerInteraction,
@@ -261,33 +380,87 @@ private fun UnusedButtonsContainer(
     tonalElevation = 0.dp,
     shadowElevation = 0.dp,
   ) {
-    if (unusedButtons.isEmpty()) {
-      Box(
-        modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
-        contentAlignment = Alignment.Center,
-      ) {
-        Text(
-          text = stringResource(R.string.player_layout_editor_empty_region),
-          style = MaterialTheme.typography.bodySmall,
-          color = Color.White.copy(alpha = 0.65f),
+    LazyVerticalGrid(
+      columns = GridCells.Fixed(5),
+      contentPadding = PaddingValues(if (isPortrait) 6.dp else 8.dp),
+      horizontalArrangement = Arrangement.spacedBy(if (isPortrait) 3.dp else 4.dp),
+      verticalArrangement = Arrangement.spacedBy(if (isPortrait) 3.dp else 4.dp),
+    ) {
+      item(key = "__GROUP__") {
+        PersistentGroupTile(
+          selected = selectedItem == PendingPaletteItem.Group,
+          tileSize = tileSize,
+          onClick = { onItemClick(PendingPaletteItem.Group) },
         )
       }
-    } else {
-      LazyVerticalGrid(
-        columns = GridCells.Fixed(5),
-        contentPadding = PaddingValues(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-      ) {
-        items(unusedButtons, key = { it.name }) { button ->
-          UnusedButtonTile(
-            button = button,
-            selected = button == selectedButton,
-            onClick = { onButtonClick(button) },
-          )
-        }
+      items(unusedButtons, key = { it.name }) { button ->
+        val item = PendingPaletteItem.Button(button)
+        UnusedButtonTile(
+          button = button,
+          selected = selectedItem == item,
+          tileSize = tileSize,
+          onClick = { onItemClick(item) },
+        )
       }
     }
+  }
+}
+
+@Composable
+private fun PersistentGroupTile(
+  selected: Boolean,
+  tileSize: androidx.compose.ui.unit.Dp,
+  onClick: () -> Unit,
+) {
+  val shape = RoundedCornerShape(10.dp)
+  val bg =
+    if (selected) {
+      MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+    } else {
+      MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+    }
+  val border =
+    if (selected) {
+      BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+    } else {
+      BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
+    }
+
+  Surface(
+    modifier = Modifier.size(tileSize).clip(shape),
+    onClick = onClick,
+    shape = shape,
+    color = bg,
+    contentColor = Color.White,
+    border = border,
+    tonalElevation = 0.dp,
+    shadowElevation = 0.dp,
+  ) {
+    Box(contentAlignment = Alignment.Center) {
+      GroupCapsuleIcon(tint = Color.White)
+    }
+  }
+}
+
+@Composable
+private fun GroupCapsuleIcon(
+  tint: Color,
+  modifier: Modifier = Modifier,
+) {
+  Box(
+    modifier =
+      modifier
+        .width(24.dp)
+        .height(15.dp)
+        .border(1.5.dp, tint, RoundedCornerShape(50)),
+    contentAlignment = Alignment.Center,
+  ) {
+    Icon(
+      imageVector = Icons.Filled.Add,
+      contentDescription = stringResource(R.string.player_layout_editor_group),
+      tint = tint,
+      modifier = Modifier.size(11.dp),
+    )
   }
 }
 
@@ -295,6 +468,7 @@ private fun UnusedButtonsContainer(
 private fun UnusedButtonTile(
   button: PlayerButton,
   selected: Boolean,
+  tileSize: androidx.compose.ui.unit.Dp,
   onClick: () -> Unit,
 ) {
   val label = getPlayerButtonLabel(button)
@@ -313,7 +487,7 @@ private fun UnusedButtonTile(
     }
 
   Surface(
-    modifier = Modifier.size(38.dp).clip(shape),
+    modifier = Modifier.size(tileSize).clip(shape),
     onClick = onClick,
     shape = shape,
     color = bg,
@@ -349,7 +523,7 @@ private fun UnusedButtonTile(
 
 @Composable
 private fun RegionPickerCard(
-  button: PlayerButton,
+  item: PendingPaletteItem,
   isPortrait: Boolean,
   onSelectRegion: (LayoutRegion) -> Unit,
   modifier: Modifier = Modifier,
@@ -359,12 +533,14 @@ private fun RegionPickerCard(
     if (isPortrait) {
       listOf(
         LayoutRegion.TOP_LEFT to R.string.player_layout_editor_region_top_left,
+        LayoutRegion.CENTER to R.string.player_layout_editor_region_center,
         LayoutRegion.PORTRAIT_BOTTOM to R.string.player_layout_editor_region_portrait_bottom,
       )
     } else {
       listOf(
         LayoutRegion.TOP_LEFT to R.string.player_layout_editor_region_top_left,
         LayoutRegion.TOP_RIGHT to R.string.player_layout_editor_region_top_right,
+        LayoutRegion.CENTER to R.string.player_layout_editor_region_center,
         LayoutRegion.BOTTOM_LEFT to R.string.player_layout_editor_region_bottom_left,
         LayoutRegion.BOTTOM_RIGHT to R.string.player_layout_editor_region_bottom_right,
       )
@@ -395,19 +571,33 @@ private fun RegionPickerCard(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
       ) {
-        Icon(
-          imageVector = button.icon,
-          contentDescription = null,
-          modifier = Modifier.size(16.dp),
-          tint = MaterialTheme.colorScheme.primary,
-        )
-        Text(
-          text = getPlayerButtonLabel(button),
-          style = MaterialTheme.typography.labelMedium,
-          fontWeight = FontWeight.SemiBold,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
+        when (item) {
+          PendingPaletteItem.Group -> {
+            GroupCapsuleIcon(tint = MaterialTheme.colorScheme.primary)
+            Text(
+              text = stringResource(R.string.player_layout_editor_add_group),
+              style = MaterialTheme.typography.labelMedium,
+              fontWeight = FontWeight.SemiBold,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
+          }
+          is PendingPaletteItem.Button -> {
+            Icon(
+              imageVector = item.button.icon,
+              contentDescription = null,
+              modifier = Modifier.size(16.dp),
+              tint = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+              text = getPlayerButtonLabel(item.button),
+              style = MaterialTheme.typography.labelMedium,
+              fontWeight = FontWeight.SemiBold,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
+          }
+        }
       }
 
       regions.forEach { (region, labelRes) ->
@@ -477,6 +667,44 @@ private fun RightSideMoverBar(
           tint = Color.White.copy(alpha = if (canMoveRight) 1f else 0.35f),
         )
       }
+    }
+  }
+}
+
+@Composable
+private fun RightSideRemoveGroupButton(
+  enabled: Boolean,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val shape = RoundedCornerShape(50)
+  val alpha = if (enabled) 1f else 0.38f
+  Surface(
+    modifier = modifier.clip(shape),
+    onClick = onClick,
+    enabled = enabled,
+    shape = shape,
+    color = Color(0xFF1C1C1E).copy(alpha = if (enabled) 0.82f else 0.50f),
+    contentColor = Color.White.copy(alpha = alpha),
+    border = BorderStroke(1.dp, Color.White.copy(alpha = if (enabled) 0.22f else 0.10f)),
+    tonalElevation = 0.dp,
+    shadowElevation = 0.dp,
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      Icon(
+        imageVector = Icons.Outlined.LinkOff,
+        contentDescription = stringResource(R.string.player_layout_editor_remove_group),
+        modifier = Modifier.size(18.dp),
+      )
+      Text(
+        text = stringResource(R.string.player_layout_editor_remove_group),
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+      )
     }
   }
 }
