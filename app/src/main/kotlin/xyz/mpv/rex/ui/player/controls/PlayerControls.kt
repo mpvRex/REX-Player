@@ -422,6 +422,7 @@ fun PlayerControls(
       CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Ltr,
       ) {
+      if (!isEditingLayout) {
       val configuration = LocalConfiguration.current
       val isPortrait by remember(configuration) {
         derivedStateOf { configuration.orientation == ORIENTATION_PORTRAIT }
@@ -2105,6 +2106,7 @@ fun PlayerControls(
           }
         }
       }
+      }
      }
     }
 
@@ -2228,6 +2230,7 @@ fun PlayerControls(
       LayoutEditorHost(
         viewModel = viewModel,
         appearancePreferences = appearancePreferences,
+        gradientOpacity = playerGradientOpacity,
         snapshot =
           LayoutEditorSnapshot(
             layout = playerLayout,

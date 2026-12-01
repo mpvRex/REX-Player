@@ -473,7 +473,6 @@ class PlayerViewModel(
     _areControlsLocked.value = false
     layoutEditorSelection.value = null
     _isEditingLayout.value = true
-    showControls()
     // Immersive: no status bar, no navigation bar, no chrome around the replica.
     try {
       host.windowInsetsController.hide(
