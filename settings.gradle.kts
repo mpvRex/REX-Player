@@ -5,6 +5,9 @@ pluginManagement {
         includeGroupByRegex("com\\.android.*")
         includeGroupByRegex("com\\.google.*")
         includeGroupByRegex("androidx.*")
+        // KSP is published to Maven Central / the plugin portal, not Google's Maven (which only
+        // carries pre-1.6 marker artifacts). Excluding it here lets those repositories be queried.
+        excludeGroupByRegex("com\\.google\\.devtools\\.ksp.*")
       }
     }
     mavenCentral()
