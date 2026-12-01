@@ -1169,6 +1169,7 @@
     <string name="player_layout_editor_save">Save</string>
     <string name="player_layout_editor_tab_layout">Layout</string>
     <string name="player_layout_editor_tab_style">Style</string>
+    <string name="player_layout_editor_close">Close</string>
     <string name="player_layout_editor_region">Region</string>
     <string name="player_layout_editor_region_top_left">Top left</string>
     <string name="player_layout_editor_region_top_right">Top right</string>

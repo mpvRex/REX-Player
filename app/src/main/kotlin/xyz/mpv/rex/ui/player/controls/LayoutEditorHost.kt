@@ -30,6 +30,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.LinkOff
 import androidx.compose.material3.Icon
@@ -123,6 +124,7 @@ fun LayoutEditorHost(
   var selection by remember { mutableStateOf<LayoutSelection?>(null) }
   var pendingAddItem by remember { mutableStateOf<PendingPaletteItem?>(null) }
   var isRemoveMode by remember { mutableStateOf(false) }
+  var showStyleSheet by remember { mutableStateOf(false) }
   val backdropInteraction = remember { MutableInteractionSource() }
 
   val unusedButtons =
@@ -281,6 +283,11 @@ fun LayoutEditorHost(
           horizontalAlignment = Alignment.End,
           verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+          RightSideStyleButton(
+            isActive = showStyleSheet,
+            onClick = { showStyleSheet = !showStyleSheet },
+          )
+
           RightSideMoverBar(
             canMoveLeft = canMoveLeft,
             canMoveRight = canMoveRight,
@@ -355,6 +362,14 @@ fun LayoutEditorHost(
               }
               viewModel.exitLayoutEditor()
             },
+          )
+        }
+
+        if (showStyleSheet) {
+          LayoutEditorStyleSheet(
+            style = draftStyle,
+            onStyleChange = { draftStyle = it },
+            onDismiss = { showStyleSheet = false },
           )
         }
       }
@@ -634,6 +649,55 @@ private fun RegionPickerCard(
           )
         }
       }
+    }
+  }
+}
+
+@Composable
+private fun RightSideStyleButton(
+  isActive: Boolean,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val shape = RoundedCornerShape(50)
+  val bg =
+    if (isActive) {
+      MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+    } else {
+      Color(0xFF1C1C1E).copy(alpha = 0.82f)
+    }
+  val border =
+    if (isActive) {
+      BorderStroke(1.5.dp, MaterialTheme.colorScheme.primaryContainer)
+    } else {
+      BorderStroke(1.dp, Color.White.copy(alpha = 0.22f))
+    }
+
+  Surface(
+    modifier = modifier.clip(shape),
+    onClick = onClick,
+    shape = shape,
+    color = bg,
+    contentColor = Color.White,
+    border = border,
+    tonalElevation = 0.dp,
+    shadowElevation = 0.dp,
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      Icon(
+        imageVector = Icons.Filled.Palette,
+        contentDescription = stringResource(R.string.player_layout_editor_tab_style),
+        modifier = Modifier.size(18.dp),
+      )
+      Text(
+        text = stringResource(R.string.player_layout_editor_tab_style),
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+      )
     }
   }
 }

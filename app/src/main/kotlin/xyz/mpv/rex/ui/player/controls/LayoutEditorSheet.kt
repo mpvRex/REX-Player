@@ -193,7 +193,7 @@ private fun LayoutControls(
 }
 
 @Composable
-private fun StyleControls(
+internal fun StyleControls(
   style: ControlStyle,
   onStyleChange: (ControlStyle) -> Unit,
 ) {
