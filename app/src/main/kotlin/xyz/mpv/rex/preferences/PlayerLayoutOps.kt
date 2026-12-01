@@ -53,6 +53,74 @@ object PlayerLayoutOps {
     unusedButtonsIncludingUsedIn(layout, region, emptySet())
 
   /**
+   * All buttons not currently placed in the active orientation, including [PlayerButton.BACK_ARROW]
+   * and [PlayerButton.VIDEO_TITLE] if they were removed from [LayoutRegion.TOP_LEFT].
+   */
+  fun unusedButtonsForEditor(layout: PlayerLayout, isPortrait: Boolean): List<PlayerButton> {
+    val used =
+      if (isPortrait) {
+        (layout[LayoutRegion.TOP_LEFT].allButtons() + layout[LayoutRegion.PORTRAIT_BOTTOM].allButtons()).toSet()
+      } else {
+        dedupeOrder.filter { it.isLandscape }.flatMap { layout[it].allButtons() }.toSet()
+      }
+    return (allPlayerButtons + listOf(PlayerButton.BACK_ARROW, PlayerButton.VIDEO_TITLE))
+      .filter { it !in used }
+  }
+
+  /**
+   * Adds [button] to [region] inside the editor, appending to the last [LayoutNode.Group] if one
+   * exists or creating a new group otherwise, without touching the other orientation.
+   */
+  fun addButtonToRegion(
+    layout: PlayerLayout,
+    region: LayoutRegion,
+    button: PlayerButton,
+  ): Pair<PlayerLayout, String> {
+    val rl = layout[region]
+    val existingGroup = rl.nodes.lastOrNull { it is LayoutNode.Group } as? LayoutNode.Group
+    val targetGroupId: String
+    val updatedRegion =
+      if (existingGroup != null) {
+        targetGroupId = existingGroup.id
+        rl.copy(
+          nodes =
+            rl.nodes.map { node ->
+              if (node is LayoutNode.Group && node.id == targetGroupId) {
+                node.copy(buttons = node.buttons + button)
+              } else {
+                node
+              }
+            },
+        )
+      } else {
+        val group = LayoutNode.Group(buttons = listOf(button))
+        targetGroupId = group.id
+        rl.copy(nodes = rl.nodes + group)
+      }
+    return settle(layout.with(region, updatedRegion), region) to targetGroupId
+  }
+
+  /** Removes [button] from [region] without touching the other orientation's layout. */
+  fun removeButtonInOrientation(
+    layout: PlayerLayout,
+    region: LayoutRegion,
+    button: PlayerButton,
+  ): PlayerLayout {
+    val rl = layout[region]
+    val nodes =
+      rl.nodes.mapNotNull { node ->
+        when (node) {
+          is LayoutNode.Button -> if (node.button == button) null else node
+          is LayoutNode.Group -> {
+            val buttons = node.buttons.filter { it != button }
+            if (buttons.isEmpty()) null else node.copy(buttons = buttons)
+          }
+        }
+      }
+    return settle(layout.with(region, rl.copy(nodes = nodes)), region)
+  }
+
+  /**
    * Like [unusedButtons], but treats [ignore] as not-yet-placed. Used by the editor to fill an existing
    * group with buttons that live in the same region.
    */
@@ -335,9 +403,32 @@ object PlayerLayoutOps {
     return layout.with(region, rl.copy(nodes = list))
   }
 
+  /** Returns true if [button] inside [region] can move by [delta] (-1 left, +1 right). */
+  fun canMoveButton(layout: PlayerLayout, region: LayoutRegion, button: PlayerButton, delta: Int): Boolean {
+    if (delta == 0) return false
+    val rl = layout[region]
+    val standaloneIndex = rl.nodes.indexOfFirst { it is LayoutNode.Button && it.button == button }
+    if (standaloneIndex >= 0) {
+      return (standaloneIndex + delta) in rl.nodes.indices
+    }
+    for (node in rl.nodes) {
+      if (node is LayoutNode.Group) {
+        val index = node.buttons.indexOf(button)
+        if (index >= 0) {
+          return (index + delta) in node.buttons.indices
+        }
+      }
+    }
+    return false
+  }
+
   /** Reorders [button] inside its group (or as a standalone node) by [delta]. */
   fun moveButton(layout: PlayerLayout, region: LayoutRegion, button: PlayerButton, delta: Int): PlayerLayout {
     val rl = layout[region]
+    val standaloneIndex = rl.nodes.indexOfFirst { it is LayoutNode.Button && it.button == button }
+    if (standaloneIndex >= 0) {
+      return layout.with(region, rl.copy(nodes = reorder(rl.nodes, standaloneIndex, standaloneIndex + delta)))
+    }
     val nodes =
       rl.nodes.map { node ->
         when (node) {

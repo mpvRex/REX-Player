@@ -28,7 +28,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -96,8 +99,14 @@ private fun BoxScope.ReplicaLandscape(
   buttonContext: PlayerButtonContext,
   onSelect: (LayoutSelection) -> Unit,
 ) {
-  ReplicaTopLeftLandscape(
+  ReplicaRegion(
+    region = LayoutRegion.TOP_LEFT,
+    layout = layout,
+    isPortrait = false,
+    buttonContext = buttonContext,
+    selection = selection,
     onSelect = onSelect,
+    spacing = MaterialTheme.spacing.small,
     modifier =
       Modifier
         .align(Alignment.TopStart)
@@ -157,6 +166,9 @@ private fun BoxScope.ReplicaPortrait(
   onSelect: (LayoutSelection) -> Unit,
 ) {
   ReplicaTopRowPortrait(
+    layout = layout,
+    selection = selection,
+    buttonContext = buttonContext,
     onSelect = onSelect,
     modifier = Modifier.align(Alignment.TopCenter),
   )
@@ -183,99 +195,34 @@ private fun BoxScope.ReplicaPortrait(
 
 // ============================ Shared pieces ============================
 
-/** The top-left landscape capsule: back button, divider and generic "Video Title" placeholder. */
-@Composable
-private fun ReplicaTopLeftLandscape(
-  onSelect: (LayoutSelection) -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  val style = LocalControlStyle.current
-  val section = LayoutSelection(LayoutRegion.TOP_LEFT, nodeId = "top-left")
-  ReplicaSelectable(
-    selected = false,
-    onSelect = { onSelect(section) },
-    modifier = modifier,
-  ) {
-    ControlsGroup(
-      modifier = Modifier.width(IntrinsicSize.Max).height(ControlStyle.CAPSULE_HEIGHT),
-    ) {
-      ControlsButton(
-        icon = Icons.AutoMirrored.Default.ArrowBack,
-        onClick = {},
-        enabled = false,
-        modifier = Modifier.size(38.dp),
-      )
-      if (style.showBackground) {
-        Box(
-          modifier =
-            Modifier
-              .width(1.dp)
-              .height(16.dp)
-              .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-        )
-      }
-      Row(
-        modifier =
-          Modifier
-            .fillMaxHeight()
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Text(
-          stringResource(R.string.btn_label_title),
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-          style = MaterialTheme.typography.bodyMedium,
-        )
-      }
-    }
-  }
-}
-
 @Composable
 private fun ReplicaTopRowPortrait(
+  layout: PlayerLayout,
+  selection: LayoutSelection?,
+  buttonContext: PlayerButtonContext,
   onSelect: (LayoutSelection) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Box(modifier = modifier.fillMaxWidth().padding(MaterialTheme.spacing.medium)) {
-    ReplicaSelectable(
-      selected = false,
-      onSelect = { onSelect(LayoutSelection(LayoutRegion.TOP_LEFT, nodeId = "top-left")) },
+    ReplicaRegion(
+      region = LayoutRegion.TOP_LEFT,
+      layout = layout,
+      isPortrait = true,
+      buttonContext = buttonContext,
+      selection = selection,
+      onSelect = onSelect,
+      spacing = MaterialTheme.spacing.small,
       modifier = Modifier.align(Alignment.CenterStart),
+    )
+    ControlsGroup(
+      modifier = Modifier.align(Alignment.CenterEnd).height(ControlStyle.CAPSULE_HEIGHT),
     ) {
-      ControlsGroup(modifier = Modifier.size(width = 200.dp, height = ControlStyle.CAPSULE_HEIGHT)) {
-        ControlsButton(
-          icon = Icons.AutoMirrored.Default.ArrowBack,
-          onClick = {},
-          enabled = false,
-          modifier = Modifier.size(38.dp),
-        )
-        Row(
-          modifier = Modifier.padding(horizontal = 8.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Text(
-            stringResource(R.string.btn_label_title),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodyMedium,
-          )
-        }
-      }
-    }
-    ReplicaSelectable(
-      selected = false,
-      onSelect = { onSelect(LayoutSelection(LayoutRegion.TOP_RIGHT, nodeId = "more")) },
-      modifier = Modifier.align(Alignment.CenterEnd),
-    ) {
-      ControlsGroup(modifier = Modifier.height(ControlStyle.CAPSULE_HEIGHT)) {
-        ControlsButton(
-          icon = PlayerButton.MORE_OPTIONS.icon,
-          onClick = {},
-          enabled = false,
-          modifier = Modifier.size(38.dp),
-        )
-      }
+      ControlsButton(
+        icon = PlayerButton.MORE_OPTIONS.icon,
+        onClick = {},
+        enabled = false,
+        modifier = Modifier.size(38.dp),
+      )
     }
   }
 }
@@ -291,6 +238,28 @@ private fun ReplicaTextElement(label: String) {
   val pillShape = style.shape
   val pillHeight = if (inDock) 38.dp else 42.dp
   val resolved = style.surfaceColors(inDock = inDock, useGlass = enableGlass, matchTheme = matchTheme)
+
+  if (inDock && style.showBackground) {
+    Box(
+      modifier =
+        Modifier
+          .height(pillHeight)
+          .widthIn(max = 220.dp)
+          .clip(pillShape)
+          .padding(horizontal = 8.dp),
+      contentAlignment = Alignment.Center,
+    ) {
+      Text(
+        text = label,
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        color = resolved.content,
+      )
+    }
+    return
+  }
 
   val glassModifier =
     if (resolved.useGlass) {
@@ -391,44 +360,34 @@ private fun ReplicaRegion(
       when (node) {
         is LayoutNode.Group -> {
           if (node.buttons.isEmpty()) return@forEach
-          ReplicaSelectable(
-            selected = false,
-            onSelect = { onSelect(LayoutSelection(region, node.id, null)) },
-          ) {
-            ControlsGroup {
-              node.buttons.forEach { button ->
-                val selected =
-                  selection?.region == region && selection.nodeId == node.id && selection.button == button
-                if (selected) {
-                  Box(modifier = Modifier.replicaButtonRing(true)) {
-                    ReplicaButtonSlot(
-                      button = button,
-                      isPortrait = isPortrait,
-                      buttonContext = buttonContext,
-                    )
-                  }
-                } else {
-                  ReplicaButtonSlot(
-                    button = button,
-                    isPortrait = isPortrait,
-                    buttonContext = buttonContext,
-                  )
-                }
+          ControlsGroup {
+            node.buttons.forEach { button ->
+              val selected =
+                selection?.region == region && selection.nodeId == node.id && selection.button == button
+              ReplicaSelectable(
+                selected = selected,
+                onSelect = { onSelect(LayoutSelection(region, node.id, button)) },
+                modifier = Modifier.replicaButtonRing(selected),
+              ) {
+                ReplicaButtonSlot(
+                  button = button,
+                  isPortrait = isPortrait,
+                  buttonContext = buttonContext,
+                )
               }
             }
           }
         }
         is LayoutNode.Button -> {
-          val selected = selection?.region == region && selection.nodeId == node.id
-          if (selected) {
-            Box(modifier = Modifier.replicaButtonRing(true)) {
-              ReplicaButtonSlot(
-                button = node.button,
-                isPortrait = isPortrait,
-                buttonContext = buttonContext,
-              )
-            }
-          } else {
+          val selected =
+            selection?.region == region &&
+              selection.nodeId == node.id &&
+              (selection.button == null || selection.button == node.button)
+          ReplicaSelectable(
+            selected = selected,
+            onSelect = { onSelect(LayoutSelection(region, node.id, node.button)) },
+            modifier = Modifier.replicaButtonRing(selected),
+          ) {
             ReplicaButtonSlot(
               button = node.button,
               isPortrait = isPortrait,
@@ -441,13 +400,29 @@ private fun ReplicaRegion(
   }
 }
 
-/** Draws a selection ring over a button without changing its size. */
+/** Draws a visible selection ring and tint overlay over a button without changing its size. */
 @Composable
 private fun Modifier.replicaButtonRing(selected: Boolean): Modifier {
   if (!selected) return this
-  return this
-    .clip(RoundedCornerShape(ControlStyle.coerceRadius(ControlStyle.MAX_CORNER_RADIUS - 2f).dp))
-    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
+  val ringColor = MaterialTheme.colorScheme.primary
+  val cornerRadiusDp = ControlStyle.coerceRadius(LocalControlStyle.current.cornerRadiusDp).dp
+  return this.drawWithContent {
+    drawContent()
+    val radiusPx = cornerRadiusDp.toPx()
+    val strokePx = 2.dp.toPx()
+    val inset = strokePx / 2f
+    drawRoundRect(
+      color = ringColor.copy(alpha = 0.22f),
+      cornerRadius = CornerRadius(radiusPx, radiusPx),
+    )
+    drawRoundRect(
+      color = ringColor,
+      topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
+      size = androidx.compose.ui.geometry.Size(size.width - strokePx, size.height - strokePx),
+      cornerRadius = CornerRadius(radiusPx, radiusPx),
+      style = Stroke(width = strokePx),
+    )
+  }
 }
 
 /** Wraps a container so a tap selects it. Inert otherwise. */
