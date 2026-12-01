@@ -28,6 +28,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.LinkOff
 import androidx.compose.material3.Icon
@@ -115,8 +117,9 @@ fun LayoutEditorHost(
       }
       seeded
     }
+  val initialStyle = remember { appearancePreferences.currentControlStyle() }
   var draftLayout by remember { mutableStateOf(initialLayout) }
-  var draftStyle by remember { mutableStateOf(appearancePreferences.currentControlStyle()) }
+  var draftStyle by remember { mutableStateOf(initialStyle) }
   var selection by remember { mutableStateOf<LayoutSelection?>(null) }
   var pendingAddItem by remember { mutableStateOf<PendingPaletteItem?>(null) }
   var isRemoveMode by remember { mutableStateOf(false) }
@@ -339,6 +342,18 @@ fun LayoutEditorHost(
                 selection = null
                 pendingAddItem = null
               }
+            },
+          )
+
+          RightSideSaveCancelActions(
+            isPortrait = snapshot.isPortrait,
+            onCancel = viewModel::exitLayoutEditor,
+            onSave = {
+              appearancePreferences.setPlayerLayoutFromEditor(draftLayout)
+              if (draftStyle != initialStyle) {
+                appearancePreferences.setControlStyle(draftStyle)
+              }
+              viewModel.exitLayoutEditor()
             },
           )
         }
@@ -755,6 +770,96 @@ private fun RightSideRemoveButton(
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.SemiBold,
       )
+    }
+  }
+}
+
+@Composable
+private fun RightSideSaveCancelActions(
+  isPortrait: Boolean,
+  onCancel: () -> Unit,
+  onSave: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val cancelButton: @Composable () -> Unit = {
+    val shape = RoundedCornerShape(50)
+    Surface(
+      modifier = Modifier.clip(shape),
+      onClick = onCancel,
+      shape = shape,
+      color = Color(0xFF1C1C1E).copy(alpha = 0.82f),
+      contentColor = Color.White,
+      border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+      tonalElevation = 0.dp,
+      shadowElevation = 0.dp,
+    ) {
+      Row(
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Filled.Close,
+          contentDescription = stringResource(R.string.player_layout_editor_cancel),
+          modifier = Modifier.size(18.dp),
+        )
+        Text(
+          text = stringResource(R.string.player_layout_editor_cancel),
+          style = MaterialTheme.typography.labelMedium,
+          fontWeight = FontWeight.SemiBold,
+        )
+      }
+    }
+  }
+
+  val saveButton: @Composable () -> Unit = {
+    val shape = RoundedCornerShape(50)
+    Surface(
+      modifier = Modifier.clip(shape),
+      onClick = onSave,
+      shape = shape,
+      color = MaterialTheme.colorScheme.primary,
+      contentColor = MaterialTheme.colorScheme.onPrimary,
+      border = BorderStroke(1.dp, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)),
+      tonalElevation = 0.dp,
+      shadowElevation = 0.dp,
+    ) {
+      Row(
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Filled.Check,
+          contentDescription = stringResource(R.string.player_layout_editor_save),
+          modifier = Modifier.size(18.dp),
+        )
+        Text(
+          text = stringResource(R.string.player_layout_editor_save),
+          style = MaterialTheme.typography.labelMedium,
+          fontWeight = FontWeight.SemiBold,
+        )
+      }
+    }
+  }
+
+  if (isPortrait) {
+    Column(
+      modifier = modifier,
+      horizontalAlignment = Alignment.End,
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      saveButton()
+      cancelButton()
+    }
+  } else {
+    Row(
+      modifier = modifier,
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      cancelButton()
+      saveButton()
     }
   }
 }
