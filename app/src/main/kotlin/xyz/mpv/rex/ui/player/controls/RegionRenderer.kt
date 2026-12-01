@@ -30,13 +30,14 @@ fun RegionRenderer(
   renderButton: @Composable (button: PlayerButton, inDock: Boolean) -> Unit,
   modifier: Modifier = Modifier,
   buttonSpacing: Dp = MaterialTheme.spacing.small,
+  horizontalAlignment: Alignment.Horizontal = Alignment.Start,
 ) {
   if (nodes.isEmpty()) return
 
   Row(
     modifier = modifier,
     verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(buttonSpacing),
+    horizontalArrangement = Arrangement.spacedBy(buttonSpacing, horizontalAlignment),
   ) {
     nodes.forEach { node ->
       when (node) {

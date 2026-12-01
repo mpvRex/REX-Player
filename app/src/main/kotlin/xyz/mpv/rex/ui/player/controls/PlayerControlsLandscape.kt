@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import xyz.mpv.rex.preferences.ControlStyle
 import xyz.mpv.rex.preferences.LayoutNode
 import xyz.mpv.rex.preferences.LayoutRegion
@@ -130,12 +131,15 @@ fun LandscapeControlsRegion(
   region: LayoutRegion,
   nodes: List<LayoutNode>,
   context: PlayerButtonContext,
+  buttonSize: Dp = 38.dp,
+  horizontalAlignment: Alignment.Horizontal = Alignment.Start,
 ) {
   RegionRenderer(
     region = region,
     nodes = nodes,
     isPortrait = false,
-    renderButton = { button, _ -> context.Render(button, isPortrait = false) },
+    horizontalAlignment = horizontalAlignment,
+    renderButton = { button, _ -> context.Render(button, isPortrait = false, buttonSize = buttonSize) },
   )
 }
 

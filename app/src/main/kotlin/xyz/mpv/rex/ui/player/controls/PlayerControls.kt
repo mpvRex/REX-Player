@@ -109,6 +109,7 @@ import xyz.mpv.rex.preferences.AudioPreferences
 import xyz.mpv.rex.preferences.GesturePreferences
 import xyz.mpv.rex.preferences.LayoutNode
 import xyz.mpv.rex.preferences.LayoutRegion
+import xyz.mpv.rex.preferences.PlayerButton
 import xyz.mpv.rex.preferences.LocalControlStyle
 import xyz.mpv.rex.preferences.PlayerPreferences
 import xyz.mpv.rex.preferences.preference.collectAsState
@@ -1100,6 +1101,27 @@ fun PlayerControls(
             },
         )
 
+        // Shared render context for every layout-tree region: top-left, top-right, centre,
+        // bottom-right, bottom-left and the portrait bottom row.
+        val regionContext =
+          PlayerButtonContext(
+            chapters = chapters,
+            currentChapter = currentChapter,
+            isSpeedNonOne = isSpeedNonOne,
+            currentZoom = videoZoom,
+            aspect = aspect,
+            mediaTitle = mediaTitle,
+            hideBackground = hideBackground,
+            decoder = decoder,
+            playbackSpeed = playbackSpeed ?: 1f,
+            onBackPress = onBackPress,
+            onOpenSheet = onOpenSheet,
+            onOpenPanel = onOpenPanel,
+            viewModel = viewModel,
+            activity = activity,
+            isPlaybackControlsAtBottom = isPlaybackControlsAtBottom,
+          )
+
         AnimatedVisibility(
           visible =
             ((controlsShown && !areSlidersShown) && !areControlsLocked) && !loadingState.visible && playbackControlsPosition != PlaybackControlsPosition.Hide,
@@ -1148,296 +1170,31 @@ fun PlayerControls(
                 }
               },
         ) {
-          val icon = AnimatedImageVector.animatedVectorResource(R.drawable.anim_play_to_pause)
-          val interaction = remember { MutableInteractionSource() }
-
-          val buttonShadow =
-                Brush.radialGradient(
-                  0.0f to Color.Black.copy(alpha = 0.3f),
-                  0.7f to Color.Transparent,
-                  1.0f to Color.Transparent,
-                )
-
-              val enableGlass by appearancePreferences.enableGlassPlayerControls.collectAsState()
-              val matchTheme by appearancePreferences.matchPlayerControlsToTheme.collectAsState()
-              val surfaceColor = when {
-                hideBackground -> Color.Transparent
-                enableGlass -> Color.Transparent
-                matchTheme -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
-                else -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f)
-              }
-              val contentColor = when {
-                matchTheme -> {
-                    if (hideBackground) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onPrimaryContainer
+          val centerNodes =
+            playerLayout[LayoutRegion.CENTER].nodes.ifEmpty {
+              xyz.mpv.rex.preferences.PlayerLayoutOps.defaultCenterRegion().nodes
+            }
+          val run = isPlaybackControlsAtBottom
+          RegionRenderer(
+            region = LayoutRegion.CENTER,
+            nodes = centerNodes,
+            isPortrait = isPortrait,
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            renderButton = { button, inDock ->
+              val size =
+                when (button) {
+                  PlayerButton.MEDIA_PLAY_PAUSE -> if (run) 46.dp else 60.dp
+                  else -> if (run) 38.dp else 44.dp
                 }
-                else -> if (hideBackground) controlColor else MaterialTheme.colorScheme.onSurface
-              }
-              val borderColor = if (hideBackground || enableGlass) null else BorderStroke(
-                1.dp,
-                if (matchTheme) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
-                else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+              regionContext.Render(
+                button = button,
+                isPortrait = isPortrait,
+                buttonSize = size,
+                interactive = true,
               )
-
-              val hasPlaylist = playlistItems.isNotEmpty() && playlistIndex >= 0 && viewModel.hasPlaylistSupport()
-              val showPrevNext = showNextPreviousButtons && (hasPlaylist || isPlaybackControlsAtBottom)
-
-              if (showPrevNext) {
-                val canGoPrevious = if (hasPlaylist) viewModel.hasPrevious() else false
-                val canGoNext = if (hasPlaylist) viewModel.hasNext() else false
-                if (!hideBackground) {
-                  val centerDockShape = if (isPlaybackControlsAtBottom) RoundedCornerShape(16.dp) else RoundedCornerShape(22.dp)
-                  val centerGlassModifier = if (enableGlass) {
-                    Modifier.glassSurface(
-                      shape = centerDockShape,
-                      backgroundColor = Color.White.copy(alpha = 0.05f),
-                      borderColor = Color.White.copy(alpha = 0.15f),
-                      borderWidth = 1.dp,
-                      outerShadowColor = Color.Black.copy(alpha = 0.00f),
-                      outerShadowBlur = 0.dp,
-                      outerShadowOffsetX = 0.dp,
-                      outerShadowOffsetY = 0.dp,
-                      innerHighlightColor = Color.White.copy(alpha = 0.35f),
-                      innerHighlightBlur = 5.dp,
-                      innerHighlightOffsetX = (-2).dp,
-                      innerHighlightOffsetY = (-2).dp,
-                      innerShadowColor = Color.Black.copy(alpha = 0.35f),
-                      innerShadowBlur = 5.dp,
-                      innerShadowOffsetX = 2.dp,
-                      innerShadowOffsetY = 2.dp
-                    )
-                  } else {
-                    Modifier
-                  }
-                  Surface(
-                    modifier = Modifier.height(if (isPlaybackControlsAtBottom) 42.dp else 60.dp).then(centerGlassModifier),
-                    shape = centerDockShape,
-                    color = surfaceColor,
-                    contentColor = contentColor,
-                    tonalElevation = 0.dp,
-                    shadowElevation = 0.dp,
-                    border = borderColor,
-                  ) {
-                    Row(
-                      modifier = Modifier.padding(
-                        horizontal = if (isPlaybackControlsAtBottom) 4.dp else 6.dp,
-                        vertical = if (isPlaybackControlsAtBottom) 2.dp else 4.dp
-                      ),
-                      horizontalArrangement = Arrangement.spacedBy(if (isPlaybackControlsAtBottom) 4.dp else 8.dp),
-                      verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                      Box(
-                        modifier = Modifier
-                          .size(if (isPlaybackControlsAtBottom) 36.dp else 44.dp)
-                          .clip(RoundedCornerShape(if (isPlaybackControlsAtBottom) 12.dp else 14.dp))
-                          .clickable(
-                            enabled = canGoPrevious,
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = ripple(bounded = true),
-                            onClick = {
-                              resetControlsTimestamp = System.currentTimeMillis()
-                              viewModel.handleMediaPrevious()
-                            },
-                          ),
-                        contentAlignment = Alignment.Center,
-                      ) {
-                        Icon(
-                          imageVector = Icons.Default.SkipPrevious,
-                          contentDescription = "Previous",
-                          tint = if (canGoPrevious) contentColor.copy(alpha = 0.85f) else contentColor.copy(alpha = 0.35f),
-                          modifier = Modifier.size(if (isPlaybackControlsAtBottom) 22.dp else 28.dp),
-                        )
-                      }
-
-                      Box(
-                        modifier = Modifier
-                          .size(if (isPlaybackControlsAtBottom) 38.dp else 52.dp)
-                          .clip(RoundedCornerShape(if (isPlaybackControlsAtBottom) 12.dp else 16.dp))
-                          .background(
-                            if (matchTheme) MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
-                            else if (enableGlass) Color.White.copy(alpha = 0.12f)
-                            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-                          )
-                          .clickable(
-                            interactionSource = interaction,
-                            indication = ripple(bounded = true),
-                            onClick = {
-                              resetControlsTimestamp = System.currentTimeMillis()
-                              viewModel.handleMediaPlayPause()
-                            },
-                          ),
-                        contentAlignment = Alignment.Center,
-                      ) {
-                        Image(
-                          painter = rememberAnimatedVectorPainter(icon, !isPlaybackPaused),
-                          modifier = Modifier
-                            .fillMaxSize()
-                            .padding(if (isPlaybackControlsAtBottom) 6.dp else MaterialTheme.spacing.small),
-                          contentDescription = null,
-                          colorFilter = ColorFilter.tint(contentColor),
-                        )
-                      }
-
-                      Box(
-                        modifier = Modifier
-                          .size(if (isPlaybackControlsAtBottom) 36.dp else 44.dp)
-                          .clip(RoundedCornerShape(if (isPlaybackControlsAtBottom) 12.dp else 14.dp))
-                          .clickable(
-                            enabled = canGoNext,
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = ripple(bounded = true),
-                            onClick = {
-                              resetControlsTimestamp = System.currentTimeMillis()
-                              viewModel.handleMediaNext()
-                            },
-                          ),
-                        contentAlignment = Alignment.Center,
-                      ) {
-                        Icon(
-                          imageVector = Icons.Default.SkipNext,
-                          contentDescription = "Next",
-                          tint = if (canGoNext) contentColor.copy(alpha = 0.85f) else contentColor.copy(alpha = 0.35f),
-                          modifier = Modifier.size(if (isPlaybackControlsAtBottom) 22.dp else 28.dp),
-                        )
-                      }
-                    }
-                  }
-                } else {
-                  Row(
-                    horizontalArrangement = Arrangement.spacedBy(if (isPlaybackControlsAtBottom) 16.dp else 28.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                  ) {
-                    Box(
-                      modifier = Modifier
-                        .size(if (isPlaybackControlsAtBottom) 36.dp else 44.dp)
-                        .clip(CircleShape)
-                        .clickable(
-                          enabled = canGoPrevious,
-                          interactionSource = remember { MutableInteractionSource() },
-                          indication = ripple(bounded = false),
-                          onClick = {
-                            resetControlsTimestamp = System.currentTimeMillis()
-                            viewModel.handleMediaPrevious()
-                          },
-                        ),
-                      contentAlignment = Alignment.Center,
-                    ) {
-                      Icon(
-                        imageVector = Icons.Default.SkipPrevious,
-                        contentDescription = "Previous",
-                        tint = if (canGoPrevious) contentColor.copy(alpha = 0.85f) else contentColor.copy(alpha = 0.35f),
-                        modifier = Modifier.size(if (isPlaybackControlsAtBottom) 24.dp else 32.dp),
-                      )
-                    }
-
-                    Box(
-                      modifier = Modifier
-                        .size(if (isPlaybackControlsAtBottom) 42.dp else 60.dp)
-                        .clip(CircleShape)
-                        .background(brush = buttonShadow, shape = CircleShape)
-                        .clickable(
-                          interactionSource = interaction,
-                          indication = ripple(bounded = true),
-                          onClick = {
-                            resetControlsTimestamp = System.currentTimeMillis()
-                            viewModel.handleMediaPlayPause()
-                          },
-                        ),
-                      contentAlignment = Alignment.Center,
-                    ) {
-                      Image(
-                        painter = rememberAnimatedVectorPainter(icon, !isPlaybackPaused),
-                        modifier = Modifier
-                          .fillMaxSize()
-                          .padding(if (isPlaybackControlsAtBottom) 6.dp else MaterialTheme.spacing.small),
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(contentColor),
-                      )
-                    }
-
-                    Box(
-                      modifier = Modifier
-                        .size(if (isPlaybackControlsAtBottom) 36.dp else 44.dp)
-                        .clip(CircleShape)
-                        .clickable(
-                          enabled = canGoNext,
-                          interactionSource = remember { MutableInteractionSource() },
-                          indication = ripple(bounded = false),
-                          onClick = {
-                            resetControlsTimestamp = System.currentTimeMillis()
-                            viewModel.handleMediaNext()
-                          },
-                        ),
-                      contentAlignment = Alignment.Center,
-                    ) {
-                      Icon(
-                        imageVector = Icons.Default.SkipNext,
-                        contentDescription = "Next",
-                        tint = if (canGoNext) contentColor.copy(alpha = 0.85f) else contentColor.copy(alpha = 0.35f),
-                        modifier = Modifier.size(if (isPlaybackControlsAtBottom) 24.dp else 32.dp),
-                      )
-                    }
-                  }
-                }
-              } else {
-                val heroShape = if (hideBackground) CircleShape else RoundedCornerShape(if (isPlaybackControlsAtBottom) 14.dp else 18.dp)
-                val heroGlassModifier = if (enableGlass && !hideBackground) {
-                  Modifier.glassSurface(
-                    shape = heroShape,
-                    backgroundColor = Color.White.copy(alpha = 0.08f),
-                    borderColor = Color.White.copy(alpha = 0.18f),
-                    borderWidth = 1.dp,
-                    outerShadowColor = Color.Black.copy(alpha = 0.00f),
-                    outerShadowBlur = 0.dp,
-                    outerShadowOffsetX = 0.dp,
-                    outerShadowOffsetY = 0.dp,
-                    innerHighlightColor = Color.White.copy(alpha = 0.35f),
-                    innerHighlightBlur = 5.dp,
-                    innerHighlightOffsetX = (-2).dp,
-                    innerHighlightOffsetY = (-2).dp,
-                    innerShadowColor = Color.Black.copy(alpha = 0.35f),
-                    innerShadowBlur = 5.dp,
-                    innerShadowOffsetX = 2.dp,
-                    innerShadowOffsetY = 2.dp
-                  )
-                } else {
-                  Modifier
-                }
-                Surface(
-                  modifier =
-                    Modifier
-                      .size(if (isPlaybackControlsAtBottom) 42.dp else 58.dp)
-                      .then(heroGlassModifier)
-                      .clip(heroShape)
-                      .clickable(interaction, ripple(), onClick = {
-                        resetControlsTimestamp = System.currentTimeMillis()
-                        viewModel.pauseUnpause()
-                      })
-                      .then(
-                        if (hideBackground) {
-                          Modifier.background(brush = buttonShadow, shape = CircleShape)
-                        } else {
-                          Modifier
-                        },
-                      ),
-                  shape = heroShape,
-                  color = surfaceColor,
-                  contentColor = contentColor,
-                  tonalElevation = 0.dp,
-                  shadowElevation = 0.dp,
-                  border = borderColor,
-                ) {
-                  Image(
-                    painter = rememberAnimatedVectorPainter(icon, !isPlaybackPaused),
-                    modifier = Modifier
-                      .fillMaxSize()
-                      .padding(if (isPlaybackControlsAtBottom) 6.dp else MaterialTheme.spacing.small),
-                    contentDescription = null,
-                    colorFilter = ColorFilter.tint(contentColor),
-                  )
-                }
-              }
-        }
+            },
+          )        }
 
         AnimatedVisibility(
           visible = (controlsShown || seekBarShown) && !areControlsLocked,
@@ -1636,44 +1393,13 @@ fun PlayerControls(
                 horizontalBias = 0f
               },
         ) {
-          if (isPortrait) {
-            TopPlayerControlsPortrait(
-              mediaTitle = mediaTitle,
-              hideBackground = hideBackground,
-              onBackPress = onBackPress,
-              onOpenSheet = onOpenSheet,
-              viewModel = viewModel,
-            )
-          } else {
-            TopLeftPlayerControlsLandscape(
-              mediaTitle = mediaTitle,
-              hideBackground = hideBackground,
-              onBackPress = onBackPress,
-              onOpenSheet = onOpenSheet,
-              viewModel = viewModel,
-            )
-          }
-        }
-
-        // Shared render context for every layout-tree region (landscape top-right / bottom-right /
-        // bottom-left and the portrait bottom row).
-        val regionContext =
-          PlayerButtonContext(
-            chapters = chapters,
-            currentChapter = currentChapter,
-            isSpeedNonOne = isSpeedNonOne,
-            currentZoom = videoZoom,
-            aspect = aspect,
-            mediaTitle = mediaTitle,
-            hideBackground = hideBackground,
-            decoder = decoder,
-            playbackSpeed = playbackSpeed ?: 1f,
-            onBackPress = onBackPress,
-            onOpenSheet = onOpenSheet,
-            onOpenPanel = onOpenPanel,
-            viewModel = viewModel,
-            activity = activity,
+          LandscapeControlsRegion(
+            region = LayoutRegion.TOP_LEFT,
+            nodes = playerLayout[LayoutRegion.TOP_LEFT].nodes,
+            context = regionContext,
+            buttonSize = 38.dp,
           )
+        }
 
         AnimatedVisibility(
           visible = controlsShown && !areControlsLocked,
@@ -1785,11 +1511,10 @@ fun PlayerControls(
                   } else {
                     bottom.linkTo(seekbar.top, spacing.small)
                   }
-                  if (isPlaybackControlsAtBottom) {
-                    start.linkTo(playerPauseButton.end, spacing.small)
-                    horizontalBias = 1f
-                  }
+                  // Self-contained right edge: wrap to content and pin to the right. No start link and
+                  // no fillToConstraints, so this never overflows and never depends on a neighbour.
                   end.linkTo(parent.end, spacing.medium)
+                  width = Dimension.preferredWrapContent
                 }
               },
         ) {
@@ -1804,6 +1529,7 @@ fun PlayerControls(
               region = LayoutRegion.BOTTOM_RIGHT,
               nodes = playerLayout[LayoutRegion.BOTTOM_RIGHT].nodes,
               context = regionContext,
+              horizontalAlignment = Alignment.End,
             )
           }
         }
@@ -1846,13 +1572,10 @@ fun PlayerControls(
                   // Bottom controls above seekbar
                   bottom.linkTo(seekbar.top, spacing.small)
                 }
+                // Self-contained left edge: wrap to content and pin to the left. No end link (which
+                // would stretch it full width) and no dependency on BOTTOM_RIGHT's start.
                 start.linkTo(parent.start, spacing.medium)
-                width = Dimension.fillToConstraints
-                if (isPlaybackControlsAtBottom) {
-                  end.linkTo(playerPauseButton.start, spacing.small)
-                } else {
-                  end.linkTo(bottomRightControls.start, spacing.small)
-                }
+                width = Dimension.preferredWrapContent
               },
         ) {
           LandscapeControlsRegion(

@@ -31,6 +31,8 @@ data class PlayerButtonContext(
   val onOpenPanel: (Panels) -> Unit,
   val viewModel: PlayerViewModel,
   val activity: PlayerActivity,
+  /** Centre transport renders smaller when the playback bar is docked at the bottom. */
+  val isPlaybackControlsAtBottom: Boolean = false,
 )
 
 /** Renders [button] through [RenderPlayerButton] with the region's shared [context]. */
@@ -60,5 +62,6 @@ fun PlayerButtonContext.Render(
     activity = activity,
     buttonSize = buttonSize,
     interactive = interactive,
+    isPlaybackControlsAtBottom = isPlaybackControlsAtBottom,
   )
 }

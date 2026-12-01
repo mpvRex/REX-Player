@@ -89,6 +89,7 @@ import xyz.mpv.rex.R
 import xyz.mpv.rex.preferences.PlayerButton
 import xyz.mpv.rex.preferences.surfaceColors
 import xyz.mpv.rex.preferences.preference.collectAsState
+import `is`.xyz.mpv.MPVLib
 import xyz.mpv.rex.ui.player.Panels
 import xyz.mpv.rex.ui.player.PlayerActivity
 import xyz.mpv.rex.ui.player.PlayerViewModel
@@ -123,6 +124,7 @@ fun RenderPlayerButton(
   buttonSize: Dp = 40.dp,
   isMoreSheet: Boolean = false,
   interactive: Boolean = true,
+  isPlaybackControlsAtBottom: Boolean = false,
 ) {
   val appearancePreferences = org.koin.compose.koinInject<xyz.mpv.rex.preferences.AppearancePreferences>()
   val gesturePreferences = org.koin.compose.koinInject<xyz.mpv.rex.preferences.GesturePreferences>()
@@ -1468,16 +1470,19 @@ fun RenderPlayerButton(
     }
 
     PlayerButton.MEDIA_PREVIOUS -> {
+      val hasPlaylist = viewModel.hasPlaylistSupport()
+      val enabled = if (hasPlaylist) viewModel.hasPrevious() else true
       ControlsButton(
         icon = Icons.Default.SkipPrevious,
         onClick = { viewModel.handleMediaPrevious() },
-        enabled = interactive,
+        enabled = interactive && enabled,
         modifier = Modifier.size(buttonSize),
       )
     }
 
     PlayerButton.MEDIA_PLAY_PAUSE -> {
-      val isPaused = if (interactive) (viewModel.paused ?: false) else true
+      val pausedState by MPVLib.propBoolean["pause"].collectAsState()
+      val isPaused = if (interactive) (pausedState ?: false) else true
       ControlsButton(
         icon = if (isPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
         onClick = { viewModel.handleMediaPlayPause() },
@@ -1487,10 +1492,12 @@ fun RenderPlayerButton(
     }
 
     PlayerButton.MEDIA_NEXT -> {
+      val hasPlaylist = viewModel.hasPlaylistSupport()
+      val enabled = if (hasPlaylist) viewModel.hasNext() else true
       ControlsButton(
         icon = Icons.Default.SkipNext,
         onClick = { viewModel.handleMediaNext() },
-        enabled = interactive,
+        enabled = interactive && enabled,
         modifier = Modifier.size(buttonSize),
       )
     }
