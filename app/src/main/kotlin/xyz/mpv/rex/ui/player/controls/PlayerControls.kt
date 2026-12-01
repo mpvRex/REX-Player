@@ -2222,16 +2222,35 @@ fun PlayerControls(
       val configurationForEditor = LocalConfiguration.current
       val editorIsPortrait =
         configurationForEditor.orientation == ORIENTATION_PORTRAIT
+      val editorAspect by viewModel.videoAspect.collectAsState()
+      val editorZoom by viewModel.videoZoom.collectAsState()
+      val editorActivity = LocalActivity.current as PlayerActivity
       LayoutEditorHost(
         viewModel = viewModel,
         appearancePreferences = appearancePreferences,
-        playerPreferences = playerPreferences,
         snapshot =
           LayoutEditorSnapshot(
             layout = playerLayout,
             isPortrait = editorIsPortrait,
             viewModel = viewModel,
             mediaTitle = mediaTitle,
+            buttonContext =
+              PlayerButtonContext(
+                chapters = chapters,
+                currentChapter = currentChapter,
+                isSpeedNonOne = isSpeedNonOne,
+                currentZoom = editorZoom,
+                aspect = editorAspect,
+                mediaTitle = mediaTitle,
+                hideBackground = hideBackground,
+                decoder = decoder,
+                playbackSpeed = playbackSpeed ?: 1f,
+                onBackPress = onBackPress,
+                onOpenSheet = onOpenSheet,
+                onOpenPanel = onOpenPanel,
+                viewModel = viewModel,
+                activity = editorActivity,
+              ),
           ),
       )
     }

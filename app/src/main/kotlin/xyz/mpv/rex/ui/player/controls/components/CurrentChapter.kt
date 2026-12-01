@@ -52,6 +52,7 @@ fun CurrentChapter(
   modifier: Modifier = Modifier,
   onClick: () -> Unit = {},
   onDoubleClick: (() -> Unit)? = null,
+  enabled: Boolean = true,
 ) {
   val appearancePreferences = koinInject<AppearancePreferences>()
   val enableGlass by appearancePreferences.enableGlassPlayerControls.collectAsState()
@@ -104,7 +105,13 @@ fun CurrentChapter(
         .height(chapterHeight)
         .widthIn(max = 220.dp)
         .clip(chapterShape)
-        .combinedClickable(onClick = onClick, onDoubleClick = onDoubleClick),
+        .then(
+          if (enabled) {
+            Modifier.combinedClickable(onClick = onClick, onDoubleClick = onDoubleClick)
+          } else {
+            Modifier
+          }
+        ),
     shape = chapterShape,
     color = surfaceColor,
     contentColor = contentColor,

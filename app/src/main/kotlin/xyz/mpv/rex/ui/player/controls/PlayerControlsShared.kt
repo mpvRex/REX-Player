@@ -118,6 +118,7 @@ fun RenderPlayerButton(
   activity: PlayerActivity,
   buttonSize: Dp = 40.dp,
   isMoreSheet: Boolean = false,
+  interactive: Boolean = true,
 ) {
   val appearancePreferences = org.koin.compose.koinInject<xyz.mpv.rex.preferences.AppearancePreferences>()
   val gesturePreferences = org.koin.compose.koinInject<xyz.mpv.rex.preferences.GesturePreferences>()
@@ -165,6 +166,7 @@ fun RenderPlayerButton(
       ControlsButton(
         icon = Icons.AutoMirrored.Default.ArrowBack,
         onClick = onBackPress,
+        enabled = interactive,
         modifier = Modifier.size(buttonSize),
       )
     }
@@ -180,16 +182,22 @@ fun RenderPlayerButton(
             Modifier
               .height(buttonSize)
               .clip(itemShape)
-              .clickable(
-                interactionSource = titleInteractionSource,
-                indication = ripple(
-                  bounded = true,
-                ),
-                enabled = playlistModeEnabled,
-                onClick = {
-                  clickEvent()
-                  onOpenSheet(Sheets.Playlist)
-                },
+              .then(
+                if (interactive) {
+                  Modifier.clickable(
+                    interactionSource = titleInteractionSource,
+                    indication = ripple(
+                      bounded = true,
+                    ),
+                    enabled = playlistModeEnabled,
+                    onClick = {
+                      clickEvent()
+                      onOpenSheet(Sheets.Playlist)
+                    },
+                  )
+                } else {
+                  Modifier
+                }
               )
               .padding(horizontal = 8.dp),
           contentAlignment = Alignment.CenterStart,
@@ -227,16 +235,22 @@ fun RenderPlayerButton(
             Modifier
               .height(buttonSize)
               .clip(itemShape)
-              .clickable(
-                interactionSource = titleInteractionSource,
-                indication = ripple(
-                  bounded = true,
-                ),
-                enabled = playlistModeEnabled,
-                onClick = {
-                  clickEvent()
-                  onOpenSheet(Sheets.Playlist)
-                },
+              .then(
+                if (interactive) {
+                  Modifier.clickable(
+                    interactionSource = titleInteractionSource,
+                    indication = ripple(
+                      bounded = true,
+                    ),
+                    enabled = playlistModeEnabled,
+                    onClick = {
+                      clickEvent()
+                      onOpenSheet(Sheets.Playlist)
+                    },
+                  )
+                } else {
+                  Modifier
+                }
               ),
         ) {
           Row(
@@ -336,6 +350,7 @@ fun RenderPlayerButton(
           onClick = { onOpenSheet(Sheets.Chapters) },
           onDoubleClick = onNextChapter,
           onLongClick = onAddBookmarkHere,
+          enabled = interactive,
           modifier = Modifier.size(buttonSize),
         )
       }
@@ -372,17 +387,23 @@ fun RenderPlayerButton(
           .height(buttonSize)
           .animateContentSize()
           .clip(itemShape)
-          .combinedClickable(
-            interactionSource = remember { MutableInteractionSource() },
-            indication = ripple(bounded = true),
-            onClick = {
-              clickEvent()
-              cycleSpeed()
-            },
-            onLongClick = {
-              clickEvent()
-              onOpenSheet(Sheets.PlaybackSpeed)
-            },
+          .then(
+            if (interactive) {
+              Modifier.combinedClickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(bounded = true),
+                onClick = {
+                  clickEvent()
+                  cycleSpeed()
+                },
+                onLongClick = {
+                  clickEvent()
+                  onOpenSheet(Sheets.PlaybackSpeed)
+                },
+              )
+            } else {
+              Modifier
+            }
           ),
       ) {
         Box(contentAlignment = Alignment.Center) {
@@ -438,13 +459,19 @@ fun RenderPlayerButton(
         modifier = Modifier
           .height(buttonSize)
           .clip(itemShape)
-          .clickable(
-            interactionSource = remember { MutableInteractionSource() },
-            indication = ripple(bounded = true),
-            onClick = {
-              clickEvent()
-              onOpenSheet(Sheets.Decoders)
-            },
+          .then(
+            if (interactive) {
+              Modifier.clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(bounded = true),
+                onClick = {
+                  clickEvent()
+                  onOpenSheet(Sheets.Decoders)
+                },
+              )
+            } else {
+              Modifier
+            }
           ),
       ) {
         Row(
@@ -506,6 +533,7 @@ fun RenderPlayerButton(
           ControlsButton(
             icon = Icons.Default.ScreenRotation,
             onClick = viewModel::cycleScreenRotations,
+            enabled = interactive,
             modifier = Modifier.size(buttonSize),
           )
       }
@@ -551,6 +579,7 @@ fun RenderPlayerButton(
           icon = Icons.Default.Camera,
           onClick = viewModel::toggleFrameNavigationExpanded,
           isActive = isActive,
+          enabled = interactive,
           modifier = Modifier.size(buttonSize),
         )
       }
@@ -589,6 +618,7 @@ fun RenderPlayerButton(
           ControlsButton(
             Icons.Default.PictureInPictureAlt,
             onClick = { activity.enterPipModeHidingOverlay() },
+            enabled = interactive,
             modifier = Modifier.size(buttonSize),
           )
       }
@@ -649,6 +679,7 @@ fun RenderPlayerButton(
               }
             },
             onLongClick = { onOpenSheet(Sheets.AspectRatios) },
+            enabled = interactive,
             modifier = Modifier.size(buttonSize),
           )
       }
@@ -669,17 +700,23 @@ fun RenderPlayerButton(
             .height(buttonSize)
             .animateContentSize()
             .clip(itemShape)
-            .combinedClickable(
-              interactionSource = remember { MutableInteractionSource() },
-              indication = ripple(bounded = true),
-              onClick = {
-                clickEvent()
-                onOpenSheet(Sheets.VideoZoom)
-              },
-              onLongClick = {
-                clickEvent()
-                viewModel.setVideoZoom(0f)
-              },
+            .then(
+              if (interactive) {
+                Modifier.combinedClickable(
+                  interactionSource = remember { MutableInteractionSource() },
+                  indication = ripple(bounded = true),
+                  onClick = {
+                    clickEvent()
+                    onOpenSheet(Sheets.VideoZoom)
+                  },
+                  onLongClick = {
+                    clickEvent()
+                    viewModel.setVideoZoom(0f)
+                  },
+                )
+              } else {
+                Modifier
+              }
             ),
         ) {
          Box(contentAlignment = Alignment.Center) {
@@ -724,6 +761,7 @@ fun RenderPlayerButton(
             onOpenSheet(Sheets.VideoZoom)
           },
           onLongClick = { viewModel.setVideoZoom(0f) },
+          enabled = interactive,
           modifier = Modifier.size(buttonSize),
         )
       }
@@ -762,6 +800,7 @@ fun RenderPlayerButton(
           ControlsButton(
             Icons.Default.LockOpen,
             onClick = viewModel::lockControls,
+            enabled = interactive,
             modifier = Modifier.size(buttonSize),
           )
       }
@@ -801,6 +840,7 @@ fun RenderPlayerButton(
             Icons.Default.Audiotrack,
             onClick = { onOpenSheet(Sheets.AudioTracks) },
             onLongClick = { onOpenPanel(Panels.AudioDelay) },
+            enabled = interactive,
             modifier = Modifier.size(buttonSize),
           )
       }
@@ -840,6 +880,7 @@ fun RenderPlayerButton(
             Icons.Default.Subtitles,
             onClick = { onOpenSheet(Sheets.SubtitleTracks) },
             onLongClick = { onOpenPanel(Panels.SubtitleDelay) },
+            enabled = interactive,
             modifier = Modifier.size(buttonSize),
           )
       }
@@ -853,6 +894,7 @@ fun RenderPlayerButton(
             Icons.Default.MoreVert,
             onClick = { onOpenSheet(Sheets.More) },
             onLongClick = { onOpenPanel(Panels.VideoFilters) },
+            enabled = interactive,
             modifier = Modifier.size(buttonSize),
           )
       }
@@ -884,6 +926,7 @@ fun RenderPlayerButton(
                 viewModel.seekToNextStop()
               }
             } else null,
+            enabled = interactive,
           )
         }
       }
@@ -935,6 +978,7 @@ fun RenderPlayerButton(
             icon = icon,
             onClick = viewModel::cycleRepeatMode,
             isActive = isActive,
+            enabled = interactive,
             modifier = Modifier.size(buttonSize),
           )
       }
@@ -989,14 +1033,15 @@ fun RenderPlayerButton(
               clickEvent()
               onOpenSheet(Sheets.CustomSkipDuration)
             },
+            enabled = interactive,
             modifier = Modifier.size(buttonSize),
           )
       }
     }
 
     PlayerButton.SHUFFLE -> {
-      // Only show shuffle button if there's a playlist (more than one video)
-      if (viewModel.hasPlaylistSupport()) {
+      // Only show shuffle button if there's a playlist (more than one video), or always in editor replica
+      if (viewModel.hasPlaylistSupport() || interactive.not()) {
         val shuffleEnabled by viewModel.shuffleEnabled.collectAsState()
         
         if (isMoreSheet) {
@@ -1032,6 +1077,7 @@ fun RenderPlayerButton(
               icon = if (shuffleEnabled) Icons.Default.ShuffleOn else Icons.Default.Shuffle,
               onClick = viewModel::toggleShuffle,
               isActive = shuffleEnabled,
+              enabled = interactive,
               modifier = Modifier.size(buttonSize),
             )
         }
@@ -1074,6 +1120,7 @@ fun RenderPlayerButton(
             icon = Icons.Default.Flip,
             onClick = viewModel::toggleMirroring,
             isActive = isMirrored,
+            enabled = interactive,
             modifier = Modifier.size(buttonSize),
           )
       }
@@ -1119,7 +1166,7 @@ fun RenderPlayerButton(
             modifier = Modifier
               .size(buttonSize)
               .clip(itemShape)
-              .clickable(onClick = viewModel::toggleVerticalFlip),
+              .then(if (interactive) Modifier.clickable(onClick = viewModel::toggleVerticalFlip) else Modifier),
           ) {
             Box(contentAlignment = Alignment.Center) {
               Icon(
@@ -1191,7 +1238,7 @@ fun RenderPlayerButton(
           modifier = Modifier
             .size(buttonSize)
             .clip(itemShape)
-            .clickable(onClick = viewModel::toggleABLoopExpanded),
+            .then(if (interactive) Modifier.clickable(onClick = viewModel::toggleABLoopExpanded) else Modifier),
         ) {
           Box(contentAlignment = Alignment.Center) {
             Text(
@@ -1259,6 +1306,7 @@ fun RenderPlayerButton(
             onClick = { audioPreferences.automaticBackgroundPlayback.set(!automaticBackgroundPlayback) },
             onLongClick = { activity.triggerBackgroundPlayback() },
             isActive = automaticBackgroundPlayback,
+            enabled = interactive,
             modifier = Modifier.size(buttonSize),
           )
       }
@@ -1304,6 +1352,7 @@ fun RenderPlayerButton(
                 viewModel.toggleAmbientMode()
               },
               isActive = isAmbientEnabled,
+              enabled = interactive,
               modifier = Modifier.size(buttonSize),
             )
         }
@@ -1353,6 +1402,7 @@ fun RenderPlayerButton(
           title = stringResource(R.string.sleep_timer),
           onClick = { onOpenSheet(Sheets.SleepTimer) },
           isActive = isActive,
+          enabled = interactive,
           modifier = Modifier.size(buttonSize),
         )
       }
@@ -1362,7 +1412,7 @@ fun RenderPlayerButton(
       val availableQualities by viewModel.availableVideoQualities.collectAsState()
       val currentQuality by viewModel.currentVideoQuality.collectAsState()
 
-      if (availableQualities.size > 1) {
+      if (availableQualities.size > 1 || interactive.not()) {
         val label = currentQuality?.shortLabel ?: stringResource(R.string.video_quality_auto)
         Surface(
           shape = itemShape,
@@ -1374,13 +1424,19 @@ fun RenderPlayerButton(
           modifier = Modifier
             .height(buttonSize)
             .clip(itemShape)
-            .clickable(
-              interactionSource = remember { MutableInteractionSource() },
-              indication = ripple(bounded = true),
-              onClick = {
-                clickEvent()
-                onOpenSheet(Sheets.VideoQuality)
-              },
+            .then(
+              if (interactive) {
+                Modifier.clickable(
+                  interactionSource = remember { MutableInteractionSource() },
+                  indication = ripple(bounded = true),
+                  onClick = {
+                    clickEvent()
+                    onOpenSheet(Sheets.VideoQuality)
+                  },
+                )
+              } else {
+                Modifier
+              }
             ),
         ) {
           Row(

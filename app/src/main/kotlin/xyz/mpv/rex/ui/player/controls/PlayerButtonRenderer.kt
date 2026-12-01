@@ -39,6 +39,7 @@ fun PlayerButtonContext.Render(
   button: PlayerButton,
   isPortrait: Boolean,
   buttonSize: Dp = 38.dp,
+  interactive: Boolean = true,
 ) {
   RenderPlayerButton(
     button = button,
@@ -58,5 +59,6 @@ fun PlayerButtonContext.Render(
     viewModel = viewModel,
     activity = activity,
     buttonSize = buttonSize,
+    interactive = interactive,
   )
 }

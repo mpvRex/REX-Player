@@ -58,6 +58,7 @@ fun ControlsButton(
   title: String? = null,
   color: Color? = null,
   isActive: Boolean = false,
+  enabled: Boolean = true,
 ) {
   val interactionSource = remember { MutableInteractionSource() }
   val appearancePreferences = koinInject<AppearancePreferences>()
@@ -136,22 +137,29 @@ fun ControlsButton(
       modifier
         .then(glassModifier)
         .clip(buttonShape)
-        .combinedClickable(
-          onClick = {
-            clickEvent()
-            onClick()
-          },
-          onDoubleClick = onDoubleClick?.let {
-            {
-              clickEvent()
-              it()
-            }
-          },
-          onLongClick = onLongClick,
-          interactionSource = interactionSource,
-          indication = ripple(),
-        )
-        .then(RexPress.pressScaleModifier(interactionSource, RexPress.SCALE_SMALL_TARGET)),
+        .then(
+          if (enabled) {
+            Modifier
+              .combinedClickable(
+                onClick = {
+                  clickEvent()
+                  onClick()
+                },
+                onDoubleClick = onDoubleClick?.let {
+                  {
+                    clickEvent()
+                    it()
+                  }
+                },
+                onLongClick = onLongClick,
+                interactionSource = interactionSource,
+                indication = ripple(),
+              )
+              .then(RexPress.pressScaleModifier(interactionSource, RexPress.SCALE_SMALL_TARGET))
+          } else {
+            Modifier
+          }
+        ),
     shape = buttonShape,
     color = surfaceColor,
     contentColor = contentColor,
