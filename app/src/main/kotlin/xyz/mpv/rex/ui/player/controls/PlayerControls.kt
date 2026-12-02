@@ -410,7 +410,11 @@ fun PlayerControls(
     interactionSource = interactionSource,
   )
 
-  DoubleTapToSeekOvals(doubleTapSeekAmount, seekText, showDoubleTapOvals, showSeekTime, showSeekTime, interactionSource)
+  // DoubleTapToSeekOvals renders outside the main player provider (below). It must see the
+  // live ControlStyle so its pill shape/colour follow the in-player style editor.
+  CompositionLocalProvider(LocalControlStyle provides controlStyle) {
+    DoubleTapToSeekOvals(doubleTapSeekAmount, seekText, showDoubleTapOvals, showSeekTime, showSeekTime, interactionSource)
+  }
 
   CompositionLocalProvider(
     LocalRippleConfiguration provides playerRippleConfiguration,
@@ -1622,9 +1626,7 @@ fun PlayerControls(
         ) {
           val itemShape = RoundedCornerShape(14.dp)
           val buttonSize = 38.dp
-          ControlsGroup(
-            shape = RoundedCornerShape(16.dp),
-          ) {
+          ControlsGroup {
             Surface(
               shape = itemShape,
               color = if (abLoopA != null) MaterialTheme.colorScheme.tertiaryContainer else Color.Transparent,
@@ -1728,9 +1730,7 @@ fun PlayerControls(
           val itemShape = RoundedCornerShape(14.dp)
           val buttonSize = 38.dp
           val context = LocalContext.current
-          ControlsGroup(
-            shape = RoundedCornerShape(16.dp),
-          ) {
+          ControlsGroup {
             // Previous frame button
             Surface(
               shape = itemShape,

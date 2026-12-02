@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -67,12 +68,18 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import `is`.xyz.mpv.MPVLib
 import xyz.mpv.rex.preferences.AppearancePreferences
+import xyz.mpv.rex.preferences.ControlStyle
+import xyz.mpv.rex.preferences.ControlSurfaceColors
+import xyz.mpv.rex.preferences.LocalControlStyle
+import xyz.mpv.rex.preferences.controlBorderWidth
+import xyz.mpv.rex.preferences.surfaceColors
 import xyz.mpv.rex.preferences.AudioPreferences
 import xyz.mpv.rex.preferences.GesturePreferences
 import xyz.mpv.rex.preferences.PlayerPreferences
@@ -1192,40 +1199,43 @@ fun DoubleTapToSeekOvals(
       label = "circular_seek_scale"
     )
 
-    val circleShape = RoundedCornerShape(36.dp)
+    val doubleTapStyle = LocalControlStyle.current
+    val circleShape = doubleTapStyle.shape
+    val doubleTapResolved: ControlSurfaceColors =
+      doubleTapStyle.surfaceColors(useGlass = enableGlass, matchTheme = matchTheme)
 
-    val circleModifier = if (enableGlass) {
-      Modifier.glassSurface(
-        shape = circleShape,
-        backgroundColor = Color.White.copy(alpha = 0.05f),
-        borderColor = Color.White.copy(alpha = 0.15f),
-        borderWidth = 1.dp,
-        outerShadowColor = Color.Black.copy(alpha = 0.00f),
-        outerShadowBlur = 0.dp,
-        outerShadowOffsetX = 0.dp,
-        outerShadowOffsetY = 0.dp,
-        innerHighlightColor = Color.White.copy(alpha = 0.35f),
-        innerHighlightBlur = 5.dp,
-        innerHighlightOffsetX = (-2).dp,
-        innerHighlightOffsetY = (-2).dp,
-        innerShadowColor = Color.Black.copy(alpha = 0.35f),
-        innerShadowBlur = 5.dp,
-        innerShadowOffsetX = 2.dp,
-        innerShadowOffsetY = 2.dp
-      )
-    } else {
-      Modifier
-        .background(
-          if (matchTheme) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
-          else Color.Black.copy(alpha = 0.55f),
-          shape = circleShape
+    val circleModifier: Modifier = when {
+      // No background requested: draw nothing, let text/chevrons sit on video.
+      !doubleTapStyle.showBackground -> Modifier
+      enableGlass -> {
+        // Glass path: honour showBorder by zeroing the border alpha when the user turned it off.
+        val glassBg = doubleTapResolved.glassBackground
+        val glassBorder = if (doubleTapStyle.showBorder) doubleTapResolved.glassBorder else Color.Transparent
+        Modifier.glassSurface(
+          shape = circleShape,
+          backgroundColor = glassBg,
+          borderColor = glassBorder,
+          borderWidth = controlBorderWidth,
+          outerShadowColor = Color.Black.copy(alpha = 0.00f),
+          outerShadowBlur = 0.dp,
+          outerShadowOffsetX = 0.dp,
+          outerShadowOffsetY = 0.dp,
+          innerHighlightColor = Color.White.copy(alpha = 0.35f),
+          innerHighlightBlur = 5.dp,
+          innerHighlightOffsetX = (-2).dp,
+          innerHighlightOffsetY = (-2).dp,
+          innerShadowColor = Color.Black.copy(alpha = 0.35f),
+          innerShadowBlur = 5.dp,
+          innerShadowOffsetX = 2.dp,
+          innerShadowOffsetY = 2.dp
         )
+      }
+      else -> Modifier
+        .background(doubleTapResolved.surface, shape = circleShape)
         .then(
-          if (matchTheme) {
-            Modifier.border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f), shape = circleShape)
-          } else {
-            Modifier
-          }
+          if (doubleTapResolved.border != null) {
+            Modifier.border(doubleTapResolved.border!!, shape = circleShape)
+          } else Modifier
         )
     }
 
@@ -1240,56 +1250,51 @@ fun DoubleTapToSeekOvals(
             .fillMaxWidth(seekAreaFraction),
           contentAlignment = Alignment.Center,
         ) {
-          Layout(
-            content = {
-              // 0: Rounded circle around the chevrons
-              Box(
-                modifier = Modifier
-                  .size(72.dp)
-                  .clip(circleShape)
-                  .then(circleModifier),
-                contentAlignment = Alignment.Center
-              ) {
-                CombiningChevronsAnimation(
-                  isRight = isRight,
-                  trigger = animationTrigger
-                )
-              }
-
-              // 1: Seek time display right below the circle
-              Text(
-                text = if (isRight) "+${seekDisplayAmount}s" else "-${seekDisplayAmount}s",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color.White
-              )
-            },
+          // Plain Box, not M3 Surface: Surface installs an indication pointer consumer that
+          // interferes with rapid double-tap-to-seek gestures landing on the pill.
+          Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier
               .graphicsLayer {
                 alpha = overlayAlpha
                 scaleX = overlayScale * scale
                 scaleY = overlayScale * scale
               }
-          ) { measurables, constraints ->
-            val circlePlaceable = measurables[0].measure(constraints)
-            val textPlaceable = measurables[1].measure(constraints)
-            val spacing = 8.dp.roundToPx()
-
-            val width = maxOf(circlePlaceable.width, textPlaceable.width)
-            // Report height as only the circle's height so Alignment.Center vertically
-            // aligns the center of the circle exactly with the screen's center line
-            // (matching the center play/pause/prev/next controls), while placing the text below.
-            val height = circlePlaceable.height
-
-            layout(width, height) {
-              circlePlaceable.placeRelative(
-                x = (width - circlePlaceable.width) / 2,
-                y = 0
-              )
-              textPlaceable.placeRelative(
-                x = (width - textPlaceable.width) / 2,
-                y = circlePlaceable.height + spacing
-              )
+              .height(ControlStyle.CAPSULE_HEIGHT)
+              .widthIn(min = 96.dp)
+              .clip(circleShape)
+              .then(circleModifier),
+          ) {
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.Center,
+              modifier = Modifier.padding(horizontal = 12.dp),
+            ) {
+              if (!isRight) {
+                CombiningChevronsAnimation(isRight = false, trigger = animationTrigger)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                  text = "-${seekDisplayAmount}s",
+                  fontSize = 18.sp,
+                  fontWeight = FontWeight.ExtraBold,
+                  color = doubleTapResolved.content,
+                  maxLines = 1,
+                  softWrap = false,
+                  overflow = TextOverflow.Clip,
+                )
+              } else {
+                Text(
+                  text = "+${seekDisplayAmount}s",
+                  fontSize = 18.sp,
+                  fontWeight = FontWeight.ExtraBold,
+                  color = doubleTapResolved.content,
+                  maxLines = 1,
+                  softWrap = false,
+                  overflow = TextOverflow.Clip,
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                CombiningChevronsAnimation(isRight = true, trigger = animationTrigger)
+              }
             }
           }
         }

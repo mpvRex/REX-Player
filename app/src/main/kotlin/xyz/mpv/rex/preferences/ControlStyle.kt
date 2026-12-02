@@ -34,6 +34,10 @@ data class ControlStyle(
   val shape: RoundedCornerShape
     get() = RoundedCornerShape(cornerRadiusDp.dp)
 
+  /** True pill: a 50% rounded rect, i.e. the capsule form of a 42dp-height control. */
+  val capsuleShape: RoundedCornerShape
+    get() = RoundedCornerShape(percent = 50)
+
   companion object {
     /** Height of a capsule / standalone control. Half of it is a full pill. */
     val CAPSULE_HEIGHT = 42.dp

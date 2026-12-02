@@ -139,9 +139,8 @@ fun MoreSheet(
     modifier,
     headerTitle = stringResource(R.string.player_sheets_more_title),
   ) {
-    // Sheet chips keep the neutral, un-themed look: the in-player layout/style editor must not leak
-    // into the More sheet. Re-provide the default style for the whole sheet body.
-    CompositionLocalProvider(LocalControlStyle provides sheetChipStyle) {
+    // Chips inherit the live LocalControlStyle from the player (PlayerControls.kt, around line 418),
+    // so edit-layout radius/opacity/glass apply to the More sheet too.
     Column(
       modifier = Modifier
         .fillMaxWidth()
@@ -222,15 +221,8 @@ fun MoreSheet(
 
       Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
     }
-    }
   }
 }
-
-/**
- * More-sheet chips always use the stock radius/border/opacity; only the background/glass/theme
- * toggles inside the sheet's own Aesthetics tab affect them.
- */
-private val sheetChipStyle = ControlStyle.Default
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
