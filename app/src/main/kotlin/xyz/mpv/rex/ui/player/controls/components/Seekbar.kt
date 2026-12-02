@@ -313,6 +313,8 @@ fun SeekbarWithTimers(
         positionTimerOnClick()
       },
       modifier = timerWidthModifier,
+      // Hug the track: the elapsed timer sits right of its box, the remaining one left of its box.
+      contentAlignment = Alignment.End,
     )
 
     // Seekbar
@@ -449,6 +451,7 @@ fun SeekbarWithTimers(
         durationTimerOnCLick()
       },
       modifier = timerWidthModifier,
+      contentAlignment = Alignment.Start,
     )
   }
 }
@@ -862,11 +865,18 @@ private fun SquigglySeekbar(
   }
 }
 
+/**
+ * A seekbar timestamp.
+ *
+ * The text sits at the far side of [modifier]'s width: the elapsed timer in a fixed-width box would
+ * otherwise be centred, leaving a gap between the label and the track.
+ */
 @Composable
 fun VideoTimer(
   value: () -> Float,
   isInverted: Boolean,
   modifier: Modifier = Modifier,
+  contentAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,
   onClick: () -> Unit = {},
 ) {
   val interactionSource = remember { MutableInteractionSource() }
@@ -884,7 +894,8 @@ fun VideoTimer(
           indication = ripple(),
           onClick = onClick,
         )
-        .wrapContentHeight(Alignment.CenterVertically),
+        .wrapContentHeight(Alignment.CenterVertically)
+        .wrapContentWidth(contentAlignment),
     text = timeText,
     color = if (matchTheme) MaterialTheme.colorScheme.primary else Color.White,
     style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
