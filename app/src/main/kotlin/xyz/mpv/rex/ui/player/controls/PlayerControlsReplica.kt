@@ -4,11 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -376,12 +374,11 @@ private fun ReplicaRegion(
 ) {
   val nodes = layout[region].nodes
   if (nodes.isEmpty()) return
-  Row(
+  NodeRow(
+    nodes = nodes,
     modifier = modifier,
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(spacing),
-  ) {
-    nodes.forEach { node ->
+    groupGap = spacing,
+  ) { node ->
       when (node) {
         is LayoutNode.Group -> {
           if (node.buttons.isEmpty()) {
@@ -448,7 +445,6 @@ private fun ReplicaRegion(
             )
           }
         }
-      }
     }
   }
 }

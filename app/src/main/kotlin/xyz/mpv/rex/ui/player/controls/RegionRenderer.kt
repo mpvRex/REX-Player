@@ -1,8 +1,6 @@
 package xyz.mpv.rex.ui.player.controls
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -34,22 +32,21 @@ fun RegionRenderer(
 ) {
   if (nodes.isEmpty()) return
 
-  Row(
+  NodeRow(
+    nodes = nodes,
     modifier = modifier,
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(buttonSpacing, horizontalAlignment),
-  ) {
-    nodes.forEach { node ->
-      when (node) {
-        is LayoutNode.Group -> {
-          if (node.buttons.isNotEmpty()) {
-            ControlsGroup {
-              node.buttons.forEach { button -> renderButton(button, true) }
-            }
+    groupGap = buttonSpacing,
+    horizontalAlignment = horizontalAlignment,
+  ) { node ->
+    when (node) {
+      is LayoutNode.Group -> {
+        if (node.buttons.isNotEmpty()) {
+          ControlsGroup {
+            node.buttons.forEach { button -> renderButton(button, true) }
           }
         }
-        is LayoutNode.Button -> Box { renderButton(node.button, false) }
       }
+      is LayoutNode.Button -> Box { renderButton(node.button, false) }
     }
   }
 }
