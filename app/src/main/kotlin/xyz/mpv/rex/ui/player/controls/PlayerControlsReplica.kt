@@ -352,7 +352,7 @@ private fun ReplicaButtonSlot(
       buttonContext.Render(
         button = button,
         isPortrait = isPortrait,
-        buttonSize = 38.dp,
+        buttonSize = if (LocalInControlsDock.current) 38.dp else ControlStyle.CAPSULE_HEIGHT,
         interactive = false,
       )
   }

@@ -182,7 +182,13 @@ fun BottomPlayerControlsPortrait(
         region = LayoutRegion.PORTRAIT_BOTTOM,
         nodes = nodes,
         isPortrait = true,
-        renderButton = { button, _ -> context.Render(button, isPortrait = true) },
+        renderButton = { button, inDock ->
+          context.Render(
+            button,
+            isPortrait = true,
+            buttonSize = if (inDock) 38.dp else ControlStyle.CAPSULE_HEIGHT,
+          )
+        },
       )
 
       // End padding
