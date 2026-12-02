@@ -68,9 +68,10 @@ fun ControlsButton(
   val inDock = LocalInControlsDock.current
   val clickEvent = LocalPlayerButtonsClickEvent.current
 
-  // Inset standalone buttons so they read as separate pills inside a capsule-less region.
-  val buttonShape =
-    if (inDock) style.shape else RoundedCornerShape(ControlStyle.coerceRadius(style.cornerRadiusDp - 4f).dp)
+  // Standalone buttons use the same radius as capsules: they are the same 42dp height, so only that
+  // makes the "maximum radius" setting render a true pill everywhere. Inset by 4dp they looked
+  // visibly less rounded next to a grouped capsule.
+  val buttonShape = style.shape
 
   val colors = style.surfaceColors(inDock = inDock, useGlass = enableGlass, matchTheme = matchTheme)
   val hideBackground = !style.showBackground
