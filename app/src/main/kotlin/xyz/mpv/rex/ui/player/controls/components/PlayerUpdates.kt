@@ -39,6 +39,10 @@ import androidx.compose.ui.unit.sp
 import org.koin.compose.koinInject
 import xyz.mpv.rex.R
 import xyz.mpv.rex.preferences.AppearancePreferences
+import xyz.mpv.rex.preferences.ControlSurfaceColors
+import xyz.mpv.rex.preferences.LocalControlStyle
+import xyz.mpv.rex.preferences.controlBorderWidth
+import xyz.mpv.rex.preferences.surfaceColors
 import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.ui.theme.spacing
 
@@ -51,14 +55,17 @@ fun PlayerUpdate(
   val enableGlass by appearancePreferences.enableGlassPlayerControls.collectAsState()
   val matchTheme by appearancePreferences.matchPlayerControlsToTheme.collectAsState()
 
-  val updateShape = RoundedCornerShape(16.dp)
+  val style = LocalControlStyle.current
+  val updateShape = style.shape
+  val resolved: ControlSurfaceColors =
+    style.surfaceColors(useGlass = enableGlass, matchTheme = matchTheme)
 
   val glassModifier = if (enableGlass) {
     Modifier.glassSurface(
       shape = updateShape,
-      backgroundColor = Color.White.copy(alpha = 0.05f),
-      borderColor = Color.White.copy(alpha = 0.15f),
-      borderWidth = 1.dp,
+      backgroundColor = resolved.glassBackground,
+      borderColor = resolved.glassBorder,
+      borderWidth = controlBorderWidth,
       outerShadowColor = Color.Black.copy(alpha = 0.00f),
       outerShadowBlur = 0.dp,
       outerShadowOffsetX = 0.dp,
@@ -76,34 +83,13 @@ fun PlayerUpdate(
     Modifier
   }
 
-  val surfaceColor = when {
-    enableGlass -> Color.Transparent
-    matchTheme -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
-    else -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f)
-  }
-
-  val contentColor = when {
-    enableGlass -> Color.White
-    matchTheme -> MaterialTheme.colorScheme.onPrimaryContainer
-    else -> MaterialTheme.colorScheme.onSurface
-  }
-
-  val border = when {
-    enableGlass -> null
-    matchTheme -> BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
-    else -> BorderStroke(
-      1.dp,
-      MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-    )
-  }
-
   Surface(
     shape = updateShape,
-    color = surfaceColor,
-    contentColor = contentColor,
+    color = resolved.surface,
+    contentColor = resolved.content,
     tonalElevation = 0.dp,
     shadowElevation = 0.dp,
-    border = border,
+    border = resolved.border,
     modifier = modifier
       .then(glassModifier)
       .animateContentSize(),

@@ -78,6 +78,7 @@ import xyz.mpv.rex.preferences.AdvancedPreferences
 import xyz.mpv.rex.preferences.AppearancePreferences
 import xyz.mpv.rex.preferences.ControlStyle
 import xyz.mpv.rex.preferences.LocalControlStyle
+import xyz.mpv.rex.preferences.surfaceColors
 import xyz.mpv.rex.preferences.DecoderPreferences
 import xyz.mpv.rex.preferences.GesturePreferences
 import xyz.mpv.rex.preferences.PlayerButton
@@ -977,9 +978,13 @@ private fun InteractionSwitch(
   onDisabledClick: (() -> Unit)? = null,
 ) {
   val alpha = if (enabled) 1.0f else 0.5f
+  val chipStyle = LocalControlStyle.current
+  val chipResolved = chipStyle.surfaceColors(forceBackground = true)
   Surface(
-    shape = MaterialTheme.shapes.medium,
-    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    shape = chipStyle.shape,
+    color = chipResolved.surface,
+    contentColor = chipResolved.content,
+    border = chipResolved.border,
     modifier = Modifier.fillMaxWidth().alpha(alpha)
   ) {
     SwitchPreference(
@@ -1005,9 +1010,13 @@ private fun OrientationPreferenceItem() {
   val orientation by playerPreferences.orientation.collectAsState()
   var showDialog by remember { mutableStateOf(false) }
 
+  val chipStyle = LocalControlStyle.current
+  val chipResolved = chipStyle.surfaceColors(forceBackground = true)
   Surface(
-    shape = MaterialTheme.shapes.medium,
-    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    shape = chipStyle.shape,
+    color = chipResolved.surface,
+    contentColor = chipResolved.content,
+    border = chipResolved.border,
     modifier = Modifier.fillMaxWidth()
   ) {
     ListItem(
@@ -1086,9 +1095,13 @@ private fun ResumePlaybackModePreferenceItem() {
   val resumePlaybackMode by playerPreferences.resumePlaybackMode.collectAsState()
   var showDialog by remember { mutableStateOf(false) }
 
+  val chipStyle = LocalControlStyle.current
+  val chipResolved = chipStyle.surfaceColors(forceBackground = true)
   Surface(
-    shape = MaterialTheme.shapes.medium,
-    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    shape = chipStyle.shape,
+    color = chipResolved.surface,
+    contentColor = chipResolved.content,
+    border = chipResolved.border,
     modifier = Modifier.fillMaxWidth()
   ) {
     ListItem(
@@ -1180,9 +1193,13 @@ private fun PlayerTimeToDisappearPreferenceItem() {
   var showCustomDialog by remember { mutableStateOf(false) }
   var customTimeValue by remember { mutableStateOf("") }
 
+  val chipStyle = LocalControlStyle.current
+  val chipResolved = chipStyle.surfaceColors(forceBackground = true)
   Surface(
-    shape = MaterialTheme.shapes.medium,
-    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    shape = chipStyle.shape,
+    color = chipResolved.surface,
+    contentColor = chipResolved.content,
+    border = chipResolved.border,
     modifier = Modifier.fillMaxWidth()
   ) {
     ListItem(
@@ -1330,9 +1347,13 @@ private fun PlaybackControlsPositionPreferenceItem() {
   val playbackControlsPosition by playerPreferences.playbackControlsPosition.collectAsState()
   var showDialog by remember { mutableStateOf(false) }
 
+  val chipStyle = LocalControlStyle.current
+  val chipResolved = chipStyle.surfaceColors(forceBackground = true)
   Surface(
-    shape = MaterialTheme.shapes.medium,
-    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    shape = chipStyle.shape,
+    color = chipResolved.surface,
+    contentColor = chipResolved.content,
+    border = chipResolved.border,
     modifier = Modifier.fillMaxWidth()
   ) {
     ListItem(
