@@ -6,15 +6,7 @@ package xyz.mpv.rex.preferences
  */
 object PlayerLayoutOps {
   /** Order regions are de-duplicated in: landscape regions first, then portrait. */
-  private val dedupeOrder =
-    listOf(
-      LayoutRegion.TOP_LEFT,
-      LayoutRegion.TOP_RIGHT,
-      LayoutRegion.CENTER,
-      LayoutRegion.BOTTOM_LEFT,
-      LayoutRegion.BOTTOM_RIGHT,
-      LayoutRegion.PORTRAIT_BOTTOM,
-    )
+  private val dedupeOrder = LayoutRegion.all
 
   /** Default transport buttons shown in [LayoutRegion.CENTER] when unconfigured. */
   fun defaultCenterRegion(): RegionLayout =
@@ -73,16 +65,8 @@ object PlayerLayoutOps {
    * and [PlayerButton.VIDEO_TITLE] if they were removed from [LayoutRegion.TOP_LEFT].
    */
   fun unusedButtonsForEditor(layout: PlayerLayout, isPortrait: Boolean): List<PlayerButton> {
-    val used =
-      if (isPortrait) {
-        (
-          layout[LayoutRegion.TOP_LEFT].allButtons() +
-            layout[LayoutRegion.CENTER].allButtons() +
-            layout[LayoutRegion.PORTRAIT_BOTTOM].allButtons()
-        ).toSet()
-      } else {
-        dedupeOrder.filter { it.isLandscape }.flatMap { layout[it].allButtons() }.toSet()
-      }
+    // Only the edited orientation's own tree counts; the other mode's buttons stay available.
+    val used = LayoutRegion.of(isPortrait).flatMap { layout[it].allButtons() }.toSet()
     return (
       allPlayerButtons +
         listOf(
@@ -199,12 +183,7 @@ object PlayerLayoutOps {
     region: LayoutRegion,
     ignore: Set<PlayerButton>,
   ): List<PlayerButton> {
-    val used =
-      if (region.isPortrait) {
-        layout[LayoutRegion.PORTRAIT_BOTTOM].allButtons().toSet()
-      } else {
-        dedupeOrder.filter { it.isLandscape }.flatMap { layout[it].allButtons() }.toSet()
-      }
+    val used = LayoutRegion.of(region.isPortrait).flatMap { layout[it].allButtons() }.toSet()
     return allPlayerButtons.filter { button -> button !in used || button in ignore }
   }
 
@@ -298,7 +277,7 @@ object PlayerLayoutOps {
     if (!present) return layout
 
     // Remove only the incoming button; the outgoing one must stay until it is overwritten below.
-    val orientation = if (region.isPortrait) listOf(LayoutRegion.PORTRAIT_BOTTOM) else dedupeOrder.filter { it.isLandscape }
+    val orientation = LayoutRegion.of(region.isPortrait)
     val withoutNew =
       PlayerLayout(
         regions =
@@ -335,7 +314,8 @@ object PlayerLayoutOps {
    */
   fun settle(layout: PlayerLayout, edited: LayoutRegion): PlayerLayout {
     val seen = mutableSetOf<PlayerButton>()
-    val order = listOf(edited) + dedupeOrder.filter { it != edited && it.isPortrait == edited.isPortrait }
+    val sameOrientation = LayoutRegion.of(edited.isPortrait)
+    val order = listOf(edited) + sameOrientation.filter { it != edited }
     val regions = LinkedHashMap<LayoutRegion, RegionLayout>()
     fun settleRegion(region: LayoutRegion) {
       val source = layout[region]
@@ -356,7 +336,7 @@ object PlayerLayoutOps {
     }
     order.forEach(::settleRegion)
     // The other orientation has its own tree; copy it through and dedupe it with its own `seen`.
-    for (region in dedupeOrder.filter { it.isPortrait != edited.isPortrait }) {
+    for (region in LayoutRegion.of(!edited.isPortrait)) {
       val source = layout[region]
       if (source.nodes.isEmpty()) continue
       val kept = LinkedHashSet<PlayerButton>()
@@ -379,14 +359,14 @@ object PlayerLayoutOps {
    * [normalize] this keeps groups the user has just created but not yet filled.
    */
   fun settleAll(layout: PlayerLayout): PlayerLayout {
-    val landscape = dedupeOrder.filter { it.isLandscape }
     val seen = LinkedHashSet<PlayerButton>()
     val portraitSeen = LinkedHashSet<PlayerButton>()
     val regions = LinkedHashMap<LayoutRegion, RegionLayout>()
-    for (region in landscape + LayoutRegion.PORTRAIT_BOTTOM) {
+    for (region in LayoutRegion.all) {
       val source = layout[region]
       if (source.nodes.isEmpty()) continue
-      // One `seen` for all landscape regions, a fresh one for the portrait tree.
+      // One `seen` for the whole landscape tree, a fresh one for the whole portrait tree, so the two
+      // orientations can never strip each other's buttons.
       val scope = if (region.isPortrait) portraitSeen else seen
       val nodes =
         source.nodes.mapNotNull { node ->

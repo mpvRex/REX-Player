@@ -1170,13 +1170,16 @@ fun PlayerControls(
                 }
               },
         ) {
+          // Landscape and portrait each own their centre row, so editing one never moves the other.
+          val centerRegion =
+            if (isPortrait) LayoutRegion.PORTRAIT_CENTER else LayoutRegion.CENTER
           val centerNodes =
-            playerLayout[LayoutRegion.CENTER].nodes.ifEmpty {
+            playerLayout[centerRegion].nodes.ifEmpty {
               xyz.mpv.rex.preferences.PlayerLayoutOps.defaultCenterRegion().nodes
             }
           val run = isPlaybackControlsAtBottom
           RegionRenderer(
-            region = LayoutRegion.CENTER,
+            region = centerRegion,
             nodes = centerNodes,
             isPortrait = isPortrait,
             modifier = Modifier.fillMaxWidth(),
@@ -1394,8 +1397,13 @@ fun PlayerControls(
               },
         ) {
           LandscapeControlsRegion(
-            region = LayoutRegion.TOP_LEFT,
-            nodes = playerLayout[LayoutRegion.TOP_LEFT].nodes,
+            region = if (isPortrait) LayoutRegion.PORTRAIT_TOP_LEFT else LayoutRegion.TOP_LEFT,
+            nodes =
+              if (isPortrait) {
+                playerLayout[LayoutRegion.PORTRAIT_TOP_LEFT].nodes
+              } else {
+                playerLayout[LayoutRegion.TOP_LEFT].nodes
+              },
             context = regionContext,
             buttonSize = 38.dp,
           )

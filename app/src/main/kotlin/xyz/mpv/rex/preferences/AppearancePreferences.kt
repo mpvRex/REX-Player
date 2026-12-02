@@ -107,7 +107,13 @@ class AppearancePreferences(
   /** Writes the tree and mirrors every region back into the legacy CSV prefs other screens still read. */
   private fun persistLayout(normalized: PlayerLayout) {
     playerLayoutJson.set(normalized)
-    topLeftControls.set(PlayerLayoutOps.regionCsv(normalized, LayoutRegion.TOP_LEFT))
+    // The legacy top-left CSV is the landscape row only; portrait owns PORTRAIT_TOP_LEFT, which is
+    // folded into the same CSV (the row is shared chrome) after the landscape value, deduped.
+    val landscapeTopLeft = PlayerLayoutOps.regionCsv(normalized, LayoutRegion.TOP_LEFT)
+    val portraitTopLeft = PlayerLayoutOps.regionCsv(normalized, LayoutRegion.PORTRAIT_TOP_LEFT)
+    topLeftControls.set(
+      listOf(landscapeTopLeft, portraitTopLeft).filter { it.isNotBlank() }.distinct().joinToString(","),
+    )
     topRightControls.set(PlayerLayoutOps.regionCsv(normalized, LayoutRegion.TOP_RIGHT))
     bottomLeftControls.set(PlayerLayoutOps.regionCsv(normalized, LayoutRegion.BOTTOM_LEFT))
     bottomRightControls.set(PlayerLayoutOps.regionCsv(normalized, LayoutRegion.BOTTOM_RIGHT))

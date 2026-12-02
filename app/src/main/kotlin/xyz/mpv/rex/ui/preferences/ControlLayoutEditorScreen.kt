@@ -175,7 +175,12 @@ data class ControlLayoutEditorScreen(
               } else {
                 listOf(LayoutNode.Group(buttons = selectedButtons))
               }
-            preferences.setPlayerLayout(current.with(treeRegion, RegionLayout(nodes)))
+            // Settle only the edited orientation: normalize() dedupes globally, which would strip
+            // portrait buttons that the landscape tree legitimately also uses.
+            preferences.setPlayerLayoutSettled(
+              current.with(treeRegion, RegionLayout(nodes)),
+              treeRegion,
+            )
           }
         }
       }

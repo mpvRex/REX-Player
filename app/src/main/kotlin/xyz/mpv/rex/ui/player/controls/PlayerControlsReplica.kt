@@ -188,7 +188,7 @@ private fun BoxScope.ReplicaPortrait(
   )
 
   ReplicaRegion(
-    region = LayoutRegion.CENTER,
+    region = LayoutRegion.PORTRAIT_CENTER,
     layout = layout,
     isPortrait = true,
     buttonContext = buttonContext,
@@ -230,7 +230,7 @@ private fun ReplicaTopRowPortrait(
 ) {
   Box(modifier = modifier.fillMaxWidth().padding(MaterialTheme.spacing.medium)) {
     ReplicaRegion(
-      region = LayoutRegion.TOP_LEFT,
+      region = LayoutRegion.PORTRAIT_TOP_LEFT,
       layout = layout,
       isPortrait = true,
       buttonContext = buttonContext,

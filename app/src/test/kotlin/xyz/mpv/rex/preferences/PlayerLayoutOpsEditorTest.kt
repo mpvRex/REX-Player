@@ -1,6 +1,7 @@
 package xyz.mpv.rex.preferences
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -207,5 +208,96 @@ class PlayerLayoutOpsEditorTest {
     val removed =
       PlayerLayoutOps.removeButtonInOrientation(seeded, LayoutRegion.CENTER, PlayerButton.MEDIA_PLAY_PAUSE)
     assertTrue(PlayerButton.MEDIA_PLAY_PAUSE in PlayerLayoutOps.unusedButtonsForEditor(removed, isPortrait = false))
+  }
+
+  // ---------------- per-orientation isolation ----------------
+
+  @Test
+  fun `saving a landscape centre transport row leaves the portrait centre untouched`() {
+    val base =
+      layout(
+        LayoutRegion.CENTER to listOf(group(PlayerButton.MEDIA_PREVIOUS, PlayerButton.MEDIA_PLAY_PAUSE, PlayerButton.MEDIA_NEXT)),
+        LayoutRegion.PORTRAIT_CENTER to
+          listOf(group(PlayerButton.MEDIA_PREVIOUS, PlayerButton.MEDIA_PLAY_PAUSE, PlayerButton.MEDIA_NEXT)),
+      )
+
+    // Re-saving after the user rearranged the landscape centre must not touch portrait's centre.
+    val saved = PlayerLayoutOps.settleAll(base)
+
+    assertEquals(
+      listOf(PlayerButton.MEDIA_PREVIOUS, PlayerButton.MEDIA_PLAY_PAUSE, PlayerButton.MEDIA_NEXT),
+      saved[LayoutRegion.CENTER].allButtons(),
+    )
+    assertEquals(
+      listOf(PlayerButton.MEDIA_PREVIOUS, PlayerButton.MEDIA_PLAY_PAUSE, PlayerButton.MEDIA_NEXT),
+      saved[LayoutRegion.PORTRAIT_CENTER].allButtons(),
+    )
+  }
+
+  @Test
+  fun `removing a button from one orientation keeps it in the other`() {
+    val base =
+      layout(
+        LayoutRegion.TOP_RIGHT to listOf(group(PlayerButton.SUBTITLES)),
+        LayoutRegion.PORTRAIT_BOTTOM to listOf(group(PlayerButton.SUBTITLES)),
+      )
+
+    val landscapeOnly =
+      PlayerLayoutOps.removeButtonInOrientation(base, LayoutRegion.TOP_RIGHT, PlayerButton.SUBTITLES)
+
+    assertTrue(landscapeOnly[LayoutRegion.TOP_RIGHT].isEmpty)
+    assertEquals(listOf(PlayerButton.SUBTITLES), landscapeOnly[LayoutRegion.PORTRAIT_BOTTOM].allButtons())
+  }
+
+  @Test
+  fun `settleAll never strips a button reused by the other orientation`() {
+    val base =
+      layout(
+        LayoutRegion.BOTTOM_LEFT to listOf(group(PlayerButton.SHUFFLE)),
+        LayoutRegion.PORTRAIT_BOTTOM to listOf(group(PlayerButton.SHUFFLE, PlayerButton.LOCK_CONTROLS)),
+      )
+
+    val out = PlayerLayoutOps.settleAll(base)
+
+    assertEquals(listOf(PlayerButton.SHUFFLE), out[LayoutRegion.BOTTOM_LEFT].allButtons())
+    assertEquals(
+      listOf(PlayerButton.SHUFFLE, PlayerButton.LOCK_CONTROLS),
+      out[LayoutRegion.PORTRAIT_BOTTOM].allButtons(),
+    )
+  }
+
+  @Test
+  fun `unused buttons reflect only the edited orientation`() {
+    val base = layout(LayoutRegion.CENTER to PlayerLayoutOps.defaultCenterRegion().nodes)
+
+    // The landscape tree owns play/pause, so it is unavailable there...
+    assertTrue(PlayerButton.MEDIA_PLAY_PAUSE !in PlayerLayoutOps.unusedButtonsForEditor(base, isPortrait = false))
+    // ...but the portrait tree is empty, so the same button is still offered in portrait.
+    assertTrue(PlayerButton.MEDIA_PLAY_PAUSE in PlayerLayoutOps.unusedButtonsForEditor(base, isPortrait = true))
+  }
+
+  @Test
+  fun `landscape and portrait map onto separate regions`() {
+    // Every landscape region has a portrait counterpart, and never the same key.
+    for (region in LayoutRegion.landscape) {
+      val mirror = region.inOrientation(isPortrait = true)
+      assertNotNull("$region has no portrait twin", mirror)
+      assertTrue("$region maps to itself", mirror != region)
+    }
+    // Portrait's top-left/right/centre are distinct from landscape's, so edits cannot leak.
+    assertEquals(LayoutRegion.PORTRAIT_TOP_LEFT, LayoutRegion.TOP_LEFT.inOrientation(isPortrait = true))
+    assertEquals(LayoutRegion.PORTRAIT_CENTER, LayoutRegion.CENTER.inOrientation(isPortrait = true))
+    assertEquals(LayoutRegion.TOP_LEFT, LayoutRegion.PORTRAIT_TOP_LEFT.inOrientation(isPortrait = false))
+    // Portrait has one bottom row instead of two corners.
+    assertEquals(
+      listOf(
+        LayoutRegion.PORTRAIT_CENTER,
+        LayoutRegion.PORTRAIT_TOP_LEFT,
+        LayoutRegion.PORTRAIT_TOP_RIGHT,
+        LayoutRegion.PORTRAIT_BOTTOM,
+      ),
+      LayoutRegion.portrait,
+    )
+    assertTrue(LayoutRegion.portrait.none { it in LayoutRegion.landscape })
   }
 }

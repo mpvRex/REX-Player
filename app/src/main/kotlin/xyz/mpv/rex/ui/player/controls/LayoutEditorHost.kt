@@ -85,13 +85,17 @@ fun LayoutEditorHost(
   // Seed TOP_LEFT and CENTER if legacy layout had no nodes there so their buttons are editable.
   val initialLayout =
     remember(snapshot.layout, snapshot.isPortrait) {
+      val topLeftRegion =
+        if (snapshot.isPortrait) LayoutRegion.PORTRAIT_TOP_LEFT else LayoutRegion.TOP_LEFT
+      val centerRegion =
+        if (snapshot.isPortrait) LayoutRegion.PORTRAIT_CENTER else LayoutRegion.CENTER
       var seeded = snapshot.layout
-      if (seeded[LayoutRegion.TOP_LEFT].nodes.isEmpty()) {
+      if (seeded[topLeftRegion].nodes.isEmpty()) {
         val topLeftButtons = PlayerLayoutOps.parseCsv(appearancePreferences.topLeftControls.get())
         if (topLeftButtons.isNotEmpty()) {
           seeded =
             seeded.with(
-              LayoutRegion.TOP_LEFT,
+              topLeftRegion,
               RegionLayout(listOf(LayoutNode.Group(buttons = topLeftButtons))),
             )
         }
@@ -103,21 +107,9 @@ fun LayoutEditorHost(
           PlayerButton.MEDIA_NEXT,
         )
       val placedInOrientation =
-        if (snapshot.isPortrait) {
-          seeded[LayoutRegion.TOP_LEFT].allButtons() +
-            seeded[LayoutRegion.CENTER].allButtons() +
-            seeded[LayoutRegion.PORTRAIT_BOTTOM].allButtons()
-        } else {
-          listOf(
-            LayoutRegion.TOP_LEFT,
-            LayoutRegion.TOP_RIGHT,
-            LayoutRegion.CENTER,
-            LayoutRegion.BOTTOM_LEFT,
-            LayoutRegion.BOTTOM_RIGHT,
-          ).flatMap { seeded[it].allButtons() }
-        }
-      if (seeded[LayoutRegion.CENTER].nodes.isEmpty() && placedInOrientation.none { it in mediaButtons }) {
-        seeded = seeded.with(LayoutRegion.CENTER, PlayerLayoutOps.defaultCenterRegion())
+        LayoutRegion.of(snapshot.isPortrait).flatMap { seeded[it].allButtons() }
+      if (seeded[centerRegion].nodes.isEmpty() && placedInOrientation.none { it in mediaButtons }) {
+        seeded = seeded.with(centerRegion, PlayerLayoutOps.defaultCenterRegion())
       }
       seeded
     }
@@ -584,9 +576,11 @@ private fun RegionPickerCard(
   val cardInteraction = remember { MutableInteractionSource() }
   val regions =
     if (isPortrait) {
+      // Portrait has no editable top-right region: the player draws a fixed More button there, so
+      // offering it here would render an editor-only region the player never shows.
       listOf(
-        LayoutRegion.TOP_LEFT to R.string.player_layout_editor_region_top_left,
-        LayoutRegion.CENTER to R.string.player_layout_editor_region_center,
+        LayoutRegion.PORTRAIT_TOP_LEFT to R.string.player_layout_editor_region_top_left,
+        LayoutRegion.PORTRAIT_CENTER to R.string.player_layout_editor_region_center,
         LayoutRegion.PORTRAIT_BOTTOM to R.string.player_layout_editor_region_portrait_bottom,
       )
     } else {
