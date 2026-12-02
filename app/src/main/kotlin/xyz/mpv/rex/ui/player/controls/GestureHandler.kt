@@ -64,6 +64,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -222,7 +223,13 @@ fun GestureHandler(
   val currentSeekAreaPercent by rememberUpdatedState(doubleTapSeekAreaWidth)
   val currentInstantControlsToggle by rememberUpdatedState(instantControlsToggle)
 
-  /** The tap viewport is only known inside the pointerInput scope; the config lambda reads it lazily. */
+  /**
+   * The tap viewport, measured by [androidx.compose.ui.layout.onSizeChanged] rather than read once
+   * inside the `pointerInput` block. Rotating with `configChanges="orientation|screenSize"` does not
+   * restart that block (none of its keys change), so a one-shot capture kept the pre-rotation width
+   * and every left/centre/right boundary was computed against the wrong screen width. Measuring on
+   * layout keeps the value correct across rotation without restarting the gesture recognizers.
+   */
   var tapViewportSize by remember { mutableStateOf(androidx.compose.ui.geometry.Size.Zero) }
 
   // Live player state for the tap engine, read at call time. The pointerInput coroutines started
@@ -335,13 +342,13 @@ fun GestureHandler(
         ui = subtitleUi,
       )
       .padding(horizontal = 16.dp, vertical = 16.dp)
+      // Measured after the padding so it matches the coordinate space of the tap `x` values below.
+      .onSizeChanged { tapViewportSize = it.toSize() }
       .pointerInput(gesturesBlocked, doubleTapSeekAreaWidth, reverseDoubleTap) {
         // Isolated double-tap detection that doesn't interfere with other gestures. The live value
         // is read here rather than the remembered one: this block is keyed on a few values only,
         // and a stale `true` would silently kill tap handling for the block's whole lifetime.
         if (viewModel.isVerticalGestureActive.value) return@pointerInput
-        // The tap engine needs the viewport to compute regions and the exclusion zone.
-        tapViewportSize = size.toSize()
         awaitEachGesture {
           val down = awaitFirstDown(requireUnconsumed = false)
           // A tap that lands on a subtitle must still toggle the UI, so only step aside once the
