@@ -44,7 +44,7 @@ fun <T> GenericTracksSheet(
   val listState = lazyListState ?: rememberLazyListState()
 
   PlayerSheet(onDismissRequest = onDismissRequest, modifier = modifier, headerTitle = title) { dismissSheet ->
-    Column(modifier) {
+    Column {
       header()
       LazyColumn(
         state = listState,

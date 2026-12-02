@@ -41,7 +41,6 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import xyz.mpv.rex.R
 import xyz.mpv.rex.database.entities.BookmarkEntity
-import xyz.mpv.rex.ui.theme.spacing
 import `is`.xyz.mpv.Utils
 
 internal fun chapterKey(index: Int, chapter: Segment): Any = "${index}_${chapter.start}"
@@ -154,7 +153,6 @@ fun ChaptersSheet(
   currentChapter: Segment?,
   onClick: (Segment) -> Unit = {},
   onDismissRequest: () -> Unit,
-  modifier: Modifier = Modifier,
   currentChapterIndex: Int? = null,
   onChapterClick: ((Int) -> Unit)? = null,
   bookmarks: ImmutableList<BookmarkEntity> = persistentListOf(),
@@ -261,9 +259,6 @@ fun ChaptersSheet(
       }
     },
     onDismissRequest = onDismissRequest,
-    modifier =
-      modifier
-        .padding(vertical = MaterialTheme.spacing.medium),
   )
 
   editingBookmark?.let { bookmark ->
