@@ -2110,7 +2110,10 @@ class PlayerActivity :
     val loadedMediaTitle = fileName
     val loadGeneration = preparedState?.generation ?: playbackLoadGeneration.get()
     val isPlaylistNavigation = isAutoplayNextTriggered
-    val shouldAutoplay = playerPreferences.autoplayOnOpen.get() || wasAutoAdvancing
+    // Playlist navigation (manual Next/Previous or auto-advance at EOF) is an explicit request to
+    // keep watching, so it must start playing regardless of the "autoplay on open" preference,
+    // which only governs opening a fresh file.
+    val shouldAutoplay = isPlaylistNavigation || playerPreferences.autoplayOnOpen.get() || wasAutoAdvancing
     isAutoplayNextTriggered = false
     isAutoAdvancing = false
 
