@@ -133,16 +133,17 @@ fun LandscapeControlsRegion(
   context: PlayerButtonContext,
   buttonSize: Dp = 38.dp,
   horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+  isPortrait: Boolean = false,
 ) {
   RegionRenderer(
     region = region,
     nodes = nodes,
-    isPortrait = false,
+    isPortrait = isPortrait,
     horizontalAlignment = horizontalAlignment,
     renderButton = { button, inDock ->
       context.Render(
         button,
-        isPortrait = false,
+        isPortrait = isPortrait,
         buttonSize = if (inDock) buttonSize else ControlStyle.CAPSULE_HEIGHT,
       )
     },

@@ -49,7 +49,6 @@ import xyz.mpv.rex.preferences.PlayerLayout
 import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.preferences.surfaceColors
 import xyz.mpv.rex.ui.player.PlayerViewModel.LayoutSelection
-import xyz.mpv.rex.ui.player.controls.components.ControlsButton
 import xyz.mpv.rex.ui.player.controls.components.ControlsGroup
 import xyz.mpv.rex.ui.player.controls.components.LocalInControlsDock
 import xyz.mpv.rex.ui.player.controls.components.glassSurface
@@ -237,16 +236,16 @@ private fun ReplicaTopRowPortrait(
       spacing = MaterialTheme.spacing.small,
       modifier = Modifier.align(Alignment.CenterStart),
     )
-    ControlsGroup(
-      modifier = Modifier.align(Alignment.CenterEnd).height(ControlStyle.CAPSULE_HEIGHT),
-    ) {
-      ControlsButton(
-        icon = PlayerButton.MORE_OPTIONS.icon,
-        onClick = {},
-        enabled = false,
-        modifier = Modifier.size(38.dp),
-      )
-    }
+    ReplicaRegion(
+      region = LayoutRegion.PORTRAIT_TOP_RIGHT,
+      layout = layout,
+      isPortrait = true,
+      buttonContext = buttonContext,
+      selection = selection,
+      onSelect = onSelect,
+      spacing = MaterialTheme.spacing.small,
+      modifier = Modifier.align(Alignment.CenterEnd),
+    )
   }
 }
 

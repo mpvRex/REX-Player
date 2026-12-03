@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -40,7 +39,6 @@ import xyz.mpv.rex.preferences.LayoutNode
 import xyz.mpv.rex.preferences.LayoutRegion
 import xyz.mpv.rex.preferences.LocalControlStyle
 import xyz.mpv.rex.preferences.surfaceColors
-import xyz.mpv.rex.ui.player.Panels
 import xyz.mpv.rex.ui.player.PlayerViewModel
 import xyz.mpv.rex.ui.player.Sheets
 import xyz.mpv.rex.ui.player.controls.components.ControlsButton
@@ -128,21 +126,6 @@ fun TopPlayerControlsPortrait(
         }
       }
     }
-  }
-}
-
-@Composable
-fun TopRightPlayerControlsPortrait(
-  onOpenSheet: (Sheets) -> Unit,
-  onOpenPanel: (Panels) -> Unit,
-) {
-  ControlsGroup {
-    ControlsButton(
-      icon = Icons.Default.MoreVert,
-      onClick = { onOpenSheet(Sheets.More) },
-      onLongClick = { onOpenPanel(Panels.VideoFilters) },
-      modifier = Modifier.size(38.dp),
-    )
   }
 }
 
