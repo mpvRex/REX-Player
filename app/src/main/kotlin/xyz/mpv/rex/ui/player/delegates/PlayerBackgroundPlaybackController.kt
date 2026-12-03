@@ -174,6 +174,21 @@ class PlayerBackgroundPlaybackController(
   }
 
   /**
+   * Whether video decoding must be restored on the file that is about to be loaded.
+   *
+   * Background playback mutes video with `vid="no"`, which also unloads the album-art video
+   * track of audio files. mpv then has no track to select and drops the `loadfile` without
+   * emitting an event, so a mini-player Next/Previous silently kept playing the old file.
+   * A load the user explicitly asked for therefore restores the track; [onFileLoaded] applies
+   * [disableVideoForBackground] again afterwards so background playback stays audio-only.
+   *
+   * @param allowInBackgroundPlayback set for loads the user explicitly requested (next/previous)
+   *   while background playback is running.
+   */
+  fun shouldRestoreVideoForLoad(allowInBackgroundPlayback: Boolean): Boolean =
+    !isInBackgroundPlayback || allowInBackgroundPlayback
+
+  /**
    * Restores video decoding when returning from background playback.
    */
   fun enableVideoAfterBackground(
@@ -202,6 +217,14 @@ class PlayerBackgroundPlaybackController(
   ) {
     mediaPlaybackService?.setMediaInfo(title = title, artist = artist ?: "", thumbnail = thumbnail)
   }
+
+  /**
+   * Whether an optioned load must wait for the SurfaceView to be valid.
+   *
+   * See [xyz.mpv.rex.ui.player.OptionedLoadGate]. In background playback there is no surface and
+   * none will be created until the player is shown again, so waiting means never loading.
+   */
+  fun shouldDeferLoadUntilSurface(): Boolean = !isInBackgroundPlayback
 
   /**
    * Updates MediaSession on the bound service.

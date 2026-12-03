@@ -49,23 +49,27 @@ class MPVView(
 
   /**
    * Loads with per-file options while preserving BaseMPVView's deferred-first-load behavior.
-   * When the SurfaceView is not ready, only the newest requested item is retained.
+   * When the SurfaceView is not ready, the newest requested item is retained and flushed by
+   * [surfaceCreated] — but a backgrounded player never creates a surface again, so a deferred
+   * request is only kept when [deferWhenSurfaceMissing] allows it.
+   *
+   * @param deferWhenSurfaceMissing `false` runs the load immediately even without a surface, so
+   *   the new file plays into the existing (hidden) output and simply stays unrendered until the
+   *   player comes back. Without this, a Next/Previous issued from the mini player was parked
+   *   forever and playback kept running on the outgoing file.
    */
   fun playFileWithOptions(
     filePath: String,
     loadOptions: String,
     beforeLoad: (issueLoad: () -> Unit) -> Boolean,
     onLoadFailure: (Throwable) -> Unit,
+    deferWhenSurfaceMissing: Boolean = true,
   ) {
     val pending = PendingOptionedLoad(filePath, loadOptions, beforeLoad, onLoadFailure)
     val loadNow = synchronized(pendingOptionedLoadLock) {
-      if (holder.surface.isValid) {
-        pendingOptionedLoad = null
-        true
-      } else {
-        pendingOptionedLoad = pending
-        false
-      }
+      val executeNow = OptionedLoadGate.shouldLoadImmediately(holder.surface.isValid, deferWhenSurfaceMissing)
+      pendingOptionedLoad = if (executeNow) null else pending
+      executeNow
     }
     if (loadNow) executeOptionedLoad(pending)
   }

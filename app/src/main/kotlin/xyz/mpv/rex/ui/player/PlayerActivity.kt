@@ -946,12 +946,12 @@ class PlayerActivity :
               false
             } else {
               pendingPlaybackLoadStates.add(preparedState)
-              // Playlist navigation sets vid="no" on the outgoing file to avoid a first-frame
-              // flash. That flag must be cleared BEFORE the new loadfile is issued: if the next
-              // file is opened while vid is still "no", mpv selects no track and aborts with
-              // "No video or audio data played". Restoring it here (not after FILE_LOADED) makes
-              // the new file open with its video/album-art track enabled.
-              restoreVideoTrackForForegroundLoad()
+              // Background playback mutes video (vid="no") on purpose, but that also makes mpv
+              // unload the ALBUM-ART video track — and album art is the only "video" track of an
+              // audio file. With no track left, `loadfile` is dropped silently. A skip is an
+              // explicit request for a new file, so the video output is restored for this one
+              // load; `onFileLoaded` re-establishes the background mute afterwards.
+              restoreVideoTrackForForegroundLoad(allowInBackgroundPlayback = isInBackgroundPlayback)
               try {
                 issueLoad()
                 true
@@ -967,6 +967,11 @@ class PlayerActivity :
           clearPendingPlaybackLoadRequest(generation)
           Log.e(TAG, "Failed to load media with prepared playback state", error)
         },
+        // A backgrounded player has no valid surface and will not get one until it is shown
+        // again, so a load started from the mini player must run immediately (mpv renders into
+        // the same hidden output). Deferring it parked the request until PlayerActivity returned,
+        // which is why Next/Previous in background mode never changed the playing file.
+        deferWhenSurfaceMissing = backgroundPlaybackController.shouldDeferLoadUntilSurface(),
       )
     }
   }
@@ -976,19 +981,21 @@ class PlayerActivity :
    *
    * Playlist navigation and onNewIntent set `vid=no` on the outgoing file to suppress the
    * first-frame flash. Background playback keeps the track disabled on purpose, so it is left
-   * alone here. Must run before the next `loadfile`, otherwise mpv opens the new file with no
-   * selected track and immediately fails with "No video or audio data played".
+   * alone here unless [allowInBackgroundPlayback] is set. Must run before the next `loadfile`,
+   * otherwise mpv opens the new file with no selected track and immediately fails with
+   * "No video or audio data played".
+   *
+   * @param allowInBackgroundPlayback restore the track even while in background playback. Pass
+   *   `true` for loads the user explicitly requested (next/previous) while background playback is
+   *   running. While `vid="no"` is in effect mpv unloads the video (album-art) track entirely, and
+   *   with no video track left `loadfile` is dropped without any event reaching the app.
    */
-  internal fun restoreVideoTrackForForegroundLoad() {
-    if (isInBackgroundPlayback) return
+  internal fun restoreVideoTrackForForegroundLoad(allowInBackgroundPlayback: Boolean = false) {
+    if (!backgroundPlaybackController.shouldRestoreVideoForLoad(allowInBackgroundPlayback)) return
     runCatching {
       if (MPVLib.getPropertyString("vid") == "no") {
-        if (lastVid > 0) {
-          MPVLib.setPropertyInt("vid", lastVid)
-          lastVid = -1
-        } else {
-          safeSetPropertyString("vid", "auto")
-        }
+        Log.d(TAG, "Restoring video track before load (background=$isInBackgroundPlayback, savedVid=$lastVid)")
+        safeSetPropertyString("vid", "auto")
       }
     }
   }
@@ -2118,6 +2125,11 @@ class PlayerActivity :
     isAutoAdvancing = false
 
     playbackStateLoadJob?.cancel()
+    // Captured here, before the load runs: `isPlaybackLoadRequestCurrent()` applies the same
+    // values to the load itself and to the follow-up restoration below. Reading the live flag
+    // on each thread would let a background->foreground transition between the two make the
+    // pair disagree.
+    val backgroundPlayback = isInBackgroundPlayback
     playbackStateLoadJob = lifecycleScope.launch(Dispatchers.IO) {
       val hasState = loadVideoPlaybackState(loadedMediaTitle, preparedState, loadedMediaIdentifier)
       if (!isPlaybackLoadRequestCurrent(loadGeneration)) return@launch
@@ -2128,7 +2140,7 @@ class PlayerActivity :
       // (which mpv exposes as a video track) render in the player. The background
       // case is already handled by disableVideoForBackground() above.
       // Normally this already happened in beforeLoad; keep it as a safety net.
-      restoreVideoTrackForForegroundLoad()
+      restoreVideoTrackForForegroundLoad(allowInBackgroundPlayback = backgroundPlayback)
 
       // Playlist navigation disables vid before load. Reapply its saved position after the new
       // video track has been restored, while playback is still paused.
@@ -2165,6 +2177,14 @@ class PlayerActivity :
 
       // Apply track selection logic (defaults only apply when no saved state)
       trackSelector.onFileLoaded(hasState)
+
+      // Playlist navigation restored the video track so mpv would accept the new file
+      // (see restoreVideoTrackForForegroundLoad). Background playback is still audio-only, so
+      // mute again once the new file is loaded and before anything is rendered.
+      if (backgroundPlayback) {
+        Log.d(TAG, "Re-muting video for background playback after load")
+        disableVideoForBackground()
+      }
 
 
 
