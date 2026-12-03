@@ -187,6 +187,9 @@ object YouScreen : Screen {
     val isShortsEnabled by browserPreferences.enableShorts.collectAsState()
     val enableTabNetwork by browserPreferences.enableTabNetwork.collectAsState()
     val mediaLayoutMode by browserPreferences.mediaLayoutMode.collectAsState()
+    // The recently played shelf follows the same sort/view options as the library screens.
+    val videoSortType by browserPreferences.videoSortType.collectAsState()
+    val videoSortOrder by browserPreferences.videoSortOrder.collectAsState()
     val folderGridColumnsPortrait by browserPreferences.folderGridColumnsPortrait.collectAsState()
     val folderGridColumnsLandscape by browserPreferences.folderGridColumnsLandscape.collectAsState()
     val videoGridColumnsPortrait by browserPreferences.videoGridColumnsPortrait.collectAsState()
@@ -359,13 +362,52 @@ object YouScreen : Screen {
                     message = stringResource(R.string.recently_played_disabled_message),
                   )
                 } else {
-                  val previewRecents = recentItems.take(15)
+                  // Sort the recent items with the same options as the library screens so the
+                  // shelf follows the user's sort choice instead of the raw timestamp order.
+                  val previewRecents = remember(recentItems, videoSortType, videoSortOrder) {
+                    sortRecentItems(recentItems, videoSortType, videoSortOrder).take(15)
+                  }
                   if (previewRecents.isEmpty()) {
                     ShelfEmptyCard(
                       icon = Icons.Filled.History,
                       title = stringResource(R.string.no_recently_played_videos),
                       message = stringResource(R.string.no_recently_played_videos_message),
                     )
+                  } else if (mediaLayoutMode == MediaLayoutMode.GRID) {
+                    // Grid view mirrors the playlists shelf: a wrapped grid using the configured
+                    // video column count instead of an always-horizontal row.
+                    Column(
+                      modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp),
+                      verticalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                      previewRecents.chunked(videoGridColumns).forEach { rowItems ->
+                        Row(
+                          modifier = Modifier.fillMaxWidth(),
+                          horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                          for (item in rowItems) {
+                            Box(modifier = Modifier.weight(1f)) {
+                              RecentShelfItem(
+                                item = item,
+                                showThumbnails = recentsUiSettings.showVideoThumbnails,
+                                showFileExtension = recentsUiSettings.showFileExtension,
+                                onVideoClick = { video -> MediaUtils.playFile(video, context, "you_tab") },
+                                onVideoLongClick = { video -> activeVideoItem = video },
+                                onPlaylistClick = { playlist -> backStack.add(PlaylistDetailScreen(playlist.playlist.id)) },
+                                onPlaylistLongClick = { playlist -> activePlaylist = playlist.playlist },
+                                modifier = Modifier.fillMaxWidth(),
+                              )
+                            }
+                          }
+                          val emptySlots = videoGridColumns - rowItems.size
+                          repeat(emptySlots) {
+                            Spacer(modifier = Modifier.weight(1f))
+                          }
+                        }
+                      }
+                    }
                   } else {
                     LazyRow(
                       contentPadding = PaddingValues(horizontal = 8.dp),
@@ -377,39 +419,16 @@ object YouScreen : Screen {
                           is RecentlyPlayedItem.PlaylistItem -> "playlist_${item.playlist.id}_${item.timestamp}"
                         }
                       }) { item ->
-                        when (item) {
-                          is RecentlyPlayedItem.VideoItem -> {
-                            RecentlyPlayedVideoShelfCard(
-                              video = item.video,
-                              progressPercentage = item.progress,
-                              isWatched = item.isWatched,
-                              isRecentlyPlayed = true,
-                              showThumbnails = recentsUiSettings.showVideoThumbnails,
-                              onClick = {
-                                MediaUtils.playFile(item.video, context, "you_tab")
-                              },
-                              onLongClick = {
-                                activeVideoItem = item
-                              },
-                              modifier = Modifier.width(160.dp),
-                            )
-                          }
-                          is RecentlyPlayedItem.PlaylistItem -> {
-                            PlaylistShelfCard(
-                              playlist = item.playlist,
-                              itemCount = item.videoCount,
-                              mostRecentVideoPath = item.mostRecentVideoPath,
-                              showThumbnails = recentsUiSettings.showVideoThumbnails,
-                              onClick = {
-                                backStack.add(PlaylistDetailScreen(item.playlist.id))
-                              },
-                              onLongClick = {
-                                activePlaylist = item.playlist
-                              },
-                              modifier = Modifier.width(160.dp),
-                            )
-                          }
-                        }
+                        RecentShelfItem(
+                          item = item,
+                          showThumbnails = recentsUiSettings.showVideoThumbnails,
+                          showFileExtension = recentsUiSettings.showFileExtension,
+                          onVideoClick = { video -> MediaUtils.playFile(video, context, "you_tab") },
+                          onVideoLongClick = { video -> activeVideoItem = video },
+                          onPlaylistClick = { playlist -> backStack.add(PlaylistDetailScreen(playlist.playlist.id)) },
+                          onPlaylistLongClick = { playlist -> activePlaylist = playlist.playlist },
+                          modifier = Modifier.width(160.dp),
+                        )
                       }
                     }
                   }
@@ -1179,6 +1198,72 @@ object YouScreen : Screen {
    * Compact card for recently played video in horizontal shelf
    * Guarantees fixed dimensions to prevent layout shifts during horizontal scrolling
    */
+  /**
+   * Renders a single recent item (video or playlist) in the You-screen shelf, so the horizontal
+   * and grid layouts share one dispatch point and honour the same view options.
+   */
+  @OptIn(ExperimentalFoundationApi::class)
+  @Composable
+  private fun RecentShelfItem(
+    item: RecentlyPlayedItem,
+    showThumbnails: Boolean,
+    showFileExtension: Boolean,
+    onVideoClick: (Video) -> Unit,
+    onVideoLongClick: (RecentlyPlayedItem.VideoItem) -> Unit,
+    onPlaylistClick: (RecentlyPlayedItem.PlaylistItem) -> Unit,
+    onPlaylistLongClick: (RecentlyPlayedItem.PlaylistItem) -> Unit,
+    modifier: Modifier = Modifier,
+  ) {
+    when (item) {
+      is RecentlyPlayedItem.VideoItem -> {
+        RecentlyPlayedVideoShelfCard(
+          video = item.video,
+          progressPercentage = item.progress,
+          isWatched = item.isWatched,
+          isRecentlyPlayed = true,
+          showThumbnails = showThumbnails,
+          showFileExtension = showFileExtension,
+          onClick = { onVideoClick(item.video) },
+          onLongClick = { onVideoLongClick(item) },
+          modifier = modifier,
+        )
+      }
+      is RecentlyPlayedItem.PlaylistItem -> {
+        PlaylistShelfCard(
+          playlist = item.playlist,
+          itemCount = item.videoCount,
+          mostRecentVideoPath = item.mostRecentVideoPath,
+          showThumbnails = showThumbnails,
+          onClick = { onPlaylistClick(item) },
+          onLongClick = { onPlaylistLongClick(item) },
+          modifier = modifier,
+        )
+      }
+    }
+  }
+
+  /**
+   * Applies the user's video sort type/order to the mixed recent list.
+   *
+   * Only the video items are reordered; playlist items keep their original positions so the
+   * shelf still reads as recent activity. Each video slot is filled from the sorted video order.
+   */
+  private fun sortRecentItems(
+    items: List<RecentlyPlayedItem>,
+    sortType: xyz.mpv.rex.preferences.VideoSortType,
+    sortOrder: xyz.mpv.rex.preferences.SortOrder,
+  ): List<RecentlyPlayedItem> {
+    val videos = items.filterIsInstance<RecentlyPlayedItem.VideoItem>()
+    if (videos.size <= 1) return items
+    val sortedVideos = xyz.mpv.rex.utils.sort.SortUtils
+      .sortVideos(videos.map { it.video }, sortType, sortOrder)
+      .mapNotNull { sorted -> videos.firstOrNull { it.video.path == sorted.path } }
+    val queue = ArrayDeque(sortedVideos)
+    return items.map { item ->
+      if (item is RecentlyPlayedItem.VideoItem) queue.removeFirstOrNull() ?: item else item
+    }
+  }
+
   @OptIn(ExperimentalFoundationApi::class)
   @Composable
   private fun RecentlyPlayedVideoShelfCard(
@@ -1191,6 +1276,7 @@ object YouScreen : Screen {
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
     cardRadius: Dp = 4.dp,
+    showFileExtension: Boolean = true,
   ) {
     val thumbnailRepository = koinInject<ThumbnailRepository>()
     val density = LocalDensity.current
@@ -1304,7 +1390,12 @@ object YouScreen : Screen {
           verticalArrangement = Arrangement.Center,
         ) {
           Text(
-            text = video.displayName,
+            text = if (showFileExtension) {
+              video.displayName
+            } else {
+              val extensionIndex = video.displayName.lastIndexOf('.')
+              if (extensionIndex > 0) video.displayName.substring(0, extensionIndex) else video.displayName
+            },
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Normal,
             color = MaterialTheme.colorScheme.onSurface,
