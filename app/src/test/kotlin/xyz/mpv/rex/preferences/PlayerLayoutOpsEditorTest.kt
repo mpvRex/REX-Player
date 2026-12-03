@@ -113,6 +113,22 @@ class PlayerLayoutOpsEditorTest {
   }
 
   @Test
+  fun `dropEmptyGroups removes only empty capsules in the target region`() {
+    // Adding a button to a region that only held an empty capsule used to leave the capsule behind,
+    // and the player's `nodes.isEmpty` fallback then hid everything the user added.
+    val (withGroup, _) = PlayerLayoutOps.addEmptyGroup(layout(), LayoutRegion.PORTRAIT_TOP_RIGHT)
+    val (withButton, _) = PlayerLayoutOps.addButtonToRegion(withGroup, LayoutRegion.PORTRAIT_TOP_RIGHT, PlayerButton.SUBTITLES)
+    val (otherGroup, _) = PlayerLayoutOps.addEmptyGroup(withButton, LayoutRegion.PORTRAIT_BOTTOM)
+
+    val out = PlayerLayoutOps.dropEmptyGroups(otherGroup, LayoutRegion.PORTRAIT_TOP_RIGHT)
+
+    assertEquals(listOf(PlayerButton.SUBTITLES), out[LayoutRegion.PORTRAIT_TOP_RIGHT].allButtons())
+    assertEquals(1, out[LayoutRegion.PORTRAIT_TOP_RIGHT].nodes.size)
+    // Other regions keep their empty capsule so the editor can still fill it.
+    assertTrue(out[LayoutRegion.PORTRAIT_BOTTOM].nodes.single() is LayoutNode.Group)
+  }
+
+  @Test
   fun `addEmptyGroup appends empty capsule without wrapping existing buttons`() {
     val base = layout(LayoutRegion.TOP_RIGHT to listOf(LayoutNode.Button(button = PlayerButton.SHUFFLE)))
     val (withFirst, firstId) = PlayerLayoutOps.addEmptyGroup(base, LayoutRegion.TOP_RIGHT)

@@ -106,6 +106,19 @@ fun LayoutEditorHost(
           PlayerButton.MEDIA_PLAY_PAUSE,
           PlayerButton.MEDIA_NEXT,
         )
+      if (snapshot.isPortrait) {
+        // Portrait's top-right More button used to be drawn by the player as fixed chrome. It now
+        // lives in the layout tree, so seed it once for tree-less installs; afterwards an empty
+        // region means the user deleted it and it stays gone.
+        val topRightRegion = LayoutRegion.PORTRAIT_TOP_RIGHT
+        if (seeded[topRightRegion].nodes.isEmpty() && appearancePreferences.playerLayoutJson.get() == null) {
+          seeded =
+            seeded.with(
+              topRightRegion,
+              RegionLayout(listOf(LayoutNode.Button(button = PlayerButton.MORE_OPTIONS))),
+            )
+        }
+      }
       val placedInOrientation =
         LayoutRegion.of(snapshot.isPortrait).flatMap { seeded[it].allButtons() }
       if (seeded[centerRegion].nodes.isEmpty() && placedInOrientation.none { it in mediaButtons }) {
@@ -367,7 +380,10 @@ fun LayoutEditorHost(
                   is PendingPaletteItem.Button -> {
                     val (nextLayout, nodeId) =
                       PlayerLayoutOps.addButtonToRegion(draftLayout, targetRegion, item.button)
-                    draftLayout = nextLayout
+                    // Drop any now-empty capsule so the newly added button always shows in the player:
+                    // an empty group renders nothing, but an empty-but-non-empty region can still win
+                    // the shared `[region].nodes.ifEmpty { … }` fallbacks.
+                    draftLayout = PlayerLayoutOps.dropEmptyGroups(nextLayout, targetRegion)
                     selection = LayoutSelection(targetRegion, nodeId, item.button)
                   }
                 }
@@ -576,10 +592,9 @@ private fun RegionPickerCard(
   val cardInteraction = remember { MutableInteractionSource() }
   val regions =
     if (isPortrait) {
-      // Portrait has no editable top-right region: the player draws a fixed More button there, so
-      // offering it here would render an editor-only region the player never shows.
       listOf(
         LayoutRegion.PORTRAIT_TOP_LEFT to R.string.player_layout_editor_region_top_left,
+        LayoutRegion.PORTRAIT_TOP_RIGHT to R.string.player_layout_editor_region_top_right,
         LayoutRegion.PORTRAIT_CENTER to R.string.player_layout_editor_region_center,
         LayoutRegion.PORTRAIT_BOTTOM to R.string.player_layout_editor_region_portrait_bottom,
       )

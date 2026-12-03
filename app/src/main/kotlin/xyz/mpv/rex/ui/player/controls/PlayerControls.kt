@@ -1456,9 +1456,22 @@ fun PlayerControls(
               },
         ) {
           if (isPortrait) {
-            TopRightPlayerControlsPortrait(
-              onOpenSheet = onOpenSheet,
-              onOpenPanel = onOpenPanel,
+            val regionNodes = playerLayout[LayoutRegion.PORTRAIT_TOP_RIGHT].nodes
+            val hasButtons = regionNodes.any { it is LayoutNode.Group && it.buttons.isNotEmpty() || it is LayoutNode.Button }
+            val topRightNodes =
+              if (hasButtons) {
+                regionNodes
+              } else {
+                // Users who never saved a layout tree still get the historical More button; it is
+                // not baked into the tree so the editor can remove it.
+                listOf(LayoutNode.Button(button = xyz.mpv.rex.preferences.PlayerButton.MORE_OPTIONS))
+              }
+            LandscapeControlsRegion(
+              region = LayoutRegion.PORTRAIT_TOP_RIGHT,
+              nodes = topRightNodes,
+              context = regionContext,
+              buttonSize = 38.dp,
+              isPortrait = true,
             )
           } else {
             LandscapeControlsRegion(

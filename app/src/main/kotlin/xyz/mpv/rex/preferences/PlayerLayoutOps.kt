@@ -8,6 +8,21 @@ object PlayerLayoutOps {
   /** Order regions are de-duplicated in: landscape regions first, then portrait. */
   private val dedupeOrder = LayoutRegion.all
 
+  /**
+   * Buttons that belong to the top-left chrome both orientations share. They are always present
+   * unless the user deletes them, and are the only ones copied into the legacy top-left CSV.
+   */
+  val sharedChromeButtons: Set<PlayerButton> = setOf(PlayerButton.BACK_ARROW, PlayerButton.VIDEO_TITLE)
+
+  /**
+   * The [sharedChromeButtons] placed in [region], in layout order. Used when folding the portrait
+   * top row back into the shared legacy CSV and when seeding portrait from it.
+   */
+  fun chromeButtons(
+    layout: PlayerLayout,
+    region: LayoutRegion,
+  ): List<PlayerButton> = layout[region].allButtons().filter { it in sharedChromeButtons }
+
   /** Default transport buttons shown in [LayoutRegion.CENTER] when unconfigured. */
   fun defaultCenterRegion(): RegionLayout =
     RegionLayout(
@@ -618,6 +633,15 @@ object PlayerLayoutOps {
   private fun dropEmptyGroups(rl: RegionLayout): RegionLayout =
     rl.copy(nodes = rl.nodes.filterNot { it is LayoutNode.Group && it.buttons.isEmpty() })
 
+  /**
+   * Drops empty capsules in [region] only. The player's portrait regions fall back to a default
+   * layout when `[region].nodes.isEmpty`; a region holding just an empty group is not empty, so a
+   * newly added button would be hidden behind that fallback. The editor keeps empty groups until it
+   * saves, so callers that care about "what the player will render" prune them explicitly.
+   */
+  fun dropEmptyGroups(layout: PlayerLayout, region: LayoutRegion): PlayerLayout =
+    layout.with(region, dropEmptyGroups(layout[region]))
+
   /** Moves the element at [from] to [to] (clamped), leaving other elements' relative order intact. */
   private fun <T> reorder(list: List<T>, from: Int, to: Int): List<T> {
     if (from !in list.indices) return list
@@ -673,6 +697,18 @@ object PlayerLayoutOps {
     val bottomLeftLayout = landscape(bottomLeft)
     val bottomRightLayout = landscape(bottomRight)
 
+    // Both orientations share one top-left chrome, but the legacy CSV only ever described it once.
+    // Mirror only that chrome (back + title) into PORTRAIT_TOP_LEFT so a fresh install shows it in
+    // portrait too; without this the portrait top row renders empty. Other landscape buttons are not
+    // copied, and a chrome button the user deleted in portrait must not come back here.
+    val portraitTopLeftButtons = topLeftLayout.allButtons().filter { it in sharedChromeButtons }
+    val portraitTopLeftLayout =
+      if (portraitTopLeftButtons.isEmpty()) {
+        RegionLayout()
+      } else {
+        RegionLayout(listOf(LayoutNode.Group(buttons = portraitTopLeftButtons)))
+      }
+
     val portraitButtons = parseCsv(portraitBottom).distinct()
     val portraitLayout =
       if (portraitButtons.isEmpty()) RegionLayout() else RegionLayout(listOf(LayoutNode.Group(buttons = portraitButtons)))
@@ -684,6 +720,7 @@ object PlayerLayoutOps {
       regions =
         buildMap {
           if (!topLeftLayout.isEmpty) put(LayoutRegion.TOP_LEFT, topLeftLayout)
+          if (!portraitTopLeftLayout.isEmpty) put(LayoutRegion.PORTRAIT_TOP_LEFT, portraitTopLeftLayout)
           if (!topRightLayout.isEmpty) put(LayoutRegion.TOP_RIGHT, topRightLayout)
           if (!bottomLeftLayout.isEmpty) put(LayoutRegion.BOTTOM_LEFT, bottomLeftLayout)
           if (!bottomRightLayout.isEmpty) put(LayoutRegion.BOTTOM_RIGHT, bottomRightLayout)

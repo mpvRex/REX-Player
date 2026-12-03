@@ -53,6 +53,41 @@ class PlayerLayoutOpsTest {
   }
 
   @Test
+  fun `migrateFromCsv seeds portrait top-left with the shared chrome`() {
+    val layout =
+      PlayerLayoutOps.migrateFromCsv(
+        topLeft = "BACK_ARROW,VIDEO_TITLE",
+        topRight = "",
+        bottomLeft = "",
+        bottomRight = "",
+        portraitBottom = "",
+      )
+
+    // A fresh install must show the back arrow and title in portrait too.
+    assertEquals(
+      listOf(PlayerButton.BACK_ARROW, PlayerButton.VIDEO_TITLE),
+      layout[LayoutRegion.PORTRAIT_TOP_LEFT].allButtons(),
+    )
+  }
+
+  @Test
+  fun `migrateFromCsv only mirrors chrome into portrait top-left`() {
+    val layout =
+      PlayerLayoutOps.migrateFromCsv(
+        topLeft = "BACK_ARROW,VIDEO_TITLE,SUBTITLES",
+        topRight = "",
+        bottomLeft = "",
+        bottomRight = "",
+        portraitBottom = "",
+      )
+
+    assertEquals(
+      listOf(PlayerButton.BACK_ARROW, PlayerButton.VIDEO_TITLE),
+      layout[LayoutRegion.PORTRAIT_TOP_LEFT].allButtons(),
+    )
+  }
+
+  @Test
   fun `migrateFromCsv ignores unknown names and NONE`() {
     val layout = PlayerLayoutOps.migrateFromCsv("NOT_A_BUTTON,NONE,SHUFFLE", "", "", "", "")
     assertEquals(listOf(PlayerButton.SHUFFLE), layout[LayoutRegion.TOP_LEFT].allButtons())

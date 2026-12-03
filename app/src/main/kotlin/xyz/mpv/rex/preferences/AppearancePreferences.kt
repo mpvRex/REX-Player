@@ -108,11 +108,14 @@ class AppearancePreferences(
   private fun persistLayout(normalized: PlayerLayout) {
     playerLayoutJson.set(normalized)
     // The legacy top-left CSV is the landscape row only; portrait owns PORTRAIT_TOP_LEFT, which is
-    // folded into the same CSV (the row is shared chrome) after the landscape value, deduped.
-    val landscapeTopLeft = PlayerLayoutOps.regionCsv(normalized, LayoutRegion.TOP_LEFT)
-    val portraitTopLeft = PlayerLayoutOps.regionCsv(normalized, LayoutRegion.PORTRAIT_TOP_LEFT)
+    // folded into the same CSV (the row is shared chrome) after the landscape value. Only the chrome
+    // buttons portrait shares with landscape are merged: other buttons the user placed in the portrait
+    // row must not leak into landscape, and a deleted chrome button must not come back by being
+    // re-added to PORTRAIT_TOP_LEFT from the landscape CSV on the next migration.
+    val landscapeTopLeft = PlayerLayoutOps.parseCsv(PlayerLayoutOps.regionCsv(normalized, LayoutRegion.TOP_LEFT))
+    val portraitChrome = PlayerLayoutOps.chromeButtons(normalized, LayoutRegion.PORTRAIT_TOP_LEFT)
     topLeftControls.set(
-      listOf(landscapeTopLeft, portraitTopLeft).filter { it.isNotBlank() }.distinct().joinToString(","),
+      (landscapeTopLeft + portraitChrome.filter { it in landscapeTopLeft }).distinct().joinToString(",") { it.name },
     )
     topRightControls.set(PlayerLayoutOps.regionCsv(normalized, LayoutRegion.TOP_RIGHT))
     bottomLeftControls.set(PlayerLayoutOps.regionCsv(normalized, LayoutRegion.BOTTOM_LEFT))
