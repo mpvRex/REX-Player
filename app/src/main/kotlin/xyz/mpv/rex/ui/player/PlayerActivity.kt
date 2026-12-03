@@ -946,6 +946,12 @@ class PlayerActivity :
               false
             } else {
               pendingPlaybackLoadStates.add(preparedState)
+              // Playlist navigation sets vid="no" on the outgoing file to avoid a first-frame
+              // flash. That flag must be cleared BEFORE the new loadfile is issued: if the next
+              // file is opened while vid is still "no", mpv selects no track and aborts with
+              // "No video or audio data played". Restoring it here (not after FILE_LOADED) makes
+              // the new file open with its video/album-art track enabled.
+              restoreVideoTrackForForegroundLoad()
               try {
                 issueLoad()
                 true
@@ -962,6 +968,28 @@ class PlayerActivity :
           Log.e(TAG, "Failed to load media with prepared playback state", error)
         },
       )
+    }
+  }
+
+  /**
+   * Re-enables the video/album-art track when it was disabled for a media transition.
+   *
+   * Playlist navigation and onNewIntent set `vid=no` on the outgoing file to suppress the
+   * first-frame flash. Background playback keeps the track disabled on purpose, so it is left
+   * alone here. Must run before the next `loadfile`, otherwise mpv opens the new file with no
+   * selected track and immediately fails with "No video or audio data played".
+   */
+  internal fun restoreVideoTrackForForegroundLoad() {
+    if (isInBackgroundPlayback) return
+    runCatching {
+      if (MPVLib.getPropertyString("vid") == "no") {
+        if (lastVid > 0) {
+          MPVLib.setPropertyInt("vid", lastVid)
+          lastVid = -1
+        } else {
+          safeSetPropertyString("vid", "auto")
+        }
+      }
     }
   }
 
@@ -2096,16 +2124,8 @@ class PlayerActivity :
       // playback we must restore it so both real video AND embedded album art
       // (which mpv exposes as a video track) render in the player. The background
       // case is already handled by disableVideoForBackground() above.
-      runCatching {
-        if (!isInBackgroundPlayback && MPVLib.getPropertyString("vid") == "no") {
-          if (lastVid > 0) {
-            MPVLib.setPropertyInt("vid", lastVid)
-            lastVid = -1
-          } else {
-            safeSetPropertyString("vid", "auto")
-          }
-        }
-      }
+      // Normally this already happened in beforeLoad; keep it as a safety net.
+      restoreVideoTrackForForegroundLoad()
 
       // Playlist navigation disables vid before load. Reapply its saved position after the new
       // video track has been restored, while playback is still paused.
