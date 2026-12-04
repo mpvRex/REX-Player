@@ -19,10 +19,11 @@ class GesturePreferences(
   val useSingleTapForLeftRight = preferenceStore.getBoolean("use_single_tap_for_left_right", false)
   val reverseDoubleTap = preferenceStore.getBoolean("reverse_double_tap", false)
   /**
-   * Off by default: a tap waits out the double-tap window, so the controls never show speculatively
-   * during a double-tap seek. On toggles at lift, which feels instant but may flash during a seek.
+   * On by default: controls show the moment the tap lifts instead of waiting out the double-tap
+   * window, so seeking still works but a single tap feels immediate. Turning it off defers the
+   * controls until the double-tap window closes, at the cost of a laggy tap.
    */
-  val instantControlsToggle = preferenceStore.getBoolean("instant_controls_toggle", false)
+  val instantControlsToggle = preferenceStore.getBoolean("instant_controls_toggle", true)
   val doubleTapChapterToSkip = preferenceStore.getBoolean("double_tap_chapter_to_skip", false)
   val mediaPreviousGesture = preferenceStore.getEnum("media_previous_gesture", SingleActionGesture.PlaylistPrev)
   val mediaPlayGesture = preferenceStore.getEnum("media_play_gesture", SingleActionGesture.PlayPause)
