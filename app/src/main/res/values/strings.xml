@@ -1155,6 +1155,7 @@
     <string name="btn_label_background_playback">Background Playback</string>
     <string name="btn_label_ambient_mode">Ambience Mode</string>
     <string name="btn_label_sleep_timer">Sleep Timer</string>
+    <string name="btn_label_filters">Filters</string>
     <string name="btn_label_quality">Video Quality</string>
     <string name="btn_label_previous">Previous</string>
     <string name="btn_label_play_pause">Play / Pause</string>

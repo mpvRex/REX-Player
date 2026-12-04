@@ -61,6 +61,7 @@ import androidx.compose.material.icons.filled.BlurOn
 import androidx.compose.material.icons.outlined.BlurOn
 import androidx.compose.material.icons.outlined.HighQuality
 import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.ui.draw.rotate
 import androidx.compose.material3.CircularProgressIndicator
@@ -1409,6 +1410,55 @@ fun RenderPlayerButton(
           title = stringResource(R.string.sleep_timer),
           onClick = { onOpenSheet(Sheets.SleepTimer) },
           isActive = isActive,
+          enabled = interactive,
+          modifier = Modifier.size(buttonSize),
+        )
+      }
+    }
+
+    PlayerButton.VIDEO_FILTERS -> {
+      if (isMoreSheet) {
+        // Same chip as the rest of the More sheet; there is no live filter state to report,
+        // so the chip stays inactive.
+        Surface(
+          shape = itemShape,
+          color = surfaceColor,
+          contentColor = contentColor,
+          border = borderColor,
+          modifier = Modifier
+            .height(buttonSize)
+            .clip(itemShape)
+            .clickable {
+              clickEvent()
+              onOpenPanel(Panels.VideoFilters)
+            }
+        ) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
+            modifier = Modifier.padding(horizontal = MaterialTheme.spacing.smaller)
+          ) {
+            Icon(
+              imageVector = Icons.Outlined.Tune,
+              contentDescription = null,
+              modifier = Modifier.size(24.dp)
+            )
+            Text(
+              text = stringResource(R.string.btn_label_filters),
+              style = MaterialTheme.typography.bodyMedium,
+              maxLines = 1,
+            )
+          }
+        }
+      } else {
+        ControlsButton(
+          icon = Icons.Outlined.Tune,
+          title = stringResource(R.string.btn_label_filters),
+          onClick = {
+            clickEvent()
+            onOpenPanel(Panels.VideoFilters)
+          },
+          isActive = false,
           enabled = interactive,
           modifier = Modifier.size(buttonSize),
         )

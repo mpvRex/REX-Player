@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.Headset
 import androidx.compose.material.icons.outlined.BlurOn
 import androidx.compose.material.icons.outlined.HighQuality
 import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -63,6 +64,7 @@ enum class PlayerButton(
   BACKGROUND_PLAYBACK(Icons.Outlined.Headset),
   AMBIENT_MODE(Icons.Outlined.BlurOn),
   SLEEP_TIMER(Icons.Outlined.Timer),
+  VIDEO_FILTERS(Icons.Outlined.Tune),
   VIDEO_QUALITY(Icons.Outlined.HighQuality),
   MEDIA_PREVIOUS(Icons.Filled.SkipPrevious),
   MEDIA_PLAY_PAUSE(Icons.Filled.PlayArrow),
@@ -114,6 +116,7 @@ fun getPlayerButtonLabel(button: PlayerButton): String =
     PlayerButton.BACKGROUND_PLAYBACK -> stringResource(R.string.btn_label_background_playback)
     PlayerButton.AMBIENT_MODE -> stringResource(R.string.btn_label_ambient_mode)
     PlayerButton.SLEEP_TIMER -> stringResource(R.string.btn_label_sleep_timer)
+    PlayerButton.VIDEO_FILTERS -> stringResource(R.string.btn_label_filters)
     PlayerButton.VIDEO_QUALITY -> stringResource(R.string.btn_label_quality)
     PlayerButton.MEDIA_PREVIOUS -> stringResource(R.string.btn_label_previous)
     PlayerButton.MEDIA_PLAY_PAUSE -> stringResource(R.string.btn_label_play_pause)
