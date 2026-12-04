@@ -2,7 +2,6 @@ package xyz.mpv.rex.ui.player.controls.components.sheets
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
-import android.text.format.DateUtils
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -107,7 +106,6 @@ fun MoreSheet(
   remainingTime: Int,
   onStartTimer: (Int) -> Unit,
   onDismissRequest: () -> Unit,
-  onEnterFiltersPanel: () -> Unit,
   onAnime4KChanged: () -> Unit = {},
   viewModel: PlayerViewModel,
   onShowSheet: (Sheets) -> Unit,
@@ -210,7 +208,6 @@ fun MoreSheet(
           3 -> SettingsTab(
             remainingTime = remainingTime,
             onStartTimer = onStartTimer,
-            onEnterFiltersPanel = onEnterFiltersPanel,
             onAnime4KChanged = onAnime4KChanged,
             onDismissRequest = onDismissRequest,
             onShowSheet = onShowSheet,
@@ -229,7 +226,6 @@ fun MoreSheet(
 fun SettingsTab(
   remainingTime: Int,
   onStartTimer: (Int) -> Unit,
-  onEnterFiltersPanel: () -> Unit,
   onAnime4KChanged: () -> Unit,
   onDismissRequest: () -> Unit,
   onShowSheet: (Sheets) -> Unit,
@@ -256,47 +252,6 @@ fun SettingsTab(
         .verticalScroll(rememberScrollState()),
     verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
   ) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.End,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          TextButton(onClick = { onShowSheet(Sheets.SleepTimer) }) {
-            Row(
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
-            ) {
-              Icon(imageVector = Icons.Outlined.Timer, contentDescription = null)
-              Text(
-                text =
-                  if (remainingTime == 0) {
-                    stringResource(R.string.timer_title)
-                  } else {
-                    stringResource(
-                      R.string.timer_remaining,
-                      DateUtils.formatElapsedTime(remainingTime.toLong()),
-                    )
-                  },
-              )
-            }
-          }
-          TextButton(onClick = onEnterFiltersPanel) {
-            Row(
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
-            ) {
-              Icon(imageVector = Icons.Default.Tune, contentDescription = null)
-              Text(text = stringResource(id = R.string.player_sheets_filters_title))
-            }
-          }
-        }
-      }
-
-      Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
-
       Text(
         text = stringResource(R.string.player_sheets_stats_page_title),
         style = MaterialTheme.typography.titleMedium,

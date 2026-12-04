@@ -341,7 +341,6 @@ fun PlayerSheets(
         remainingTime = sleepTimerTimeRemaining,
         onStartTimer = onStartSleepTimer,
         onDismissRequest = onDismissRequest,
-        onEnterFiltersPanel = { onOpenPanel(Panels.VideoFilters) },
         onAnime4KChanged = { viewModel.restartAmbientIfActive() },
         viewModel = viewModel,
         onShowSheet = onShowSheet,
