@@ -462,6 +462,35 @@ class PlayerViewModel(
   val layoutEditorSelection = MutableStateFlow<LayoutSelection?>(null)
 
   /**
+   * Opens the More sheet *without* the three-dot button, for the four-finger tap.
+   *
+   * The button's own `onOpenSheet` in PlayerControls calls `hideControls()` when a sheet opens. That
+   * is deliberately *not* done here: raising four fingers naturally leaves them near the bottom of
+   * the screen, and toggling the whole chrome mid-touch there makes the sheet flicker under the
+   * hands. Only the lock is cleared and the system bars are hidden in place (honouring the same
+   * prefs the player uses), so the sheet does not sit on top of a floating navigation bar.
+   *
+   * @return true if the sheet was actually opened, so callers can skip feedback on a no-op.
+   */
+  fun openMoreSheetByGesture(): Boolean {
+    if (sheetShown.value != Sheets.None) return false
+    _areControlsLocked.value = false
+    panelShown.value = Panels.None
+    sheetShown.value = Sheets.More
+    try {
+      if (playerPreferences.showSystemStatusBar.get()) {
+        host.windowInsetsController.hide(WindowInsetsCompat.Type.statusBars())
+      }
+      if (playerPreferences.showSystemNavigationBar.get()) {
+        host.windowInsetsController.hide(WindowInsetsCompat.Type.navigationBars())
+      }
+    } catch (e: Exception) {
+      Log.e(TAG, "Failed to hide system bars for the More sheet", e)
+    }
+    return true
+  }
+
+  /**
    * Opens the full-screen layout editor: pauses playback and hides both system bars so the replica
    * gets the whole screen, exactly like the player. Nothing on the live player becomes editable.
    */

@@ -302,6 +302,8 @@
     <string name="pref_gesture_instant_controls_toggle_off_summary">Controls wait for the double-tap window, so seeking never flashes them.</string>
     <string name="pref_gesture_prevent_seekbar_tap_title">Prevent Seeking on Accidental Taps</string>
     <string name="pref_gesture_prevent_seekbar_tap_summary">Video will only seek by dragging the seekbar, not by tapping it.</string>
+    <string name="pref_gesture_four_finger_tap_title">Four-finger tap to open the More menu</string>
+    <string name="pref_gesture_four_finger_tap_summary">Tap the player with four fingers to open the More menu.</string>
     <string name="pref_gesture_use_relative_seeking_title">Use Relative Seeking</string>
     <string name="pref_gesture_use_relative_seeking_summary">Seek relative to drag start position instead of absolute finger position.</string>
     <string name="pref_gesture_enable_release_to_cancel_title">Enable "Release to cancel"</string>
@@ -1172,6 +1174,7 @@
 
     <!-- In-player layout editor -->
     <string name="player_layout_editor_open">Edit layout</string>
+    <string name="player_layout_editor_no_more_button_body">You\'ve removed the three-dot button. To open the More menu without it, tap the player with four fingers.</string>
     <string name="player_layout_editor_title">Edit player controls</string>
     <string name="player_layout_editor_cancel">Cancel</string>
     <string name="player_layout_editor_done">Done</string>

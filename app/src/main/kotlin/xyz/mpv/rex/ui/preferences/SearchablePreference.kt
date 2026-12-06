@@ -716,6 +716,14 @@ object SearchablePreferences {
                 targetIndex = 3,
             ))
             add(SearchablePreference(
+                titleRes = R.string.pref_gesture_four_finger_tap_title,
+                summaryRes = R.string.pref_gesture_four_finger_tap_summary,
+                keywords = listOf("four finger", "4 finger", "more sheet", "more", "menu", "layout", "edit", "editor", "missing", "button"),
+                category = "Gestures",
+                screen = GesturePreferencesScreen,
+                targetIndex = 3,
+            ))
+            add(SearchablePreference(
                 titleRes = R.string.pref_gesture_double_tap_chapter_skip_title,
                 summaryRes = R.string.pref_gesture_double_tap_chapter_skip_summary,
                 keywords = listOf("chapter", "double tap", "skip", "next", "gestures"),

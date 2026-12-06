@@ -1,6 +1,8 @@
 package xyz.mpv.rex.ui.player.controls
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,13 +42,17 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -133,6 +139,9 @@ fun LayoutEditorHost(
   var pendingAddItem by remember { mutableStateOf<PendingPaletteItem?>(null) }
   var isRemoveMode by remember { mutableStateOf(false) }
   var showStyleSheet by remember { mutableStateOf(false) }
+  // Set when a save drops the More button from the layout: the editor stays open behind a notice so
+  // the user is told how to open the More sheet without it, instead of being silently stranded.
+  var showNoMoreButtonNotice by remember { mutableStateOf(false) }
   val backdropInteraction = remember { MutableInteractionSource() }
 
   val unusedButtons =
@@ -169,7 +178,10 @@ fun LayoutEditorHost(
           ?.id
     }
 
-  BackHandler(onBack = viewModel::exitLayoutEditor)
+  // While the notice is up, Back must mean the same thing as its OK button (acknowledge and close),
+  // not silently bypass the explanation the user was owed.
+  BackHandler(enabled = showNoMoreButtonNotice) { viewModel.exitLayoutEditor() }
+  BackHandler(enabled = !showNoMoreButtonNotice, onBack = viewModel::exitLayoutEditor)
 
   Surface(
     modifier = Modifier.fillMaxSize(),
@@ -343,7 +355,23 @@ fun LayoutEditorHost(
               if (draftStyle != initialStyle) {
                 appearancePreferences.setControlStyle(draftStyle)
               }
-              viewModel.exitLayoutEditor()
+              // Saving without the More button leaves the user with no visible way back into the
+              // More sheet, so hold the editor open and explain how to reach it. Saving again is
+              // then just the normal close.
+              val moreButtonPresent =
+                LayoutRegion.entries.any { region ->
+                  draftLayout[region].allButtons().contains(PlayerButton.MORE_OPTIONS)
+                }
+              if (moreButtonPresent || showNoMoreButtonNotice) {
+                viewModel.exitLayoutEditor()
+              } else {
+                // Drop any open picker/selection first so the notice is the only thing on top of the
+                // replica; otherwise the region picker can peek out from behind the card.
+                pendingAddItem = null
+                selection = null
+                showStyleSheet = false
+                showNoMoreButtonNotice = true
+              }
             },
           )
         }
@@ -398,6 +426,12 @@ fun LayoutEditorHost(
             style = draftStyle,
             onStyleChange = { draftStyle = it },
             onDismiss = { showStyleSheet = false },
+          )
+        }
+
+        if (showNoMoreButtonNotice) {
+          LayoutEditorNoMoreButtonNotice(
+            onDismiss = viewModel::exitLayoutEditor,
           )
         }
       }
@@ -775,6 +809,87 @@ private fun LayoutEditorPill(
     contentAlignment = Alignment.Center,
   ) {
     content()
+  }
+}
+
+/**
+ * Shown after saving a layout that has no More button.
+ *
+ * With the More button gone there is no visible way to reopen the More sheet, and the layout editor
+ * lives inside that sheet. This stays in the editor's own visual language (the same rounded card as
+ * [LayoutEditorStyleSheet]) rather than a Material dialog, and it is the one moment the user needs to
+ * be told: they just removed their own way in.
+ */
+@Composable
+private fun LayoutEditorNoMoreButtonNotice(
+  onDismiss: () -> Unit,
+) {
+  val cardShape = RoundedCornerShape(20.dp)
+  // Fade the scrim and the card together; fading the card over an already-opaque scrim reads as a
+  // flash, so both share this animation value.
+  var alpha by remember { mutableFloatStateOf(0f) }
+  val contentAlpha by animateFloatAsState(
+    alpha,
+    animationSpec = tween(220),
+    label = "noMoreButtonNoticeAlpha",
+  )
+  LaunchedEffect(Unit) { alpha = 1f }
+
+  Box(modifier = Modifier.fillMaxSize()) {
+    // Dim the editor a little so the card reads as a step, not another palette. The taps are still
+    // swallowed so the layout cannot be edited underneath it.
+    Box(
+      modifier =
+        Modifier
+          .fillMaxSize()
+          .background(Color.Black.copy(alpha = 0.45f * contentAlpha))
+          .clickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = null,
+            onClick = {},
+          ),
+    )
+
+    Surface(
+      modifier =
+        Modifier
+          .align(Alignment.Center)
+          .padding(MaterialTheme.spacing.medium)
+          .widthIn(max = 380.dp)
+          .alpha(contentAlpha),
+      shape = cardShape,
+      color = MaterialTheme.colorScheme.surfaceContainerLow,
+      contentColor = MaterialTheme.colorScheme.onSurface,
+      tonalElevation = 6.dp,
+      shadowElevation = 12.dp,
+    ) {
+      Column(modifier = Modifier.padding(MaterialTheme.spacing.medium)) {
+        Text(
+          text = stringResource(R.string.player_layout_editor_no_more_button_body),
+          style = MaterialTheme.typography.bodyMedium,
+        )
+
+        LayoutEditorPill(
+          onClick = onDismiss,
+          background = MaterialTheme.colorScheme.primary,
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)),
+          modifier = Modifier.align(Alignment.End).padding(top = MaterialTheme.spacing.medium),
+        ) {
+          Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+          ) {
+            Text(
+              text = stringResource(R.string.generic_ok),
+              style = MaterialTheme.typography.labelMedium,
+              fontWeight = FontWeight.SemiBold,
+              color = MaterialTheme.colorScheme.onPrimary,
+            )
+          }
+        }
+      }
+    }
   }
 }
 

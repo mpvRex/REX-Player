@@ -112,6 +112,13 @@ import kotlin.math.sqrt
  */
 private const val LongPressDelayMs = 500L
 
+/**
+ * How long the pinch recognizer waits after the finger count stops growing before it commits to a
+ * pinch. Four fingers are delivered one at a time, so this is the window in which a second finger is
+ * still allowed to turn into a third and fourth.
+ */
+private const val FingerSettleMs = 40L
+
 @Suppress("CyclomaticComplexMethod", "MultipleEmitters")
 @Composable
 fun GestureHandler(
@@ -122,6 +129,7 @@ fun GestureHandler(
   val playerPreferences = koinInject<PlayerPreferences>()
   val audioPreferences = koinInject<AudioPreferences>()
   val gesturePreferences = koinInject<GesturePreferences>()
+  val fourFingerTapEnabled by gesturePreferences.fourFingerTapOpensMoreSheet.collectAsState()
   val subtitlesPreferences = koinInject<SubtitlesPreferences>()
   val playerTutorialManager = koinInject<PlayerTutorialManager>()
   val panelShown by viewModel.panelShown.collectAsState()
@@ -336,6 +344,68 @@ fun GestureHandler(
   Box(
     modifier = modifier
       .fillMaxSize()
+      // Four-finger tap → More sheet.
+      //
+      // This has to claim the gesture from the very first down, not just once the fourth finger
+      // arrives. Pointer handlers are nested by modifier order and the inner ones (the pinch-to-zoom
+      // recognizer) see Main-pass events before this one does; by the time a fourth finger is down,
+      // the pinch has already started zooming on the two-finger frame and consumed the events. So
+      // while the gesture is still a possible four-finger tap, every event is consumed here.
+      .pointerInput(fourFingerTapEnabled) {
+        if (!fourFingerTapEnabled) return@pointerInput
+        awaitEachGesture {
+          var fired = false
+          var abandoned = false
+          val slop = viewConfiguration.touchSlop
+          // Each finger's own start position, recorded the first time that pointer is seen. Fingers
+          // arrive one at a time, so this must grow with each new pointer id; a map seeded only from
+          // the first event would never track fingers 2-4 and would mistake a four-finger drag for a
+          // four-finger tap.
+          val startPositions =
+            mutableMapOf<androidx.compose.ui.input.pointer.PointerId, androidx.compose.ui.geometry.Offset>()
+
+          while (true) {
+            val event = awaitPointerEvent()
+            val pressed = event.changes.filter { it.pressed }
+            val alreadyOpen = currentPanelShown != Panels.None || currentSheetShown != Sheets.None
+            val blocked = currentAreControlsLocked
+
+            // Learn where every finger landed. New ids are recorded; ids already known keep their
+            // original anchor so distance is measured per finger, not per event.
+            pressed.forEach { change -> startPositions.getOrPut(change.id) { change.position } }
+
+            if (!fired && !abandoned) {
+              // A tap means *every* finger stayed put. One moving finger is enough to disqualify it,
+              // so this checks all currently-pressed pointers, not just the first one.
+              val anyMoved =
+                pressed.any { change ->
+                  val start = startPositions[change.id] ?: change.position
+                  hypot(change.position.x - start.x, change.position.y - start.y) > slop
+                }
+
+              if (anyMoved || alreadyOpen || blocked) {
+                // A drag, an open sheet or locked controls: hand the rest of this touch back and
+                // stop consuming so the normal gestures behave exactly as before.
+                abandoned = true
+              } else if (pressed.size >= 4) {
+                fired = true
+                // Haptic only when the sheet really opened; a no-op (e.g. it just closed in the same
+                // frame) should not buzz as if something happened.
+                if (viewModel.openMoreSheetByGesture()) {
+                  haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
+              }
+            }
+
+            // Only take ownership while this could still be a four-finger tap. A plain two-finger
+            // touch has to stay consumable by the pinch recognizer below, otherwise pinch-to-zoom
+            // would stop working. Once abandoned, events are never consumed again for this touch.
+            if (!fired && !abandoned && pressed.size >= 3) pressed.forEach { it.consume() }
+
+            if (event.changes.none { it.pressed }) break
+          }
+        }
+      }
       // The subtitle recognizer must sit BEFORE the padding below. The hit
       // boxes are estimated against mpv's full-window height; behind the padding the touch
       // coordinates (and the height) were 16.dp off, which shifted every estimated box.
@@ -813,9 +883,46 @@ fun GestureHandler(
           awaitFirstDown(requireUnconsumed = false)
           if (subtitleGate.isCandidate) return@awaitEachGesture // this touch belongs to a subtitle
 
+          // Fingers arrive one at a time, so a four-finger tap spends a few frames with exactly two
+          // down. Without this wait the pinch would start zooming on that two-finger frame and
+          // consume the events before the third and fourth finger land, so the four-finger gesture
+          // could never fire. A short settle window after the last finger arrives decides whether
+          // this is a pinch at all; the window re-arms every time the finger count changes so a
+          // lifted/added finger can never leave a stale baseline behind.
+          var settled = false
+          var lastPressedCount = 0
+          var settleDeadline = 0L
+
           do {
             val event = awaitPointerEvent()
             val pressed = event.changes.filter { it.pressed }
+
+            if (pressed.size != lastPressedCount) {
+              lastPressedCount = pressed.size
+              settleDeadline = SystemClock.uptimeMillis() + FingerSettleMs
+              settled = false
+            }
+
+            if (pressed.size > 2) {
+              // Three or more fingers is never a pinch. Stand down and leave every event unconsumed
+              // so the four-finger recognizer can see all of them.
+              return@awaitEachGesture
+            }
+
+            if (!settled && SystemClock.uptimeMillis() >= settleDeadline) {
+              // Settled: capture a fresh baseline for the frames that follow, so a pinch resumed
+              // after a finger change never zooms against a distance from the previous gesture.
+              prevDist = 0f
+              settled = true
+            }
+
+            // Still waiting to see whether more fingers are coming. Do not consume and do not zoom,
+            // otherwise the very frames that reveal a four-finger tap would already have zoomed.
+            if (!settled) {
+              prevDist = 0f
+              if (event.changes.none { it.pressed }) break
+              continue
+            }
 
             if (pressed.size == 2) {
               val p1 = pressed[0].position

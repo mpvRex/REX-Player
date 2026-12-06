@@ -655,6 +655,28 @@ object GesturePreferencesScreen : Screen {
               GroupedPreferenceCard(
                 color = cardColor, tonalElevation = 0.dp,
                 position = GroupPosition.MIDDLE,
+                highlightKey = R.string.pref_gesture_four_finger_tap_title,
+              ) {
+                val fourFingerTapOpensMoreSheet by preferences.fourFingerTapOpensMoreSheet.collectAsState()
+                SwitchPreference(
+                  value = fourFingerTapOpensMoreSheet,
+                  onValueChange = { preferences.fourFingerTapOpensMoreSheet.set(it) },
+                  title = {
+                    Text(
+                      text = stringResource(id = R.string.pref_gesture_four_finger_tap_title),
+                    )
+                  },
+                  summary = {
+                    Text(
+                      text = stringResource(id = R.string.pref_gesture_four_finger_tap_summary),
+                    )
+                  },
+                )
+              }
+
+              GroupedPreferenceCard(
+                color = cardColor, tonalElevation = 0.dp,
+                position = GroupPosition.MIDDLE,
                 highlightKey = R.string.pref_gesture_prevent_seekbar_tap_title,
               ) {
                 SwitchPreference(

@@ -25,6 +25,12 @@ class GesturePreferences(
    */
   val instantControlsToggle = preferenceStore.getBoolean("instant_controls_toggle", true)
   val doubleTapChapterToSkip = preferenceStore.getBoolean("double_tap_chapter_to_skip", false)
+  /**
+   * Four-finger tap opens the More sheet. On by default because it is the way back into the sheet
+   * menu after removing the three-dot button from the player layout, and it has to be reachable
+   * from a settings screen since the in-player one would be gone.
+   */
+  val fourFingerTapOpensMoreSheet = preferenceStore.getBoolean("four_finger_tap_opens_more_sheet", true)
   val mediaPreviousGesture = preferenceStore.getEnum("media_previous_gesture", SingleActionGesture.PlaylistPrev)
   val mediaPlayGesture = preferenceStore.getEnum("media_play_gesture", SingleActionGesture.PlayPause)
   val mediaNextGesture = preferenceStore.getEnum("media_next_gesture", SingleActionGesture.PlaylistNext)
