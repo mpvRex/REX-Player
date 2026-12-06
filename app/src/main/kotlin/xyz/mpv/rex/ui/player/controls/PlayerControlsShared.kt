@@ -182,6 +182,18 @@ fun RenderPlayerButton(
     PlayerButton.VIDEO_TITLE -> {
       val playlistModeEnabled = viewModel.hasPlaylistSupport()
 
+      // Long-press on the title opens that file's own info. It is the one thing you cannot reach
+      // from the playlist sheet, which is why it lives on the title rather than another button.
+      val openMediaInfo: (() -> Unit)? =
+        if (interactive) {
+          {
+            clickEvent()
+            onOpenSheet(Sheets.MediaInfo)
+          }
+        } else {
+          null
+        }
+
       val titleInteractionSource = remember { MutableInteractionSource() }
 
       if (inDock) {
@@ -192,7 +204,7 @@ fun RenderPlayerButton(
               .clip(itemShape)
               .then(
                 if (interactive) {
-                  Modifier.clickable(
+                  Modifier.combinedClickable(
                     interactionSource = titleInteractionSource,
                     indication = ripple(
                       bounded = true,
@@ -202,6 +214,7 @@ fun RenderPlayerButton(
                       clickEvent()
                       onOpenSheet(Sheets.Playlist)
                     },
+                    onLongClick = openMediaInfo,
                   )
                 } else {
                   Modifier
@@ -245,7 +258,7 @@ fun RenderPlayerButton(
               .clip(itemShape)
               .then(
                 if (interactive) {
-                  Modifier.clickable(
+                  Modifier.combinedClickable(
                     interactionSource = titleInteractionSource,
                     indication = ripple(
                       bounded = true,
@@ -255,6 +268,7 @@ fun RenderPlayerButton(
                       clickEvent()
                       onOpenSheet(Sheets.Playlist)
                     },
+                    onLongClick = openMediaInfo,
                   )
                 } else {
                   Modifier

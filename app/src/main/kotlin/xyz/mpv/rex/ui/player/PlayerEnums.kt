@@ -151,6 +151,7 @@ enum class Sheets {
   Chapters,
   Decoders,
   More,
+  MediaInfo,
   VideoZoom,
   AspectRatios,
   Playlist,

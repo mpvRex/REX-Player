@@ -660,6 +660,25 @@ class PlayerViewModel(
     set(value) { _mediaTitle.value = value }
   private var lastAutoSelectedMediaTitle: String? = null
 
+  /**
+   * The URI of the file currently playing, for anything that needs to open it again — the media
+   * info sheet reads the file rather than the player's state, so it needs the same source MPV was
+   * handed rather than a display title.
+   *
+   * The playlist is authoritative when it has entries. Otherwise fall back to MPV's own path, which
+   * covers a single file opened directly or a stream that never went through the playlist.
+   */
+  fun currentPlaybackUri(): Uri? {
+    playlistManager.getCurrentUri()?.let { return it }
+    val path = runCatching { `is`.xyz.mpv.MPVLib.getPropertyString("path") }.getOrNull()
+    if (path.isNullOrBlank()) return null
+    return if (path.contains("://") || path.startsWith("content:")) {
+      Uri.parse(path)
+    } else {
+      Uri.fromFile(java.io.File(path))
+    }
+  }
+
   // External subtitle tracking
   val externalSubtitles: List<String> get() = _subtitleManager.externalSubtitles
 

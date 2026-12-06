@@ -14,6 +14,7 @@ import xyz.mpv.rex.ui.player.Sheets
 import xyz.mpv.rex.ui.player.TrackNode
 import androidx.navigation3.runtime.NavBackStack
 import xyz.mpv.rex.presentation.Screen
+import xyz.mpv.rex.ui.browser.sheets.PlayerMediaInfoSheet
 import xyz.mpv.rex.database.entities.BookmarkEntity
 import xyz.mpv.rex.ui.player.controls.components.sheets.AspectRatioSheet
 import xyz.mpv.rex.ui.player.controls.components.sheets.AudioTracksSheet
@@ -345,6 +346,14 @@ fun PlayerSheets(
         viewModel = viewModel,
         onShowSheet = onShowSheet,
       )
+    }
+
+    Sheets.MediaInfo -> {
+      // Guarded rather than always shown: the sheet is analysis of a file, so with no source there
+      // is nothing to analyse and an empty panel would be a dead end.
+      viewModel.currentPlaybackUri()?.let { uri ->
+        PlayerMediaInfoSheet(uri = uri, onDismiss = onDismissRequest)
+      } ?: onDismissRequest()
     }
 
     Sheets.PlaybackSpeed -> {
