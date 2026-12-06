@@ -163,19 +163,39 @@ class PlayerPreferencesTest {
   fun lastMoreSheetTab_defaultsToZero_andPersistsChanges() {
     val store = InMemoryPreferenceStore()
     val preferences = PlayerPreferences(store)
+    // First construction performs the one-time tab-order migration; it deletes the stored index.
+    val afterMigration = PlayerPreferences(store)
 
-    assertEquals("last_more_sheet_tab", preferences.lastMoreSheetTab.key())
-    assertEquals(0, preferences.lastMoreSheetTab.defaultValue())
-    assertEquals(0, preferences.lastMoreSheetTab.get())
+    assertEquals("last_more_sheet_tab", afterMigration.lastMoreSheetTab.key())
+    assertEquals(0, afterMigration.lastMoreSheetTab.defaultValue())
+    assertEquals(0, afterMigration.lastMoreSheetTab.get())
 
-    preferences.lastMoreSheetTab.set(2)
-    assertEquals(2, preferences.lastMoreSheetTab.get())
+    afterMigration.lastMoreSheetTab.set(2)
+    assertEquals(2, afterMigration.lastMoreSheetTab.get())
 
-    preferences.lastMoreSheetTab.set(4)
-    assertEquals(4, preferences.lastMoreSheetTab.get())
+    afterMigration.lastMoreSheetTab.set(4)
+    assertEquals(4, afterMigration.lastMoreSheetTab.get())
 
-    preferences.lastMoreSheetTab.delete()
-    assertEquals(0, preferences.lastMoreSheetTab.get())
+    afterMigration.lastMoreSheetTab.delete()
+    assertEquals(0, afterMigration.lastMoreSheetTab.get())
+  }
+
+  @Test
+  fun lastMoreSheetTab_isClearedOnce_whenTabOrderMigrationRuns() {
+    val store = InMemoryPreferenceStore()
+    // Simulate an install that saved a tab index before Stats moved to the end.
+    store.getInt("last_more_sheet_tab", 0).set(3)
+    assertEquals(3, store.getInt("last_more_sheet_tab", 0).get())
+
+    PlayerPreferences(store)
+
+    assertEquals(0, store.getInt("last_more_sheet_tab", 0).get())
+    assertTrue(store.getBoolean("more_sheet_tab_order_migrated", false).get())
+
+    // The tab still works normally afterwards, so the migration must not run a second time.
+    store.getInt("last_more_sheet_tab", 0).set(4)
+    PlayerPreferences(store)
+    assertEquals(4, store.getInt("last_more_sheet_tab", 0).get())
   }
 
   @Test

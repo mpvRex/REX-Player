@@ -35,5 +35,26 @@ class DecoderPreferences(
   val enableHdrToys = preferenceStore.getBoolean("enable_hdrtoys", false)
   val hdrToysToneMapping = preferenceStore.getString("hdrtoys_tone_mapping", "ASTRA")
   val hdrToysGamutMapping = preferenceStore.getString("hdrtoys_gamut_mapping", "BOTTOSSON")
+
+  /**
+   * Puts every setting on the advanced rendering screen back to its default.
+   *
+   * Kept next to the preferences it covers so the two cannot drift: adding a preference to that
+   * screen means adding its default here, in one function, and the reset button picks it up.
+   * None of these take effect until the next file is opened, which matches every other renderer
+   * setting in the app.
+   */
+  fun resetAdvanced() {
+    gpuNext.delete()
+    useVulkan.delete()
+    useYUV420P.delete()
+    debanding.delete()
+    enableAnime4K.delete()
+    anime4kMode.delete()
+    anime4kQuality.delete()
+    enableHdrToys.delete()
+    hdrToysToneMapping.delete()
+    hdrToysGamutMapping.delete()
+  }
 }
 

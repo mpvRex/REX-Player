@@ -12,9 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Gradient
-import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material.icons.filled.NotInterested
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -25,7 +22,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,8 +33,6 @@ import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.preferences.preference.deleteAndGet
 import xyz.mpv.rex.presentation.components.PlayerSheet
 import xyz.mpv.rex.presentation.components.SliderItem
-import xyz.mpv.rex.ui.player.DebandSettings
-import xyz.mpv.rex.ui.player.Debanding
 import xyz.mpv.rex.ui.player.FilterPreset
 import xyz.mpv.rex.ui.player.VideoFilters
 import xyz.mpv.rex.ui.theme.spacing
@@ -79,10 +73,6 @@ private fun VideoSettingsContent(
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
 
     VideoSettingsAdjustmentsSection(decoderPreferences)
-
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
-
-    VideoSettingsDebandingSection(decoderPreferences)
   }
 }
 
@@ -220,102 +210,3 @@ private fun VideoSettingsAdjustmentsSection(
   }
 }
 
-@Composable
-private fun VideoSettingsDebandingSection(
-  decoderPreferences: DecoderPreferences,
-) {
-  val deband by decoderPreferences.debanding.collectAsState()
-
-  Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)) {
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
-      ) {
-        Icon(
-          Icons.Default.Gradient,
-          contentDescription = null,
-          modifier = Modifier.size(20.dp),
-          tint = MaterialTheme.colorScheme.primary,
-        )
-        Text(
-          text = stringResource(R.string.player_sheets_deband_title),
-          style = MaterialTheme.typography.titleMedium,
-          fontWeight = FontWeight.SemiBold,
-        )
-      }
-      TextButton(
-        onClick = {
-          decoderPreferences.debanding.set(Debanding.None)
-          MPVLib.setOptionString("deband", "no")
-          MPVLib.command("vf", "remove", "@deband")
-          DebandSettings.entries.forEach {
-            MPVLib.setPropertyInt(it.mpvProperty, it.preference(decoderPreferences).deleteAndGet())
-          }
-        },
-      ) {
-        Text(stringResource(R.string.generic_reset))
-      }
-    }
-
-    Row(
-      modifier = Modifier
-        .fillMaxWidth()
-        .horizontalScroll(rememberScrollState()),
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Debanding.entries.forEach { mode ->
-        FilterChip(
-          selected = deband == mode,
-          onClick = {
-            decoderPreferences.debanding.set(mode)
-            when (mode) {
-              Debanding.None -> {
-                MPVLib.setOptionString("deband", "no")
-                MPVLib.command("vf", "remove", "@deband")
-              }
-              Debanding.CPU -> {
-                MPVLib.setOptionString("deband", "no")
-                MPVLib.command("vf", "add", "@deband:gradfun=radius=12")
-              }
-              Debanding.GPU -> {
-                MPVLib.setOptionString("deband", "yes")
-                MPVLib.command("vf", "remove", "@deband")
-              }
-            }
-          },
-          leadingIcon = {
-            when (mode) {
-              Debanding.None -> Icon(Icons.Default.NotInterested, contentDescription = null, modifier = Modifier.size(18.dp))
-              Debanding.CPU -> Icon(Icons.Default.Memory, contentDescription = null, modifier = Modifier.size(18.dp))
-              Debanding.GPU -> Icon(painterResource(R.drawable.expansion_card), contentDescription = null, modifier = Modifier.size(18.dp))
-            }
-          },
-          label = { Text(stringResource(mode.titleRes)) },
-        )
-      }
-    }
-
-    if (deband != Debanding.None) {
-      DebandSettings.entries.forEach { debandSettings ->
-        val value by debandSettings.preference(decoderPreferences).collectAsState()
-        SliderItem(
-          label = stringResource(debandSettings.titleRes),
-          value = value,
-          valueText = value.toString(),
-          onChange = {
-            debandSettings.preference(decoderPreferences).set(it)
-            MPVLib.setPropertyInt(debandSettings.mpvProperty, it)
-          },
-          min = debandSettings.start,
-          max = debandSettings.end,
-        )
-      }
-    }
-  }
-}

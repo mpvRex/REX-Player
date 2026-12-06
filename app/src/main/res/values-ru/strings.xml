@@ -975,7 +975,6 @@
 	<string name="player_sheets_tab_controls">Управление</string>
 	<string name="player_sheets_tab_aesthetics">Эстетика</string>
 	<string name="player_sheets_tab_gestures">Жесты</string>
-	<string name="player_sheets_tab_settings">Настройки</string>
 	<string name="player_sheets_tab_interaction">Взаимодействие</string>
 	<string name="anime4k_not_available_high_res">Недоступно для видео 4K/8K</string>
 	<string name="player_sheets_extended_controls_title">Расширенное управление</string>

@@ -941,7 +941,6 @@
     <string name="player_sheets_tab_controls">控制</string>
     <string name="player_sheets_tab_aesthetics">外观</string>
     <string name="player_sheets_tab_gestures">手势</string>
-    <string name="player_sheets_tab_settings">设置</string>
     <string name="player_sheets_tab_interaction">交互</string>
     <string name="anime4k_not_available_high_res">4K/8K 视频无法启用Anime4K</string>
     <string name="player_sheets_extended_controls_title">扩展控制面板</string>

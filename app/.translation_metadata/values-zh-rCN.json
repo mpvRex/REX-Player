@@ -3411,10 +3411,6 @@
     "source_hash": "19f425135f78d2b1d6874131c4f7e2a73fd064057c651e08d388449ebf18c606",
     "translated_value": "手势"
   },
-  "player_sheets_tab_settings": {
-    "source_hash": "74a883a037bc227f91891ab654a753d3a99f31ab06ae5b5d2b6e594a692b41f8",
-    "translated_value": "设置"
-  },
   "player_sheets_tab_interaction": {
     "source_hash": "b7d2863247e0230fc402347740098d2e3f799aae27be97da0936e97aca77e16c",
     "translated_value": "交互"

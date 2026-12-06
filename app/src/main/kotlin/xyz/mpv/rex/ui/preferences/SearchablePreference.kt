@@ -921,11 +921,19 @@ object SearchablePreferences {
                 targetIndex = 1,
             ))
             add(SearchablePreference(
+                titleRes = R.string.pref_decoder_advanced_rendering_title,
+                summaryRes = R.string.pref_decoder_advanced_rendering_summary,
+                keywords = listOf("advanced", "rendering", "experimental", "anime4k", "hdr", "gpu-next", "vulkan", "debanding", "yuv420p", "battery", "heat"),
+                category = "Decoder",
+                screen = AdvancedRenderingSettingsScreen,
+                targetIndex = 0,
+            ))
+            add(SearchablePreference(
                 titleRes = R.string.pref_decoder_gpu_next_title,
                 summaryRes = R.string.pref_decoder_gpu_next_summary,
                 keywords = listOf("gpu", "next", "rendering", "backend", "vulkan", "opengl"),
                 category = "Decoder",
-                screen = DecoderPreferencesScreen,
+                screen = AdvancedRenderingSettingsScreen,
                 targetIndex = 1,
             ))
             add(SearchablePreference(
@@ -933,14 +941,14 @@ object SearchablePreferences {
                 summaryRes = R.string.pref_decoder_vulkan_summary,
                 keywords = listOf("vulkan", "gpu", "rendering", "graphics", "api", "performance"),
                 category = "Decoder",
-                screen = DecoderPreferencesScreen,
+                screen = AdvancedRenderingSettingsScreen,
                 targetIndex = 1,
             ))
             add(SearchablePreference(
                 titleRes = R.string.pref_decoder_debanding_title,
                 keywords = listOf("deband", "banding", "gradient", "visual", "quality"),
                 category = "Decoder",
-                screen = DecoderPreferencesScreen,
+                screen = AdvancedRenderingSettingsScreen,
                 targetIndex = 1,
             ))
             add(SearchablePreference(
@@ -948,7 +956,7 @@ object SearchablePreferences {
                 summaryRes = R.string.pref_decoder_yuv420p_summary,
                 keywords = listOf("yuv420p", "chroma", "subsampling", "format", "compatibility"),
                 category = "Decoder",
-                screen = DecoderPreferencesScreen,
+                screen = AdvancedRenderingSettingsScreen,
                 targetIndex = 1,
             ))
             add(SearchablePreference(
@@ -956,7 +964,7 @@ object SearchablePreferences {
                 summaryRes = R.string.pref_anime4k_summary,
                 keywords = listOf("anime4k", "upscale", "shader", "anime", "upscale"),
                 category = "Decoder",
-                screen = DecoderPreferencesScreen,
+                screen = AdvancedRenderingSettingsScreen,
                 targetIndex = 1,
             ))
             add(SearchablePreference(
@@ -964,7 +972,7 @@ object SearchablePreferences {
                 summary = "Apply high quality GLSL shaders for HDR-to-SDR conversion. Requires gpu-next.",
                 keywords = listOf("hdr", "sdr", "tone", "mapping", "hdr-toys", "shaders", "glsl", "color"),
                 category = "Decoder",
-                screen = DecoderPreferencesScreen,
+                screen = AdvancedRenderingSettingsScreen,
                 targetIndex = 1,
             ))
             add(SearchablePreference(

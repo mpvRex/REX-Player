@@ -333,7 +333,15 @@
     <string name="pref_decoder_gpu_next_purple_screen_fix">If you experience purple screens, try to disable opengl-pbo in Advanced settings (mpv.conf):</string>
     <string name="pref_decoder_gpu_next_enable_anyway">Enable Anyway</string>
     <string name="pref_decoder_debanding_title">Debanding</string>
-    <string name="pref_decoder_yuv420p_title">Use YUV420P pixel format</string>
+    <string name="pref_decoder_advanced_rendering_title">Advanced rendering</string>
+    <string name="pref_decoder_advanced_rendering_summary">Experimental options for troubleshooting. May increase heat and battery use.</string>
+    <string name="pref_decoder_advanced_rendering_warning">These settings change how video is rendered on your device. They are for troubleshooting and for users who know what they cost. Experimental options run extra GPU work while you watch, which makes the device warmer and drains the battery faster. If the picture breaks, scroll down and reset.</string>
+    <string name="pref_decoder_advanced_rendering_renderer_section">Renderer</string>
+    <string name="pref_decoder_advanced_rendering_effects_section">Upscaling and tone mapping</string>
+    <string name="pref_decoder_advanced_rendering_gpu_load_hint">High GPU load. Warmer device, faster battery drain.</string>
+    <string name="pref_decoder_advanced_rendering_reset_section">Troubleshooting</string>
+    <string name="pref_decoder_advanced_rendering_reset_title">Reset advanced settings</string>
+    <string name="pref_decoder_advanced_rendering_reset_summary">Restores every option on this screen to its default, including anything that may have broken the picture. Takes effect on the next video you open.</string>    <string name="pref_decoder_yuv420p_title">Use YUV420P pixel format</string>
     <string name="pref_decoder_yuv420p_summary">May fix black screens on some video codecs, can also improve performance at the cost of quality</string>
     <string name="pref_decoder_vulkan_title">Use Vulkan</string>
     <string name="pref_decoder_vulkan_summary">Enable Vulkan rendering on supported devices (may improve performance)</string>
@@ -1216,7 +1224,7 @@
     <string name="player_sheets_tab_controls">Controls</string>
     <string name="player_sheets_tab_aesthetics">Aesthetics</string>
     <string name="player_sheets_tab_gestures">Gestures</string>
-    <string name="player_sheets_tab_settings">Settings</string>
+    <string name="player_sheets_tab_stats">Stats</string>
     <string name="player_sheets_tab_interaction">Interaction</string>
     <string name="anime4k_not_available_high_res">Not available for 4K/8K video</string>
     <string name="player_sheets_extended_controls_title">Extended Controls</string>

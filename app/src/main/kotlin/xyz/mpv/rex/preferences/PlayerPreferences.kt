@@ -178,4 +178,16 @@ class PlayerPreferences(
 
   // More sheet last opened tab
   val lastMoreSheetTab = preferenceStore.getInt("last_more_sheet_tab", 0)
+
+  // The More sheet tab order changed when Stats moved to the end, so a stored index now points at a
+  // different tab. Drop it once instead of opening returning users on the wrong page. Runs after
+  // lastMoreSheetTab exists, which is why it is not in the init block above.
+  private val moreSheetTabOrderMigrated = preferenceStore.getBoolean("more_sheet_tab_order_migrated", false)
+
+  init {
+    if (!moreSheetTabOrderMigrated.get()) {
+      lastMoreSheetTab.delete()
+      moreSheetTabOrderMigrated.set(true)
+    }
+  }
 }
