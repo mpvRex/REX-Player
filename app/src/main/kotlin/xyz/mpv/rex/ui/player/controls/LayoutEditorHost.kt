@@ -62,6 +62,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import xyz.mpv.rex.R
@@ -133,6 +134,17 @@ fun LayoutEditorHost(
       seeded
     }
   val initialStyle = remember { appearancePreferences.currentControlStyle() }
+  // The centre row has no width bound of its own, so with many buttons it runs under the left
+  // palette and the right-hand column, where its ends cannot be tapped or reordered. Reserve both
+  // sides here and let the replica scroll the centre within what is left.
+  val editorScreenWidthDp = LocalConfiguration.current.screenWidthDp.dp
+  val editorCenterMaxWidth =
+    if (snapshot.isPortrait) {
+      (editorScreenWidthDp - CenterRightReservePortrait).coerceAtLeast(CenterMinWidth)
+    } else {
+      (editorScreenWidthDp - PaletteWidthLandscape - CenterRightReserveLandscape)
+        .coerceAtLeast(CenterMinWidth)
+    }
   var draftLayout by remember { mutableStateOf(initialLayout) }
   var draftStyle by remember { mutableStateOf(initialStyle) }
   var selection by remember { mutableStateOf<LayoutSelection?>(null) }
@@ -218,6 +230,7 @@ fun LayoutEditorHost(
           isPortrait = snapshot.isPortrait,
           mediaTitle = snapshot.mediaTitle,
           buttonContext = snapshot.buttonContext,
+          centerMaxWidth = editorCenterMaxWidth,
           onSelect = { tapped ->
             pendingAddItem = null
             if (isRemoveMode) {
@@ -446,6 +459,15 @@ private sealed interface PendingPaletteItem {
 
 private val PaletteWidthLandscape = 222.dp
 private val PaletteWidthPortrait = 196.dp
+
+/** Space the right-hand column (Style/arrows/Remove/Save) needs so the centre does not go under it. */
+private val CenterRightReserveLandscape = 210.dp
+
+/** Portrait centre only shares the screen with the right-hand column and the side padding. */
+private val CenterRightReservePortrait = 96.dp
+
+/** Never shrink the centre below this even if the maths would; scrolling takes over beyond it. */
+private val CenterMinWidth = 120.dp
 
 @Composable
 private fun UnusedButtonsContainer(

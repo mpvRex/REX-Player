@@ -3,6 +3,7 @@ package xyz.mpv.rex.ui.player.controls
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -29,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
@@ -36,6 +39,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.koin.compose.koinInject
 import xyz.mpv.rex.R
@@ -70,6 +74,7 @@ fun PlayerControlsReplica(
   buttonContext: PlayerButtonContext,
   onSelect: (LayoutSelection) -> Unit,
   modifier: Modifier = Modifier,
+  centerMaxWidth: Dp = Dp.Unspecified,
 ) {
   Box(modifier = modifier.fillMaxSize()) {
     if (isPortrait) {
@@ -78,6 +83,7 @@ fun PlayerControlsReplica(
         selection = selection,
         buttonContext = buttonContext,
         onSelect = onSelect,
+        centerMaxWidth = centerMaxWidth,
       )
     } else {
       ReplicaLandscape(
@@ -85,6 +91,7 @@ fun PlayerControlsReplica(
         selection = selection,
         buttonContext = buttonContext,
         onSelect = onSelect,
+        centerMaxWidth = centerMaxWidth,
       )
     }
   }
@@ -98,6 +105,7 @@ private fun BoxScope.ReplicaLandscape(
   selection: LayoutSelection?,
   buttonContext: PlayerButtonContext,
   onSelect: (LayoutSelection) -> Unit,
+  centerMaxWidth: Dp,
 ) {
   ReplicaRegion(
     region = LayoutRegion.TOP_LEFT,
@@ -149,7 +157,10 @@ private fun BoxScope.ReplicaLandscape(
     selection = selection,
     onSelect = onSelect,
     spacing = MaterialTheme.spacing.small,
-    modifier = Modifier.align(Alignment.Center),
+    modifier =
+      Modifier
+        .align(Alignment.Center)
+        .editorScrollableCenter(maxWidth = centerMaxWidth),
   )
 
   ReplicaRegion(
@@ -175,6 +186,7 @@ private fun BoxScope.ReplicaPortrait(
   selection: LayoutSelection?,
   buttonContext: PlayerButtonContext,
   onSelect: (LayoutSelection) -> Unit,
+  centerMaxWidth: Dp,
 ) {
   ReplicaTopRowPortrait(
     layout = layout,
@@ -192,7 +204,10 @@ private fun BoxScope.ReplicaPortrait(
     selection = selection,
     onSelect = onSelect,
     spacing = MaterialTheme.spacing.small,
-    modifier = Modifier.align(Alignment.Center),
+    modifier =
+      Modifier
+        .align(Alignment.Center)
+        .editorScrollableCenter(maxWidth = centerMaxWidth),
   )
 
   ReplicaRegion(
@@ -446,6 +461,26 @@ private fun ReplicaRegion(
         }
     }
   }
+}
+
+/**
+ * Caps the centre region to the width the editor leaves free and lets it scroll horizontally.
+ *
+ * The centre row has no bound of its own, so with many buttons it runs under the left palette and
+ * the right-hand column, where its ends cannot be tapped or reordered. Capping the width and adding
+ * a horizontal scroll keeps every button reachable by dragging. This is applied only from the layout
+ * editor replica; the live player renders the centre exactly as before.
+ *
+ * A [Dp.Unspecified] max width means "no cap", which keeps the previous unbounded behaviour.
+ */
+@Composable
+private fun Modifier.editorScrollableCenter(maxWidth: Dp): Modifier {
+  if (maxWidth == Dp.Unspecified || maxWidth <= 0.dp) return this
+  val scrollState = rememberScrollState()
+  return this
+    .widthIn(max = maxWidth)
+    .then(Modifier.clipToBounds())
+    .horizontalScroll(scrollState)
 }
 
 /** Draws a visible selection ring and tint overlay over a button without changing its size. */
