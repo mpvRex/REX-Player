@@ -2502,8 +2502,12 @@ class PlayerActivity :
    */
   private fun applySubtitlePreferences() {
     // Typography settings
-    safeSetPropertyString("sub-font", subtitlesPreferences.font.get())
-    safeSetPropertyString("secondary-sub-font", subtitlesPreferences.font.get())
+    val effectiveFont = xyz.mpv.rex.utils.media.SystemCjkFontResolver.resolveEffectiveSubtitleFont(
+      this,
+      subtitlesPreferences.font.get(),
+    )
+    safeSetPropertyString("sub-font", effectiveFont)
+    safeSetPropertyString("secondary-sub-font", effectiveFont)
     MPVLib.setPropertyInt("sub-font-size", subtitlesPreferences.fontSize.get())
     MPVLib.setPropertyBoolean("sub-bold", subtitlesPreferences.bold.get())
     MPVLib.setPropertyBoolean("sub-italic", subtitlesPreferences.italic.get())

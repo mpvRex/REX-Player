@@ -1,6 +1,7 @@
 package xyz.mpv.rex.ui.player.controls.components.panels
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.util.Log
 import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import xyz.mpv.rex.R
 import xyz.mpv.rex.preferences.SubtitleJustification
 import xyz.mpv.rex.preferences.SubtitlesPreferences
+import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.preferences.preference.deleteAndGet
 import xyz.mpv.rex.presentation.components.ExpandableCard
 import xyz.mpv.rex.presentation.components.ExposedTextDropDownMenu
@@ -54,6 +56,7 @@ import xyz.mpv.rex.presentation.components.SliderItem
 import xyz.mpv.rex.ui.player.controls.CARDS_MAX_WIDTH
 import xyz.mpv.rex.ui.player.controls.panelCardsColors
 import xyz.mpv.rex.ui.theme.spacing
+import xyz.mpv.rex.utils.media.SystemCjkFontResolver
 import xyz.mpv.rex.utils.media.equivalentFontsDir
 import xyz.mpv.rex.utils.media.needsRendererRebuild
 import com.github.k1rakishou.fsaf.FileManager
@@ -122,7 +125,7 @@ fun SubtitleSettingsTypographyCard(modifier: Modifier = Modifier) {
       val justify by remember {
         derivedStateOf { SubtitleJustification.entries.first { it.value == mpvJustify } }
       }
-      val font by MPVLib.propString["sub-font"].collectAsState()
+      val fontPref by preferences.font.collectAsState()
       val fontSize by MPVLib.propInt["sub-font-size"].collectAsState()
       val mpvBorderStyle by MPVLib.propString["sub-border-style"].collectAsState()
       val borderStyle by remember {
@@ -182,7 +185,7 @@ fun SubtitleSettingsTypographyCard(modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.weight(1f))
         TextButton(
-          onClick = { resetTypography(preferences) },
+          onClick = { resetTypography(context, preferences) },
         ) {
           Row(
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
@@ -204,13 +207,13 @@ fun SubtitleSettingsTypographyCard(modifier: Modifier = Modifier) {
           modifier = Modifier.size(32.dp),
         )
         ExposedTextDropDownMenu(
-          selectedValue = font!!.ifEmpty { "Default" },
+          selectedValue = fontPref.ifEmpty { "Default" },
           options = fonts.toImmutableList(),
           label = stringResource(R.string.player_sheets_sub_typography_font),
           onValueChangedEvent = {
             val actualFont = if (it == "Default") "" else it
             preferences.font.set(actualFont)
-            setSubtitleFont(actualFont)
+            setSubtitleFont(context, actualFont)
           },
           leadingIcon = fontsLoadingIndicator,
           optionIcon = matchCaseIcon,
@@ -289,12 +292,16 @@ internal val matchCaseIcon: ImageVector
  * if either still holds a custom font, the renderer is rebuilt right after the write (see [rebuildSubtitleRenderer]).
  * Every other font change is just the property write, exactly as before.
  */
-fun setSubtitleFont(font: String) {
+fun setSubtitleFont(context: Context, font: String) {
   val previousFont = MPVLib.getPropertyString("sub-font")
   val previousSecondaryFont = MPVLib.getPropertyString("secondary-sub-font")
-  MPVLib.setPropertyString("sub-font", font)
-  MPVLib.setPropertyString("secondary-sub-font", font)
-  if (needsRendererRebuild(previousFont, previousSecondaryFont, font)) rebuildSubtitleRenderer()
+  val defaultEffectiveFont = SystemCjkFontResolver.resolveDefaultFontFamily(context)
+  val effectiveFont = font.ifBlank { defaultEffectiveFont }
+  MPVLib.setPropertyString("sub-font", effectiveFont)
+  MPVLib.setPropertyString("secondary-sub-font", effectiveFont)
+  if (needsRendererRebuild(previousFont, previousSecondaryFont, effectiveFont, defaultEffectiveFont)) {
+    rebuildSubtitleRenderer()
+  }
 }
 
 /**
@@ -304,11 +311,12 @@ fun setSubtitleFont(font: String) {
  * but not yet found (this also covers embedded tracks, which `sub-reload` cannot refresh).
  */
 fun applyImportedSubtitleFont(
+  context: Context,
   preferences: SubtitlesPreferences,
   family: String,
 ) {
   preferences.font.set(family)
-  setSubtitleFont(family)
+  setSubtitleFont(context, family)
   rebuildSubtitleRenderer()
 }
 
@@ -327,12 +335,12 @@ internal fun rebuildSubtitleRenderer() {
   MPVLib.setPropertyString("sub-fonts-dir", alternative)
 }
 
-fun resetTypography(preferences: SubtitlesPreferences) {
+fun resetTypography(context: Context, preferences: SubtitlesPreferences) {
   MPVLib.setPropertyBoolean("sub-bold", preferences.bold.deleteAndGet())
   MPVLib.setPropertyBoolean("sub-italic", preferences.italic.deleteAndGet())
   MPVLib.setPropertyBoolean("sub-ass-justify", false)
   MPVLib.setPropertyString("sub-justify", preferences.justification.deleteAndGet().value)
-  setSubtitleFont(preferences.font.deleteAndGet())
+  setSubtitleFont(context, preferences.font.deleteAndGet())
   MPVLib.setPropertyInt("sub-font-size", preferences.fontSize.deleteAndGet())
   MPVLib.setPropertyInt("sub-border-size", preferences.borderSize.deleteAndGet())
   MPVLib.setPropertyInt("sub-shadow-offset", preferences.shadowOffset.deleteAndGet())

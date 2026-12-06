@@ -23,7 +23,10 @@ internal fun needsRendererRebuild(
   previousFont: String?,
   previousSecondaryFont: String?,
   newFont: String,
-): Boolean = newFont.isEmpty() && (previousFont != "" || previousSecondaryFont != "")
+  defaultEffectiveFont: String = "",
+): Boolean =
+  newFont == defaultEffectiveFont &&
+    (previousFont != defaultEffectiveFont || previousSecondaryFont != defaultEffectiveFont)
 
 /**
  * Same directory, different spelling: toggles the trailing slash. Returns null when no valid alternative

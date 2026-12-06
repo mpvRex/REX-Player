@@ -15,6 +15,7 @@ import xyz.mpv.rex.preferences.SubtitlesPreferences
 import xyz.mpv.rex.domain.anime4k.Anime4KManager
 import xyz.mpv.rex.ui.player.PlayerActivity.Companion.TAG
 import xyz.mpv.rex.ui.player.controls.components.panels.toColorHexString
+import xyz.mpv.rex.utils.media.SystemCjkFontResolver
 import `is`.xyz.mpv.BaseMPVView
 import `is`.xyz.mpv.KeyMapping
 import `is`.xyz.mpv.MPVLib
@@ -423,10 +424,13 @@ class MPVView(
     MPVLib.setOptionString("secondary-sub-delay", subDelay)
     MPVLib.setOptionString("secondary-sub-speed", subSpeed)
 
-    val preferredFont = subtitlesPreferences.font.get()
-    if (preferredFont.isNotBlank()) {
-      MPVLib.setOptionString("sub-font", preferredFont)
-      MPVLib.setOptionString("secondary-sub-font", preferredFont)
+    val effectiveFont = SystemCjkFontResolver.resolveEffectiveSubtitleFont(
+      context,
+      subtitlesPreferences.font.get(),
+    )
+    if (effectiveFont.isNotBlank()) {
+      MPVLib.setOptionString("sub-font", effectiveFont)
+      MPVLib.setOptionString("secondary-sub-font", effectiveFont)
     }
     // If blank, MPV uses its default font
 

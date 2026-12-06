@@ -139,6 +139,7 @@ object LocaleHelper {
 
     // 4. Update resources Configuration directly
     updateLocale(context, languageCode)
+    xyz.mpv.rex.utils.media.SystemCjkFontResolver.invalidateCache()
 
     // 5. Recreate activity if applicable
     (context as? Activity)?.recreate()
@@ -168,6 +169,7 @@ object LocaleHelper {
     config.setLocale(locale)
     config.setLayoutDirection(locale)
     context.resources.updateConfiguration(config, context.resources.displayMetrics)
+    xyz.mpv.rex.utils.media.SystemCjkFontResolver.invalidateCache()
   }
 
   fun getLocaleFromCode(languageCode: String): Locale {
