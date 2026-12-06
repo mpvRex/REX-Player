@@ -326,7 +326,12 @@ fun ControlsTab(
       val layout = appearancePreferences.playerLayout()
       val visible = mutableSetOf<PlayerButton>()
       if (isPortrait) {
-          val visibleInRow = layout[xyz.mpv.rex.preferences.LayoutRegion.PORTRAIT_BOTTOM].allButtons().filter { button ->
+          val allPortrait = mutableSetOf<PlayerButton>()
+          allPortrait.addAll(layout[xyz.mpv.rex.preferences.LayoutRegion.PORTRAIT_TOP_LEFT].allButtons())
+          allPortrait.addAll(layout[xyz.mpv.rex.preferences.LayoutRegion.PORTRAIT_TOP_RIGHT].allButtons())
+          allPortrait.addAll(layout[xyz.mpv.rex.preferences.LayoutRegion.PORTRAIT_CENTER].allButtons())
+          allPortrait.addAll(layout[xyz.mpv.rex.preferences.LayoutRegion.PORTRAIT_BOTTOM].allButtons())
+          val visibleInRow = allPortrait.filter { button ->
               when (button) {
                   PlayerButton.BOOKMARKS_CHAPTERS -> true
                   PlayerButton.SHUFFLE -> hasPlaylistSupport
@@ -339,7 +344,9 @@ fun ControlsTab(
           visible.addAll(visibleInRow)
       } else {
           val allLandscape = mutableSetOf<PlayerButton>()
+          allLandscape.addAll(layout[xyz.mpv.rex.preferences.LayoutRegion.TOP_LEFT].allButtons())
           allLandscape.addAll(layout[xyz.mpv.rex.preferences.LayoutRegion.TOP_RIGHT].allButtons())
+          allLandscape.addAll(layout[xyz.mpv.rex.preferences.LayoutRegion.CENTER].allButtons())
           allLandscape.addAll(layout[xyz.mpv.rex.preferences.LayoutRegion.BOTTOM_RIGHT].allButtons())
           allLandscape.addAll(layout[xyz.mpv.rex.preferences.LayoutRegion.BOTTOM_LEFT].allButtons())
           val visibleInLandscape = allLandscape.filter { button ->
