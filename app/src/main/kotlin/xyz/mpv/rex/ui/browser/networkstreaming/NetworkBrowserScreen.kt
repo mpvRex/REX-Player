@@ -62,6 +62,7 @@ import xyz.mpv.rex.presentation.Screen
 import xyz.mpv.rex.presentation.components.pullrefresh.PullRefreshBox
 import xyz.mpv.rex.ui.browser.cards.NetworkFolderCard
 import xyz.mpv.rex.ui.browser.cards.NetworkVideoCard
+import xyz.mpv.rex.ui.browser.components.rememberHeaderNestedScroll
 import xyz.mpv.rex.ui.browser.components.BrowserTopBar
 import xyz.mpv.rex.ui.browser.components.ContentSurfaceContainer
 import xyz.mpv.rex.ui.browser.components.FastScrollbar
@@ -124,7 +125,7 @@ data class NetworkBrowserScreen(
     }
 
     Scaffold(
-      modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+      modifier = Modifier.nestedScroll(rememberHeaderNestedScroll(scrollBehavior)),
       // The screen tone behind the content surface. This screen is pushed, so it
       // must set its own — a tone is not inherited across a NavDisplay boundary.
       containerColor = contentSurfaceScaffoldColor,

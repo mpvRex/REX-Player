@@ -124,6 +124,7 @@ import xyz.mpv.rex.ui.browser.LocalNavigationBarHeight
 import xyz.mpv.rex.ui.browser.LocalMiniPlayerActive
 import xyz.mpv.rex.ui.browser.cards.FolderCard
 import xyz.mpv.rex.ui.browser.cards.VideoCard
+import xyz.mpv.rex.ui.browser.components.rememberHeaderNestedScroll
 import xyz.mpv.rex.ui.browser.components.BrowserTopBar
 import xyz.mpv.rex.ui.browser.components.ContentSurfaceContainer
 import xyz.mpv.rex.ui.browser.components.UnifiedExplorerContent
@@ -465,7 +466,7 @@ object FolderListScreen : Screen {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
 
     Scaffold(
-      modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+      modifier = Modifier.nestedScroll(rememberHeaderNestedScroll(scrollBehavior)),
       // The content below reads `LocalNavigationBarHeight`, which already carries the device
       // navigation bar inset. Leaving Scaffold's default insets on would apply that inset twice
       // and lift the content sheet off the bottom bar, hiding its rounded bottom corners.

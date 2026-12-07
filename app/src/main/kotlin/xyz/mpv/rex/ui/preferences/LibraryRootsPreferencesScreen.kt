@@ -59,6 +59,7 @@ import xyz.mpv.rex.database.repository.HybridMediaIndexRepository
 import xyz.mpv.rex.preferences.FoldersPreferences
 import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.presentation.Screen
+import xyz.mpv.rex.ui.browser.components.rememberHeaderNestedScroll
 import xyz.mpv.rex.ui.browser.components.BrowserTopBar
 import xyz.mpv.rex.ui.browser.selection.SelectionState
 import xyz.mpv.rex.ui.browser.states.EmptyState
@@ -131,7 +132,7 @@ object LibraryRootsPreferencesScreen : Screen {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
 
     Scaffold(
-      modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+      modifier = Modifier.nestedScroll(rememberHeaderNestedScroll(scrollBehavior)),
       contentWindowInsets = WindowInsets.safeDrawing,
       topBar = {
         BrowserTopBar(

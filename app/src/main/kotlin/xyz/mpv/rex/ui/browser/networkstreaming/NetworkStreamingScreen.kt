@@ -66,6 +66,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import xyz.mpv.rex.domain.network.NetworkConnection
 import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.presentation.Screen
+import xyz.mpv.rex.ui.browser.components.rememberHeaderNestedScroll
 import xyz.mpv.rex.ui.browser.components.BrowserTopBar
 import xyz.mpv.rex.ui.browser.components.ContentSurfaceContainer
 import xyz.mpv.rex.ui.browser.cards.NetworkConnectionCard
@@ -159,7 +160,7 @@ object NetworkStreamingScreen : Screen {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = Modifier.nestedScroll(rememberHeaderNestedScroll(scrollBehavior)),
         // The tab renders inside MainScreen's Scaffold, but setting the tone here
         // too keeps it identical whether it is a tab or pushed.
         containerColor = contentSurfaceScaffoldColor,

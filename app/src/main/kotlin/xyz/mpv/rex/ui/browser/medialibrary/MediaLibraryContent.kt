@@ -90,6 +90,7 @@ import xyz.mpv.rex.preferences.BrowserPreferences
 import xyz.mpv.rex.preferences.PlayerPreferences
 import androidx.compose.ui.text.style.TextOverflow
 import xyz.mpv.rex.preferences.preference.collectAsState
+import xyz.mpv.rex.ui.browser.components.rememberHeaderNestedScroll
 import xyz.mpv.rex.ui.browser.components.BrowserBottomBar
 import xyz.mpv.rex.ui.browser.components.BrowserTopBar
 import xyz.mpv.rex.ui.browser.components.SelectionOverflowAction
@@ -263,7 +264,7 @@ fun MediaLibraryContent() {
   val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
 
   Scaffold(
-    modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+    modifier = Modifier.nestedScroll(rememberHeaderNestedScroll(scrollBehavior)),
     // Nested/pushed screens must set the screen tone themselves; it does not
     // propagate from MainScreen across a NavDisplay boundary, and a nested
     // Scaffold overrides it. surfaceContainer is what shows through the

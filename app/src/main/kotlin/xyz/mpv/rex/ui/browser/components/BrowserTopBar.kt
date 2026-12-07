@@ -53,6 +53,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -87,6 +88,28 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+
+/**
+ * The nested-scroll connection the list screen should install on its Scaffold.
+ *
+ * Returns [scrollBehavior]'s own connection normally, and **nothing** while compact headers are on.
+ * That connection exists only to collapse the large title; with no large title it would consume the
+ * upward part of every drag to collapse a header that is not drawn, which leaves the list unable to
+ * scroll toward its end. Dropping it lets the list receive the full gesture in both directions.
+ *
+ * Screens call this instead of `scrollBehavior.nestedScrollConnection`, so the preference is read in
+ * one place and the two always agree.
+ */
+@Composable
+fun rememberHeaderNestedScroll(behavior: TopAppBarScrollBehavior?): NestedScrollConnection {
+  val preferences = koinInject<AppearancePreferences>()
+  val compactHeaders by preferences.compactListHeaders.collectAsState()
+  return if (behavior != null && !compactHeaders) {
+    behavior.nestedScrollConnection
+  } else {
+    remember { object : NestedScrollConnection {} }
+  }
+}
 
 /**
  * An action that appears in the selection-mode overflow (⋮) menu.
@@ -204,6 +227,10 @@ private fun NormalTopBar(
 ) {
   val preferences = koinInject<AppearancePreferences>()
   val darkMode by preferences.darkMode.collectAsState()
+  // Compact headers use the plain top bar, which has no expanded form to grow or shrink, so the
+  // list scrolls exactly as before and the title simply never enlarges.
+  val compactHeaders by preferences.compactListHeaders.collectAsState()
+  val useLargeHeader = scrollBehavior != null && !compactHeaders
   val darkTheme = isSystemInDarkTheme()
   val themeTransition = LocalThemeTransitionState.current
   val coroutineScope = rememberCoroutineScope()
@@ -287,7 +314,7 @@ private fun NormalTopBar(
     Text(
       text = title,
       style =
-        if (scrollBehavior != null) {
+        if (useLargeHeader) {
           MaterialTheme.typography.headlineLarge.copy(
             fontWeight = FontWeight.ExtraBold,
             fontSize = fontSize
@@ -319,9 +346,9 @@ private fun NormalTopBar(
           haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
           onBackClick()
         },
-        modifier = Modifier.padding(start = if (scrollBehavior != null) 6.dp else 2.dp),
+        modifier = Modifier.padding(start = if (useLargeHeader) 6.dp else 2.dp),
       ) {
-        if (scrollBehavior != null) {
+        if (useLargeHeader) {
           Box(
             modifier = Modifier
               .size(38.dp)
@@ -462,7 +489,7 @@ private fun NormalTopBar(
     }
   }
 
-  if (scrollBehavior != null) {
+  if (useLargeHeader) {
     LargeTopAppBar(
       colors = topBarColors,
       title = titleContent,

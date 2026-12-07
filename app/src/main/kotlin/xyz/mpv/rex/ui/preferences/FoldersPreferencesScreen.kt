@@ -66,6 +66,7 @@ import xyz.mpv.rex.domain.media.model.VideoFolder
 import xyz.mpv.rex.preferences.FoldersPreferences
 import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.presentation.Screen
+import xyz.mpv.rex.ui.browser.components.rememberHeaderNestedScroll
 import xyz.mpv.rex.ui.browser.components.BrowserTopBar
 import xyz.mpv.rex.ui.browser.selection.SelectionState
 import xyz.mpv.rex.ui.browser.states.EmptyState
@@ -120,7 +121,7 @@ object FoldersPreferencesScreen : Screen {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
 
     Scaffold(
-      modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+      modifier = Modifier.nestedScroll(rememberHeaderNestedScroll(scrollBehavior)),
       contentWindowInsets = WindowInsets.safeDrawing,
       topBar = {
         BrowserTopBar(

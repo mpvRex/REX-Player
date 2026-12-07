@@ -792,6 +792,8 @@
     <string name="play_recently_played_or_first">Play recently played or first video</string>
     <string name="pref_appearance_hide_play_fab_show_in_header_title">Show play in header</string>
     <string name="pref_appearance_hide_play_fab_show_in_header_summary">Hide the floating play button and show a play icon in the top bar instead</string>
+    <string name="pref_appearance_compact_list_headers_title">Compact list headers</string>
+    <string name="pref_appearance_compact_list_headers_summary">Use a small top bar on lists instead of the large title that expands as you scroll.</string>
     <string name="toggle_menu">Toggle menu</string>
     <string name="close">Close</string>
     <string name="copy">Copy</string>

@@ -138,6 +138,7 @@ import xyz.mpv.rex.presentation.Screen
 import xyz.mpv.rex.ui.browser.LocalNavigationBarHeight
 import xyz.mpv.rex.ui.browser.MainScreen
 import xyz.mpv.rex.ui.browser.cards.PlaylistCard
+import xyz.mpv.rex.ui.browser.components.rememberHeaderNestedScroll
 import xyz.mpv.rex.ui.browser.components.BrowserTopBar
 import xyz.mpv.rex.ui.browser.components.ContentSurfaceContainer
 import xyz.mpv.rex.ui.browser.dialogs.AddToPlaylistDialog
@@ -255,7 +256,7 @@ object YouScreen : Screen {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
 
     Scaffold(
-      modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+      modifier = Modifier.nestedScroll(rememberHeaderNestedScroll(scrollBehavior)),
       // Matches the rest of the browser so the content surface's rounded bottom
       // edge reads against the darker tone instead of an almost identical one.
       containerColor = contentSurfaceScaffoldColor,

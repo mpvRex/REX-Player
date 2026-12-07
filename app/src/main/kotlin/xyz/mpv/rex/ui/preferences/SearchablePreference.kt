@@ -101,6 +101,14 @@ object SearchablePreferences {
                 targetIndex = 3,
             ))
             add(SearchablePreference(
+                titleRes = R.string.pref_appearance_compact_list_headers_title,
+                summaryRes = R.string.pref_appearance_compact_list_headers_summary,
+                keywords = listOf("header", "title", "top bar", "large", "expand", "compact", "scroll"),
+                category = "Appearance",
+                screen = AppearancePreferencesScreen,
+                targetIndex = 3,
+            ))
+            add(SearchablePreference(
                 titleRes = R.string.pref_appearance_motion_preset_title,
                 summaryRes = R.string.pref_appearance_motion_preset_summary,
                 keywords = listOf("motion", "animation", "transition", "slide", "parallax", "shared-z", "zoom", "preset"),

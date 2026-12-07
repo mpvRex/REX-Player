@@ -237,7 +237,7 @@ object AppearancePreferencesScreen : Screen {
 
                             GroupedPreferenceCard(
                               color = cardColor, tonalElevation = 0.dp,
-                                position = GroupPosition.LAST,
+                                position = GroupPosition.MIDDLE,
                                 highlightKey = R.string.pref_appearance_hide_play_fab_show_in_header_title,
                             ) {
                                 SwitchPreference(
@@ -245,6 +245,22 @@ object AppearancePreferencesScreen : Screen {
                                     onValueChange = { preferences.hidePlayFabShowInHeader.set(it) },
                                     title = { Text(text = stringResource(id = R.string.pref_appearance_hide_play_fab_show_in_header_title)) },
                                     summary = { Text(text = stringResource(id = R.string.pref_appearance_hide_play_fab_show_in_header_summary)) },
+                                )
+                            }
+
+                            // Its own card: a GroupedPreferenceCard lays out a single row, so two
+                            // switches in one card draw on top of each other.
+                            GroupedPreferenceCard(
+                              color = cardColor, tonalElevation = 0.dp,
+                                position = GroupPosition.LAST,
+                                highlightKey = R.string.pref_appearance_compact_list_headers_title,
+                            ) {
+                                val compactListHeaders by preferences.compactListHeaders.collectAsState()
+                                SwitchPreference(
+                                    value = compactListHeaders,
+                                    onValueChange = { preferences.compactListHeaders.set(it) },
+                                    title = { Text(text = stringResource(id = R.string.pref_appearance_compact_list_headers_title)) },
+                                    summary = { Text(text = stringResource(id = R.string.pref_appearance_compact_list_headers_summary)) },
                                 )
                             }
                         }
