@@ -495,19 +495,19 @@ fun ControlsTab(
 
       Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
 
+      LayoutShareRow()
+
       FilledTonalButton(
         onClick = {
           onDismissRequest()
           viewModel.enterLayoutEditor()
         },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.smaller),
       ) {
         Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(modifier = Modifier.width(MaterialTheme.spacing.smaller))
         Text(stringResource(R.string.player_layout_editor_open))
       }
-
-      LayoutShareRow()
 
   }
 }
@@ -533,7 +533,7 @@ private fun LayoutShareRow() {
       clipboard.setPrimaryClip(android.content.ClipData.newPlainText(PlayerLayoutShare.FormatTag, text))
       Toast.makeText(context, R.string.player_layout_share_copied, Toast.LENGTH_SHORT).show()
     },
-    modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.smaller),
+    modifier = Modifier.fillMaxWidth(),
   ) {
     Text(stringResource(R.string.player_layout_share_copy))
   }
