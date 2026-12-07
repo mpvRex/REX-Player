@@ -1409,8 +1409,6 @@
     <string name="pinned_badge">Fijado</string>
     <string name="pref_pins_isolate_title">Pines distintos por vista</string>
     <string name="pref_pins_isolate_summary">Mantén un conjunto separado de carpetas y archivos fijados para la vista de árbol y la vista de carpetas. Cuando están desactivadas, ambas vistas comparten los mismos elementos fijados.</string>
-    <string name="update_whats_changed">¿Qué ha cambiado?</string>
-    <string name="update_more_commits">…y %1$d confirmaciones más (solo se muestran las últimas 20)</string>
     <string name="permission_settings_unavailable">No se pudieron abrir las configuraciones del sistema en este dispositivo. Por favor, otorga manualmente a REX Player «Acceso a todos los archivos» en Configuración → Aplicaciones.</string>
     <string name="bookmarks">Marcadores</string>
     <string name="bookmark_add">Añadir marcador aquí</string>

@@ -1,10 +1,10 @@
 package xyz.mpv.rex.utils.update
 
-import kotlinx.serialization.json.Json
 import android.content.Context
 import android.content.SharedPreferences
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -62,16 +62,6 @@ class UpdateFeatureTest {
     }
 
     @Test
-    fun parseFileSizeToBytes_convertsUnitsCorrectly() {
-        assertEquals(101L * 1024 * 1024, UpdateManager.parseFileSizeToBytes("101M"))
-        assertEquals(40L * 1024 * 1024, UpdateManager.parseFileSizeToBytes("40MB"))
-        assertEquals(1L * 1024 * 1024 * 1024, UpdateManager.parseFileSizeToBytes("1G"))
-        assertEquals(500L * 1024, UpdateManager.parseFileSizeToBytes("500KB"))
-        assertEquals(1024L, UpdateManager.parseFileSizeToBytes("1024B"))
-        assertEquals(0L, UpdateManager.parseFileSizeToBytes("invalid"))
-    }
-
-    @Test
     fun selectBestApkAsset_selectsMatchingArchOrFallback() {
         val assets = listOf(
             Asset("url1", "REX-Player-preview-r1010-universal.apk", 101L * 1024 * 1024),
@@ -97,80 +87,24 @@ class UpdateFeatureTest {
     }
 
     @Test
-    fun release_decodesWithoutChangelogField() {
-        val payload = """
-            {
-              "tag_name": "v5.3.0",
-              "name": "REX Player 5.3.0",
-              "body": "Release notes",
-              "published_at": "2026-10-01 09:00 UTC",
-              "html_url": "https://github.com/mpvRex/REX-Player/releases/tag/v5.3.0",
-              "assets": []
-            }
-        """.trimIndent()
+    fun isTrustedHttpsUrl_validatesSchemeHostPortUserinfoAndPathTraversal() {
+        val allowed = mapOf("example.com" to listOf("/allowed/"))
 
-        val release = Json { ignoreUnknownKeys = true }.decodeFromString<Release>(payload)
+        assertTrue(UpdateManager.isTrustedHttpsUrl("https://example.com/allowed/file.json", allowed))
+        assertTrue(UpdateManager.isTrustedHttpsUrl("HTTPS://EXAMPLE.COM/allowed/file.json", allowed))
 
-        assertTrue(release.assets.isEmpty())
-        assertEquals("Release notes", release.body)
-    }
-
-    // --- Cached-restore staleness tests ---
-
-    @Test
-    fun isNewerVersion_comparesDottedVersions() {
-        assertTrue(UpdateManager.isNewerVersion("5.4.1", "5.4.0"))
-        assertFalse(UpdateManager.isNewerVersion("5.4.0", "5.4.1"))
-        assertFalse(UpdateManager.isNewerVersion("5.4.0", "5.4.0"))
-        assertTrue(UpdateManager.isNewerVersion("2.0", "1.9.9"))
-        // Unparseable segments count as 0 on both sides
-        assertFalse(UpdateManager.isNewerVersion("5.4.x", "5.4.0-beta"))
-    }
-
-    @Test
-    fun isCachedReleaseStillNewer_revalidatesAgainstTheInstalledBuild() {
-        // The "v" prefix and "-dev" suffix are ignored
-        val cached = makeRelease(tagName = "v5.5.0")
-
-        assertTrue(UpdateManager.isCachedReleaseStillNewer(cached, currentVersionName = "5.4.0"))
-        assertTrue(UpdateManager.isCachedReleaseStillNewer(cached, currentVersionName = "5.4.0-dev"))
-        assertFalse(UpdateManager.isCachedReleaseStillNewer(cached, currentVersionName = "5.5.0"))
-        assertFalse(UpdateManager.isCachedReleaseStillNewer(cached, currentVersionName = "5.6.0"))
-    }
-
-    /** An [UpdateManager] whose prefs are the given fakes, like the real one through Context. */
-    private fun managerWithPrefs(prefs: FakePrefs): UpdateManager {
-        val context = mockk<Context>(relaxed = true) {
-            every { getSharedPreferences(any(), any()) } returns prefs
-        }
-        return UpdateManager(context)
-    }
-
-    private fun makeRelease(tagName: String): Release = Release(
-        tagName = tagName,
-        name = "REX Player $tagName",
-        body = "",
-        publishedAt = "",
-        assets = emptyList()
-    )
-
-    private fun releaseWith(tagName: String): Release = makeRelease(tagName)
-
-    @Test
-    fun cachedReleaseIfStillNewer_restoresOnlyReleasesNewerThanTheInstalledBuild() {
-        val manager = managerWithPrefs(FakePrefs())
-
-        // Clearly newer than the test build -> restored for the restore-when-throttled path
-        val newer = releaseWith(tagName = "v99.0.0")
-        manager.cacheRelease(newer)
-        assertEquals(newer, manager.cachedReleaseIfStillNewer())
-        assertNotNull(manager.cachedRelease())
-
-        // Cached tag matches the installed build (the self-update scenario):
-        // it must not resurrect, and the stale cache entry must be dropped.
-        manager.cacheRelease(releaseWith(tagName = "v" + BuildConfig.VERSION_NAME))
-        assertNull(manager.cachedReleaseIfStillNewer())
-        assertNull(manager.cachedRelease())
+        // Reject wrong scheme, host, userinfo, non-default port, path mismatch, path traversal
+        assertFalse(UpdateManager.isTrustedHttpsUrl("http://example.com/allowed/file.json", allowed))
+        assertFalse(UpdateManager.isTrustedHttpsUrl("https://other.com/allowed/file.json", allowed))
+        assertFalse(UpdateManager.isTrustedHttpsUrl("https://example.com.evil.com/allowed/file.json", allowed))
+        assertFalse(UpdateManager.isTrustedHttpsUrl("https://example.com@evil.com/allowed/file.json", allowed))
+        assertFalse(UpdateManager.isTrustedHttpsUrl("https://example.com:8443/allowed/file.json", allowed))
+        assertFalse(UpdateManager.isTrustedHttpsUrl("https://example.com/other/file.json", allowed))
+        assertFalse(UpdateManager.isTrustedHttpsUrl("https://example.com/allowed/../other/file.json", allowed))
+        assertFalse(UpdateManager.isTrustedHttpsUrl("https://example.com/allowed/..%2fother/file.json", allowed))
+        assertFalse(UpdateManager.isTrustedHttpsUrl(null, allowed))
+        assertFalse(UpdateManager.isTrustedHttpsUrl("", allowed))
+        assertFalse(UpdateManager.isTrustedHttpsUrl("not a url", allowed))
     }
 
     @Test
@@ -178,12 +112,20 @@ class UpdateFeatureTest {
         val prefs = FakePrefs()
         val manager = managerWithPrefs(prefs)
 
+        val staleRelease = Release(
+            tagName = "v5.5.0",
+            name = "REX Player v5.5.0",
+            body = "",
+            publishedAt = "",
+            assets = emptyList()
+        )
+
         // Simulate state left behind by the previous build (checked recently, cache filled);
         // key names mirror the private UpdateManager.KEY_* constants.
         prefs.edit()
             .putLong("last_update_check", System.currentTimeMillis() - 60_000L)
             .putString("last_update_check_version", "5.3.9")
-            .putString("cached_release", Json.encodeToString(Release.serializer(), makeRelease("v5.5.0")))
+            .putString("cached_release", Json.encodeToString(Release.serializer(), staleRelease))
             .apply()
 
         manager.dropStateFromPreviousBuild()
@@ -199,6 +141,14 @@ class UpdateFeatureTest {
         manager.dropStateFromPreviousBuild()
         assertFalse(manager.isAutoCheckDue())
     }
+}
+
+/** An [UpdateManager] whose prefs are the given fakes, like the real one through Context. */
+internal fun managerWithPrefs(prefs: FakePrefs): UpdateManager {
+    val context = mockk<Context>(relaxed = true) {
+        every { getSharedPreferences(any(), any()) } returns prefs
+    }
+    return UpdateManager(context)
 }
 
 /** Minimal in-memory [SharedPreferences] for unit tests. */
@@ -247,63 +197,5 @@ internal class FakePrefs : SharedPreferences {
             removals.clear()
             clear = false
         }
-    }
-
-    @Test
-    fun isTrustedReleaseUrl_acceptsExpectedReleaseHosts() {
-        assertTrue(UpdateManager.isTrustedReleaseUrl("https://github.com/mpvRex/REX-Player/releases/latest"))
-        assertTrue(UpdateManager.isTrustedReleaseUrl("https://api.github.com/repos/mpvRex/REX-Player/releases/latest"))
-        assertTrue(UpdateManager.isTrustedReleaseUrl("https://mpvrex.github.io/REX-Player/version.json"))
-        assertTrue(UpdateManager.isTrustedReleaseUrl("https://objects.githubusercontent.com/x/y.apk"))
-    }
-
-    @Test
-    fun isTrustedReleaseUrl_rejectsLookalikesAndDowngrades() {
-        // wrong scheme
-        assertFalse(UpdateManager.isTrustedReleaseUrl("http://github.com/mpvRex/REX-Player/releases"))
-        // wrong host
-        assertFalse(UpdateManager.isTrustedReleaseUrl("https://evil.example/mpvRex/REX-Player/x.apk"))
-        // suffix / prefix host spoofing
-        assertFalse(UpdateManager.isTrustedReleaseUrl("https://github.com.evil.example/mpvRex/REX-Player/x.apk"))
-        assertFalse(UpdateManager.isTrustedReleaseUrl("https://notgithub.com/mpvRex/REX-Player/x.apk"))
-        // userinfo trick: real host is evil.example
-        assertFalse(UpdateManager.isTrustedReleaseUrl("https://github.com@evil.example/mpvRex/REX-Player/x.apk"))
-        // non-default port
-        assertFalse(UpdateManager.isTrustedReleaseUrl("https://github.com:8443/mpvRex/REX-Player/x.apk"))
-        // trusted host, untrusted path
-        assertFalse(UpdateManager.isTrustedReleaseUrl("https://github.com/someoneelse/other/x.apk"))
-        assertFalse(UpdateManager.isTrustedReleaseUrl("https://mpvrex.github.io/Other/x.apk"))
-        // junk
-        assertFalse(UpdateManager.isTrustedReleaseUrl(null))
-        assertFalse(UpdateManager.isTrustedReleaseUrl(""))
-        assertFalse(UpdateManager.isTrustedReleaseUrl("not a url"))
-    }
-
-    @Test
-    fun sanitizeRelease_dropsUntrustedAssetsAndHtmlUrl() {
-        val release = Release(
-            tagName = "v5.5.1",
-            name = "R",
-            body = "b",
-            publishedAt = "",
-            assets = listOf(
-                Asset("https://github.com/mpvRex/REX-Player/releases/download/v5.5.1/app.apk", "app.apk", 1L),
-                Asset("https://evil.example/app.apk", "evil.apk", 1L),
-                Asset("http://github.com/mpvRex/REX-Player/x.apk", "plain-http.apk", 1L)
-            ),
-            htmlUrl = "https://evil.example/phish"
-        )
-
-        val safe = UpdateManager.sanitizeRelease(release)
-
-        assertEquals(listOf("app.apk"), safe.assets.map { it.name })
-        assertNull(safe.htmlUrl)
-    }
-
-    @Test
-    fun sanitizeRelease_keepsTrustedHtmlUrl() {
-        val url = "https://github.com/mpvRex/REX-Player/releases/tag/v5.5.1"
-        val release = Release("v5.5.1", "R", "b", "", emptyList(), htmlUrl = url)
-        assertEquals(url, UpdateManager.sanitizeRelease(release).htmlUrl)
     }
 }

@@ -1488,8 +1488,6 @@
     <string name="pinned_badge">ثُبت</string>
     <string name="pref_pins_isolate_title">مثبتات منفصلة لكل عرض</string>
     <string name="pref_pins_isolate_summary">ابقاء مجموعة منفصلة من المجلدات والملفات المثبتة لعرض الشجرة وعرض المجلد. عند إيقافها، يتشارك كلا العرضين نفس المثبتات.</string>
-    <string name="update_whats_changed">ما تغير</string>
-    <string name="update_more_commits">...وأكثر من %1$d تعديلاً (يظهر فقط آخر 20)</string>
     <string name="permission_settings_unavailable">تعذر فتح إعدادات النظام على هذا الجهاز. يرجى منح \"الوصول إلى جميع الملفات\" لـ REX Player يدويًا في → تطبيقات الإعدادات.</string>
     <string name="bookmarks">الإشارات المرجعية</string>
     <string name="bookmark_add">أضف إشارة مرجعية هنا</string>

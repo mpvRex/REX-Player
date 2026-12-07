@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_whats_changed">ما تغير</string>
+    <string name="update_more_commits">...وأكثر من %1$d تعديلاً (يظهر فقط آخر 20)</string>
+</resources>

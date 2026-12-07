@@ -1,4 +1,5 @@
 import com.android.build.api.variant.FilterConfiguration
+import com.android.build.api.variant.HostTestBuilder
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -112,6 +113,18 @@ android {
     }
   }
 
+  sourceSets {
+    named("debug") {
+      kotlin.directories.add("src/release/kotlin")
+    }
+    named("perf") {
+      kotlin.directories.add("src/release/kotlin")
+    }
+    named("testDebug") {
+      kotlin.directories.add("src/testRelease/kotlin")
+    }
+  }
+
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
@@ -151,6 +164,13 @@ android {
 }
 
 androidComponents {
+  beforeVariants(selector().withBuildType("preview")) { variantBuilder ->
+    variantBuilder.hostTests[HostTestBuilder.UNIT_TEST_TYPE]?.enable = true
+  }
+  beforeVariants(selector().withBuildType("release")) { variantBuilder ->
+    variantBuilder.hostTests[HostTestBuilder.UNIT_TEST_TYPE]?.enable = true
+  }
+
   val abiCodes = mapOf(
     "armeabi-v7a" to 1,
     "arm64-v8a" to 2,

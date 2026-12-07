@@ -40,8 +40,8 @@ import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.presentation.MotionStyle
 import xyz.mpv.rex.presentation.Screen
 import xyz.mpv.rex.repository.NetworkRepository
+import xyz.mpv.rex.utils.update.UpdateChannel
 import xyz.mpv.rex.utils.update.UpdateDialog
-import xyz.mpv.rex.utils.update.UpdateManager
 import xyz.mpv.rex.utils.update.UpdateViewModel
 import xyz.mpv.rex.ui.browser.MainScreen
 import xyz.mpv.rex.ui.theme.DarkMode
@@ -228,7 +228,7 @@ class MainActivity : ComponentActivity() {
     @Suppress("UNCHECKED_CAST")
     val typedBackstack = backstack as NavBackStack<Screen>
 
-    val currentVersion = BuildConfig.VERSION_NAME.replace("-dev", "")
+    val currentVersion = UpdateChannel.currentVersionLabel()
 
     // Conditionally initialize update feature based on build config
     val updateViewModel: UpdateViewModel? = if (BuildConfig.ENABLE_UPDATE_FEATURE) {
@@ -336,20 +336,19 @@ class MainActivity : ComponentActivity() {
             val release = (updateState as UpdateViewModel.UpdateState.Available).release
             UpdateDialog(
               release = release,
-              actionLabel = "Download",
               currentVersion = currentVersion,
               onDismiss = { updateViewModel.dismiss() },
               onAction = {
-                // Hand off to the releases page; the app never downloads or
-                // installs APKs itself. Every build tracks the same release feed.
+                // Hand off to the channel's download page; the app never downloads or
+                // installs APKs itself.
                 context.startActivity(
                   Intent(
                     Intent.ACTION_VIEW,
-                    (release.htmlUrl ?: "https://github.com/mpvRex/REX-Player/releases/latest").toUri()
+                    UpdateChannel.resolveDownloadPageUrl(release).toUri()
                   )
                 )
               },
-              onIgnore = { updateViewModel.ignoreVersion(release.tagName.removePrefix("v")) }
+              onIgnore = { updateViewModel.ignoreVersion(UpdateChannel.versionKey(release)) }
             )
           }
           else -> {}

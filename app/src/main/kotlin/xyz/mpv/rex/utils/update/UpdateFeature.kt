@@ -24,14 +24,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import xyz.mpv.rex.utils.media.MediaFormatter
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.res.stringResource
 import xyz.mpv.rex.R
-import dev.jeziellago.compose.markdowntext.MarkdownText
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import xyz.mpv.rex.BuildConfig
@@ -47,22 +45,11 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 
 // --- Data Models ---
-
-@Serializable
-data class Release(
-    @SerialName("tag_name") val tagName: String,
-    @SerialName("name") val name: String,
-    @SerialName("body") val body: String,
-    @SerialName("published_at") val publishedAt: String,
-    @SerialName("assets") val assets: List<Asset>,
-    @SerialName("html_url") val htmlUrl: String? = null
-)
 
 @Serializable
 data class Asset(
@@ -81,8 +68,6 @@ class UpdateManager(
     private val prefs by lazy { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
 
     companion object {
-        const val RELEASE_API_URL = "https://api.github.com/repos/mpvRex/REX-Player/releases/latest"
-
         /** Minimum gap between two automatic (non-manual) server checks. */
         const val AUTO_CHECK_INTERVAL_MS = 60L * 60L * 1000L
 
@@ -90,6 +75,7 @@ class UpdateManager(
         private const val KEY_LAST_CHECK = "last_update_check"
         private const val KEY_LAST_CHECK_VERSION = "last_update_check_version"
         private const val KEY_CACHED_RELEASE = "cached_release"
+        private const val KEY_IGNORED_VERSION = "ignored_version"
 
         /** True if an automatic check is allowed right now (never checked, or interval elapsed). */
         fun isAutoCheckDue(lastCheckMillis: Long, nowMillis: Long = System.currentTimeMillis()): Boolean {
@@ -120,87 +106,15 @@ class UpdateManager(
             }
             .build()
 
-        /** Standard "x.y.z" comparison; unparseable segments count as 0. */
-        fun isNewerVersion(remote: String, current: String): Boolean {
-            val rParts = remote.split(".").map { it.toIntOrNull() ?: 0 }
-            val cParts = current.split(".").map { it.toIntOrNull() ?: 0 }
-
-            for (i in 0 until maxOf(rParts.size, cParts.size)) {
-                val r = rParts.getOrElse(i) { 0 }
-                val c = cParts.getOrElse(i) { 0 }
-                if (r > c) return true
-                if (r < c) return false
-            }
-            return false
-        }
-
         /**
-         * True if a cached release is still newer than the build it would be shown to.
-         *
-         * The cache stores the release that was newer at the last successful check,
-         * relative to the build that ran it. When that update is then installed
-         * (in-app self-update, sideload) the process dies before the cache can be
-         * cleared, so restoring from cache must re-validate against the *installed*
-         * version instead of resurrecting an already-installed "update available".
+         * True if [url] is an https URL on one of [allowedHostPaths] hosts under a matching
+         * path prefix. Rejects userinfo (`https://github.com@evil.tld/...`), non-default ports,
+         * and path traversal (`..`).
          */
-        fun isCachedReleaseStillNewer(release: Release, currentVersionName: String): Boolean {
-            return isNewerVersion(release.tagName.removePrefix("v"), currentVersionName.replace("-dev", ""))
-        }
-
-        fun parseFileSizeToBytes(sizeStr: String): Long {
-            val trimmed = sizeStr.trim().uppercase(Locale.US)
-            return try {
-                when {
-                    trimmed.endsWith("GB") || trimmed.endsWith("G") -> {
-                        val num = trimmed.removeSuffix("GB").removeSuffix("G").trim().toDouble()
-                        (num * 1024 * 1024 * 1024).toLong()
-                    }
-                    trimmed.endsWith("MB") || trimmed.endsWith("M") -> {
-                        val num = trimmed.removeSuffix("MB").removeSuffix("M").trim().toDouble()
-                        (num * 1024 * 1024).toLong()
-                    }
-                    trimmed.endsWith("KB") || trimmed.endsWith("K") -> {
-                        val num = trimmed.removeSuffix("KB").removeSuffix("K").trim().toDouble()
-                        (num * 1024).toLong()
-                    }
-                    trimmed.endsWith("B") -> {
-                        trimmed.removeSuffix("B").trim().toLong()
-                    }
-                    else -> trimmed.toLongOrNull() ?: 0L
-                }
-            } catch (_: Exception) {
-                0L
-            }
-        }
-
-        /**
-         * Hosts the app is willing to point users at, and to measure, for releases.
-         *
-         * Both release manifests are remote documents, so a tampered or compromised
-         * response must not be able to send the user anywhere it likes. Matching is
-         * strict: exact host, `https` only, no userinfo, no port.
-         */
-        private val TRUSTED_RELEASE_HOSTS = setOf(
-            "github.com",
-            "api.github.com",
-            "objects.githubusercontent.com",
-            "mpvrex.github.io",
-        )
-
-        /** Path prefixes allowed per trusted host; anything else is rejected. */
-        private val TRUSTED_RELEASE_PATHS = mapOf(
-            "github.com" to listOf("/mpvRex/REX-Player/", "/mpvRex/REX-Ytdlp/"),
-            "api.github.com" to listOf("/repos/mpvRex/REX-Player/", "/repos/mpvRex/REX-Ytdlp/"),
-            "objects.githubusercontent.com" to listOf("/"),
-            "mpvrex.github.io" to listOf("/REX-Player/"),
-        )
-
-        /**
-         * True if [url] is an https URL on a trusted release host, under an allowed
-         * path prefix. Rejects userinfo (`https://github.com@evil.tld/...`) and
-         * non-default ports so the parsed host cannot be spoofed.
-         */
-        fun isTrustedReleaseUrl(url: String?): Boolean {
+        fun isTrustedHttpsUrl(
+            url: String?,
+            allowedHostPaths: Map<String, List<String>>
+        ): Boolean {
             if (url.isNullOrBlank()) return false
             val uri = try {
                 java.net.URI(url)
@@ -211,20 +125,13 @@ class UpdateManager(
             if (uri.rawUserInfo != null) return false
             if (uri.port != -1) return false
             val host = uri.host?.lowercase() ?: return false
-            if (host !in TRUSTED_RELEASE_HOSTS) return false
+            val allowedPrefixes = allowedHostPaths[host] ?: return false
+            val rawPath = uri.rawPath ?: return false
             val path = uri.path ?: return false
-            return TRUSTED_RELEASE_PATHS[host].orEmpty().any { path.startsWith(it) }
+            if (uri.normalize().rawPath != rawPath) return false
+            if (path.split('/').any { it == ".." || it == "." }) return false
+            return allowedPrefixes.any { path.startsWith(it) }
         }
-
-        /**
-         * Drops any asset whose download URL is not on a trusted host, and clears an
-         * untrusted [Release.htmlUrl]. The returned release is safe to render and to
-         * issue HTTP requests against.
-         */
-        fun sanitizeRelease(release: Release): Release = release.copy(
-            htmlUrl = release.htmlUrl?.takeIf { isTrustedReleaseUrl(it) },
-            assets = release.assets.filter { isTrustedReleaseUrl(it.downloadUrl) }
-        )
 
         fun getDeviceArchitecture(): String {
             // Get the primary ABI (Application Binary Interface)
@@ -270,7 +177,7 @@ class UpdateManager(
     }
 
     /**
-     * Checks the server for a newer release.
+     * Checks the server for a newer release via the build-type [UpdateChannel].
      *
      * @param forceShow manual check: bypasses the ignore list.
      * @param manual explicit user action: bypasses the hourly auto-check throttle.
@@ -286,25 +193,19 @@ class UpdateManager(
             return null
         }
 
-        // Every build, preview included, tracks the same GitHub release feed.
-        return checkReleaseUpdate(forceShow)
-    }
-
-    private suspend fun checkReleaseUpdate(forceShow: Boolean): Release? {
-        val release = getLatestRelease(RELEASE_API_URL)
+        val release = UpdateChannel.fetchLatestRelease(client, json) ?: return null
         // Server answered, so count this as a check even if the ignored list hides it.
         markChecked()
-        val currentVersion = BuildConfig.VERSION_NAME.replace("-dev", "")
-        val remoteVersion = release.tagName.removePrefix("v")
-        val ignoredVersion = prefs.getString("ignored_version", null)
+        val remoteKey = UpdateChannel.versionKey(release)
+        val ignoredVersion = prefs.getString(KEY_IGNORED_VERSION, null)
 
         // If this version was ignored, don't show it unless forced (manual check)
-        if (!forceShow && ignoredVersion == remoteVersion) {
+        if (!forceShow && ignoredVersion == remoteKey) {
             cacheRelease(null)
             return null
         }
 
-        return if (isNewerVersion(remoteVersion, currentVersion)) {
+        return if (UpdateChannel.isNewerThanCurrent(release)) {
             ensureAssetSizes(release).also { cacheRelease(it) }
         } else {
             cacheRelease(null)
@@ -317,9 +218,9 @@ class UpdateManager(
         if (!BuildConfig.ENABLE_UPDATE_FEATURE) {
             return
         }
-        
+
         prefs.edit()
-            .putString("ignored_version", version)
+            .putString(KEY_IGNORED_VERSION, version)
             .apply()
         // Don't resurrect an ignored version from the cache on the next launch.
         cacheRelease(null)
@@ -373,12 +274,9 @@ class UpdateManager(
      */
     fun cachedReleaseIfStillNewer(): Release? {
         val cached = cachedRelease() ?: return null
-        if (isCachedReleaseStillNewer(
-                release = cached,
-                currentVersionName = BuildConfig.VERSION_NAME
-            )
-        ) {
-            return cached
+        val safe = UpdateChannel.sanitizeRelease(cached)
+        if (UpdateChannel.isNewerThanCurrent(safe)) {
+            return safe
         }
         cacheRelease(null)
         return null
@@ -390,15 +288,6 @@ class UpdateManager(
             if (release == null) remove(KEY_CACHED_RELEASE)
             else putString(KEY_CACHED_RELEASE, json.encodeToString(Release.serializer(), release))
         }.apply()
-    }
-
-    private suspend fun getLatestRelease(url: String): Release = withContext(Dispatchers.IO) {
-        val request = Request.Builder().url(url).build()
-        val response = client.newCall(request).execute()
-        if (!response.isSuccessful) throw IOException("Unexpected code $response")
-
-        val responseBody = response.body.string()
-        sanitizeRelease(json.decodeFromString<Release>(responseBody))
     }
 
     private suspend fun resolveAssetSize(asset: Asset): Long = withContext(Dispatchers.IO) {
@@ -424,7 +313,7 @@ class UpdateManager(
             val updatedAssets = release.assets.map {
                 if (it.downloadUrl == bestAsset.downloadUrl) it.copy(size = resolvedSize) else it
             }
-            release.copy(assets = updatedAssets)
+            UpdateChannel.withAssets(release, updatedAssets)
         } else {
             release
         }
@@ -550,7 +439,6 @@ class UpdateViewModel(application: Application) : AndroidViewModel(application) 
 @Composable
 fun UpdateDialog(
     release: Release,
-    actionLabel: String,
     currentVersion: String,
     titleOverride: String? = null,
     onDismiss: () -> Unit,
@@ -560,6 +448,7 @@ fun UpdateDialog(
     val bestAsset = UpdateManager.selectBestApkAsset(release.assets)
     val downloadSize = bestAsset?.size ?: release.assets.firstOrNull { it.name.endsWith(".apk") }?.size ?: 0L
     val formattedDate = formatDate(release.publishedAt)
+    val latestVersion = UpdateChannel.displayVersion(release)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -583,7 +472,7 @@ fun UpdateDialog(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = release.tagName.removePrefix("v"),
+                    text = latestVersion,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -596,7 +485,7 @@ fun UpdateDialog(
                     .verticalScroll(rememberScrollState())
             ) {
                 InfoRow(label = stringResource(R.string.update_current_version), value = currentVersion)
-                InfoRow(label = stringResource(R.string.update_latest_version), value = release.tagName.removePrefix("v"))
+                InfoRow(label = stringResource(R.string.update_latest_version), value = latestVersion)
                 InfoRow(label = stringResource(R.string.update_release_date), value = formattedDate)
                 InfoRow(
                     label = stringResource(R.string.update_size),
@@ -610,11 +499,7 @@ fun UpdateDialog(
                     color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                MarkdownText(
-                    markdown = release.body,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                UpdateChannel.ReleaseNotesContent(release = release)
             }
         },
         confirmButton = {

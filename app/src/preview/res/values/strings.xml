@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_whats_changed">What\'s changed</string>
+    <string name="update_more_commits">…and %1$d more commits (only the latest 20 are shown)</string>
+</resources>
