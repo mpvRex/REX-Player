@@ -42,7 +42,7 @@ data class ControlStyle(
     /** Height of a capsule / standalone control. Half of it is a full pill. */
     val CAPSULE_HEIGHT = 42.dp
     const val MAX_CORNER_RADIUS = 21f
-    const val DEFAULT_CORNER_RADIUS_DP = 16f
+    const val DEFAULT_CORNER_RADIUS_DP = 21f
     const val DEFAULT_BACKGROUND_OPACITY = 0.55f
     const val DEFAULT_BORDER_OPACITY = 0.4f
 
