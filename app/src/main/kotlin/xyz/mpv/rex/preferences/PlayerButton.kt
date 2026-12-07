@@ -5,6 +5,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.automirrored.outlined.Segment
 import androidx.compose.material.icons.outlined.AspectRatio
 import androidx.compose.material.icons.outlined.Audiotrack
@@ -57,6 +58,7 @@ enum class PlayerButton(
   CURRENT_CHAPTER(Icons.Outlined.Bookmarks), // <-- CHANGED ICON
   REPEAT_MODE(Icons.Outlined.Repeat),
   SHUFFLE(Icons.Outlined.Shuffle),
+  PLAYLIST(Icons.AutoMirrored.Filled.PlaylistPlay),
   MIRROR(Icons.Outlined.Flip),
   VERTICAL_FLIP(Icons.Outlined.Flip),
   AB_LOOP(Icons.AutoMirrored.Outlined.Segment),
@@ -109,6 +111,7 @@ fun getPlayerButtonLabel(button: PlayerButton): String =
     PlayerButton.CURRENT_CHAPTER -> stringResource(R.string.btn_label_chapter)
     PlayerButton.REPEAT_MODE -> stringResource(R.string.btn_label_repeat_mode)
     PlayerButton.SHUFFLE -> stringResource(R.string.btn_label_shuffle)
+    PlayerButton.PLAYLIST -> stringResource(R.string.playlist_title)
     PlayerButton.MIRROR -> stringResource(R.string.btn_label_mirror)
     PlayerButton.VERTICAL_FLIP -> stringResource(R.string.btn_label_vertical_flip)
     PlayerButton.AB_LOOP -> stringResource(R.string.btn_label_ab_loop)

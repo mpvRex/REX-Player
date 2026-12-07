@@ -1567,6 +1567,54 @@ fun RenderPlayerButton(
       )
     }
 
+    PlayerButton.PLAYLIST -> {
+      // Same action as tapping the title. Hidden without a playlist, always shown in the editor replica.
+      if (viewModel.hasPlaylistSupport() || interactive.not()) {
+        if (isMoreSheet) {
+          Surface(
+            shape = itemShape,
+            color = surfaceColor,
+            contentColor = contentColor,
+            border = borderColor,
+            modifier = Modifier
+              .height(buttonSize)
+              .clip(itemShape)
+              .clickable {
+                clickEvent()
+                onOpenSheet(Sheets.Playlist)
+              }
+          ) {
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
+              modifier = Modifier.padding(horizontal = MaterialTheme.spacing.smaller)
+            ) {
+              Icon(
+                imageVector = PlayerButton.PLAYLIST.icon,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp)
+              )
+              Text(
+                text = stringResource(R.string.playlist_title),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+              )
+            }
+          }
+        } else {
+          ControlsButton(
+            icon = PlayerButton.PLAYLIST.icon,
+            onClick = {
+              clickEvent()
+              onOpenSheet(Sheets.Playlist)
+            },
+            enabled = interactive,
+            modifier = Modifier.size(buttonSize),
+          )
+        }
+      }
+    }
+
     PlayerButton.NONE -> { /* Do nothing */
     }
   }

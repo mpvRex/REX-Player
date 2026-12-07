@@ -336,7 +336,7 @@ fun ControlsTab(
           val visibleInRow = allPortrait.filter { button ->
               when (button) {
                   PlayerButton.BOOKMARKS_CHAPTERS -> true
-                  PlayerButton.SHUFFLE -> hasPlaylistSupport
+                  PlayerButton.SHUFFLE, PlayerButton.PLAYLIST -> hasPlaylistSupport
                   PlayerButton.CURRENT_CHAPTER -> false
                   PlayerButton.VIDEO_QUALITY -> hasMultipleQualities
                   PlayerButton.NONE -> false
@@ -354,7 +354,7 @@ fun ControlsTab(
           val visibleInLandscape = allLandscape.filter { button ->
               when (button) {
                   PlayerButton.BOOKMARKS_CHAPTERS -> true
-                  PlayerButton.SHUFFLE -> hasPlaylistSupport
+                  PlayerButton.SHUFFLE, PlayerButton.PLAYLIST -> hasPlaylistSupport
                   PlayerButton.CURRENT_CHAPTER -> true
                   PlayerButton.VIDEO_QUALITY -> hasMultipleQualities
                   PlayerButton.NONE -> false
@@ -386,7 +386,7 @@ fun ControlsTab(
 
           // Functional filters (don't show buttons that can't work)
           when (button) {
-              PlayerButton.SHUFFLE -> hasPlaylistSupport
+              PlayerButton.SHUFFLE, PlayerButton.PLAYLIST -> hasPlaylistSupport
               PlayerButton.BOOKMARKS_CHAPTERS -> true
               PlayerButton.CURRENT_CHAPTER -> true
               PlayerButton.AB_LOOP -> true // Always show in more sheet if missing from UI
