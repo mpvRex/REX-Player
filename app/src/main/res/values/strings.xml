@@ -1174,6 +1174,16 @@
 
     <!-- In-player layout editor -->
     <string name="player_layout_editor_open">Edit layout</string>
+    <string name="player_layout_share_include_style">Include style</string>
+    <string name="player_layout_share_copy">Copy layout</string>
+    <string name="player_layout_share_paste">Paste layout</string>
+    <string name="player_layout_share_copied">Layout copied</string>
+    <string name="player_layout_share_invalid">Not a valid layout</string>
+    <string name="player_layout_share_nothing_to_paste">Clipboard is empty</string>
+    <string name="player_layout_share_apply_title">Apply as</string>
+    <string name="player_layout_share_apply_landscape">Horizontal</string>
+    <string name="player_layout_share_apply_portrait">Vertical</string>
+    <string name="player_layout_share_apply_both">Both</string>
     <string name="player_layout_editor_no_more_button_body">You\'ve removed the three-dot button. To open the More menu without it, tap the player with four fingers.</string>
     <string name="player_layout_editor_title">Edit player controls</string>
     <string name="player_layout_editor_cancel">Cancel</string>

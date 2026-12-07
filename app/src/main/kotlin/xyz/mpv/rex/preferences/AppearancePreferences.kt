@@ -124,6 +124,38 @@ class AppearancePreferences(
   }
 
   /**
+   * Encodes the current player UI for sharing: the layout plus its style.
+   *
+   * The style is always included because deciding whether it applies is the *paste* side's call, next
+   * to the orientation choice. Asking the person copying made a one-tap action into a dialog.
+   *
+   * [playerLayout] (not [playerLayoutJson]) is used on purpose so a fresh install that has never
+   * opened the editor exports the effective layout rather than an empty tree.
+   */
+  fun exportPlayerLayoutShare(): String =
+    PlayerLayoutShareJson.encode(
+      PlayerLayoutShare(
+        layout = PlayerLayoutOps.settleAll(playerLayout()),
+        style = currentControlStyle(),
+      ),
+    )
+
+  /**
+   * Applies a shared layout, replacing the current one. Returns the decoded share so the caller can
+   * say what was applied, or a failure to report. Nothing is written on failure.
+   *
+   * The layout goes through the same settle/normalise path as the editor, and the style (when the
+   * share carries one) through [setControlStyle], so the legacy CSV mirrors and the background flag
+   * stay consistent with the rest of the app.
+   */
+  fun importPlayerLayoutShare(raw: String): Result<PlayerLayoutShare> =
+    PlayerLayoutShareJson.decode(raw).map { share ->
+      persistLayout(PlayerLayoutOps.settleAll(share.layout))
+      share.style?.let { setControlStyle(it) }
+      share
+    }
+
+  /**
    * Persists [style] and keeps the legacy [hidePlayerButtonsBackground] flag in sync, so screens that
    * still write only the flag (More sheet, Settings) keep matching. The flag is only written when it
    * actually changes to avoid redundant preference notifications.

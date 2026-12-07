@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -81,6 +82,7 @@ import xyz.mpv.rex.preferences.LocalControlStyle
 import xyz.mpv.rex.preferences.surfaceColors
 import xyz.mpv.rex.preferences.GesturePreferences
 import xyz.mpv.rex.preferences.PlayerButton
+import xyz.mpv.rex.preferences.PlayerLayoutShare
 import xyz.mpv.rex.preferences.PlayerPreferences
 import xyz.mpv.rex.ui.player.ResumePlaybackMode
 import xyz.mpv.rex.preferences.preference.collectAsState
@@ -504,6 +506,36 @@ fun ControlsTab(
         Spacer(modifier = Modifier.width(MaterialTheme.spacing.smaller))
         Text(stringResource(R.string.player_layout_editor_open))
       }
+
+      LayoutShareRow()
+
+  }
+}
+
+/**
+ * Copies the player layout to the clipboard so it can be handed to someone else.
+ *
+ * The paste side lives in the layout editor, not here: you copy a config, leave, and paste it into
+ * your editor when you want it. This is deliberately one button — sharing is a copy, not a dialog.
+ */
+@Composable
+private fun LayoutShareRow() {
+  val appearancePreferences = koinInject<AppearancePreferences>()
+  val context = LocalContext.current
+
+  // One tap, no dialog: the share always carries the style, and the person pasting decides whether
+  // to take it when they choose orientation. Nothing to ask here.
+  FilledTonalButton(
+    onClick = {
+      val text = appearancePreferences.exportPlayerLayoutShare()
+      val clipboard =
+        context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+      clipboard.setPrimaryClip(android.content.ClipData.newPlainText(PlayerLayoutShare.FormatTag, text))
+      Toast.makeText(context, R.string.player_layout_share_copied, Toast.LENGTH_SHORT).show()
+    },
+    modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.smaller),
+  ) {
+    Text(stringResource(R.string.player_layout_share_copy))
   }
 }
 

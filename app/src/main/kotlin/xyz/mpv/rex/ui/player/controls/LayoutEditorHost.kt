@@ -1,6 +1,7 @@
 package xyz.mpv.rex.ui.player.controls
 
 import androidx.activity.compose.BackHandler
+import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -32,13 +33,16 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.LinkOff
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -72,6 +76,8 @@ import xyz.mpv.rex.preferences.LayoutRegion
 import xyz.mpv.rex.preferences.LocalControlStyle
 import xyz.mpv.rex.preferences.PlayerButton
 import xyz.mpv.rex.preferences.PlayerLayoutOps
+import xyz.mpv.rex.preferences.PlayerLayoutShare
+import xyz.mpv.rex.preferences.PlayerLayoutShareJson
 import xyz.mpv.rex.preferences.RegionLayout
 import xyz.mpv.rex.preferences.getPlayerButtonLabel
 import xyz.mpv.rex.ui.player.PlayerViewModel
@@ -138,6 +144,7 @@ fun LayoutEditorHost(
   // palette and the right-hand column, where its ends cannot be tapped or reordered. Reserve both
   // sides here and let the replica scroll the centre within what is left.
   val editorScreenWidthDp = LocalConfiguration.current.screenWidthDp.dp
+  val context = androidx.compose.ui.platform.LocalContext.current
   val editorCenterMaxWidth =
     if (snapshot.isPortrait) {
       (editorScreenWidthDp - CenterRightReservePortrait).coerceAtLeast(CenterMinWidth)
@@ -154,6 +161,8 @@ fun LayoutEditorHost(
   // Set when a save drops the More button from the layout: the editor stays open behind a notice so
   // the user is told how to open the More sheet without it, instead of being silently stranded.
   var showNoMoreButtonNotice by remember { mutableStateOf(false) }
+  // A decoded layout waiting for the user to choose which orientation to apply it to.
+  var pendingPaste by remember { mutableStateOf<PendingLayoutPaste?>(null) }
   val backdropInteraction = remember { MutableInteractionSource() }
 
   val unusedButtons =
@@ -193,7 +202,9 @@ fun LayoutEditorHost(
   // While the notice is up, Back must mean the same thing as its OK button (acknowledge and close),
   // not silently bypass the explanation the user was owed.
   BackHandler(enabled = showNoMoreButtonNotice) { viewModel.exitLayoutEditor() }
-  BackHandler(enabled = !showNoMoreButtonNotice, onBack = viewModel::exitLayoutEditor)
+  // A paste card waiting for an answer behaves like the region picker: Back cancels just that choice.
+  BackHandler(enabled = !showNoMoreButtonNotice && pendingPaste != null) { pendingPaste = null }
+  BackHandler(enabled = !showNoMoreButtonNotice && pendingPaste == null, onBack = viewModel::exitLayoutEditor)
 
   Surface(
     modifier = Modifier.fillMaxSize(),
@@ -220,6 +231,7 @@ fun LayoutEditorHost(
               onClick = {
                 selection = null
                 pendingAddItem = null
+                pendingPaste = null
                 isRemoveMode = false
               },
             ),
@@ -294,6 +306,23 @@ fun LayoutEditorHost(
           RightSideStyleButton(
             isActive = showStyleSheet,
             onClick = { showStyleSheet = !showStyleSheet },
+          )
+
+          LayoutEditorPasteButton(
+            onClick = {
+              val clipboard =
+                context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+              val text = clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
+              if (text.isNullOrBlank()) {
+                Toast.makeText(context, R.string.player_layout_share_nothing_to_paste, Toast.LENGTH_SHORT).show()
+              } else {
+                PlayerLayoutShareJson.decode(text)
+                  .onSuccess { share -> pendingPaste = PendingLayoutPaste.Of(share) }
+                  .onFailure {
+                    Toast.makeText(context, R.string.player_layout_share_invalid, Toast.LENGTH_SHORT).show()
+                  }
+              }
+            },
           )
 
           RightSideMoverBar(
@@ -445,11 +474,55 @@ fun LayoutEditorHost(
         if (showNoMoreButtonNotice) {
           LayoutEditorNoMoreButtonNotice(
             onDismiss = viewModel::exitLayoutEditor,
+            modifier =
+              if (snapshot.isPortrait) {
+                Modifier
+                  .align(Alignment.BottomCenter)
+                  .padding(bottom = 84.dp)
+              } else {
+                Modifier
+                  .align(Alignment.CenterEnd)
+                  .padding(end = MaterialTheme.spacing.large)
+              },
           )
+        }
+
+        (pendingPaste as? PendingLayoutPaste.Of)?.let { pending ->
+          val share = pending.share
+          Box(
+            modifier =
+              if (snapshot.isPortrait) {
+                Modifier
+                  .align(Alignment.BottomEnd)
+                  .padding(end = MaterialTheme.spacing.medium, bottom = 84.dp)
+              } else {
+                Modifier
+                  .align(Alignment.CenterEnd)
+                  .padding(end = MaterialTheme.spacing.large)
+              },
+          ) {
+            PastePickerCard(
+              share = share,
+              onApply = { regions, includeStyle ->
+                // Applied to the draft, not saved: the user reviews the replica and then hits Save,
+                // so a pasted layout can still be cancelled like any other edit.
+                draftLayout = draftLayout.copy(regions = draftLayout.regions + regions)
+                if (includeStyle) share.style?.let { draftStyle = it }
+                selection = null
+                pendingAddItem = null
+                pendingPaste = null
+              },
+            )
+          }
         }
       }
     }
   }
+}
+
+/** A pasted layout waiting for the user to pick what to take from it. */
+private sealed interface PendingLayoutPaste {
+  data class Of(val share: PlayerLayoutShare) : PendingLayoutPaste
 }
 
 private sealed interface PendingPaletteItem {
@@ -746,6 +819,175 @@ private fun RegionPickerCard(
   }
 }
 
+/**
+ * Applies a layout pasted from the clipboard to the editor's draft.
+ *
+ * Kept as its own pill so the paste side lives where the result is visible: the merged draft is shown
+ * in the replica and is only written when the user hits Save.
+ */
+@Composable
+private fun LayoutEditorPasteButton(
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val shape = RoundedCornerShape(50)
+  LayoutEditorPill(
+    onClick = onClick,
+    modifier = modifier,
+    shape = shape,
+    background = Color(0xFF1C1C1E).copy(alpha = 0.82f),
+    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      Icon(
+        imageVector = Icons.Filled.ContentPaste,
+        contentDescription = stringResource(R.string.player_layout_share_paste),
+        modifier = Modifier.size(18.dp),
+      )
+      Text(
+        text = stringResource(R.string.player_layout_share_paste),
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+      )
+    }
+  }
+}
+
+/**
+ * Asks what to take from a pasted layout: which orientation, and whether to take its style too.
+ *
+ * This is the editor's own card rather than a Material dialog, matching [RegionPickerCard]: it sits
+ * next to the Paste pill, uses the same dark surface, and lists plain rows. Both answers are on one
+ * screen because pasting should stay one decision, not two dialogs.
+ */
+@Composable
+private fun PastePickerCard(
+  share: PlayerLayoutShare,
+  onApply: (regions: Map<LayoutRegion, RegionLayout>, includeStyle: Boolean) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val cardInteraction = remember { MutableInteractionSource() }
+  val hasLandscape = share.layout.regions.keys.any { !it.isPortrait }
+  val hasPortrait = share.layout.regions.keys.any { it.isPortrait }
+  var includeStyle by remember(share) { mutableStateOf(share.style != null) }
+
+  Box(
+    modifier =
+      modifier
+        .widthIn(min = 150.dp, max = 190.dp)
+        .shadow(10.dp, RoundedCornerShape(14.dp))
+        .clip(RoundedCornerShape(14.dp))
+        .background(Color(0xFF1C1C1E).copy(alpha = 0.95f))
+        .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(14.dp))
+        .clickable(
+          interactionSource = cardInteraction,
+          indication = null,
+          onClick = {},
+        ),
+  ) {
+    Column(
+      modifier = Modifier.padding(4.dp),
+      verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+      Text(
+        text = stringResource(R.string.player_layout_share_apply_title),
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.SemiBold,
+        color = Color.White.copy(alpha = 0.6f),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+      )
+
+      val rowShape = RoundedCornerShape(8.dp)
+      val actions =
+        buildList {
+          if (hasLandscape) {
+            add(
+              R.string.player_layout_share_apply_landscape to share.layout.regions.filterKeys { !it.isPortrait },
+            )
+          }
+          if (hasPortrait) {
+            add(
+              R.string.player_layout_share_apply_portrait to share.layout.regions.filterKeys { it.isPortrait },
+            )
+          }
+          if (hasLandscape && hasPortrait) {
+            add(R.string.player_layout_share_apply_both to share.layout.regions)
+          }
+        }
+      actions.forEach { (labelRes, regions) ->
+        PickerCardRow(shape = rowShape, onClick = { onApply(regions, includeStyle) }) {
+          Text(
+            text = stringResource(labelRes),
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+        }
+      }
+
+      // Only shown when the share actually carries a style, so an old or foreign blob never offers
+      // a choice that would do nothing.
+      if (share.style != null) {
+        PickerCardRow(shape = rowShape, onClick = { includeStyle = !includeStyle }) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+          ) {
+            Checkbox(
+              checked = includeStyle,
+              onCheckedChange = { includeStyle = it },
+              modifier = Modifier.size(18.dp),
+            )
+            Text(
+              text = stringResource(R.string.player_layout_share_include_style),
+              style = MaterialTheme.typography.bodySmall,
+              fontWeight = FontWeight.Medium,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
+          }
+        }
+      }
+
+      // No Cancel row: tapping anywhere outside the card dismisses it, exactly like the region picker.
+    }
+  }
+}
+
+/** A single tappable row on the editor's dark cards, matching [RegionPickerCard]'s styling. */
+@Composable
+private fun PickerCardRow(
+  shape: Shape,
+  onClick: () -> Unit,
+  content: @Composable () -> Unit,
+) {
+  val interaction = remember { MutableInteractionSource() }
+  Box(
+    modifier =
+      Modifier
+        .fillMaxWidth()
+        .clip(shape)
+        .background(Color.White.copy(alpha = 0.10f))
+        .clickable(
+          interactionSource = interaction,
+          indication = ripple(),
+          onClick = onClick,
+        ),
+    contentAlignment = Alignment.CenterStart,
+  ) {
+    Box(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+      content()
+    }
+  }
+}
+
 @Composable
 private fun RightSideStyleButton(
   isActive: Boolean,
@@ -845,8 +1087,9 @@ private fun LayoutEditorPill(
 @Composable
 private fun LayoutEditorNoMoreButtonNotice(
   onDismiss: () -> Unit,
+  modifier: Modifier = Modifier,
 ) {
-  val cardShape = RoundedCornerShape(20.dp)
+  val cardInteraction = remember { MutableInteractionSource() }
   // Fade the scrim and the card together; fading the card over an already-opaque scrim reads as a
   // flash, so both share this animation value.
   var alpha by remember { mutableFloatStateOf(0f) }
@@ -857,14 +1100,19 @@ private fun LayoutEditorNoMoreButtonNotice(
   )
   LaunchedEffect(Unit) { alpha = 1f }
 
-  Box(modifier = Modifier.fillMaxSize()) {
+  Box(
+    modifier =
+      modifier
+        .fillMaxSize()
+        .alpha(contentAlpha),
+  ) {
     // Dim the editor a little so the card reads as a step, not another palette. The taps are still
     // swallowed so the layout cannot be edited underneath it.
     Box(
       modifier =
         Modifier
           .fillMaxSize()
-          .background(Color.Black.copy(alpha = 0.45f * contentAlpha))
+          .background(Color.Black.copy(alpha = 0.45f))
           .clickable(
             interactionSource = remember { MutableInteractionSource() },
             indication = null,
@@ -872,43 +1120,42 @@ private fun LayoutEditorNoMoreButtonNotice(
           ),
     )
 
-    Surface(
+    // Same dark card as the region picker and the paste card, so saving a layout talks in the
+    // editor's own language rather than switching to a Material surface.
+    Box(
       modifier =
         Modifier
           .align(Alignment.Center)
           .padding(MaterialTheme.spacing.medium)
-          .widthIn(max = 380.dp)
-          .alpha(contentAlpha),
-      shape = cardShape,
-      color = MaterialTheme.colorScheme.surfaceContainerLow,
-      contentColor = MaterialTheme.colorScheme.onSurface,
-      tonalElevation = 6.dp,
-      shadowElevation = 12.dp,
+          .widthIn(min = 180.dp, max = 300.dp)
+          .shadow(10.dp, RoundedCornerShape(14.dp))
+          .clip(RoundedCornerShape(14.dp))
+          .background(Color(0xFF1C1C1E).copy(alpha = 0.95f))
+          .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(14.dp))
+          .clickable(
+            interactionSource = cardInteraction,
+            indication = null,
+            onClick = {},
+          ),
     ) {
-      Column(modifier = Modifier.padding(MaterialTheme.spacing.medium)) {
+      Column(
+        modifier = Modifier.padding(4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+      ) {
         Text(
           text = stringResource(R.string.player_layout_editor_no_more_button_body),
-          style = MaterialTheme.typography.bodyMedium,
+          style = MaterialTheme.typography.bodySmall,
+          color = Color.White.copy(alpha = 0.85f),
+          modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
         )
 
-        LayoutEditorPill(
-          onClick = onDismiss,
-          background = MaterialTheme.colorScheme.primary,
-          border = BorderStroke(1.dp, MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)),
-          modifier = Modifier.align(Alignment.End).padding(top = MaterialTheme.spacing.medium),
-        ) {
-          Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-          ) {
-            Text(
-              text = stringResource(R.string.generic_ok),
-              style = MaterialTheme.typography.labelMedium,
-              fontWeight = FontWeight.SemiBold,
-              color = MaterialTheme.colorScheme.onPrimary,
-            )
-          }
+        PickerCardRow(shape = RoundedCornerShape(8.dp), onClick = onDismiss) {
+          Text(
+            text = stringResource(R.string.generic_ok),
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+          )
         }
       }
     }
