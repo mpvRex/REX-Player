@@ -1,16 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <string name="generic_reset">重設</string>
     <string name="generic_share">分享</string>
+    <string name="open_with_mini_player">以迷你播放程式開啟</string>
+    <string name="open_full_player">開啟完整播放程式</string>
+    <string name="pause">暫停</string>
+    <string name="mini_player_collapse">返回迷你播放程式</string>
+    <string name="mini_player_shuffle">隨機播放</string>
+    <string name="mini_player_previous">上一首</string>
+    <string name="mini_player_next">下一首</string>
+    <string name="mini_player_repeat">重複播放</string>
     <string name="generic_confirm">確認</string>
     <string name="generic_cancel">取消</string>
     <string name="generic_ok">確認</string>
     <string name="generic_unit_ms">毫秒</string>
     <string name="generic_disabled">已停用</string>
-
+    <string name="ui_loading">載入中…</string>
+    <string name="ui_loading_percent">載入中 %d%%</string>
     <string name="pref_preferences">偏好設定</string>
-
     <string name="pref_appearance_title">外觀</string>
+    <string name="pref_appearance_category_bottom_nav">底部導覽分頁</string>
+    <string name="pref_appearance_tab_home_title">首頁 / 檔案</string>
+    <string name="pref_appearance_tab_home_summary">顯示本機資料夾與檔案瀏覽器</string>
+    <string name="pref_appearance_tab_shorts_title">RexShorts</string>
+    <string name="pref_appearance_tab_shorts_summary">切換高節奏直向短片動態</string>
+    <string name="pref_appearance_tab_you_title">「個人中心」分頁</string>
+    <string name="pref_appearance_tab_you_summary">將「最近播放」與「播放清單」合併為單一分頁</string>
+    <string name="pref_appearance_tab_recents_title">最近播放</string>
+    <string name="pref_appearance_tab_recents_summary">快速接續上次的影片播放</string>
+    <string name="pref_appearance_tab_playlists_title">播放清單</string>
+    <string name="pref_appearance_tab_playlists_summary">顯示本機自訂影片播放清單</string>
+    <string name="pref_appearance_tab_network_title">網路串流</string>
+    <string name="pref_appearance_tab_network_summary">存取 SMB、FTP 與 WebDAV 磁碟機</string>
     <string name="pref_appearance_summary">深色模式、Material You</string>
     <string name="pref_appearance_category_theme">主題</string>
     <string name="pref_appearance_darkmode_system">系統預設</string>
@@ -24,23 +45,30 @@
     <string name="pref_appearance_enable_bounce_animation_summary">滑動條和音量/亮度滑動條將以回彈效果呈現動畫</string>
     <string name="pref_appearance_hide_player_buttons_background_title">隱藏播放程式按鈕背景</string>
     <string name="pref_appearance_hide_player_buttons_background_summary">隱藏所有播放控制按鈕的背景</string>
+    <string name="pref_appearance_show_next_previous_buttons_title">顯示上一個/下一個按鈕</string>
+    <string name="pref_appearance_show_next_previous_buttons_summary">在播放程式控制項疊加層顯示上一個與下一個切換按鈕</string>
+    <string name="pref_appearance_enable_glass_player_controls_title">毛玻璃播放程式控制項</string>
+    <string name="pref_appearance_enable_glass_player_controls_summary">為播放控制按鈕套用毛玻璃 (Glassmorphism) 質感風格</string>
+    <string name="pref_appearance_enable_glass_seekbar_title">毛玻璃滑動條背景</string>
+    <string name="pref_appearance_enable_glass_seekbar_summary">為影片進度條軌道套用毛玻璃 (Glassmorphism) 質感風格</string>
     <string name="pref_appearance_match_player_controls_to_theme_title">播放程式控制項配對主題</string>
     <string name="pref_appearance_match_player_controls_to_theme_summary">使用目前的主題顏色為播放程式按鈕著色</string>
     <string name="pref_appearance_player_always_dark_mode_title">播放程式一律深色模式</string>
     <string name="pref_appearance_player_always_dark_mode_summary">無論應用程式主題為何，皆將播放程式控制項保持在深色主題</string>
+    <string name="pref_appearance_player_always_dark_mode_disabled_toast">啟用毛玻璃播放程式控制項時，播放程式必須一律使用深色模式</string>
     <string name="pref_appearance_use_system_font_title">使用系統字型</string>
     <string name="pref_appearance_use_system_font_summary">使用您裝置的預設字型，而非應用程式字型</string>
     <string name="pref_appearance_category_file_browser">檔案瀏覽器</string>
     <string name="pref_appearance_show_unplayed_old_video_label_title">顯示新未播放影片標籤</string>
     <string name="pref_appearance_show_unplayed_old_video_label_summary">在指定天數內新增且從未播放過的影片上顯示「新」標籤</string>
     <string name="pref_appearance_unplayed_old_video_days_title">新影片標籤的天數閾值</string>
-    <string name="pref_appearance_unplayed_old_video_days_summary">在過去 %d 天內新增且無播放記錄的影片將被標記為新影片</string>
+    <string name="pref_appearance_unplayed_old_video_days_summary">在過去 %d 天內新增且無播放記錄的影片將標記為新影片</string>
     <string name="pref_appearance_category_thumbnails">縮圖</string>
     <string name="pref_appearance_show_network_thumbnails_title">顯示網路縮圖 (實驗性)</string>
-    <string name="pref_appearance_show_network_thumbnails_summary">為網路串流產生縮圖 (可能會增加行動網路的數據使用量)</string>
+    <string name="pref_appearance_show_network_thumbnails_summary">為網路串流產生縮圖 (可能會增加行動網路的資料用量)</string>
     <string name="pref_appearance_theme_picker_label">應用程式主題</string>
     <string name="pref_appearance_auto_scroll_title">自動捲動到上次播放</string>
-    <string name="pref_appearance_auto_scroll_summary">開啟影片列表時自動捲動到上次播放的影片</string>
+    <string name="pref_appearance_auto_scroll_summary">開啟影片清單時自動捲動到上次播放的影片</string>
     <string name="pref_appearance_watched_threshold_title">已觀看閾值</string>
     <string name="pref_appearance_watched_threshold_summary">當播放進度達到 %d%% 時將影片標記為已觀看</string>
     <string name="video_label_new">新</string>
@@ -78,25 +106,68 @@
     <string name="theme_kanagawa">Kanagawa</string>
     <string name="theme_rose_pine">Rosé Pine</string>
 
+    <!-- M3 Expressive Theme Presets -->
+    <string name="theme_preset_warm">暖陽</string>
+    <string name="theme_preset_warm_desc">充滿活力的日落橘紅</string>
+    <string name="theme_preset_cool">冷調</string>
+    <string name="theme_preset_cool_desc">純淨的深邃天藍</string>
+    <string name="theme_preset_forest">森林</string>
+    <string name="theme_preset_forest_desc">自然的常青與大地色調</string>
+    <string name="theme_preset_rose">玫瑰</string>
+    <string name="theme_preset_rose_desc">鮮明覆盆子與洋紅</string>
+    <string name="theme_preset_monochrome">單色</string>
+    <string name="theme_preset_monochrome_desc">極簡灰階風格</string>
+    <string name="theme_preset_lavender">薰衣草</string>
+    <string name="theme_preset_lavender_desc">未來感電光紫羅蘭</string>
+    <string name="theme_preset_ocean">海洋</string>
+    <string name="theme_preset_ocean_desc">深海青藍與藍綠</string>
+    <string name="theme_preset_aurora">極光</string>
+    <string name="theme_preset_aurora_desc">微光霓虹薄荷與祖母綠</string>
+    <string name="theme_preset_amber">琥珀</string>
+    <string name="theme_preset_amber_desc">濃郁蜂蜜琥珀與金色</string>
+    <string name="theme_preset_crimson">緋紅</string>
+    <string name="theme_preset_crimson_desc">深邃緋紅與紅寶石</string>
+    <string name="theme_preset_emerald">翡翠</string>
+    <string name="theme_preset_emerald_desc">翠玉與薄荷寶石色調</string>
+    <string name="theme_preset_mint">薄荷</string>
+    <string name="theme_preset_mint_desc">清新海洋綠松石</string>
+
+    <!-- Appearance Preferences - M3 Expressive -->
+    <string name="pref_appearance_theme_preset_title">主題預設組</string>
+    <string name="pref_appearance_theme_preset_summary">選擇表現力豐富的動態調色盤</string>
+    <string name="pref_appearance_settings_badge_shape_title">設定徽章形狀</string>
+    <string name="pref_appearance_settings_badge_shape_summary">選擇設定中的圓角方形或圓形徽章</string>
+
+    <!-- Navigation Motion -->
+    <string name="pref_appearance_category_motion">導覽動效</string>
+    <string name="pref_appearance_motion_preset_title">畫面轉場</string>
+    <string name="pref_appearance_motion_preset_summary">選擇畫面之間的轉場動畫</string>
+    <string name="motion_preset_expressive_parallax">生動視差</string>
+    <string name="motion_preset_shared_z">景深縮放</string>
+    <string name="motion_preset_classic_slide">經典滑動</string>
+    <string name="motion_preset_default">預設</string>
+
     <!-- Settings Search -->
     <string name="settings_search_hint">搜尋設定…</string>
     <string name="settings_search_no_results">找不到相關設定</string>
     <string name="settings_search_title">搜尋</string>
 
-    <!-- Player Preferences Hardcoded -->
-    <string name="pref_autoplay_title">啟用上一個/下一個導航</string>
-    <string name="pref_autoplay_summary">為資料夾中的所有影片顯示下一個/上一個按鈕</string>
+    <!-- Player Preferences -->
+    <string name="pref_autoplay_title">自動將資料夾影片加入佇列</string>
+    <string name="pref_autoplay_summary">自動將資料夾中的所有影片排入播放清單</string>
+    <string name="pref_autoplay_on_open_title">開啟時自動播放</string>
+    <string name="pref_autoplay_on_open_summary">開啟媒體時自動開始播放</string>
     <string name="pref_auto_pip_title">自動子母畫面</string>
     <string name="pref_auto_pip_summary">按下首頁或返回鍵時自動進入子母畫面模式</string>
     <string name="pref_dynamic_speed_overlay_title">動態速度疊加層</string>
     <string name="pref_dynamic_speed_overlay_summary">在長按和滑動期間顯示速度控制的進階疊加層</string>
     <string name="pref_show_navigation_bar_title">隨控制項顯示導覽列</string>
 
-    <!-- Gesture Preferences Hardcoded -->
-    <string name="pref_double_tap_seek_area_width_title">雙擊搜尋區域寬度</string>
+    <!-- Gesture Preferences -->
+    <string name="pref_double_tap_seek_area_width_title">雙擊跳轉區域寬度</string>
     <string name="pref_double_tap_seek_area_width_summary">目前：%d%%</string>
 
-    <!-- Advanced Preferences Hardcoded -->
+    <!-- Advanced Preferences -->
     <string name="pref_export_settings_title">匯出設定</string>
     <string name="pref_export_settings_summary">將設定匯出為 XML 檔案</string>
     <string name="pref_import_settings_title">匯入設定</string>
@@ -109,17 +180,14 @@
     <string name="pref_clear_config_cache_summary">清除快取的 mpv.conf 設定</string>
     <string name="pref_clear_thumbnail_cache_title">清除縮圖快取</string>
     <string name="pref_clear_thumbnail_cache_summary">刪除所有快取的影片縮圖 (在瀏覽資料夾時會重新產生)</string>
-
-
     <string name="pref_layout_title">播放程式配置</string>
     <string name="pref_layout_summary">自訂播放程式按鈕配置</string>
     <string name="pref_layout_top_right_controls">右上角控制項</string>
     <string name="pref_layout_bottom_right_controls">右下角控制項</string>
     <string name="pref_layout_bottom_left_controls">左下角控制項</string>
     <string name="pref_layout_portrait_bottom_controls">直向底部控制項</string>
-
     <string name="pref_player">播放程式</string>
-    <string name="pref_player_summary">螢幕方向、手勢與控制</string>
+    <string name="pref_player_summary">螢幕方向、播放與顯示</string>
     <string name="pref_player_orientation">螢幕方向</string>
     <string name="pref_player_orientation_free">自由</string>
     <string name="pref_player_orientation_video">影片</string>
@@ -131,42 +199,80 @@
     <string name="pref_player_orientation_landscape">橫向</string>
     <string name="pref_player_orientation_reverse_landscape">反向橫向</string>
     <string name="pref_player_orientation_sensor_landscape">感應器橫向</string>
-    <string name="pref_player_double_tap_seek_duration">雙擊搜尋時間</string>
+    <string name="pref_player_resume_playback_title">接續播放</string>
+    <string name="pref_player_resume_playback_summary">選擇開啟曾觀看過的影片時的行為</string>
+    <string name="pref_player_resume_mode_always">一律接續播放</string>
+    <string name="pref_player_resume_mode_always_summary">自動從上次儲存的位置接續播放</string>
+    <string name="pref_player_resume_mode_ask">每次詢問</string>
+    <string name="pref_player_resume_mode_ask_summary">提示要接續播放或從頭播放</string>
+    <string name="pref_player_resume_mode_never">一律從頭播放</string>
+    <string name="pref_player_resume_mode_never_summary">一律從 00:00 開始播放</string>
+    <string name="player_resume_prompt_title">要接續播放嗎？</string>
+    <string name="player_resume_prompt_message">您上次觀看到 %1$s。</string>
+    <string name="player_resume_prompt_message_with_duration">您上次觀看到 %1$s（總長 %2$s）。</string>
+    <string name="player_resume_action_resume">接續播放</string>
+    <string name="player_resume_action_start_over">從頭播放</string>
+    <string name="player_resumed_from_pill">已從 %1$s 接續播放</string>
+    <string name="player_restart_action">從頭播放</string>
+    <string name="pref_player_auto_resume_on_ask_title">自動接續播放</string>
+    <string name="pref_player_auto_resume_on_ask_summary_on">自動接續播放並提供從頭播放的選項</string>
+    <string name="pref_player_auto_resume_on_ask_summary_off">從頭播放並提供接續播放的選項</string>
+    <string name="player_prompt_resume_pill">上次觀看至 %1$s</string>
+    <string name="pref_player_section_mini_player">迷你播放程式</string>
+    <string name="pref_player_play_in_mini_player">在迷你播放程式中播放音訊</string>
+    <string name="pref_player_play_in_mini_player_summary_on">點擊音訊檔案時，直接於底部迷你播放列開始播放</string>
+    <string name="pref_player_play_in_mini_player_summary_off">點擊音訊檔案時，開啟全螢幕播放程式</string>
+    <string name="pref_player_double_tap_seek_duration">雙擊跳轉秒數</string>
     <string name="pref_player_custom_skip_duration_title">自訂跳過時間</string>
     <string name="pref_player_custom_skip_duration_summary">自訂跳過按鈕的前進時間</string>
-    <string name="pref_player_seeking_title">搜尋</string>
+    <string name="pref_player_seeking_title">跳轉</string>
     <string name="pref_player_close_after_eof">播放結束後關閉</string>
     <string name="pref_player_remember_brightness">記住螢幕亮度</string>
-
+    <string name="pref_player_default_aspect_ratio">預設畫面比例</string>
+    <string name="pref_player_remember_aspect_ratio">跨影片記住畫面比例</string>
+    <string name="pref_player_remember_aspect_ratio_summary">儲存播放程式中使用的畫面比例並套用至後續影片</string>
     <string name="pref_player_gestures">手勢</string>
     <string name="pref_player_gestures_brightness">亮度手勢</string>
     <string name="pref_player_gestures_volume">音量手勢</string>
     <string name="pref_player_gestures_pinch_to_zoom">捏合縮放</string>
-    <string name="pref_player_gestures_horizontal_swipe_to_seek">水平滑動搜尋</string>
-    <string name="pref_player_gestures_horizontal_swipe_to_seek_summary">在螢幕上向左或向右滑動以進行快進或快退</string>
-    <string name="pref_player_gestures_swipe_to_subtitle_seek_title">滑動搜尋字幕</string>
-    <string name="pref_player_gestures_swipe_to_subtitle_seek_summary">在螢幕頂部或底部向左或向右滑動以搜尋字幕</string>
+    <string name="pref_player_gestures_pan_and_zoom">平移與縮放</string>
+    <string name="pref_player_gestures_pan_and_zoom_summary">允許在縮放的同時平移（拖曳）影片畫面</string>
+    <string name="pref_player_gestures_horizontal_swipe_to_seek">水平滑動跳轉</string>
+    <string name="pref_player_gestures_horizontal_swipe_to_seek_summary">在螢幕上向左或向右滑動以進行快轉或倒轉</string>
+    <string name="pref_player_gestures_swipe_to_subtitle_seek_title">滑動跳轉字幕</string>
+    <string name="pref_player_gestures_swipe_to_subtitle_seek_summary">在螢幕頂部或底部向左或向右滑動以跳轉字幕</string>
+    <string name="pref_player_gestures_move_subtitle_by_dragging_title">拖曳字幕以調整位置</string>
+    <string name="pref_player_gestures_move_subtitle_by_dragging_summary">按住字幕並上下拖曳即可移動位置；在其他區域仍可使用亮度與音量滑動手勢</string>
+    <string name="pref_player_gestures_pinch_to_resize_subtitle_title">雙指捏合調整字幕大小</string>
+    <string name="pref_player_gestures_pinch_to_resize_subtitle_summary">在字幕上用兩指捏合以調整大小；在其他區域捏合則可縮放影片</string>
     <string name="pref_player_gestures_horizontal_swipe_sensitivity">水平滑動靈敏度</string>
     <string name="pref_player_gestures_horizontal_swipe_sensitivity_summary">調整每次滑動覆蓋的距離</string>
-    <string name="pref_player_gestures_hold_for_multiple_speed">長按進行多倍速播放</string>
-
+    <string name="pref_player_gestures_hold_for_multiple_speed">長按以多倍速播放</string>
+    <string name="pref_player_remember_long_press_speed_title">記住調整後的速度</string>
+    <string name="pref_player_remember_long_press_speed_summary">選擇後續長按時如何沿用調整後的播放速度</string>
+    <string name="pref_player_remember_long_press_speed_reset">重設為預設值</string>
+    <string name="pref_player_remember_long_press_speed_global">全域記住</string>
+    <string name="pref_player_remember_long_press_speed_per_video">依個別影片記住</string>
     <string name="pref_player_controls">控制</string>
+    <string name="pref_player_controls_disable_media_buttons_title">停用媒體按鈕</string>
+    <string name="pref_player_controls_disable_media_buttons_summary">忽略來自耳機與藍牙裝置等的播放控制指令</string>
     <string name="pref_player_controls_allow_gestures_in_panels">允許在面板中使用手勢</string>
     <string name="pref_player_controls_display_volume_as_percentage">將音量顯示為百分比</string>
     <string name="pref_player_controls_show_loading_circle">顯示載入環</string>
     <string name="pref_player_display_show_status_bar">隨控制項顯示系統狀態列</string>
-
     <string name="pref_player_display">顯示</string>
     <string name="pref_player_display_panel_opacity">面板透明度</string>
-
     <string name="pref_gesture">手勢</string>
-    <string name="pref_gesture_summary">雙擊、媒體控制</string>
+    <string name="pref_gesture_summary">螢幕手勢、雙擊、媒體控制</string>
     <string name="pref_gesture_double_tap_title">雙擊</string>
+    <string name="pref_gesture_screen_gestures_title">螢幕手勢</string>
     <string name="pref_gesture_double_tap_none">無</string>
-    <string name="pref_gesture_double_tap_seek">搜尋</string>
-    <string name="pref_gesture_double_tap_subseek">搜尋字幕</string>
+    <string name="pref_gesture_double_tap_seek">跳轉</string>
+    <string name="pref_gesture_double_tap_subseek">跳轉字幕</string>
     <string name="pref_gesture_reverse_double_tap_title">反轉左/右手勢</string>
     <string name="pref_gesture_reverse_double_tap_summary">交換左側和右側的雙擊/單擊手勢</string>
+    <string name="pref_gesture_double_tap_chapter_skip_title">雙擊章節跳至下一章</string>
+    <string name="pref_gesture_double_tap_chapter_skip_summary">雙擊章節按鈕即可跳至下一個章節</string>
     <string name="pref_gesture_double_tap_play">播放/暫停</string>
     <string name="pref_gesture_double_tap_custom">自訂</string>
     <string name="pref_gesture_double_tap_left_title">雙擊 (左側)</string>
@@ -179,26 +285,27 @@
     <string name="pref_gesture_use_single_tap_for_center_summary">在中間區域使用單擊進行手勢 (如播放/暫停) 而非雙擊。</string>
     <string name="pref_gesture_use_single_tap_for_left_right_title">左/右手勢使用單擊</string>
     <string name="pref_gesture_use_single_tap_for_left_right_summary">在左側和右側區域使用單擊進行手勢而非雙擊。</string>
-    <string name="pref_gesture_prevent_seekbar_tap_title">防止意外點擊滑動條進行搜尋</string>
-    <string name="pref_gesture_prevent_seekbar_tap_summary">影片僅能透過拖動滑動條進行搜尋，點擊滑動條無效。</string>
-    <string name="pref_gesture_use_relative_seeking_title">使用相對搜尋</string>
-    <string name="pref_gesture_use_relative_seeking_summary">相對於開始拖動的位置進行搜尋，而非手指的絕對位置。</string>
-
-    <string name="pref_gesture_double_tap_custom_info">您可以在 input.conf 中使用以下鍵碼將自訂動作綁定到這些手勢：</string>
+    <string name="pref_gesture_instant_controls_toggle_title">即時顯示控制項</string>
+    <string name="pref_gesture_instant_controls_toggle_on_summary">點擊當下立即顯示控制項；雙擊跳轉時可能會短暫閃現。</string>
+    <string name="pref_gesture_instant_controls_toggle_off_summary">等待雙擊判定時間後才顯示控制項，進行跳轉時不會閃現。</string>
+    <string name="pref_gesture_prevent_seekbar_tap_title">防止誤觸滑動條跳轉</string>
+    <string name="pref_gesture_prevent_seekbar_tap_summary">僅能透過拖曳滑動條跳轉影片，點擊滑動條無效。</string>
+    <string name="pref_gesture_use_relative_seeking_title">使用相對跳轉</string>
+    <string name="pref_gesture_use_relative_seeking_summary">相對於開始拖曳的位置進行跳轉，而非手指的絕對位置。</string>
+    <string name="pref_gesture_enable_release_to_cancel_title">啟用「放開即可取消」</string>
+    <string name="pref_gesture_enable_release_to_cancel_summary">在拖曳起點附近放開手指時，還原原本的跳轉位置</string>
+    <string name="pref_gesture_double_tap_custom_info">您可以在 input.conf 中使用以下按鍵代碼，為這些手勢指派自訂動作：</string>
     <string name="pref_gesture_double_tap_left">左側</string>
     <string name="pref_gesture_double_tap_center">中間</string>
     <string name="pref_gesture_double_tap_right">右側</string>
-
     <string name="pref_gesture_media_title">媒體控制</string>
     <string name="pref_gesture_media_previous">上一個</string>
     <string name="pref_gesture_media_play">播放/暫停</string>
     <string name="pref_gesture_media_next">下一個</string>
-    <string name="pref_gesture_media_custom_info">您可以在 input.conf 中使用以下鍵碼將自訂動作綁定到媒體控制：</string>
-
+    <string name="pref_gesture_media_custom_info">您可以在 input.conf 中使用以下按鍵代碼，為媒體控制指派自訂動作：</string>
     <string name="pref_gesture_view_title">檢視</string>
     <string name="pref_gesture_tap_thumbnail_to_select_title">點擊縮圖進行選擇</string>
-    <string name="pref_gesture_tap_thumbnail_to_select_summary">啟用時，點擊縮圖進入選擇模式。停用時，點擊縮圖將播放影片。</string>
-
+    <string name="pref_gesture_tap_thumbnail_to_select_summary">啟用時，點擊縮圖會進入選取模式；停用時，點擊縮圖會直接播放影片。在網格模式下無效。</string>
     <string name="pref_decoder">解碼器</string>
     <string name="pref_decoder_summary">硬體解碼、像素格式、去帶 (Debanding)</string>
     <string name="pref_decoder_profile_title">MPV 設定檔</string>
@@ -211,11 +318,10 @@
     <string name="pref_decoder_gpu_next_enable_anyway">仍然啟用</string>
     <string name="pref_decoder_debanding_title">去帶 (Debanding)</string>
     <string name="pref_decoder_yuv420p_title">使用 YUV420P 像素格式</string>
-    <string name="pref_decoder_yuv420p_summary">可能修復某些影片編解碼器的黑屏問題，也可能以犧牲品質為代價提高效能</string>
+    <string name="pref_decoder_yuv420p_summary">可修正部分影片編解碼器的黑畫面問題，也能提升效能，但會降低畫質</string>
     <string name="pref_decoder_vulkan_title">使用 Vulkan</string>
     <string name="pref_decoder_vulkan_summary">在支援的裝置上啟用 Vulkan 渲染 (可能提高效能)</string>
     <string name="pref_decoder_vulkan_not_supported">不支援 (需要 Android 13+ 及 Vulkan 1.3)</string>
-
     <string name="pref_subtitles">字幕</string>
     <string name="pref_subtitles_summary">偏好語言、字型與搜尋</string>
     <string name="pref_subtitle_search_title">線上字幕搜尋</string>
@@ -224,20 +330,45 @@
     <string name="pref_custom_lua_summary">使用 Lua 程式碼管理自訂播放程式按鈕</string>
     <string name="pref_preferred_languages">偏好語言</string>
     <string name="pref_subtitles_fonts_dir">字型目錄</string>
+    <string name="pref_subtitles_disable_by_default_title">預設停用字幕</string>
+    <string name="pref_subtitles_disable_by_default_summary">除非您在播放期間手動開啟，否則不會顯示字幕。</string>
     <string name="pref_subtitles_autoload_title">自動載入字幕</string>
     <string name="pref_subtitles_autoload_summary">自動載入同名的外部字幕。</string>
+    <string name="pref_subtitles_force_ltr_title">強制由左至右方向</string>
+    <string name="pref_subtitles_force_ltr_summary">強制將由右至左 (RTL) 的字幕改為由左至右顯示</string>
+    <string name="pref_subtitles_encoding_title">字幕編碼</string>
+    <string name="pref_subtitles_encoding_summary">外部字幕所使用的字元編碼</string>
+    <string name="pref_subtitles_open_at_video_location_title">於影片位置開啟</string>
+    <string name="pref_subtitles_open_at_video_location_summary">在與目前影片相同的資料夾中開啟檔案選擇器</string>
+    <string name="pref_subtitles_custom_picker_folder_title">預設選取資料夾</string>
+    <string name="pref_subtitles_custom_picker_folder_summary">手動新增字幕時預設開啟的資料夾</string>
     <string name="pref_subtitles_save_location">字幕儲存位置</string>
     <string name="pref_subtitles_search_online">線上字幕搜尋…</string>
     <string name="pref_subtitles_subdl_languages">字幕語言</string>
     <string name="all_languages">全部 (選擇性過濾)</string>
     <string name="pref_subtitles_clear_downloads">清除字幕下載</string>
     <string name="pref_subtitles_clear_downloads_summary">刪除目前儲存位置中的所有檔案</string>
-    <string name="pref_subtitles_clear_downloads_confirmation">您確定要刪除所有下載的字幕嗎？此操作無法復原。訂</string>
+    <string name="pref_subtitles_clear_downloads_confirmation">您確定要刪除所有已下載的字幕嗎？此操作無法復原。</string>
     <string name="toast_subtitles_cleared">已清除字幕下載</string>
     <string name="pref_subtitles_searching">搜尋中…</string>
     <string name="pref_subtitles_found">找到 %d 個字幕</string>
     <string name="pref_subtitles_online_search_title">線上字幕搜尋</string>
+    <string name="pref_subtitles_wyzie_api_key_title">Wyzie API 金鑰</string>
+    <string name="pref_subtitles_wyzie_api_key_summary">搜尋字幕必備。請至 sub.wyzie.io/redeem 取得您的金鑰</string>
+    <string name="pref_subtitles_wyzie_api_key_hint">輸入 API 金鑰</string>
+    <string name="pref_subtitles_wyzie_api_key_not_set">尚未設定</string>
+    <string name="pref_subtitles_wyzie_api_key_masked">••••••••••••••••••••••</string>
 
+    <!-- Online subtitle search: states and failures -->
+    <string name="subtitle_search_retry">重試</string>
+    <string name="subtitle_search_api_key_required_title">需要 API 金鑰</string>
+    <string name="subtitle_search_api_key_required_summary">字幕搜尋需要免費的 Wyzie API 金鑰。請前往「設定 › 字幕 › 線上字幕搜尋」新增。</string>
+    <string name="subtitle_search_rate_limited_title">搜尋次數過於頻繁</string>
+    <string name="subtitle_search_rate_limited_summary">字幕伺服器正限制請求頻率，請稍候一分鐘再試。</string>
+    <string name="subtitle_search_network_error_title">無法連線至字幕伺服器</string>
+    <string name="subtitle_search_network_error_summary">請檢查您的網際網路連線後再試一次。</string>
+    <string name="subtitle_search_failed_title">找不到字幕</string>
+    <string name="subtitle_search_failed_summary">請嘗試輸入完整的電影或影集名稱，或從建議清單中挑選正確的項目。</string>
     <string name="pref_audio">音訊</string>
     <string name="pref_audio_summary">偏好語言、音訊聲道、音調修正</string>
     <string name="pref_audio_pitch_correction_title">啟用音訊音調修正</string>
@@ -252,10 +383,12 @@
     <string name="pref_audio_channels_stereo_reversed">反向雙聲道</string>
     <string name="pref_audio_preferred_language">具有多個音軌的影片預設選擇的語言，可使用兩位或三位字母的語言代碼。多個值可用逗號分隔。</string>
     <string name="pref_audio_volume_boost_cap">音量增益上限</string>
-
     <string name="pref_advanced">進階</string>
     <string name="pref_advanced_summary">設定位置、mpv.conf</string>
     <string name="pref_advanced_mpv_conf_storage_location">選擇設定儲存位置</string>
+    <string name="config_editor_unsaved_changes">有尚未儲存的變更</string>
+    <string name="config_editor_no_storage_location">尚未設定儲存位置</string>
+    <string name="config_editor_create_failed">建立檔案失敗</string>
     <string name="pref_advanced_mpv_conf">編輯 mpv.conf</string>
     <string name="pref_advanced_input_conf">編輯 input.conf</string>
     <string name="pref_advanced_dump_logs_title">匯出日誌</string>
@@ -268,18 +401,22 @@
     <string name="pref_advanced_cleared_playback_history">已清除播放記錄</string>
     <string name="pref_advanced_clear_fonts_cache">清除字型快取</string>
     <string name="pref_advanced_cleared_fonts_cache">已清除字型快取</string>
+    <string name="pref_advanced_clear_fonts_failed">無法清除快取字型</string>
     <string name="pref_advanced_enable_recently_played_title">最近播放</string>
     <string name="pref_advanced_enable_recently_played_summary">追蹤並顯示最近播放的影片和播放清單</string>
-
-    <string name="pref_advanced_features_tooltip">啟用實驗性或進階功能，例如統計頁面和 Anime4K 提升</string>
-    <string name="pref_anime4k_title">Anime4K 提升 (實驗性)</string>
-    <string name="pref_anime4k_summary">啟用 Anime4K 提升過濾器</string>
+    <string name="pref_advanced_history_auto_remove_deleted_title">自動移除已刪除的檔案</string>
+    <string name="pref_advanced_history_auto_remove_deleted_summary">自動從「最近播放」中移除並清理已刪除的媒體</string>
+    <string name="pref_advanced_history_exclude_external_title">排除外部與分享的媒體</string>
+    <string name="pref_advanced_history_exclude_external_summary">從其他應用程式或分享選單開啟媒體時，不加入「最近播放」</string>
+    <string name="pref_advanced_features_tooltip">啟用實驗性或進階功能，例如統計資訊頁面與 Anime4K 升頻</string>
+    <string name="pref_anime4k_title">Anime4K 升頻 (實驗性)</string>
+    <string name="pref_anime4k_summary">啟用 Anime4K 升頻過濾器</string>
     <string name="pref_anime4k_incompatibility">Anime4K 不相容性</string>
     <string name="pref_anime4k_gpu_next_error">gpu-next 與 Anime4K 著色器不相容。啟用 Anime4K 時，應用程式將自動使用舊的「gpu」後端以確保著色器相容性。</string>
     <string name="pref_anime4k_cannot_use_with_gpu_next">啟用 gpu-next 時無法使用 Anime4K</string>
-    <string name="anime4k_mode_title">Anime4K 預設</string>
+    <string name="anime4k_mode_title">Anime4K 預設組</string>
     <string name="anime4k_quality_title">Anime4K 變體</string>
-    <string name="anime4k_mode_toast">Anime4K：預設 %1$s</string>
+    <string name="anime4k_mode_toast">Anime4K：預設組 %1$s</string>
     <string name="anime4k_quality_toast">Anime4K 變體：%1$s</string>
 
     <!-- Anime4K Modes (Renamed to Presets in UI) -->
@@ -295,17 +432,21 @@
     <string name="anime4k_quality_fast">快速</string>
     <string name="anime4k_quality_balanced">平衡</string>
     <string name="anime4k_quality_high">高品質</string>
-
     <string name="pref_about_title">關於</string>
     <string name="pref_about_summary">致謝、授權</string>
     <string name="pref_about_oss_libraries">函式庫</string>
+    <string name="pref_about_device_info">裝置資訊</string>
     <string name="pref_about_donate_title">贊助</string>
     <string name="pref_about_donate_kofi">Ko-fi</string>
     <string name="pref_about_donate_kofi_summary">在 Ko-fi 上支持開發者</string>
     <string name="pref_about_donate_paypal">PayPal</string>
     <string name="pref_about_donate_paypal_summary">在 PayPal 上支持開發者</string>
     <string name="pref_about_donate_upi">UPI</string>
-
+    <string name="pref_about_telegram_title">Telegram</string>
+    <string name="pref_about_telegram_channel">Telegram 頻道</string>
+    <string name="pref_about_telegram_channel_summary">加入我們的頻道以取得更新與最新消息</string>
+    <string name="pref_about_telegram_group">Telegram 聊天群組</string>
+    <string name="pref_about_telegram_group_summary">與社群成員交流討論</string>
     <string name="player_sheets_add_ext_sub">新增外部字幕</string>
     <string name="player_sheets_add_ext_audio">新增外部音軌</string>
     <string name="player_sheets_tracks_off">關閉</string>
@@ -327,8 +468,18 @@
     <string name="player_sheets_sub_scale_by_window_summary">依視窗大小縮放字幕並使用影片邊距</string>
     <string name="player_sheets_sub_scale">縮放</string>
     <string name="player_sheets_sub_position">位置</string>
+    <string name="player_sheets_sub_primary_position">主要字幕位置</string>
+    <string name="player_sheets_secondary_sub_position">次要字幕位置</string>
+    <string name="player_sheets_secondary_sub_scale">次要字幕縮放</string>
     <string name="player_sheets_sub_typography_card_title">排版</string>
     <string name="player_sheets_sub_typography_font">字型</string>
+    <string name="player_sheets_sub_typography_add_font_file">新增字型檔案</string>
+    <string name="fonts_result_added">已新增 %1$d 個</string>
+    <string name="fonts_result_existing">已安裝 %1$d 個</string>
+    <string name="fonts_result_failed">無法新增 %1$d 個 (無效的字型或儲存空間錯誤)</string>
+    <string name="file_picker_import_selected">匯入 (%1$d)</string>
+    <string name="file_picker_clear_selection">清除</string>
+    <string name="fonts_result_limit">已略過 %1$d 個 (已達批次數量上限)</string>
     <string name="player_sheets_sub_typography_font_size">字型大小</string>
     <string name="player_sheets_sub_typography_border_size">邊框大小</string>
     <string name="player_sheets_sub_colors_card_title">顏色</string>
@@ -344,8 +495,7 @@
     <string name="player_sheets_delay_set_as_default">設為預設值</string>
     <string name="player_sheets_audio_delay_card_title">音訊延遲</string>
     <string name="player_sheets_sub_delay_audio_sound_heard">聽到聲音</string>
-    <string name="player_sheets_sub_delay_sound_sound_spotted">發現聲音</string>
-
+    <string name="player_sheets_sub_delay_sound_sound_spotted">看到畫面</string>
     <string name="player_sheets_video_settings_title">影片設定</string>
     <string name="player_sheets_deband_title">去帶 (Deband)</string>
     <string name="player_sheets_deband_none">無</string>
@@ -363,64 +513,102 @@
     <string name="player_sheets_filters_hue">色調</string>
     <string name="player_sheets_filters_sharpness">銳利度</string>
     <string name="player_sheets_filters_warning">某些過濾器可能無法在您目前的影片驅動程式上運作</string>
-
     <string name="player_sheets_speed_slider_label">速度</string>
     <string name="player_sheets_speed_make_default">設為預設速度</string>
-
     <string name="player_sheets_decoder_formatted" formatted="false">%s (%s)</string>
-
     <string name="numeric_chooser_value_too_big">數值太大</string>
     <string name="numeric_chooser_value_too_small">數值太小</string>
-
     <string name="player_sheets_more_title">更多</string>
     <string name="player_sheets_stats_page_title">預設統計頁面</string>
     <string name="player_sheets_stats_page_chip">第 %d 頁</string>
     <string name="player_sheets_stats_page_0_desc">已停用。無重疊統計資訊。</string>
     <string name="player_sheets_stats_page_1_desc">概覽。CPU/GPU 使用率、音訊/影片同步、丟失影格、時脈速度。</string>
     <string name="player_sheets_stats_page_2_desc">影格時間。解碼/渲染時間、縮放器資訊。</string>
-    <string name="player_sheets_stats_page_3_desc">快取狀態。緩衝區健康度、解複用器 (Demuxer) 快取、可搜尋範圍。</string>
-    <string name="player_sheets_stats_page_4_desc">目前按鍵綁定。已映射的鍵盤快捷鍵列表。</string>
-    <string name="player_sheets_stats_page_5_desc">軌道列表。影片、音訊和字幕軌道的詳細資訊。</string>
-
+    <string name="player_sheets_stats_page_3_desc">快取狀態。緩衝區健康度、解多工器 (Demuxer) 快取、可跳轉範圍。</string>
+    <string name="player_sheets_stats_page_4_desc">目前按鍵設定。已對應的鍵盤快速鍵清單。</string>
+    <string name="player_sheets_stats_page_5_desc">軌道清單。影片、音訊與字幕軌道的詳細資訊。</string>
+    <string name="player_sheets_stats_page_6_desc">系統統計。電池電量、耗電量、溫度、記憶體、顯示器。</string>
+    <string name="diagnostics_playback_decoder_header">播放與解碼器</string>
+    <string name="diagnostics_power_thermals_header">電源與溫度</string>
+    <string name="diagnostics_session_header">工作階段</string>
+    <string name="diagnostics_app_cpu">應用程式 CPU</string>
+    <string name="diagnostics_memory_cache_header">記憶體與快取</string>
+    <string name="diagnostics_process_memory">處理程序</string>
+    <string name="diagnostics_process_memory_value">PSS %1$s | Java %2$s/%3$s | Native %4$s</string>
+    <string name="diagnostics_playback_cache">播放</string>
+    <string name="diagnostics_playback_cache_value">已緩衝 %1$.1f 秒 | 封包 %2$s | 檔案 %3$s</string>
+    <string name="playlist_title">播放清單</string>
+    <string name="playlist_now_playing">現正播放</string>
+    <string name="playlist_playing">播放中</string>
+    <string name="playlist_reorder">調整播放清單順序</string>
+    <string name="playlist_search_placeholder">搜尋…</string>
+    <string name="playlist_no_items">找不到項目</string>
+    <string name="playlist_items_count">%1$d / %2$d 個項目</string>
+    <string name="playlist_selected_count">已選取 %1$d 個</string>
     <string name="player_aspect_fit">配合螢幕</string>
     <string name="player_aspect_crop">裁剪</string>
     <string name="player_aspect_stretch">拉伸</string>
-
     <string name="crash_screen_title">糟糕</string>
-    <string name="crash_screen_subtitle">看起來 %s 遇到了非預期的錯誤。請考慮在 GitHub Issue 中分享崩潰日誌。</string>
-    <string name="crash_screen_logs_title">崩潰日誌：</string>
-    <string name="crash_screen_share">分享崩潰日誌</string>
+    <string name="crash_screen_subtitle">看起來 %s 發生了非預期的錯誤。建議在 GitHub Issue 中分享當機記錄。</string>
+    <string name="crash_screen_logs_title">當機記錄：</string>
+    <string name="crash_screen_share">分享當機記錄</string>
     <string name="crash_screen_restart">重新啟動應用程式</string>
-    <string name="crash_screen_fix_crash">修復崩潰 (刪除資料庫)</string>
+    <string name="crash_screen_fix_crash">修復當機問題 (刪除資料庫)</string>
     <string name="crash_screen_database_deleted">資料庫已成功刪除。請重新啟動應用程式。</string>
-    <string name="crash_screen_database_hint">此崩潰似乎與資料庫有關。請嘗試刪除資料庫以修復。</string>
-
+    <string name="crash_screen_database_hint">這次當機似乎與資料庫有關，請嘗試刪除資料庫以修復問題。</string>
     <string name="timer_picker_enter_timer">輸入時間</string>
     <string name="timer_picker_pick_time">選擇時間</string>
     <string name="timer_title">睡眠定時器</string>
     <string name="timer_remaining">剩餘 %s</string>
-
     <string name="toast_sleep_timer_ended">睡眠定時器結束</string>
-
-
-
     <string name="swap_the_volume_and_brightness_slider">交換音量和亮度滑動條</string>
     <string name="pref_player_display_reduce_player_animation">減少播放程式動畫</string>
     <string name="pref_player_display_hide_player_control_time">隱藏播放控制時間</string>
-    <string name="show_splash_ovals_on_double_tap_to_seek">雙擊搜尋時顯示漣漪效果</string>
-    <string name="show_time_on_double_tap_to_seek">顯示搜尋時間</string>
-
+    <string name="show_splash_ovals_on_double_tap_to_seek">雙擊跳轉時顯示漣漪效果</string>
+    <string name="pref_player_show_circular_double_tap_seek_title">顯示圓形雙擊跳轉</string>
+    <string name="pref_player_show_circular_double_tap_seek_summary">顯示圓形跳轉疊加層並在下方顯示秒數</string>
+    <string name="show_time_on_double_tap_to_seek">顯示跳轉秒數</string>
     <string name="pref_audio_channels_auto_safe_desc">預設，安全自動選擇</string>
     <string name="pref_audio_channels_auto_desc">自動選擇</string>
     <string name="pref_audio_channels_mono_desc">混音為單聲道</string>
     <string name="pref_audio_channels_stereo_desc">混音為雙聲道</string>
     <string name="pref_audio_channels_reverse_stereo_desc">交換左右聲道</string>
-
-    <string name="player_sheets_frame_navigation_title">影格導航</string>
+    <string name="player_sheets_aspect_ratio_title">畫面比例</string>
+    <string name="player_sheets_aspect_ratio_presets">預設組</string>
+    <string name="player_sheets_aspect_ratio_preset_default">預設</string>
+    <string name="player_sheets_aspect_ratio_custom_toggle">自訂…</string>
+    <string name="player_sheets_aspect_ratio_custom_section">自訂</string>
+    <string name="player_sheets_aspect_ratio_manual_zoom_pan_title">手動縮放與平移 (畫面位移)</string>
+    <string name="player_sheets_aspect_ratio_zoom_value">縮放：%1$.2fx</string>
+    <string name="player_sheets_aspect_ratio_reset_zoom">重設縮放</string>
+    <string name="player_sheets_aspect_ratio_horizontal_offset_value">水平位移：%1$.3f</string>
+    <string name="player_sheets_aspect_ratio_vertical_offset_value">垂直位移：%1$.3f</string>
+    <string name="player_sheets_aspect_ratio_reset_pan">重設平移</string>
+    <string name="player_sheets_aspect_ratio_add_custom_title">新增自訂比例 (例如 16:9)</string>
+    <string name="player_sheets_aspect_ratio_width">寬度</string>
+    <string name="player_sheets_aspect_ratio_height">高度</string>
+    <string name="player_sheets_aspect_ratio_invalid">無效</string>
+    <string name="player_sheets_aspect_ratio_add">新增</string>
+    <string name="player_sheets_aspect_ratio_advanced_zoom_toggle">進階縮放</string>
+    <string name="player_sheets_aspect_ratio_advanced_zoom_description">獨立拉伸或裁剪水平與垂直軸，適合用來去除黑邊</string>
+    <string name="player_sheets_aspect_ratio_horizontal_zoom_value">水平縮放：%1$.2fx</string>
+    <string name="player_sheets_aspect_ratio_vertical_zoom_value">垂直縮放：%1$.2fx</string>
+    <string name="player_sheets_aspect_ratio_reset_horizontal_zoom">重設水平縮放</string>
+    <string name="player_sheets_aspect_ratio_reset_vertical_zoom">重設垂直縮放</string>
+    <string name="player_sheets_aspect_ratio_decrease_horizontal_zoom">減少水平縮放</string>
+    <string name="player_sheets_aspect_ratio_increase_horizontal_zoom">增加水平縮放</string>
+    <string name="player_sheets_aspect_ratio_decrease_vertical_zoom">減少垂直縮放</string>
+    <string name="player_sheets_aspect_ratio_increase_vertical_zoom">增加垂直縮放</string>
+    <string name="player_sheets_aspect_ratio_reset_advanced_zoom">重設進階縮放</string>
+    <string name="player_sheets_frame_navigation_title">影格導覽</string>
+    <string name="player_sheets_frame_navigation_frame_label">影格：</string>
+    <string name="player_sheets_frame_navigation_timestamp_label">時間戳記：</string>
+    <string name="player_sheets_frame_navigation_screenshot_create_failed">建立螢幕截圖失敗</string>
+    <string name="player_sheets_frame_navigation_mediastore_entry_failed">建立 MediaStore 項目失敗</string>
+    <string name="player_sheets_frame_navigation_snapshot_dir_failed">建立 mpvSnaps 目錄失敗</string>
+    <string name="player_sheets_frame_navigation_snapshot_save_failed">儲存快照失敗：%1$s</string>
     <string name="player_sheets_frame_navigation_include_subtitles">快照中包含字幕</string>
-
     <string name="player_sheets_zoom_slider_label">影片縮放</string>
-
     <plurals name="seconds">
         <item quantity="one">%1$d 秒</item>
         <item quantity="other">%1$d 秒</item>
@@ -428,6 +616,11 @@
 
     <!-- Background Playback -->
     <string name="background_playback_title">背景播放</string>
+    <string name="pref_player_background_playback">背景播放</string>
+    <string name="pref_background_playback_always">一律允許</string>
+    <string name="pref_background_playback_audio_only">僅音訊檔案</string>
+    <string name="pref_background_playback_video_only">僅影片檔案</string>
+    <string name="pref_background_playback_never">永不</string>
     <string name="deselect_all">取消全選</string>
     <string name="select_all">全選</string>
     <string name="invert_selection">反向選擇</string>
@@ -457,16 +650,28 @@
     <string name="notification_playing">播放中</string>
 
     <!-- Media Info Activity -->
-
-    <string name="pref_player_use_precise_seeking">使用精確搜尋</string>
-    <string name="pref_player_show_seekbar_when_seeking_title">搜尋時顯示滑動條</string>
-    <string name="pref_player_show_seekbar_when_seeking_summary">手勢搜尋期間顯示影片進度條</string>
+    <string name="pref_player_use_precise_seeking">使用精確跳轉</string>
+    <string name="pref_player_show_seekbar_when_seeking_title">跳轉時顯示滑動條</string>
+    <string name="pref_player_show_seekbar_when_seeking_summary">手勢跳轉期間顯示影片進度條</string>
+    <string name="pref_player_white_seekbar_title">白色影片進度條</string>
+    <string name="pref_player_white_seekbar_summary">在播放程式畫面中將影片進度條設為白色</string>
+    <string name="pref_player_show_seekbar_chapters_title">顯示章節</string>
+    <string name="pref_player_show_seekbar_chapters_summary">在滑動條上顯示章節標記</string>
+    <string name="pref_player_show_seekbar_read_ahead_title">顯示已緩衝內容</string>
+    <string name="pref_player_show_seekbar_read_ahead_summary">在滑動條上以視覺提示顯示已緩衝的內容</string>
+    <string name="pref_player_speed_adjusted_remaining_title">依速度計算剩餘時間</string>
+    <string name="pref_player_speed_adjusted_remaining_summary">依播放速度調整剩餘時間 (2 分鐘的影片以 2x 播放時顯示剩餘 1 分鐘)</string>
+    <string name="pref_player_hide_osd_text_title">隱藏播放程式 OSD 文字</string>
+    <string name="pref_player_hide_osd_text_summary">在跳轉或跳轉字幕期間隱藏預設的 mpv OSD 文字</string>
+    <string name="pref_player_keep_screen_on_when_paused_title">暫停時保持螢幕開啟</string>
+    <string name="pref_player_keep_screen_on_when_paused_summary">防止影片暫停時螢幕逾時關閉</string>
+    <string name="pref_player_interaction_header">播放程式互動</string>
 
     <!-- Folders Preferences -->
     <string name="pref_folders_title">資料夾</string>
     <string name="pref_folders_summary">管理資料夾黑名單</string>
     <string name="pref_folders_empty_title">無黑名單資料夾</string>
-    <string name="pref_folders_empty_message">點擊下方按鈕以新增您想要在資料夾列表中隱藏的資料夾</string>
+    <string name="pref_folders_empty_message">點擊下方按鈕以新增您想要在資料夾清單中隱藏的資料夾</string>
     <string name="pref_folders_add_folder">將資料夾新增至黑名單</string>
     <string name="pref_folders_select_folders">選擇資料夾</string>
     <string name="pref_folders_loading">載入資料夾中…</string>
@@ -491,7 +696,6 @@
     <string name="playlist_refresh_success">播放清單重新整理成功</string>
     <string name="playlist_refresh_error">重新整理播放清單失敗：%s</string>
     <string name="playlist_m3u_badge">M3U</string>
-
     <string name="open_file">開啟檔案</string>
     <string name="recently_played">最近播放</string>
     <string name="open_link">開啟連結</string>
@@ -508,7 +712,13 @@
     <string name="search_videos">搜尋影片…</string>
     <string name="search_folders_and_videos">搜尋資料夾和影片…</string>
     <string name="search_playlists">搜尋播放清單…</string>
+    <string name="search_no_results_title">找不到結果</string>
+    <string name="search_no_results_message">沒有符合搜尋條件的檔案或資料夾</string>
+    <string name="search_empty_title">搜尋</string>
+    <string name="search_empty_message">輸入關鍵字以搜尋檔案與資料夾</string>
     <string name="play_recently_played_or_first">播放最近播放或第一個影片</string>
+    <string name="pref_appearance_hide_play_fab_show_in_header_title">在頂部列顯示播放按鈕</string>
+    <string name="pref_appearance_hide_play_fab_show_in_header_summary">隱藏懸浮播放按鈕，改為在頂部列顯示播放圖示</string>
     <string name="toggle_menu">切換選單</string>
     <string name="close">關閉</string>
     <string name="copy">複製</string>
@@ -540,9 +750,13 @@
     <string name="choose_local_m3u_file">選擇本機 M3U 檔案</string>
     <string name="add_from_url">從網址新增</string>
     <string name="home">首頁</string>
+    <string name="shorts">短片</string>
+    <string name="you">個人中心</string>
     <string name="recents">最近</string>
     <string name="playlists">播放清單</string>
     <string name="network">網路</string>
+    <string name="view_all">檢視全部</string>
+    <string name="watched">已觀看</string>
     <string name="unit_seconds">秒</string>
     <string name="milliseconds">毫秒</string>
     <string name="name">名稱</string>
@@ -558,11 +772,844 @@
     <string name="available">可用</string>
     <string name="width">寬度</string>
     <string name="height">高度</string>
-    <string name="filter_presets">過濾器預設</string>
+    <string name="filter_presets">過濾器預設組</string>
     <string name="no_storage_devices_found">找不到儲存裝置</string>
     <string name="no_folders_or_supported_files">無資料夾或支援的檔案</string>
 
     <!-- Browser Preferences -->
     <string name="pref_show_audio_files_title">顯示音訊檔案</string>
     <string name="pref_show_audio_files_summary">在瀏覽器和播放清單中顯示並索引音訊檔案</string>
+    <string name="pref_include_no_media_content_title">包含 `.nomedia` 內容</string>
+    <string name="pref_include_no_media_content_summary">顯示已被 Android 媒體庫排除的資料夾中的媒體。掃描這些資料夾可能需要較長時間。</string>
+    <string name="pref_add_library_root">新增媒體庫資料夾</string>
+    <string name="pref_clear_library_roots">移除選取的媒體庫資料夾</string>
+    <string name="pref_library_root_count">已選取的媒體庫資料夾：%1$d</string>
+    <string name="pref_library_roots_title">媒體庫掃描資料夾</string>
+    <string name="pref_library_roots_summary">明確授權供媒體庫建立索引的自訂資料夾與 SAF 根目錄</string>
+    <string name="pref_library_roots_empty_title">尚未新增媒體庫資料夾</string>
+    <string name="pref_library_roots_empty_message">新增自訂資料夾路徑或外部儲存空間目錄，以便將其中的媒體納入您的媒體庫索引。</string>
+    <string name="pref_library_roots_clear_all_confirm_title">移除所有媒體庫資料夾？</string>
+    <string name="pref_library_roots_clear_all_confirm_message">您確定要移除所有已新增的媒體庫掃描根目錄嗎？已保留的存取權限將會一併釋放。</string>
+    <string name="pref_show_tree_view_path_title">顯示路徑導覽列</string>
+    <string name="pref_show_tree_view_path_summary">在樹狀檢視頂部顯示資料夾路徑導覽列</string>
+    <string name="pref_flatten_folders_title">在樹狀檢視中扁平化資料夾</string>
+    <string name="pref_flatten_folders_summary">當無媒體的資料夾僅通往單一媒體資料夾時予以隱藏</string>
+    <string name="pref_media_library_title">媒體與媒體庫</string>
+    <string name="pref_media_library_summary">管理掃描根目錄、.nomedia 檔案、黑名單資料夾與索引設定</string>
+    <string name="pref_category_content_discovery">內容與探索</string>
+    <string name="pref_category_storage_exclusions">儲存空間與排除項目</string>
+    <string name="pref_category_library_maintenance">媒體庫維護</string>
+    <string name="pref_rescan_library_title">強制重新掃描媒體庫</string>
+    <string name="pref_rescan_library_summary">重新為內部共用儲存空間與自訂根目錄建立索引以尋找媒體</string>
+    <string name="pref_clear_metadata_cache_title">清除詮釋資料快取</string>
+    <string name="pref_clear_metadata_cache_summary">刪除快取的影片詮釋資料、影格尺寸與縮圖快取</string>
+    <string name="pref_rescan_started_toast">已開始重新掃描媒體庫</string>
+    <string name="pref_cache_cleared_toast">已清除詮釋資料快取</string>
+    <string name="copy_path">複製路徑</string>
+    <string name="copy_video_path">複製影片檔案路徑</string>
+    <string name="copy_folder_path">複製資料夾路徑</string>
+    <string name="copied_to_clipboard">已複製到剪貼簿</string>
+
+    <!-- Media Info Screen -->
+    <string name="media_info_title">媒體資訊</string>
+    <string name="media_info_back">返回</string>
+    <string name="media_info_copy">複製</string>
+    <string name="media_info_share">分享</string>
+    <string name="media_info_no_file_provided">未提供媒體檔案</string>
+    <string name="media_info_unknown_file_name">未知</string>
+    <string name="media_info_failed_to_load">載入媒體資訊失敗</string>
+    <string name="media_info_unknown_error">未知錯誤</string>
+    <string name="media_info_analyzing">正在分析媒體檔案…</string>
+    <string name="media_info_error_prefix">錯誤：%1$s</string>
+    <string name="media_info_loading_details">正在載入詳細資訊…</string>
+    <string name="media_info_clipboard_label">媒體資訊 - %1$s</string>
+    <string name="media_info_share_subject">媒體資訊 - %1$s</string>
+    <string name="media_info_share_text">媒體資訊：%1$s</string>
+    <string name="media_info_share_chooser_title">分享媒體資訊</string>
+    <string name="media_info_share_failed">分享失敗：%1$s</string>
+    <string name="media_info_default_file_name">媒體檔案</string>
+    <string name="media_info_folder_path">資料夾路徑</string>
+    <string name="media_info_date_added">新增日期</string>
+    <string name="media_info_date_modified">修改日期</string>
+
+    <!-- Network Connection Card -->
+    <string name="network_connection_protocol_host">%1$s • %2$s:%3$s</string>
+    <string name="network_connection_edit">編輯</string>
+    <string name="network_connection_delete">刪除</string>
+    <string name="network_connection_path_prefix">路徑：%1$s</string>
+    <string name="network_connection_user_prefix">使用者：%1$s</string>
+    <string name="network_connection_error_prefix">錯誤：%1$s</string>
+    <string name="network_connection_auto_connect">應用程式啟動時自動連線</string>
+    <string name="network_connection_connecting">連線中</string>
+    <string name="network_connection_browse">瀏覽</string>
+    <string name="network_connection_disconnect">中斷連線</string>
+    <string name="network_connection_connect">連線</string>
+    <string name="network_status_connected">已連線</string>
+    <string name="network_status_offline">離線</string>
+
+    <!-- Playlist Screen Empty and Search States -->
+    <string name="no_playlists_found">找不到播放清單</string>
+    <string name="try_different_search_term">請嘗試其他搜尋關鍵字</string>
+    <string name="no_playlists_yet">尚無播放清單</string>
+    <string name="no_playlists_yet_desc">建立播放清單或從 m3u 網址新增</string>
+    <string name="empty_playlists_desc">建立播放清單以在此處顯示</string>
+
+    <!-- Recently Played Screen -->
+    <string name="recently_played_disabled_title">已停用「最近播放」</string>
+    <string name="recently_played_disabled_message">請在進階設定中啟用，以追蹤您的播放記錄</string>
+    <string name="no_recently_played_videos">沒有最近播放的影片</string>
+    <string name="no_recently_played_videos_message">您播放過的影片會顯示在這裡</string>
+    <string name="no_recently_played_items">沒有最近播放的項目</string>
+    <string name="no_recently_played_items_message">您最近播放的影片與播放清單會顯示在這裡</string>
+    <string name="remove_from_history_title">從播放記錄中移除 %1$d 個%2$s？</string>
+    <string name="remove_from_history_msg">這會將所選的%1$s從最近播放清單中移除，原始影片檔案不會被刪除。</string>
+    <string name="delete_files_title">刪除 %1$d 個%2$s？</string>
+    <string name="delete_files_msg">這會從裝置儲存空間永久刪除原始影片檔案。\n\n此操作無法復原。</string>
+    <string name="also_delete_files">同時刪除原始檔案</string>
+
+    <!-- Folder List Screen Empty States -->
+    <string name="no_video_folders_found">找不到影片資料夾</string>
+    <string name="no_video_folders_found_desc">將影片新增至裝置以在此處顯示資料夾</string>
+
+    <!-- File System Browser Screen Strings -->
+    <string name="search_in_all_storage_volumes">搜尋所有儲存空間</string>
+    <string name="search_in_folder_placeholder">在 %1$s 中搜尋…</string>
+    <string name="search_default_folder_name">資料夾</string>
+    <string name="empty_folder_title">空白資料夾</string>
+    <string name="empty_folder_message">此資料夾沒有包含任何影片或子資料夾</string>
+
+    <!-- Media Library Content Screen Strings -->
+    <string name="search_all_videos">搜尋所有影片…</string>
+
+    <!-- Network Streaming Screen Strings -->
+    <string name="stream_link">串流連結</string>
+    <string name="video_url_placeholder">https://example.com/video.mp4</string>
+    <string name="paste">貼上</string>
+    <string name="play">播放</string>
+
+    <!-- Playlist Detail Screen Strings -->
+    <string name="no_videos_in_playlist">此播放清單沒有影片</string>
+    <string name="no_videos_in_playlist_desc">從瀏覽器新增影片以建立您的播放清單</string>
+    <string name="done_reordering">完成排序</string>
+    <string name="reorder_playlist">重新排序播放清單</string>
+    <string name="remove_from_playlist_confirm">所選的 %1$s 將從此播放清單中移除，原始 %2$s 不會被刪除。</string>
+    <string name="remove_from_playlist_action">從播放清單中移除</string>
+
+    <!-- Shorts Screen Strings -->
+    <string name="go_back">返回</string>
+    <string name="auto_swipe_to_next_short">自動滑動至下一部短片</string>
+    <string name="auto_swipe_to_next_short_desc">影片結束時自動滑動切換</string>
+    <string name="long_press_speed">長按倍速</string>
+    <string name="video_information">影片資訊</string>
+    <string name="blocked_videos_manager">已封鎖影片管理</string>
+    <string name="delete_short">刪除短片</string>
+    <string name="delete_short_desc">從裝置永久刪除此檔案</string>
+    <string name="long_press_speed_desc">長按可鎖定速度，輕觸即可切換</string>
+    <string name="delete_short_confirm_message">您確定要永久刪除這部短片嗎？此操作無法復原。</string>
+
+    <!-- Private Space Strings -->
+    <string name="moving_to_private_space">正在移至私密空間…</string>
+    <string name="moved_to_private_space">已移至私密空間</string>
+    <string name="moved_to_private_space_desc">已成功將 %1$d 部影片移至私密空間。\n\n若要存取私密空間，請長按主畫面頂部的應用程式名稱。</string>
+    <string name="save">儲存</string>
+    <string name="add_network_connection">新增網路連線</string>
+    <string name="edit_network_connection">編輯網路連線</string>
+
+    <!-- Add To Playlist Dialog Strings -->
+    <string name="add_to_playlist">加入播放清單</string>
+    <string name="adding_one_video_to_playlist">正在將 1 部影片加入播放清單</string>
+    <string name="adding_n_videos_to_playlist">正在將 %1$d 部影片加入播放清單</string>
+    <string name="create_new_playlist">建立新播放清單</string>
+    <string name="existing_playlists">現有播放清單</string>
+    <string name="video_added_to">已將影片加入「%1$s」</string>
+    <string name="n_videos_added_to">已將 %1$d 部影片加入「%2$s」</string>
+    <string name="playlist_videos_count">%1$d 部影片 • %2$s</string>
+    <string name="create_first_playlist_above">在上方建立您的第一個播放清單</string>
+
+    <!-- Copy Paste Dialog Strings -->
+    <string name="copying_files">正在複製檔案</string>
+    <string name="moving_files">正在移動檔案</string>
+    <string name="operation_completed_successfully">操作已順利完成！</string>
+    <string name="operation_cancelled">操作已取消</string>
+    <string name="file_index_of_total">第 %1$d 個檔案，共 %2$d 個</string>
+    <string name="current_file">目前檔案</string>
+    <string name="overall_progress">整體進度</string>
+    <string name="file_bytes_progress">%1$s / %2$s</string>
+    <string name="files_processed">已處理檔案</string>
+    <string name="total_size">總大小</string>
+
+    <!-- File Picker Dialog Strings -->
+    <string name="select_storage_location">選擇儲存位置</string>
+
+    <!-- Folder Picker Dialog Strings -->
+    <string name="go_to_internal_storage">前往內部儲存空間</string>
+    <string name="create_folder">建立資料夾</string>
+    <string name="select_folder">選擇資料夾</string>
+    <string name="cannot_select_same_folder">無法選擇相同的資料夾</string>
+    <string name="create_new_folder">建立新資料夾</string>
+    <string name="folder_name_empty">資料夾名稱不得為空</string>
+    <string name="folder_already_exists">資料夾已存在</string>
+    <string name="failed_create_folder">建立資料夾失敗</string>
+
+    <!-- Rename Dialog Strings -->
+    <string name="rename_item">重新命名%1$s</string>
+    <string name="name_cannot_be_empty">名稱不得為空</string>
+    <string name="name_cannot_contain_invalid_chars">名稱不得包含 / 或 \\</string>
+
+    <!-- Sheets Strings -->
+    <string name="play_link">播放連結</string>
+    <string name="invalid_url_protocol">無效的網址通訊協定</string>
+    <string name="valid_url">有效的網址</string>
+    <string name="invalid_url">無效的網址</string>
+    <string name="playlist_created_successfully">播放清單建立成功</string>
+    <string name="failed_create_playlist">建立播放清單失敗</string>
+    <string name="m3u_playlist_added_successfully">M3U 播放清單新增成功</string>
+    <string name="failed_add_m3u_playlist">新增 M3U 播放清單失敗</string>
+    <string name="add_m3u_playlist">新增 M3U 播放清單</string>
+    <string name="or">或</string>
+    <string name="playlist_options">播放清單選項</string>
+    <string name="create_empty_playlist">建立空白播放清單</string>
+    <string name="create_blank_playlist_desc">建立一個新的空白播放清單</string>
+    <string name="add_m3u_playlist_from_url">從網址新增 M3U 播放清單</string>
+    <string name="import_playlist_url_desc">從網頁網址匯入播放清單</string>
+
+    <!-- Component Strings -->
+    <string name="more_options">更多選項</string>
+    <string name="move">移動</string>
+    <string name="mark_as">標記為</string>
+    <string name="mark_as_last_played">上次播放</string>
+    <string name="mark_as_last_played_desc">移至「最近播放」頂部</string>
+    <string name="mark_as_finished">已看完</string>
+    <string name="mark_as_finished_desc">標記為已完整觀看</string>
+    <string name="mark_as_none">無</string>
+    <string name="mark_as_none_desc">移除所有標記與觀看記錄</string>
+    <string name="mark_as_new">新影片</string>
+    <string name="mark_as_new_desc">移除所有標記並標記為新影片</string>
+    <string name="folders_count">資料夾 (%1$d)</string>
+    <string name="media_count">媒體 (%1$d)</string>
+    <string name="pin_to_top">釘選至頂部</string>
+    <string name="unpin_from_top">取消釘選</string>
+    <string name="pinned_badge">已釘選</string>
+    <string name="pref_pins_isolate_title">依檢視模式分開釘選</string>
+    <string name="pref_pins_isolate_summary">為樹狀檢視與資料夾檢視各自保留獨立的釘選資料夾與檔案。關閉時，兩種檢視會共用相同的釘選項目。</string>
+    <string name="drag_to_reorder">拖曳以重新排序</string>
+    <string name="community_links">社群連結</string>
+    <string name="community_hub">社群中心</string>
+    <string name="connect_social_media">透過社群媒體與我們聯繫</string>
+    <string name="community_already_joined">已經加入</string>
+    <string name="community_never_show_again">不再顯示</string>
+    <string name="community_not_now">稍後再說</string>
+    <string name="community_already_joined_message">您也可以在「偏好設定 → 關於」中找到這些社群連結。</string>
+
+    <!-- Sort Dialog Strings -->
+    <string name="sort_and_view_options">排序與檢視選項</string>
+    <string name="view_options">檢視選項</string>
+
+    <!-- Preference Category Strings -->
+    <string name="pref_category_ui_appearance">介面與外觀</string>
+    <string name="pref_category_playback_controls">播放與控制</string>
+    <string name="pref_category_file_management">檔案管理</string>
+    <string name="pref_category_media_settings">媒體設定</string>
+    <string name="pref_category_rexshorts">RexShorts</string>
+    <string name="pref_category_rexshorts_settings">RexShorts 設定</string>
+    <string name="pref_category_rexshorts_settings_desc">管理啟用/停用、隨機播放與已封鎖內容</string>
+    <string name="pref_category_advanced_about">進階與關於</string>
+
+    <!-- Shorts preference screen -->
+    <string name="pref_enable_rexshorts">啟用 RexShorts</string>
+    <string name="pref_enable_rexshorts_summary">在底部導覽列顯示短片分頁</string>
+    <string name="pref_auto_swipe_shorts">自動滑動至下一部短片</string>
+    <string name="pref_auto_swipe_shorts_summary">目前短片播放結束時自動滑動至下一部</string>
+    <string name="pref_enable_glass_shorts_controls">毛玻璃短片控制項</string>
+    <string name="pref_enable_glass_shorts_controls_summary">為短片操作按鈕套用毛玻璃 (Glassmorphism) 質感風格</string>
+    <string name="pref_show_shorts_back_button">顯示返回按鈕</string>
+    <string name="pref_show_shorts_back_button_summary">在短片側邊控制面板中顯示返回按鈕</string>
+    <string name="pref_category_discovery">探索</string>
+    <string name="pref_include_short_horizontal_videos">包含簡短的橫向影片</string>
+    <string name="pref_include_short_horizontal_videos_summary">在動態中顯示時間較短的橫向影片</string>
+    <string name="pref_max_horizontal_video_duration">橫向影片時間上限</string>
+    <plurals name="pref_max_horizontal_video_duration_desc">
+        <item quantity="one">將橫向影片限制在 %d 分鐘以內</item>
+        <item quantity="other">將橫向影片限制在 %d 分鐘以內</item>
+    </plurals>
+    <string name="pref_sourced_folders">來源資料夾</string>
+    <string name="pref_sourced_folders_all">來自所有已掃描的目錄</string>
+    <string name="pref_sourced_folders_count">來自 %1$d 個資料夾</string>
+    <string name="pref_sourced_folders_list">來源：%1$s</string>
+    <string name="pref_category_content_management">內容管理</string>
+    <string name="pref_blocked_videos">已封鎖的影片</string>
+    <string name="pref_blocked_videos_summary">檢視並管理已封鎖的短片</string>
+    <string name="pref_select_sourced_folders">選擇來源資料夾</string>
+    <string name="pref_select_sourced_folders_desc">選擇要從哪些目錄擷取短片。若未選取任何目錄，將從所有資料夾擷取。</string>
+
+    <!-- Update features -->
+    <string name="pref_category_updates">更新</string>
+    <string name="pref_about_auto_check_updates">自動檢查更新</string>
+    <string name="pref_about_auto_check_updates_summary">啟動時檢查是否有新版本</string>
+    <string name="pref_about_check_updates">檢查更新</string>
+    <string name="pref_about_checking">檢查中…</string>
+    <string name="pref_about_check_updates_summary">手動在 GitHub 上檢查是否有新版本</string>
+    <string name="pref_about_up_to_date">目前已是最新版本！</string>
+    <string name="pref_about_check_updates_failed">檢查更新失敗</string>
+    <string name="update_ready_to_install">準備安裝</string>
+    <string name="update_available_title">有可用更新</string>
+    <string name="update_current_version">目前版本</string>
+    <string name="update_latest_version">最新版本</string>
+    <string name="update_release_date">發布日期</string>
+    <string name="update_size">大小</string>
+    <string name="update_release_notes">版本說明</string>
+    <string name="update_whats_changed">更新內容</string>
+    <string name="update_more_commits">…還有 %1$d 筆提交 (僅顯示最近 20 筆)</string>
+    <string name="update_downloading">下載中…</string>
+    <string name="update_install">安裝</string>
+    <string name="update_download">下載</string>
+    <string name="update_ignore">忽略</string>
+    <string name="update_cancel">取消</string>
+
+    <!-- Player Button Labels -->
+    <string name="btn_label_back">返回箭頭</string>
+    <string name="btn_label_title">影片標題</string>
+    <string name="btn_label_bookmarks">章節 / 書籤</string>
+    <string name="btn_label_speed">播放速度</string>
+    <string name="btn_label_decoder">解碼器</string>
+    <string name="btn_label_rotation">螢幕旋轉</string>
+    <string name="btn_label_frame_nav">影格導覽</string>
+    <string name="btn_label_zoom">影片縮放</string>
+    <string name="btn_label_pip">子母畫面</string>
+    <string name="btn_label_aspect">畫面比例</string>
+    <string name="btn_label_lock">鎖定控制項</string>
+    <string name="btn_label_audio">音軌</string>
+    <string name="btn_label_subtitles">字幕</string>
+    <string name="btn_label_more">更多選項</string>
+    <string name="btn_label_chapter">目前章節</string>
+    <string name="btn_label_repeat_mode">重複模式</string>
+    <string name="btn_label_shuffle">隨機播放</string>
+    <string name="btn_label_mirror">水平翻轉</string>
+    <string name="btn_label_vertical_flip">垂直翻轉</string>
+    <string name="btn_label_ab_loop">A-B 循環</string>
+    <string name="btn_label_custom_skip">自訂跳過</string>
+    <string name="btn_label_background_playback">背景播放</string>
+    <string name="btn_label_ambient_mode">情境光模式</string>
+    <string name="btn_label_sleep_timer">睡眠定時器</string>
+    <string name="btn_label_quality">影片畫質</string>
+    <string name="btn_label_previous">上一個</string>
+    <string name="btn_label_play_pause">播放 / 暫停</string>
+    <string name="btn_label_next">下一個</string>
+    <string name="btn_label_none">無</string>
+
+    <!-- In-player layout editor -->
+    <string name="player_layout_editor_open">編輯配置</string>
+    <string name="player_layout_editor_title">編輯播放程式控制項</string>
+    <string name="player_layout_editor_cancel">取消</string>
+    <string name="player_layout_editor_done">完成</string>
+    <string name="player_layout_editor_save">儲存</string>
+    <string name="player_layout_editor_tab_layout">配置</string>
+    <string name="player_layout_editor_tab_style">樣式</string>
+    <string name="player_layout_editor_close">關閉</string>
+    <string name="player_layout_editor_region">區域</string>
+    <string name="player_layout_editor_region_top_left">左上角</string>
+    <string name="player_layout_editor_region_top_right">右上角</string>
+    <string name="player_layout_editor_region_center">中央</string>
+    <string name="player_layout_editor_region_bottom_left">左下角</string>
+    <string name="player_layout_editor_region_bottom_right">右下角</string>
+    <string name="player_layout_editor_region_portrait_bottom">直向底部</string>
+    <string name="player_layout_editor_empty_region">此區域目前為空。</string>
+    <string name="player_layout_editor_hint">點擊按鈕或群組即可選取。</string>
+    <string name="player_layout_editor_add_group">新增群組</string>
+    <string name="player_layout_editor_add_button_to">新增按鈕</string>
+    <string name="player_layout_editor_move_left">向左移動</string>
+    <string name="player_layout_editor_move_right">向右移動</string>
+    <string name="player_layout_editor_remove">移除</string>
+    <string name="player_layout_editor_remove_group">移除群組</string>
+    <string name="player_layout_editor_group">群組</string>
+    <string name="player_layout_editor_ungroup">取消群組</string>
+    <string name="player_layout_editor_move_into_group">移入群組</string>
+    <string name="player_layout_editor_group_label">群組 %1$d</string>
+    <string name="player_layout_editor_group_summary">群組 (%1$d 個按鈕)</string>
+    <string name="player_layout_editor_button_label">按鈕：%1$s</string>
+    <string name="player_layout_editor_buttons_in_group">群組內的按鈕：</string>
+    <string name="player_layout_editor_add_button_to_group">新增按鈕至此群組：</string>
+    <string name="player_layout_editor_corner_radius">圓角半徑：%1$d dp</string>
+    <string name="player_layout_editor_show_background">顯示背景</string>
+    <string name="player_layout_editor_background_opacity">背景不透明度：%1$d%%</string>
+    <string name="player_layout_editor_show_border">顯示邊框</string>
+    <string name="player_layout_editor_border_opacity">邊框不透明度：%1$d%%</string>
+    <string name="player_layout_editor_reset_style">重設樣式</string>
+    <string name="player_layout_editor_selection_gone">選取項目已不存在。</string>
+    <string name="video_quality">影片畫質</string>
+    <string name="video_quality_auto">自動</string>
+    <string name="video_quality_not_available">此媒體沒有可用的串流畫質</string>
+    <string name="video_quality_addon_outdated">請更新 REX Ytdlp 隨附應用程式以啟用畫質切換</string>
+    <string name="video_quality_set_as_default">將「%1$s」設為預設</string>
+    <string name="video_quality_default_saved">預設畫質已設為 %1$s</string>
+    <string name="timer_start">開始計時</string>
+    <string name="slide_to_unlock">滑動以解鎖</string>
+    <string name="player_sheets_tab_controls">控制項</string>
+    <string name="player_sheets_tab_aesthetics">外觀</string>
+    <string name="player_sheets_tab_gestures">手勢</string>
+    <string name="player_sheets_tab_settings">設定</string>
+    <string name="player_sheets_tab_interaction">互動</string>
+    <string name="anime4k_not_available_high_res">不支援 4K/8K 影片</string>
+    <string name="player_sheets_extended_controls_title">擴充控制項</string>
+    <string name="storage_access_required">需要儲存空間存取權限</string>
+    <string name="allow_access">允許存取</string>
+    <string name="why_do_i_see_this">為什麼會看到這個畫面？</string>
+    <string name="why_this_permission_is_needed">為什麼需要此權限</string>
+    <string name="permission_explanation_playstore_intro">mpvRex 需要存取您的影片檔案，才能提供媒體播放程式的核心功能。</string>
+    <string name="permission_used_exclusively_for">此權限僅用於：</string>
+    <string name="permission_usage_bullet_list">• 探索並顯示您的影片檔案\n• 播放媒體內容\n• 載入字幕檔案</string>
+    <string name="permission_explanation_standard_intro">mpvRex 一向需要儲存空間存取權限，因為這對於搜尋裝置上的所有媒體與字幕檔案 (包括系統不支援的格式) 至關重要。</string>
+    <string name="permission_security_policy_change">然而，由於安全性政策變更，專為 Android 11 及以上版本建置的應用程式現在需要額外權限才能繼續存取相同檔案。</string>
+    <string name="permission_privacy_assurance_standard">請放心，此權限僅用於自動探索裝置上的媒體與字幕檔案，絕不會以任何方式存取其他應用程式儲存的私人資料檔案。</string>
+    <string name="opensource_github_notice">mpvRex 是開放原始碼專案。您可以造訪我們的 GitHub 存放庫檢視原始碼，並驗證權限的實際用途：</string>
+    <string name="privacy_assurance_final">請安心使用，您的隱私是我們的首要考量。我們既不會將您的檔案用於其他用途，也不會將其傳輸或儲存至我們的伺服器，所有檔案皆安全地保留在您的裝置上。</string>
+    <string name="permission_required_photos_videos">mpvRex 需要「相片和影片」權限，才能存取並播放儲存在您裝置上的影片檔案。</string>
+    <string name="permission_required_storage">mpvRex 需要「儲存空間」權限，才能存取並播放儲存在您裝置上的媒體檔案。</string>
+    <string name="permission_required_all_files">由於 Android 11 及後續版本的安全性政策變更，mpvRex 需要「所有檔案存取權」權限，才能探索裝置上的媒體與字幕。</string>
+    <string name="permission_settings_unavailable">無法開啟此裝置的系統設定。請手動前往「設定 → 應用程式」，為 REX Player 授予「所有檔案存取權」。</string>
+    <string name="permission_explanation_tiramisu_plus">在 Android 13 及以上版本中，此權限允許應用程式從裝置儲存空間 (包括 Downloads、Movies 與 DCIM 資料夾) 讀取影片檔案。</string>
+    <string name="permission_explanation_pre_tiramisu">此權限允許應用程式從裝置儲存空間讀取媒體檔案，以播放影片與音訊。</string>
+
+    <!-- Player controls shared -->
+    <string name="playlist_separator">• %1$s</string>
+    <string name="chapters">章節</string>
+
+    <!-- Manual bookmarks -->
+    <string name="bookmarks">書籤</string>
+    <string name="bookmark_add">在此處新增書籤</string>
+    <string name="bookmark_added">已新增書籤</string>
+    <string name="bookmark_exists">此處已有書籤</string>
+    <string name="bookmark_default_title">位於 %1$s 的書籤</string>
+    <string name="bookmark_rename">重新命名</string>
+    <string name="bookmark_delete">刪除</string>
+    <string name="bookmark_rename_title">書籤名稱</string>
+    <string name="bookmark_deleted">已刪除書籤</string>
+    <string name="bookmark_saved">已重新命名書籤</string>
+    <string name="bookmark_needs_media">需要先載入影片才能使用書籤</string>
+    <string name="skip_seconds">跳過 %1$d 秒</string>
+    <string name="playback_speed">播放速度</string>
+    <string name="screen_rotation">旋轉</string>
+    <string name="frame_nav">影格導覽</string>
+    <string name="frame_navigation">影格導覽</string>
+    <string name="pip">子母畫面</string>
+    <string name="video_zoom">影片縮放</string>
+    <string name="lock">鎖定</string>
+    <string name="audio">音訊</string>
+    <string name="subtitles">字幕</string>
+    <string name="repeat_off">關閉重複</string>
+    <string name="repeat_one">單曲循環</string>
+    <string name="repeat_all">全部循環</string>
+    <string name="shuffle_on">開啟隨機</string>
+    <string name="shuffle_off">關閉隨機</string>
+    <string name="mirrored">已鏡像</string>
+    <string name="mirror">鏡像</string>
+    <string name="flipped">已翻轉</string>
+    <string name="flip_vertical">垂直翻轉</string>
+    <string name="flip_vertical_desc">垂直翻轉</string>
+    <string name="ab_loop_short">AB</string>
+    <string name="loop">循環</string>
+    <string name="ab_loop_cut_clip">剪輯片段</string>
+    <string name="ab_loop_set_both_points">請先設定 A 點與 B 點以剪輯片段</string>
+    <string name="ab_loop_exporting_clip">正在匯出片段…</string>
+    <string name="ab_loop_clip_saved">片段已儲存至 %s</string>
+    <string name="ab_loop_clip_error">匯出片段失敗：%s</string>
+    <string name="clip_export_title">匯出片段</string>
+    <string name="clip_export_fast_title">快速 (無損複製)</string>
+    <string name="clip_export_fast_desc">立即複製串流並保留 100% 原始畫質。從最近的關鍵影格開始。</string>
+    <string name="clip_export_exact_title">精確影格 (轉碼)</string>
+    <string name="clip_export_exact_desc">依精確時間戳記開始匯出，達到逐影格精準。</string>
+    <string name="clip_export_fast_tag">無損</string>
+    <string name="clip_export_exact_tag">逐影格精準</string>
+    <string name="clip_export_duration">時間長度：%s</string>
+    <string name="background_playback">背景播放</string>
+    <string name="ambient">情境光</string>
+    <string name="ambience_mode">情境光模式</string>
+    <string name="ambient_mode_on">情境光模式：開啟</string>
+    <string name="ambient_mode_off">情境光模式：關閉</string>
+    <string name="sleep_timer">睡眠定時器</string>
+
+    <!-- Preference section headers -->
+    <string name="pref_layout_landscape_controls_header">橫向控制項</string>
+    <string name="pref_layout_portrait_controls_header">直向控制項</string>
+    <string name="pref_layout_more_sheet_controls_header">更多面板控制項</string>
+    <string name="pref_layout_more_sheet_controls_title">控制分頁中的按鈕</string>
+    <string name="pref_seekbar_style_header">滑動條樣式</string>
+    <string name="pref_controls_layout_header">控制項配置</string>
+    <string name="pref_player_appearance_header">外觀</string>
+
+    <!-- Controls Layout: playback controls position & below/above seekbar -->
+    <string name="pref_playback_controls_position_title">播放控制項位置</string>
+    <string name="pref_playback_controls_position_summary">將播放控制項置於畫面中央或底部列</string>
+    <string name="pref_playback_controls_position_center">畫面中央</string>
+    <string name="pref_playback_controls_position_bottom">底部列</string>
+    <string name="pref_playback_controls_position_hide">隱藏</string>
+    <string name="pref_controls_layout_below_seekbar_title">底部控制項置於滑動條下方</string>
+    <string name="pref_controls_layout_below_seekbar_summary_true">控制按鈕顯示於滑動條下方</string>
+    <string name="pref_controls_layout_below_seekbar_summary_false">控制按鈕顯示於滑動條上方</string>
+
+    <!-- Appearance section -->
+    <string name="pref_appearance_show_controls_on_play_title">開始播放時顯示控制項</string>
+    <string name="pref_appearance_show_controls_on_play_summary">影片開始播放時顯示播放程式控制項疊加層</string>
+    <string name="pref_appearance_player_gradient_opacity_title">播放程式漸層不透明度</string>
+    <string name="pref_appearance_player_gradient_opacity_current">目前：%1$d%%</string>
+
+    <!-- Custom hide-time dialog -->
+    <string name="pref_player_display_custom_hide_time_dialog_message">輸入自訂隱藏時間 (毫秒)</string>
+    <string name="pref_player_display_time_ms_format">%1$d 毫秒</string>
+    <string name="pref_player_display_custom_time_summary">自訂 (%1$d 毫秒)</string>
+
+    <!-- Generic reusable strings -->
+    <string name="generic_off">關閉</string>
+    <string name="generic_none">無</string>
+    <string name="generic_custom">自訂</string>
+    <string name="generic_edit_content_description">編輯 %1$s</string>
+
+    <!-- Network Streaming Screen -->
+    <string name="network_recent_links">最近的連結</string>
+    <string name="network_clear_all_links">全部清除</string>
+    <string name="network_stream_link_hint">輸入或貼上網址</string>
+    <string name="network_local_network">區域網路</string>
+    <string name="network_share_unreachable">無法連線至此網路共用資源。</string>
+    <string name="network_empty_title">沒有網路連線</string>
+    <string name="network_empty_description">新增 SMB、FTP 或 WebDAV 連線以瀏覽網路檔案</string>
+    <string name="network_remove_link_action">移除連結</string>
+
+    <!-- Appearance Preferences Screen -->
+    <string name="pref_appearance_network_thumbnails_dialog_title">要啟用網路縮圖嗎？</string>
+    <string name="pref_appearance_network_thumbnails_dialog_message">為網路串流 (M3U/HTTP) 產生縮圖可能會大幅增加背景資料用量與載入時間，確定要繼續嗎？</string>
+
+    <!-- Control Layout Editor Screen -->
+    <string name="control_layout_edit_title_top_right">編輯右上角</string>
+    <string name="control_layout_edit_title_bottom_right">編輯右下角</string>
+    <string name="control_layout_edit_title_bottom_left">編輯左下角</string>
+    <string name="control_layout_edit_title_portrait_bottom">編輯直向底部</string>
+    <string name="control_layout_edit_title_more_sheet">編輯更多面板按鈕</string>
+    <string name="control_layout_back">返回</string>
+    <string name="control_layout_reset_to_default">重設為預設值</string>
+    <string name="control_layout_reset_dialog_title">重設配置</string>
+    <string name="control_layout_reset_dialog_message">您確定要將此區域重設為預設值嗎？</string>
+    <string name="control_layout_reorder_hint">長按可調整項目順序，點擊「-」圖示可移除。</string>
+    <string name="control_layout_drop_zone_empty">放置區為空</string>
+    <string name="control_layout_drop_zone_hint">點擊下方「可用面板」中的按鈕</string>
+    <string name="control_layout_all_buttons_in_use">所有可用按鈕均已使用。</string>
+    <string name="control_layout_icons_legend_title">圖示說明</string>
+
+    <!-- Gesture Preferences Screen -->
+    <string name="pref_gesture_custom_value">自訂</string>
+    <string name="pref_gesture_double_tap_seek_area_width_title">雙擊跳轉區域寬度</string>
+    <string name="pref_gesture_custom_seek_dialog_hint">輸入自訂跳轉秒數 (1–120)</string>
+    <string name="item_type_video">影片</string>
+    <string name="item_type_folder">資料夾</string>
+    <string name="item_type_file">檔案</string>
+    <string name="item_type_playlist">播放清單</string>
+    <string name="item_type_item">項目</string>
+    <string name="no_videos_in_folder">此資料夾沒有影片</string>
+    <string name="no_videos_in_folder_desc">您新增至此資料夾的影片會顯示在這裡</string>
+    <string name="tree_view">樹狀檢視</string>
+    <string name="pref_player_general">一般</string>
+    <string name="pref_player_autoplay_on_open">開啟時自動播放</string>
+    <string name="pref_player_autoplay_on_open_summary">開啟媒體時自動開始播放</string>
+    <string name="pref_player_autoplay_on_open_summary_on">開啟媒體時自動開始播放</string>
+    <string name="pref_player_autoplay_on_open_summary_off">以暫停狀態開啟媒體</string>
+    <string name="pref_player_playlist_mode_summary_on">自動將資料夾中的所有影片排入播放清單</string>
+    <string name="pref_player_playlist_mode_summary_off">個別播放影片 (選取多部影片即可作為播放清單播放)</string>
+    <string name="pref_player_keep_screen_on_when_paused_summary_on">影片暫停時螢幕保持喚醒</string>
+    <string name="pref_player_keep_screen_on_when_paused_summary_off">影片暫停時螢幕可自動關閉</string>
+    <string name="pref_player_auto_pip">自動子母畫面</string>
+    <string name="pref_player_auto_pip_summary">按下返回鍵或首頁鍵時自動進入子母畫面模式</string>
+    <string name="pref_player_pip_on_home">按首頁鍵進入子母畫面</string>
+    <string name="pref_player_pip_on_home_summary">僅在按下首頁鍵時進入子母畫面，按返回鍵則關閉播放程式</string>
+    <string name="pref_player_dynamic_speed_overlay">動態速度疊加層</string>
+    <string name="pref_player_dynamic_speed_overlay_summary">在長按與滑動期間顯示速度控制的進階疊加層</string>
+    <string name="pref_player_show_speed_indicator_overlay">顯示速度指示器疊加層</string>
+    <string name="pref_player_show_speed_indicator_overlay_summary">長按快速播放時顯示速度指示器膠囊</string>
+    <string name="pref_player_display_show_navigation_bar">隨控制項顯示導覽列</string>
+    <string name="pref_decoder_codec_info_title">裝置編解碼器支援</string>
+    <string name="pref_decoder_codec_info_summary">檢查影片與音訊格式的硬體加速與軟體解碼能力</string>
+    <string name="codec_info_hw_badge">硬體加速</string>
+    <string name="codec_info_sw_badge">軟體 (CPU)</string>
+    <string name="codec_info_filter_all">全部</string>
+    <string name="codec_info_filter_video">影片</string>
+    <string name="codec_info_filter_audio">音訊</string>
+    <string name="codec_info_filter_hw_only">僅限硬體</string>
+    <string name="codec_info_stats_title">系統編解碼器概覽</string>
+    <string name="codec_info_stats_summary">%1$d 個解碼器 (%2$d 個硬體、%3$d 個軟體)</string>
+    <string name="codec_info_max_res">最高：%s</string>
+    <plurals name="item_type_video_plural">
+        <item quantity="one">影片</item>
+        <item quantity="other">影片</item>
+    </plurals>
+    <plurals name="item_type_folder_plural">
+        <item quantity="one">資料夾</item>
+        <item quantity="other">資料夾</item>
+    </plurals>
+    <plurals name="item_type_file_plural">
+        <item quantity="one">檔案</item>
+        <item quantity="other">檔案</item>
+    </plurals>
+    <plurals name="item_type_playlist_plural">
+        <item quantity="one">播放清單</item>
+        <item quantity="other">播放清單</item>
+    </plurals>
+    <plurals name="item_type_item_plural">
+        <item quantity="one">項目</item>
+        <item quantity="other">項目</item>
+    </plurals>
+    <string name="rename_failed">重新命名失敗</string>
+    <plurals name="delete_items_warning">
+        <item quantity="one">此操作無法復原，所選項目將被永久刪除。</item>
+        <item quantity="other">此操作無法復原，所選項目將被永久刪除。</item>
+    </plurals>
+    <string name="export_failed">匯出失敗：%1$s</string>
+    <string name="import_failed">匯入失敗：%1$s</string>
+    <string name="clear_failed">清除失敗：%1$s</string>
+    <string name="export_complete_details">已成功匯出 %1$d 個項目！\n\n</string>
+    <string name="import_complete_details">成功匯入：%1$d\n失敗：%2$d\n版本：%3$s\n\n請重新啟動應用程式以套用所有變更。</string>
+    <string name="pref_advanced_section_backup_restore">備份與還原</string>
+    <string name="pref_advanced_section_mpv_configuration">MPV 組態</string>
+    <string name="pref_advanced_section_scripts">指令碼</string>
+    <string name="pref_advanced_section_history">歷史記錄</string>
+    <string name="pref_advanced_section_cache">快取</string>
+    <string name="pref_advanced_section_system_integration">系統整合</string>
+    <string name="pref_advanced_section_logging">記錄檔</string>
+    <string name="pref_advanced_tap_to_edit_configuration">點擊以編輯組態</string>
+    <string name="pref_advanced_mpv_directory_ready">MPV 目錄已就緒 ✓</string>
+    <string name="pref_advanced_lua_set_storage_first">請先設定儲存位置並啟用 Lua 指令碼</string>
+    <string name="pref_custom_lua_disabled_toast">請先在「進階」設定中啟用 Lua 指令碼</string>
+    <string name="pref_advanced_no_scripts_enabled">未啟用任何指令碼</string>
+    <string name="pref_advanced_custom_lua_summary">建立並管理自訂 Lua 按鈕</string>
+    <string name="pref_advanced_config_cache_cleared">已清除組態快取</string>
+    <string name="pref_advanced_delete_thumbnails_summary">刪除所有快取的影片縮圖 (瀏覽資料夾時會重新產生)</string>
+    <string name="pref_advanced_clear_thumbnail_cache_confirm_title">清除縮圖快取？</string>
+    <string name="pref_advanced_clear_thumbnail_cache_confirm_subtitle">這會從儲存空間與記憶體中刪除所有快取的縮圖 (包含本機與網路)。</string>
+    <string name="pref_advanced_thumbnail_cache_cleared">已清除縮圖快取</string>
+    <string name="pref_advanced_remove_cached_fonts_summary">移除所有快取的字幕字型</string>
+    <string name="pref_advanced_enable_media_info_title">啟用媒體資訊活動</string>
+    <string name="pref_advanced_enable_media_info_summary">在系統「開啟方式」選單中顯示「媒體資訊」選項</string>
+    <string name="blocked_shorts_empty_state">沒有已封鎖的影片</string>
+    <string name="blocked_shorts_unblock_button">已封鎖</string>
+    <string name="media_info_selection_title">選取項目資訊</string>
+    <string name="media_info_selected_label">已選取</string>
+    <string name="media_info_total_length">總長度</string>
+
+    <!-- Shorts Player Action Buttons -->
+    <string name="shorts_action_love">喜歡</string>
+    <string name="shorts_action_loved">已喜歡</string>
+    <string name="shorts_action_block">封鎖</string>
+    <string name="shorts_action_blocked">已封鎖</string>
+    <string name="shorts_action_free">純淨</string>
+    <string name="shorts_action_back">返回</string>
+    <string name="shorts_action_more">更多</string>
+
+    <!-- Shorts Empty / Exhausted States -->
+    <string name="shorts_no_blocked_videos_found">找不到已封鎖的影片</string>
+    <string name="shorts_no_vertical_videos_found">找不到直向影片</string>
+    <string name="shorts_all_finished_title">已看完所有影片</string>
+    <string name="shorts_all_finished_message">您目前已看過所有直向影片。</string>
+    <string name="shorts_restart_from_beginning">從頭開始觀看</string>
+    <string name="shorts_reshuffle_feed">重新隨機排序動態</string>
+
+    <!-- Shorts Video Info Dialog -->
+    <string name="shorts_video_info_title">影片資訊</string>
+    <string name="shorts_video_info_resolution">解析度：%1$dx%2$d</string>
+    <string name="player_sheets_zoom_decrease">縮小</string>
+    <string name="player_sheets_zoom_increase">放大</string>
+    <string name="custom_buttons_title">自訂按鈕</string>
+    <string name="custom_buttons_subtitle">拖曳以重新排序 • 點擊任一欄位即可展開並編輯</string>
+    <string name="custom_buttons_export_success">已成功匯出按鈕</string>
+    <string name="custom_buttons_import_export_title">匯入 / 匯出</string>
+    <string name="custom_buttons_import_export_desc">將所有自訂按鈕及其 Lua 程式碼備份或分享為 XML 檔案</string>
+    <string name="generic_import">匯入</string>
+    <string name="generic_export">匯出</string>
+    <string name="custom_button_empty_slot">空欄位</string>
+    <string name="custom_button_drag_disabled">已停用拖曳</string>
+    <string name="custom_button_field_label">按鈕</string>
+    <string name="custom_button_lua_scripts_label">Lua 指令碼</string>
+    <string name="custom_button_title_field">按鈕標題 *</string>
+    <string name="custom_button_tap_action">點擊動作</string>
+    <string name="custom_button_tap_action_required">點擊動作 *</string>
+    <string name="custom_button_long_press_action">長按動作</string>
+    <string name="custom_button_on_startup">啟動時執行</string>
+    <string name="custom_button_settings_label">設定</string>
+    <string name="custom_button_enabled_label">啟用按鈕</string>
+    <string name="custom_button_enabled_desc">按鈕目前於播放程式中啟用</string>
+    <string name="custom_button_disabled_desc">按鈕已儲存但目前隱藏</string>
+    <string name="custom_button_add">新增按鈕</string>
+    <string name="custom_button_lua_editor_hint">點擊以撰寫 Lua 程式碼…</string>
+    <string name="custom_button_select_import_title">選取要匯入的按鈕</string>
+    <string name="custom_button_select_import_subtitle">選擇要匯入的按鈕</string>
+    <string name="custom_button_will_overwrite">將會覆寫現有按鈕</string>
+    <string name="custom_button_read_failed">讀取檔案失敗：%1$s</string>
+    <string name="custom_button_field_label_with_slot">%1$s  ·  %2$s</string>
+    <plurals name="custom_buttons_imported_count">
+        <item quantity="one">已匯入 %1$d 個按鈕</item>
+        <item quantity="other">已匯入 %1$d 個按鈕</item>
+    </plurals>
+
+    <!-- Video Settings Filter Presets Card -->
+    <string name="video_settings_filter_presets_title">過濾器預設組</string>
+    <string name="filter_preset_none">無</string>
+    <string name="filter_preset_none_desc">未套用任何調整的預設值</string>
+    <string name="filter_preset_vivid">鮮豔</string>
+    <string name="filter_preset_vivid_desc">強化色彩並呈現清晰細節</string>
+    <string name="filter_preset_warm_tone">暖色調</string>
+    <string name="filter_preset_warm_tone_desc">帶有金黃光澤的溫暖色調</string>
+    <string name="filter_preset_cool_tone">冷色調</string>
+    <string name="filter_preset_cool_tone_desc">帶有藍色光澤的冷峻色調</string>
+    <string name="filter_preset_soft_pastel">柔和粉彩</string>
+    <string name="filter_preset_soft_pastel_desc">柔和溫潤的低飽和色彩風格</string>
+    <string name="filter_preset_cinematic">電影感</string>
+    <string name="filter_preset_cinematic_desc">具層次感與深度的電影調色</string>
+    <string name="filter_preset_dramatic">戲劇張力</string>
+    <string name="filter_preset_dramatic_desc">高對比強烈的戲劇視覺風格</string>
+    <string name="filter_preset_night_mode">夜間模式</string>
+    <string name="filter_preset_night_mode_desc">降低亮度以適合昏暗環境觀看</string>
+    <string name="filter_preset_nostalgic">懷舊復古</string>
+    <string name="filter_preset_nostalgic_desc">柔焦復古底片質感</string>
+    <string name="filter_preset_ghibli_style">吉卜力風格</string>
+    <string name="filter_preset_ghibli_style_desc">柔和夢幻的動畫色彩</string>
+    <string name="filter_preset_neon_pop">霓虹流行</string>
+    <string name="filter_preset_neon_pop_desc">鮮明搶眼的霓虹高反差色彩</string>
+    <string name="filter_preset_deep_black">深邃純黑</string>
+    <string name="filter_preset_deep_black_desc">專為 OLED 螢幕強化的深黑對比</string>
+
+    <!-- Language & Welcome/Onboarding strings -->
+    <string name="system_default">系統預設</string>
+    <string name="pref_appearance_language_title">應用程式語言</string>
+    <string name="pref_appearance_language_summary">變更應用程式的顯示語言</string>
+    <string name="welcome_title">歡迎使用 mpvRex</string>
+    <string name="welcome_subtitle">現代化、強大且可高度自訂的媒體播放程式。</string>
+    <string name="welcome_language_section_title">偏好語言</string>
+    <string name="welcome_language_section_desc">選擇您的顯示語言</string>
+    <string name="storage_access_granted">已授予儲存空間存取權限</string>
+    <string name="storage_access_granted_desc">已取得權限。mpvRex 已準備好探索並播放您的媒體。</string>
+    <string name="welcome_grant_permission">授予權限</string>
+    <string name="welcome_get_started">開始使用</string>
+    <string name="welcome_skip_permission">不使用儲存空間存取權限並繼續</string>
+
+    <!-- PlayerButtonChip Preview Strings -->
+    <string name="preview_chapter_chip">1:06 • 第 1 章</string>
+
+    <!-- Sort & View Dialog Strings (Issue #318) -->
+    <string name="sort_by">排序方式</string>
+    <string name="cd_toggle_sort_order">切換排序方向</string>
+    <string name="cd_expand">展開</string>
+    <string name="cd_collapse">收合</string>
+
+    <!-- Sort Types -->
+    <string name="sort_type_title">標題</string>
+    <string name="sort_type_duration">時間長度</string>
+    <string name="sort_type_date">日期</string>
+    <string name="sort_type_size">大小</string>
+    <string name="sort_type_count">數量</string>
+    <string name="sort_order_ascending">遞增</string>
+    <string name="sort_order_descending">遞減</string>
+
+    <!-- Sort Direction Labels -->
+    <string name="sort_order_az">A-Z</string>
+    <string name="sort_order_za">Z-A</string>
+    <string name="sort_order_shortest">最短優先</string>
+    <string name="sort_order_longest">最長優先</string>
+    <string name="sort_order_oldest">最舊優先</string>
+    <string name="sort_order_newest">最新優先</string>
+    <string name="sort_order_smallest">最小優先</string>
+    <string name="sort_order_largest">最大優先</string>
+    <string name="sort_order_asc_abbrev">遞增</string>
+    <string name="sort_order_desc_abbrev">遞減</string>
+
+    <!-- View Mode Selector -->
+    <string name="view_mode">檢視模式</string>
+    <string name="view_mode_folder">資料夾</string>
+    <string name="view_mode_tree">樹狀</string>
+    <string name="view_mode_library">媒體庫</string>
+
+    <!-- Layout Selector -->
+    <string name="layout">版面配置</string>
+    <string name="layout_mode_list">清單</string>
+    <string name="layout_mode_grid">網格</string>
+
+    <!-- Grid Columns -->
+    <string name="grid_columns">網格欄數</string>
+    <string name="folder_grid">資料夾網格</string>
+    <string name="video_grid">影片網格</string>
+    <plurals name="num_columns">
+        <item quantity="one">%1$d 欄</item>
+        <item quantity="other">%1$d 欄</item>
+    </plurals>
+
+    <!-- Content Filter Toggles -->
+    <string name="filters">過濾器</string>
+    <string name="filter_audio_files">音訊檔案</string>
+    <string name="filter_show_nomedia_folders">顯示 .nomedia 資料夾</string>
+
+    <!-- Visibility Field Toggles -->
+    <string name="fields">欄位</string>
+    <string name="field_video_thumbnails">影片縮圖</string>
+    <string name="field_full_name">完整名稱</string>
+    <string name="field_file_extension">副檔名</string>
+    <string name="field_total_videos">影片總數</string>
+    <string name="field_total_duration">總時間長度</string>
+    <string name="field_folder_size">資料夾大小</string>
+    <string name="field_file_size">檔案大小</string>
+    <string name="field_resolution">解析度</string>
+    <string name="field_framerate">影格率</string>
+    <string name="field_progress_bar">進度條</string>
+    <string name="field_subtitle_indicator">字幕指示器</string>
+
+    <!-- Auto Playlists -->
+    <string name="auto_playlists">自動播放清單</string>
+    <string name="auto_playlists_desc">設定由系統動態產生的播放清單</string>
+    <string name="playlist_recently_added">最近新增</string>
+    <string name="playlist_recently_added_desc">包含您最新加入媒體的動態播放清單</string>
+    <string name="playlist_most_played">最常播放</string>
+    <string name="playlist_most_played_desc">包含您最常觀看媒體的動態播放清單</string>
+    <string name="auto_playlist_badge">自動</string>
+
+    <!-- Web Share -->
+    <string name="web_share_title">網頁分享</string>
+    <string name="web_share_file">個檔案</string>
+    <string name="web_share_files">個檔案</string>
+    <string name="web_share_qr_desc">掃描 QR Code</string>
+    <string name="web_share_enable_notifications_title">啟用通知</string>
+    <string name="web_share_enable_notifications_desc">在背景維持分享並可隨時重新開啟</string>
+    <string name="web_share_allow">允許</string>
+    <string name="web_share_require_token_title">需要安全權杖</string>
+    <string name="web_share_require_token_enabled_desc">需要 ?t= 權杖才能檢視檔案</string>
+    <string name="web_share_require_token_disabled_desc">開放存取 (快速方便)</string>
+    <string name="web_share_received_title">已接收 (%1$d)</string>
+    <string name="web_share_received_path">Download/REX Player</string>
+    <string name="web_share_copy_link">複製連結</string>
+    <string name="web_share_link_copied">連結已複製到剪貼簿</string>
+    <string name="web_share_no_network">請開啟熱點或連線至 Wi-Fi 以進行分享</string>
+    <string name="web_share_step_1">將接收端手機連線至此熱點或 Wi-Fi</string>
+    <string name="web_share_step_2">掃描 QR Code 或在任一瀏覽器中輸入網址</string>
+    <string name="web_share_stop_sharing">停止分享</string>
+    <string name="pref_folders_browse_system">瀏覽資料夾…</string>
+    <string name="pref_folders_internal_storage">內部儲存空間</string>
+    <string name="pref_exclusion_screen_title">已排除的資料夾</string>
+    <string name="pref_exclusion_screen_summary">從媒體庫中隱藏的資料夾，包含其中的所有內容。</string>
+    <string name="pref_exclusion_empty_title">尚未排除任何資料夾</string>
+    <string name="pref_exclusion_empty_summary">選擇上層資料夾以將其與所有子資料夾一併隱藏。</string>
+    <string name="pref_exclusion_choose_folders">選擇資料夾</string>
+    <string name="pref_exclusion_picker_title">排除資料夾</string>
+    <string name="pref_exclusion_picker_hint">選取資料夾會一併包含其子資料夾。</string>
+    <string name="pref_exclusion_included">已包含</string>
+    <string name="pref_exclusion_picker_none_selected">系統會自動包含子資料夾</string>
+    <string name="pref_exclusion_storage_volume">儲存空間 · %1$s</string>
+    <string name="pref_exclusion_included_by">隨 %1$s 一併包含</string>
+    <string name="pref_exclusion_choose_subfolder">選擇此儲存空間內的資料夾。</string>
+    <plurals name="pref_exclusion_selected_count">
+        <item quantity="one">已選取 %d 個資料夾</item>
+        <item quantity="other">已選取 %d 個資料夾</item>
+    </plurals>
+    <plurals name="pref_exclusion_action_count">
+        <item quantity="one">排除 %d 個資料夾</item>
+        <item quantity="other">排除 %d 個資料夾</item>
+    </plurals>
+    <plurals name="pref_exclusion_selected_inside">
+        <item quantity="one">內部已選取 %d 個</item>
+        <item quantity="other">內部已選取 %d 個</item>
+    </plurals>
+    <string name="pref_show_hidden_files_title">顯示隱藏資料夾與檔案</string>
+    <string name="pref_show_hidden_files_summary">包含名稱以點 (.) 開頭的資料夾與檔案中的媒體。.nomedia 設定將獨立套用。</string>
 </resources>
