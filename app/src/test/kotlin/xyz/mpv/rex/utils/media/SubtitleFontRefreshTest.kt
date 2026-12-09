@@ -28,6 +28,27 @@ class SubtitleFontRefreshTest {
   }
 
   @Test
+  fun switchingToSystemCjkDefault_rebuildsOnlyWhenLeavingCustomFont() {
+    val cjkDefault = "Noto Sans CJK TC"
+    assertTrue(
+      needsRendererRebuild(
+        previousFont = "Osama Font",
+        previousSecondaryFont = "",
+        newFont = cjkDefault,
+        defaultEffectiveFont = cjkDefault,
+      ),
+    )
+    assertFalse(
+      needsRendererRebuild(
+        previousFont = cjkDefault,
+        previousSecondaryFont = cjkDefault,
+        newFont = cjkDefault,
+        defaultEffectiveFont = cjkDefault,
+      ),
+    )
+  }
+
+  @Test
   fun unreadablePreviousValues_toDefault_areTreatedAsNeedingRebuild() {
     assertTrue(needsRendererRebuild(previousFont = null, previousSecondaryFont = null, newFont = ""))
     assertTrue(needsRendererRebuild(previousFont = null, previousSecondaryFont = "", newFont = ""))

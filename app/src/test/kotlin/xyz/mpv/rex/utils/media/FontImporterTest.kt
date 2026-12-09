@@ -774,6 +774,15 @@ class FontImporterTest {
   }
 
   @Test
+  fun clearFontFiles_preservesSystemCjkFallbackTtc() {
+    val dir = newDir()
+    folderSync(dir, "A.ttf", fontBytes(33))
+    File(dir, SystemCjkFontResolver.SYSTEM_CJK_FALLBACK_FILENAME).writeBytes(byteArrayOf(0x74, 0x74, 0x63, 0x66))
+    assertEquals(1, clearedCount(dir))
+    assertEquals(listOf(SystemCjkFontResolver.SYSTEM_CJK_FALLBACK_FILENAME), dir.fonts())
+  }
+
+  @Test
   fun importAfterClear_startsFromAnEmptyDirectory() {
     val dir = newDir()
     val bytes = fontBytes(34)

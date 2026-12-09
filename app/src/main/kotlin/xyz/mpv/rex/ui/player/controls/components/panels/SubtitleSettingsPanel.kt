@@ -194,7 +194,7 @@ private suspend fun finishFontImport(
     report.familyToApply?.let { family ->
       val listed = runCatching { loadCustomFontEntries(context).any { it.familyName == family } }.getOrDefault(false)
       if (listed && isSessionAlive()) {
-        applyImportedSubtitleFont(preferences, family) // also rebuilds the renderer
+        applyImportedSubtitleFont(context, preferences, family) // also rebuilds the renderer
         rebuilt = true
       }
     }
@@ -324,7 +324,7 @@ private fun SubtitleTypographySection(
   val justify by remember {
     derivedStateOf { SubtitleJustification.entries.first { it.value == mpvJustify } }
   }
-  val font by MPVLib.propString["sub-font"].collectAsState()
+  val fontPref by preferences.font.collectAsState()
   val fontSize by MPVLib.propInt["sub-font-size"].collectAsState()
   val mpvBorderStyle by MPVLib.propString["sub-border-style"].collectAsState()
   val borderStyle by remember {
@@ -355,7 +355,7 @@ private fun SubtitleTypographySection(
           fontWeight = FontWeight.SemiBold,
         )
       }
-      TextButton(onClick = { resetTypography(preferences) }) {
+      TextButton(onClick = { resetTypography(context, preferences) }) {
         Row(
           horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
           verticalAlignment = Alignment.CenterVertically,
@@ -423,13 +423,13 @@ private fun SubtitleTypographySection(
         modifier = Modifier.size(24.dp),
       )
       ExposedTextDropDownMenu(
-        selectedValue = font?.ifEmpty { "Default" } ?: "Default",
+        selectedValue = fontPref.ifEmpty { "Default" },
         options = fonts.toImmutableList(),
         label = stringResource(R.string.player_sheets_sub_typography_font),
         onValueChangedEvent = {
           val actualFont = if (it == "Default") "" else it
           preferences.font.set(actualFont)
-          setSubtitleFont(actualFont)
+          setSubtitleFont(context, actualFont)
         },
         modifier = Modifier.weight(1f),
         leadingIcon = fontsLoadingIndicator,

@@ -10,6 +10,7 @@ import xyz.mpv.rex.preferences.DecoderPreferences
 import xyz.mpv.rex.preferences.SubtitlesPreferences
 import xyz.mpv.rex.utils.media.FolderFile
 import xyz.mpv.rex.utils.media.MPV_SYNC_FONT_EXTENSIONS
+import xyz.mpv.rex.utils.media.SystemCjkFontResolver
 import xyz.mpv.rex.utils.media.copyFontIfAbsent
 import xyz.mpv.rex.utils.media.syncFolderFonts
 import com.github.k1rakishou.fsaf.FileManager
@@ -45,6 +46,7 @@ object MpvConfigSync : KoinComponent {
     runCatching {
       Utils.copyAssets(context)
       syncFromUserMpvDirectory(context)
+      SystemCjkFontResolver.prepare(context)
 
       // Configure hdr-toys conditional profile in mpv.conf if enabled
       val isEnabled = decoderPreferences.enableHdrToys.get()
