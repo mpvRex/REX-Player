@@ -3,6 +3,8 @@ package xyz.mpv.rex.ui.player.controls
 import xyz.mpv.rex.utils.storage.FileTypeUtils
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.LinearOutSlowInEasing
@@ -530,20 +532,26 @@ fun PlayerControls(
         val areSlidersShown = isBrightnessSliderShown || isVolumeSliderShown
         val areButtonsVisible = controlsShown && !areControlsLocked && !areSlidersShown
 
-        val abLoopVerticalBias by animateFloatAsState(
+        // Frame navigation keeps its own floating position and stays on screen when the OSD
+        // auto-hides (frame stepping is used without the controls visible).
+        val floatingPanelVerticalBias by animateFloatAsState(
           targetValue = if (areButtonsVisible) {
             if (isPortrait) 0.80f else 0.65f
           } else {
             if (isPortrait) 0.86f else 0.78f
           },
-          label = "abLoopVerticalBias"
+          label = "floatingPanelVerticalBias"
         )
 
-        val abLoopActive = isABLoopExpanded
         val frameNavActive = isFrameNavigationExpanded
 
+        // The AB loop panel is hidden with the rest of the OSD, so it never needs the nudge.
+        val abLoopVerticalBias = if (isPortrait) 0.80f else 0.65f
+
+        // The frame-nav panel sits where the AB loop panel would be, so it has to move up when
+        // the AB loop panel is on screen next to it.
         val frameNavYOffset by animateDpAsState(
-          targetValue = if (abLoopActive && frameNavActive) -48.dp else 0.dp,
+          targetValue = if (isABLoopExpanded && frameNavActive) -48.dp else 0.dp,
           label = "frameNavYOffset"
         )
 
@@ -1626,9 +1634,21 @@ fun PlayerControls(
         }
 
         AnimatedVisibility(
-          visible = isABLoopExpanded,
-          enter = fadeIn(tween(200)) + slideInHorizontally(initialOffsetX = { it }),
-          exit = fadeOut(tween(200)) + slideOutHorizontally(targetOffsetX = { it }),
+          // Hide with the rest of the OSD; the loop keeps running in mpv, and the panel comes
+          // back (still expanded) on the next tap. A/B points are edited from the visible controls.
+          visible = isABLoopExpanded && areButtonsVisible,
+          enter =
+            if (!reduceMotion) {
+              fadeIn(tween(200)) + slideInHorizontally(initialOffsetX = { it })
+            } else {
+              EnterTransition.None
+            },
+          exit =
+            if (!reduceMotion) {
+              fadeOut(tween(200)) + slideOutHorizontally(targetOffsetX = { it })
+            } else {
+              ExitTransition.None
+            },
           modifier = Modifier.constrainAs(floatingABLoop) {
             end.linkTo(parent.end, spacing.extraLarge)
             top.linkTo(parent.top)
@@ -1736,7 +1756,7 @@ fun PlayerControls(
               end.linkTo(parent.end, spacing.extraLarge)
               top.linkTo(parent.top)
               bottom.linkTo(parent.bottom)
-              verticalBias = abLoopVerticalBias
+              verticalBias = floatingPanelVerticalBias
             }
             .offset(y = frameNavYOffset)
         ) {
