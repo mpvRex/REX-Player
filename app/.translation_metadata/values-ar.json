@@ -332,7 +332,8 @@
   },
   "theme_sapphire": {
     "source_hash": "d142d3dd1dbb1367889d5cced0661154ed13225b860dafade85b0fb69725b557",
-    "translated_value": "Sapphire"
+    "translated_value": "أزرق ياقوتي",
+    "ignore_warnings": false
   },
   "theme_sunset": {
     "source_hash": "275dbda9dedbb4a219a49e2ec4b35d325d3c5929a5ba1474264f09ae3d5492e9",
@@ -340,11 +341,13 @@
   },
   "theme_ocean": {
     "source_hash": "fed12611d2d8c162e34719e368f2b823bd4051762b171196a55fd975745d726f",
-    "translated_value": "المحيط"
+    "translated_value": "محيطي",
+    "ignore_warnings": false
   },
   "theme_forest": {
     "source_hash": "eed88b3afe90b755e6c7524ea01c2b5a3e75235801054adb2a3a04bb6feaaab7",
-    "translated_value": "الغابة"
+    "translated_value": "غابي",
+    "ignore_warnings": false
   },
   "theme_rose_gold": {
     "source_hash": "e0c49c658ee63e0c8c93f9ebe96b4035a8e8c9aa71f3987b605b022f3d0d50be",
@@ -360,7 +363,8 @@
   },
   "theme_coral": {
     "source_hash": "56ac628a2f10b3b0ac611cc5adc8d9b497c78d6f771a343d1d6d5407bb1e92dd",
-    "translated_value": "المرجان"
+    "translated_value": "مرجاني",
+    "ignore_warnings": false
   },
   "theme_slate": {
     "source_hash": "10ad4c3873636fa8bcd943493cc5b4b17e164a7f57e306b124ff6f1a9f3cd26b",
@@ -368,12 +372,12 @@
   },
   "theme_dracula": {
     "source_hash": "0544a724fd7c22abaa4206abb153150171bd270dde72b422c3a196ddeda8f70a",
-    "translated_value": "th3casablog.blogspot.com",
+    "translated_value": "دراكولا",
     "ignore_warnings": false
   },
   "theme_monochrome": {
     "source_hash": "30cc92d87a1e767febfdd38cb7d9ec97c7516c9cfe721fd80dd065e88331947c",
-    "translated_value": "أحادية اللون",
+    "translated_value": "أحادي اللون",
     "ignore_warnings": false
   },
   "theme_catppuccin": {
@@ -1235,15 +1239,18 @@
   },
   "anime4k_mode_a": {
     "source_hash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
-    "translated_value": "A"
+    "translated_value": "أ",
+    "ignore_warnings": false
   },
   "anime4k_mode_b": {
     "source_hash": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
-    "translated_value": "B"
+    "translated_value": "ب",
+    "ignore_warnings": false
   },
   "anime4k_mode_c": {
     "source_hash": "6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d",
-    "translated_value": "C"
+    "translated_value": "ج",
+    "ignore_warnings": false
   },
   "anime4k_mode_a_plus": {
     "source_hash": "aee8736c2b78925066991632c3a5fc38b2a79cf7b083146654ca958b2a99b7ca",
@@ -3757,7 +3764,7 @@
   },
   "pref_max_horizontal_video_duration_desc#plural#one": {
     "source_hash": "ff48e59a7adb621ea08e3a92d3de9a166ad34807342c59cbd846204d41ae728c",
-    "translated_value": "الحد من مقاطع الفيديو الأفقية إلى %d دقيقة",
+    "translated_value": "تقييد الفيديوهات الأفقية إلى %d دقيقة",
     "ignore_warnings": false
   },
   "pref_max_horizontal_video_duration_desc#plural#other": {
@@ -3891,8 +3898,8 @@
     "translated_value": "صورة داخل صورة تلقائية"
   },
   "pref_player_auto_pip_summary": {
-    "source_hash": "340a7c136597670fb5da2e938e785daffe165f1c30e655e4442aa249bf94d95f",
-    "translated_value": "الدخول تلقائياً لوضع ص.ف.ص عند الضغط على الرجوع",
+    "source_hash": "918c6de06657726f9bce2f23593280db6a9d310b4030a623a263b1385c7d035d",
+    "translated_value": "الدخول تلقائياً لوضع ص.ف.ص عند الضغط على الرجوع أو الصفحة الرئيسية",
     "ignore_warnings": false
   },
   "pref_player_dynamic_speed_overlay": {
@@ -4277,7 +4284,8 @@
   },
   "custom_buttons_imported_count#plural#other": {
     "source_hash": "bfdff01366a6f26e5daae2dac53478a4cca945faa42b9fa5e04c0f99e8a49a40",
-    "translated_value": "تم استيراد %1$d زر"
+    "translated_value": "استورد %1$d زر",
+    "ignore_warnings": false
   },
   "video_settings_filter_presets_title": {
     "source_hash": "8b15e931722543793c8f6d22e6281868094a3aed8836979b71bde7d78db381cb",
@@ -4786,17 +4794,17 @@
   },
   "custom_buttons_imported_count#plural#one": {
     "source_hash": "b2e18b06ad27cc447cd221f54335914547c1adaedf6c3bc9b6271452d35c0df6",
-    "translated_value": "تم استيراد زر %1$d",
+    "translated_value": "استورد %1$d زر",
     "ignore_warnings": false
   },
   "custom_buttons_imported_count#plural#zero": {
     "source_hash": "b2e18b06ad27cc447cd221f54335914547c1adaedf6c3bc9b6271452d35c0df6",
-    "translated_value": "تم استيراد زر %1$d",
+    "translated_value": "استورد %1$d زر",
     "ignore_warnings": false
   },
   "custom_buttons_imported_count#plural#two": {
     "source_hash": "b2e18b06ad27cc447cd221f54335914547c1adaedf6c3bc9b6271452d35c0df6",
-    "translated_value": "تم استيراد زر %1$d",
+    "translated_value": "استورد %1$d زر",
     "ignore_warnings": false
   },
   "pref_appearance_player_always_dark_mode_disabled_toast": {
@@ -5673,8 +5681,8 @@
     "ignore_warnings": false
   },
   "pref_player_pip_on_home_summary": {
-    "source_hash": "55b485d8073e07e79f72461061f575fcb4c2a3ff98bdeb5f0081eb7ac2c91b87",
-    "translated_value": "الدخول تلقائيًا إلى وضع ص.ف.ص عند الضغط على الصفحة الرئيسية",
+    "source_hash": "ded73da4366d0fce44a174f4351addd8c4c6415a127b845fc4ac5526f28fd70b",
+    "translated_value": "تحويل إلى وضع ص.ف.ص عند الضغط على الشاشة الرئيسية فقط، وإغلاق المشغل عند الرجوع",
     "ignore_warnings": false
   },
   "pref_custom_lua_disabled_toast": {
@@ -5752,9 +5760,674 @@
     "translated_value": "امتداد الملف",
     "ignore_warnings": false
   },
+  "open_full_player": {
+    "source_hash": "43ca77a6a05b925b8437a74088bd4e40744d04bbaa27b3eff16718d0a2359d78",
+    "translated_value": "افتح المشغل كاملاً",
+    "ignore_warnings": false
+  },
+  "pause": {
+    "source_hash": "858e4ba7a29fd38b630ed73a79e2738333b3fc6778fafa90252f5556c1262fdc",
+    "translated_value": "إيقاف مؤقت",
+    "ignore_warnings": false
+  },
+  "mini_player_collapse": {
+    "source_hash": "3602b673668bf7816752df4e501332442d1b306d6262845e4b30641efc8742a2",
+    "translated_value": "العودة إلى المشغل المصغر",
+    "ignore_warnings": false
+  },
+  "mini_player_shuffle": {
+    "source_hash": "317cb3a7efadd989cf93430f492995c8a33f10a31ea74699f2c0152bb6c3b9fb",
+    "translated_value": "خلط",
+    "ignore_warnings": false
+  },
+  "mini_player_previous": {
+    "source_hash": "c50a886d0dc565560ca32fcb1fb5375f79c810759da27aa10ff1c1ebdef42c1a",
+    "translated_value": "المقطع السابق",
+    "ignore_warnings": false
+  },
+  "mini_player_next": {
+    "source_hash": "f930a5df6b5115f4940bde86be6322a8f3ad56c882a87dd7d59ef0caf4362604",
+    "translated_value": "المقطع التالي",
+    "ignore_warnings": false
+  },
+  "mini_player_repeat": {
+    "source_hash": "b6b7a0065808a62e7d5781b356c5ddba4e000433c34b5d561d200158a4443eb1",
+    "translated_value": "تكرار",
+    "ignore_warnings": false
+  },
+  "theme_preset_warm": {
+    "source_hash": "316f24288be59c8327d0406f2938c59b2eda60426c0f1d2b741b8549fa131e74",
+    "translated_value": "دافئ",
+    "ignore_warnings": false
+  },
+  "theme_preset_warm_desc": {
+    "source_hash": "1851520340efb78eeaba10bd84db280b231a651bd2e21d92cfe8e52971573e97",
+    "translated_value": "لون برتقالي مفعم بالحيوية كغروب الشمس",
+    "ignore_warnings": false
+  },
+  "theme_preset_cool": {
+    "source_hash": "0b0fd31e2478cff0d3c5bf526a0f8f1c780abfb435eec0a8f2c9beed0eaa6bc4",
+    "translated_value": "بارد",
+    "ignore_warnings": false
+  },
+  "theme_preset_cool_desc": {
+    "source_hash": "6cccd5eb928abf7f6d6c1e73ad30a0c325831a081795d58e7304a10a3df4ba88",
+    "translated_value": "أزرق سماوي صافٍ",
+    "ignore_warnings": false
+  },
+  "theme_preset_forest": {
+    "source_hash": "eed88b3afe90b755e6c7524ea01c2b5a3e75235801054adb2a3a04bb6feaaab7",
+    "translated_value": "غابي",
+    "ignore_warnings": false
+  },
+  "theme_preset_forest_desc": {
+    "source_hash": "3a46f9f32d90caed36dbf0bde97c06094465ef9895a2eb2cb1a71238ce7d483e",
+    "translated_value": "أخضر عضوي وترابي",
+    "ignore_warnings": false
+  },
+  "theme_preset_rose": {
+    "source_hash": "e10d850954a8e6113899eda0b14aa4706caaa04a73a804a693360816f6360c8d",
+    "translated_value": "وردي",
+    "ignore_warnings": false
+  },
+  "theme_preset_rose_desc": {
+    "source_hash": "596d37a738412282711c40a7e51c9bd054700ac463b4e464fc1a10e69734a8bc",
+    "translated_value": "أحمر عليقي وأحمر أرجواني",
+    "ignore_warnings": false
+  },
+  "theme_preset_monochrome": {
+    "source_hash": "30cc92d87a1e767febfdd38cb7d9ec97c7516c9cfe721fd80dd065e88331947c",
+    "translated_value": "أحادي اللون",
+    "ignore_warnings": false
+  },
+  "theme_preset_monochrome_desc": {
+    "source_hash": "a5f193a700c9d6a9127a643d9a4d6bf337e5c25c6a015cf267f34b0eddb3662c",
+    "translated_value": "تدرج رمادي بسيط",
+    "ignore_warnings": false
+  },
+  "theme_preset_lavender": {
+    "source_hash": "60707cfeb40e2a665b352fd1618c7c84685856fdc4b7f5ebffc7987ade98df2f",
+    "translated_value": "خزامي",
+    "ignore_warnings": false
+  },
+  "theme_preset_lavender_desc": {
+    "source_hash": "ebd185602aa956f5af01a92b099aec941bdb203b0a500b6a946a378c946296c7",
+    "translated_value": "بنفسجي كهربائي مستقبلي",
+    "ignore_warnings": false
+  },
+  "theme_preset_ocean": {
+    "source_hash": "fed12611d2d8c162e34719e368f2b823bd4051762b171196a55fd975745d726f",
+    "translated_value": "محيطي",
+    "ignore_warnings": false
+  },
+  "theme_preset_ocean_desc": {
+    "source_hash": "b3063ed75c086f05b9ec61cd0be85fe8d6121fe7ca1cfa8a93e2e183c729a5b4",
+    "translated_value": "سماوي بحري داكن وشرشري",
+    "ignore_warnings": false
+  },
+  "theme_preset_aurora": {
+    "source_hash": "e9de098c7733b1b9a6c985aaf3555f7cd10877a0fae0f1ecaab71fefc05d0b3a",
+    "translated_value": "لون الشفق",
+    "ignore_warnings": false
+  },
+  "theme_preset_aurora_desc": {
+    "source_hash": "87477bab1d64af36e4030977cbdec00f35ccd8bd02522586ea5bbebbb376adf2",
+    "translated_value": "نعناعي مشع وزمردي",
+    "ignore_warnings": false
+  },
+  "theme_preset_amber": {
+    "source_hash": "a5cccbcead7dcd65375ec6ea6ec28e3cd59af94417bbbee3276764c5d60ae5e9",
+    "translated_value": "عنبري",
+    "ignore_warnings": false
+  },
+  "theme_preset_amber_desc": {
+    "source_hash": "5c71983ad05e5b172ac5bb4145a4aa69d376063eb151fe62371c07475849cb20",
+    "translated_value": "عنبري عسلي وذهبي",
+    "ignore_warnings": false
+  },
+  "theme_preset_crimson": {
+    "source_hash": "133f94844291880fffae2ac52cc43e8c725c24997ab8b43a07aad8894290bd84",
+    "translated_value": "قرمزي",
+    "ignore_warnings": false
+  },
+  "theme_preset_crimson_desc": {
+    "source_hash": "3dfa81b8592d33b108599d75de742fac13ae4093bd1b0a8bfdca43ec13c61c8a",
+    "translated_value": "قرمزي غامق وأحمر ياقوتي",
+    "ignore_warnings": false
+  },
+  "theme_preset_emerald": {
+    "source_hash": "af1ccb31304d74a7940a2f62ec8ffef5eca8e82c211399d2d1b1f6e26db89da2",
+    "translated_value": "زمردي",
+    "ignore_warnings": false
+  },
+  "theme_preset_emerald_desc": {
+    "source_hash": "6e75e37d54a1315039d556dc7753f74e711f2294be3b8fa8ea1127571c8fb557",
+    "translated_value": "يشمي ونعناعي مشبع",
+    "ignore_warnings": false
+  },
+  "theme_preset_mint": {
+    "source_hash": "ced97cc4a377b5b4386d9c67bc4f4e14febb561903a27409ce7a2886368b75bb",
+    "translated_value": "نعناعي",
+    "ignore_warnings": false
+  },
+  "theme_preset_mint_desc": {
+    "source_hash": "d6dad750044368d1c632646e3242fdf62d48af976bfdc81d9270259eff30d295",
+    "translated_value": "فيروزي محيطي منعش",
+    "ignore_warnings": false
+  },
+  "pref_appearance_theme_preset_title": {
+    "source_hash": "acebded09bbf4b00be0c74f57230169af12dc1173eb2358819e010b5601b000e",
+    "translated_value": "قوالب جاهزة",
+    "ignore_warnings": false
+  },
+  "motion_preset_default": {
+    "source_hash": "21b111cbfe6e8fca2d181c43f53ad548b22e38aca955b9824706a504b0a07a2d",
+    "translated_value": "الافتراضي",
+    "ignore_warnings": false
+  },
+  "motion_preset_classic_slide": {
+    "source_hash": "9a16a93726589bc392a19ae7b5616883c07af4ca6cd4084da1bc8f17921feeff",
+    "translated_value": "شريحة كلاسيكية",
+    "ignore_warnings": false
+  },
+  "pref_appearance_motion_preset_summary": {
+    "source_hash": "bca30035318c52b694793198b90be640655c705eaecd0f9e39e504fc8c72f0c4",
+    "translated_value": "اختر حركة الانتقال بين الشاشات",
+    "ignore_warnings": false
+  },
+  "pref_appearance_motion_preset_title": {
+    "source_hash": "aa32c83c635e23a8249db4e60d1ec6094fee12013b788110f7945c097bb34eff",
+    "translated_value": "انتقال الشاشة",
+    "ignore_warnings": false
+  },
+  "pref_appearance_category_motion": {
+    "source_hash": "26a4d874998c191ea3ff8ad70d8a72cfb194c2978120ef3d128c74bf930fd392",
+    "translated_value": "حركة التنقل",
+    "ignore_warnings": false
+  },
+  "pref_appearance_settings_badge_shape_summary": {
+    "source_hash": "9831ea32a3e2141ae752e3a94ff79720f9425bd9be4e9e3b12260c9286c1f131",
+    "translated_value": "اختر الشارات المربعة أو الدائرية في الإعدادات",
+    "ignore_warnings": false
+  },
+  "pref_appearance_settings_badge_shape_title": {
+    "source_hash": "06b17b30bd490d0ebb24d4065abc3f1addf587e072bc5583e674784872e6930d",
+    "translated_value": "شكل شارة الإعدادات",
+    "ignore_warnings": false
+  },
+  "pref_appearance_theme_preset_summary": {
+    "source_hash": "5ae22449ae1684331d57b3b53f8bb7b2148e04abf9c3267e4f5d591a132dfc5a",
+    "translated_value": "اختر لوحة ألوان تفاعلية معبّرة",
+    "ignore_warnings": false
+  },
+  "motion_preset_expressive_parallax": {
+    "source_hash": "d5af375bda9a7beec7f15384b5829fe591c7bf0f2c3488de30e6bb839055a58f",
+    "translated_value": "منظور متحرك معبّر",
+    "ignore_warnings": false
+  },
+  "motion_preset_shared_z": {
+    "source_hash": "a17d52f25612f7b446ff5778858c6a6b8d97e8e5e3da4b27260401de5085cabe",
+    "translated_value": "تكبير عمقي",
+    "ignore_warnings": false
+  },
+  "pref_gesture_four_finger_tap_title": {
+    "source_hash": "5cc384e3a7b12b7fda3af2c30e6b8bc3d29f57acd863918079460811f46cc088",
+    "translated_value": "اضغط بأربعة أصابع لفتح قائمة المزيد",
+    "ignore_warnings": false
+  },
+  "pref_gesture_four_finger_tap_summary": {
+    "source_hash": "701ab6c983a4152dd0e3c15effd4edd5a31be64cce5c60dfb0cecc6e1bc974ee",
+    "translated_value": "اضغط على المشغل بأربعة أصابع لفتح قائمة المزيد",
+    "ignore_warnings": false
+  },
+  "pref_decoder_advanced_rendering_title": {
+    "source_hash": "66eac5a10cf5ea6a6c4eadd8af90b8d83aa249c8097fe3ad410799e4e51dc561",
+    "translated_value": "تصيير متقدم",
+    "ignore_warnings": false
+  },
+  "pref_decoder_advanced_rendering_summary": {
+    "source_hash": "d63cf38cc962964004e1a0c018437bb43a0c97ecc5db2f7d6624dbc036317efa",
+    "translated_value": "الخيارات التجريبية لاستكشاف الأخطاء وإصلاحها. قد يزيد من استخدام الحرارة والبطارية.",
+    "ignore_warnings": false
+  },
+  "pref_decoder_advanced_rendering_warning": {
+    "source_hash": "fae291b1079eaa9a51f2ffd851b2b0d5d64bc1ec61a370a0b0cd18f9da125919",
+    "translated_value": "تغير هذه الإعدادات كيفية عرض الفيديو على جهازك. هي مخصصة لاستكشاف الأخطاء وإصلاحها وللمستخدمين الذين يعرفون ما تكلفه. تشغل الخيارات التجريبية عملا إضافيا لوحدة معالجة الرسومات أثناء المشاهدة، مما يزيد حرارة الجهاز ويستنزف البطارية بسرعة. إذا تعطلت الصورة، مرر للأسفل وأعد التعيين.",
+    "ignore_warnings": false
+  },
+  "pref_decoder_advanced_rendering_renderer_section": {
+    "source_hash": "9deb780b4331c60e997ac3b4855911f7e0fc8c432d7607992e566cb0087e7ca2",
+    "translated_value": "مصيِّر الرسومات",
+    "ignore_warnings": false
+  },
+  "pref_decoder_advanced_rendering_effects_section": {
+    "source_hash": "460a8a5c4ed883ead3c458bc1a82ab135333ccefe9fa534faab09a3da2dafaca",
+    "translated_value": "تحسين الدقة وتخطيط الدرجات اللونية",
+    "ignore_warnings": false
+  },
+  "pref_decoder_advanced_rendering_gpu_load_hint": {
+    "source_hash": "1d6b362f28c2e33a444a3fc4492fde2608a87159ed53239f3b4881e4862962d1",
+    "translated_value": "حمل عالي على وحدة معالجة الرسومات وجهاز أحر واستنزاف أسرع للبطارية.",
+    "ignore_warnings": false
+  },
+  "pref_decoder_advanced_rendering_reset_section": {
+    "source_hash": "c3af076f92c5ed8dcb0d0b0d36dd120bc31b68264efea96cf8019ca19f1c13a3",
+    "translated_value": "استكشاف الأخطاء وإصلاحها",
+    "ignore_warnings": false
+  },
+  "pref_decoder_advanced_rendering_reset_title": {
+    "source_hash": "a1d980816d9c55a116698e552e76eb0c90104b2912ecced2ee0bfea1a82251fc",
+    "translated_value": "إعادة ضبط الإعدادات المتقدمة",
+    "ignore_warnings": false
+  },
+  "pref_decoder_advanced_rendering_reset_summary": {
+    "source_hash": "044364029378f706e1b4c04f784010fe9395c5c204a869b5d173e74fb2003036",
+    "translated_value": "يعيد كل خيار على هذه الشاشة إلى وضعه الافتراضي، منها أي شيء قد يكون سببًا في تعطيل الصورة. يسري مفعوله على الفيديو التالي الذي تفتحه.",
+    "ignore_warnings": false
+  },
   "playlist_title": {
     "source_hash": "7af36c508516cf272af6f3f98b4977910b0efd7b2a5ac5976ff2a0fbf9771113",
     "translated_value": "قائمة التشغيل",
+    "ignore_warnings": false
+  },
+  "pref_appearance_compact_list_headers_title": {
+    "source_hash": "6bafc6dee5780a01eac6d499f21d497a3b1ea4373f7648dad0e40f2bb82e6e71",
+    "translated_value": "رؤوس قوائم مضغوطة",
+    "ignore_warnings": false
+  },
+  "pref_appearance_compact_list_headers_summary": {
+    "source_hash": "3fd5a56c31499b3c06fef6c9587ad5816a22a062cca895384258a378cbe7c789",
+    "translated_value": "استخدم شريطًا علويًا صغيرًا في القوائم بدلاً من العنوان الكبير الذي يتوسع أثناء التمرير.",
+    "ignore_warnings": false
+  },
+  "btn_label_filters": {
+    "source_hash": "546ebb8eb993ea561029d9febd84c363bdb09010bb2cb915a8287762b76b9a64",
+    "translated_value": "المرشحات",
+    "ignore_warnings": false
+  },
+  "btn_label_previous": {
+    "source_hash": "a57b08a480b822a0a572b993391c292ede593bf8000b406675b180bbb16260fa",
+    "translated_value": "السابق",
+    "ignore_warnings": false
+  },
+  "btn_label_play_pause": {
+    "source_hash": "6f97fb8c14198336fcac3a8d3fedc4020fb31222f60bf023674f5ad754907287",
+    "translated_value": "تشغيل / إيقاف مؤقت",
+    "ignore_warnings": false
+  },
+  "btn_label_next": {
+    "source_hash": "1ff57a29d7c9d11bdf61c1b80f2b289b44c1ea844824d4b94a0d52b6ba5fc858",
+    "translated_value": "التالي",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_open": {
+    "source_hash": "e73b0adc4bae0acd035f6c6010c4d45d889bb95e353081dc19e96693066f1321",
+    "translated_value": "تعديل التخطيط",
+    "ignore_warnings": false
+  },
+  "player_layout_share_include_style": {
+    "source_hash": "bb8e55ecb17535769a8a0683b611e96c3ff9e1924dec39e29d2d478d0efb6a96",
+    "translated_value": "تضمين النمط",
+    "ignore_warnings": false
+  },
+  "player_layout_share_copy": {
+    "source_hash": "46294b60fe00c65b0fe32d76a750deb63921740781cea56426581f399732125d",
+    "translated_value": "نسخ التخطيط",
+    "ignore_warnings": false
+  },
+  "player_layout_share_paste": {
+    "source_hash": "3357e064be7378e74209801560f1e8abab1a5392dcd00208881f6b0fc79eac7e",
+    "translated_value": "لصق التخطيط",
+    "ignore_warnings": false
+  },
+  "player_layout_share_copied": {
+    "source_hash": "5e9033153e0322fa9da0f30e932ed387188c24eb7ae2690c99dc4b717f1d8367",
+    "translated_value": "نُسخ التخطيط",
+    "ignore_warnings": false
+  },
+  "player_layout_share_invalid": {
+    "source_hash": "234a9c6348034ae0d6f500f68d65f4d26d48ce9de0dab54aea162c3bad5f2c63",
+    "translated_value": "ليس تخطيطًا صالحًا",
+    "ignore_warnings": false
+  },
+  "player_layout_share_nothing_to_paste": {
+    "source_hash": "0d50f046634b25bcfc3ffb0a9feff8ab43e662c8872df933cb15b68050a5bb8c",
+    "translated_value": "الحافظة فارغة",
+    "ignore_warnings": false
+  },
+  "player_layout_share_apply_title": {
+    "source_hash": "51e20130f31fa25142964ac9d8995df85527c9b60775d9c0d1ad2bc1882e35a2",
+    "translated_value": "تطبيق كـ",
+    "ignore_warnings": false
+  },
+  "player_layout_share_apply_landscape": {
+    "source_hash": "0abba441f16eff90782e7a820fd5abb05a1749cca37bff515e4cc968238a2d26",
+    "translated_value": "أفقي",
+    "ignore_warnings": false
+  },
+  "player_layout_share_apply_portrait": {
+    "source_hash": "727cd3a64d792ad410e3cb6036da3eb54dbac258e87c554e3b6081c1a5efc0e6",
+    "translated_value": "رأسي",
+    "ignore_warnings": false
+  },
+  "player_layout_share_apply_both": {
+    "source_hash": "b6c1d862f9f75ec31eb9829b6a5968eb291dc8785e7fb59d4bc6ef00f292d3f7",
+    "translated_value": "كلتاهما",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_no_more_button_body": {
+    "source_hash": "002d19dabb04dd847e684e6561e8b942e7264b46d21003b3faded4523f215c59",
+    "translated_value": "لقد أزلت زر النقاط الثلاث. لفتح قائمة المزيد بدونها، اضغط على المشغل بأربعة أصابع.",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_title": {
+    "source_hash": "4aa32bac85048a1bdcfc8aaa78effd8a1013162c3fedfceb8a6716607325c03f",
+    "translated_value": "تعديل عناصر التحكم بالمشغل",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_cancel": {
+    "source_hash": "19766ed6ccb2f4a32778eed80d1928d2c87a18d7c275ccb163ec6709d3eb2e27",
+    "translated_value": "إلغاء",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_done": {
+    "source_hash": "11a6767d5674c7e45f7e00dc525762275b3a48491ad6045427d2609cc496c516",
+    "translated_value": "تم",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_save": {
+    "source_hash": "1509f561f2416598629b886ad7d3c05a7e221e4e0675c84bbff4ee6d9e03913d",
+    "translated_value": "حفظ",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_tab_layout": {
+    "source_hash": "a511909161e1b84fb81b52028fc2ce79525a96b40ccda823caa4a66ee64772b5",
+    "translated_value": "تخطيط",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_tab_style": {
+    "source_hash": "7e744141b40ea5501412e42c8b40fd0b05f1608aa2e4073944ccccbd82f24ee8",
+    "translated_value": "النمط",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_close": {
+    "source_hash": "7d9eb7acb13e24625c404401d8e88b2350e32162455885f18276cf802f7701ed",
+    "translated_value": "إغلاق",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_region": {
+    "source_hash": "d3a008ef1335692d9d045175ba9ea1dcd39ae48da9e2043a9baabad6c3818c28",
+    "translated_value": "المنطقة",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_region_top_left": {
+    "source_hash": "a0eda50fb155e51cf19f1a9fde37bd823773e0f0a25147c5646e055b53e12f70",
+    "translated_value": "أعلى اليسار",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_region_top_right": {
+    "source_hash": "d83cbef9db1bcfc0866ea9f41e68a737b212f6580916b618ffa324757031aef9",
+    "translated_value": "أعلى اليمين",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_region_center": {
+    "source_hash": "d946067427e930a14aed20312fbd850cff72428d4d602ed04a2ed164ba7d63f4",
+    "translated_value": "الوسط",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_region_bottom_left": {
+    "source_hash": "f5a57b969150df60b78a28e3a9bb676bae19e163611a45a9d036d863a7f7c26b",
+    "translated_value": "أسفل اليسار",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_region_bottom_right": {
+    "source_hash": "b4b7cb63bc9bae12fc18eca06599c886e18b27e28e024c4925be6d581285c54c",
+    "translated_value": "أسفل اليمين",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_region_portrait_bottom": {
+    "source_hash": "5da991ce534ea02980a8c7771ca0f506fc2e8f5292b2562e853a9a82cb495678",
+    "translated_value": "في الأسفل بالوضع العمودي",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_empty_region": {
+    "source_hash": "9a2145b0374cef296e98aedcf1953f1afd93808328a244ca815d4792d29a2d0d",
+    "translated_value": "هذه المنطقة فارغة.",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_hint": {
+    "source_hash": "59c146978e5248c1831612e63b18f82b0252cf6d41e027a5510491ccbecef05d",
+    "translated_value": "اضغط على زر أو مجموعة لتحديده.",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_add_group": {
+    "source_hash": "94901258ed029f18ce677a3c52420fe70eca28882cba45d1db18e7690b60d0ee",
+    "translated_value": "أضف مجموعة",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_add_button_to": {
+    "source_hash": "c0f290f352610a38e9f19ecaafb19e357f8ec84cfea8d36e28eb17bd8a16c393",
+    "translated_value": "إضافة زر",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_move_left": {
+    "source_hash": "6c94221edd26ec06f40865e683ec09046fc1963a73cd0ca635023c188775f76b",
+    "translated_value": "تحريك لليسار",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_move_right": {
+    "source_hash": "8d60decd44f3c39ea1f52494eb1f203cb3c961fffdd12641b5897cbab3841651",
+    "translated_value": "تحريك لليمين",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_remove": {
+    "source_hash": "c3812fc4acb861d5182fc2b8155f327f736fbe5e5eb86a7bd7afcb6dc5497282",
+    "translated_value": "إزالة",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_remove_group": {
+    "source_hash": "a4c0a38caee81f596a62a60d44a1ff293e5c35aebf89cf9ac3f5b60a4e5d1a8e",
+    "translated_value": "إزالة المجموعة",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_group": {
+    "source_hash": "34ca0e76608842ff3e7d924a455a396a82f471052c15e3f2ed7f090ac702e5c1",
+    "translated_value": "تجميع",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_ungroup": {
+    "source_hash": "b57ef478f9bacbf96e9d241450365f69c098ce210695987e8c84251a38ee9254",
+    "translated_value": "فك التجميع",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_move_into_group": {
+    "source_hash": "bd60f53fa1c0861463f95df88d77f4c668c47fbce50dc03cd0f1bba494ffd53b",
+    "translated_value": "نقل إلى مجموعة",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_group_label": {
+    "source_hash": "e79c6d41dfe6db47ae6ba0d4b4f83408b5518f4318bbb12d74e15b77e29680d9",
+    "translated_value": "مجموعة %1$d ",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_group_summary": {
+    "source_hash": "f3e1782c89ca942956217868468322ceabb0a8bbf32e8192124b30360808646a",
+    "translated_value": "المجموعة (%1$d زر)",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_button_label": {
+    "source_hash": "2ad80fcf6d2525ee2b316d3fac287fa7fc56f558a9e4df3237342337b7865711",
+    "translated_value": "الزر: %1$s ",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_buttons_in_group": {
+    "source_hash": "46e2a5435b6c06fb00e3da08f271641e784f2ec5de299aa75fda6f92d79eb34a",
+    "translated_value": "الأزرار في المجموعة:",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_add_button_to_group": {
+    "source_hash": "c514573ac9d47ac6a2c81180dd4853ecfb64c58c2b6f55da7dd7e3422d66da06",
+    "translated_value": "إضافة زر إلى هذه المجموعة:",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_corner_radius": {
+    "source_hash": "972ee98fe41df81c3ebaa68ac8ad0a94027206e29b6b7badaed9b08cab566749",
+    "translated_value": "نصف قطر الزاوية: %1$d dp",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_show_background": {
+    "source_hash": "44ee257acfe94a66d8283b88e417aaa23bb2e709eaeb7bca96059c95604d4d92",
+    "translated_value": "إظهار الخلفية",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_background_opacity": {
+    "source_hash": "88d4014d5b9893f7d9dd416eb62a309d0df2883d5a090b38bb72748d168875e0",
+    "translated_value": "عتامة الخلفية: %1$d%%",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_show_border": {
+    "source_hash": "0407913898c78b7d4e7a1c2c92d70472a58ac83f01c5ce4bb5849ed532bb2310",
+    "translated_value": "إظهار الحدود",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_border_opacity": {
+    "source_hash": "f2cb25b2db3c559ae21e1d28cac8d74c9c95da750e2607ea0cee02ac814a7ab9",
+    "translated_value": "عتامة الحدود: %1$d%%",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_reset_style": {
+    "source_hash": "f9f4e4956b1b58bfdb8321b97f72b6c90cf9440f5ef77e4b063cf31d26370181",
+    "translated_value": "إعادة ضبط النمط",
+    "ignore_warnings": false
+  },
+  "player_layout_editor_selection_gone": {
+    "source_hash": "563f5025689b0377f5e0a2e95a8808553706d64c47f4b1448068b117e677eb7f",
+    "translated_value": "غير محدد",
+    "ignore_warnings": false
+  },
+  "player_sheets_tab_stats": {
+    "source_hash": "b4a7365740ef880b7e19c7ddba99950365af73b2346a235ba7cd6f1bf5f2c281",
+    "translated_value": "الإحصائيات",
+    "ignore_warnings": false
+  },
+  "pref_folders_browse_system": {
+    "source_hash": "41df20cbd7499c8bcfaf9e1ace965520def6dbd7246444e8863a0011da0861b4",
+    "translated_value": "تصفح المجلد...",
+    "ignore_warnings": false
+  },
+  "pref_folders_internal_storage": {
+    "source_hash": "8701c297a21e9cb7a3f8bf0d62e2b8b0c656b8533979b5e9f9f99678839ae7c5",
+    "translated_value": "التخزين الداخلي",
+    "ignore_warnings": false
+  },
+  "pref_exclusion_screen_title": {
+    "source_hash": "7ec409b22a88275a7f9a32a638f72afbaea999c5d0ded5bc7aca8f8b15f13a6d",
+    "translated_value": "المجلدات المستبعدة",
+    "ignore_warnings": false
+  },
+  "pref_exclusion_screen_summary": {
+    "source_hash": "70e8e478f28497fe196c23efa84c3fd8f4718c0e36a1ce741285d8a9f4538f18",
+    "translated_value": "المجلدات المخفية من مكتبتك، مع كل ما بداخلها.",
+    "ignore_warnings": false
+  },
+  "pref_exclusion_empty_title": {
+    "source_hash": "3f0c3a9be44ef501322803042de1e8bd42d139d776f2042fe1c3a239a1a949f3",
+    "translated_value": "لم يُستبعد أي مجلد",
+    "ignore_warnings": false
+  },
+  "pref_exclusion_empty_summary": {
+    "source_hash": "9204d78a750dae977d0a09cd7c1b910591343ea09dbfd9ba1503733c3235dd28",
+    "translated_value": "اختر مجلدًا رئيسيًا لإخفائه وجميع مجلداته الفرعية.",
+    "ignore_warnings": false
+  },
+  "pref_exclusion_choose_folders": {
+    "source_hash": "be14f3b45120f0d9b2e7a49e3f827bd5b2f811fd45b1a0893ef4150ccfbeddad",
+    "translated_value": "اختر المجلدات",
+    "ignore_warnings": false
+  },
+  "pref_exclusion_picker_title": {
+    "source_hash": "b4ef0c3d32e30246905604fec033c913f512780f470a8130714279739eb1d091",
+    "translated_value": "استبعاد المجلدات",
+    "ignore_warnings": false
+  },
+  "pref_exclusion_picker_hint": {
+    "source_hash": "2ef29131a23762ff6ae59700ec5d47795db8d304b9c4bdbab19160ecb023216b",
+    "translated_value": "يتضمن تحديد مجلد مجلداته الفرعية.",
+    "ignore_warnings": false
+  },
+  "pref_exclusion_included": {
+    "source_hash": "ba829a98b799408899294035fa50f73daa14b204e672049da9697d5b3e8d5757",
+    "translated_value": "مضمنة",
+    "ignore_warnings": false
+  },
+  "pref_exclusion_picker_none_selected": {
+    "source_hash": "56f201cdaa7df81cacd98dc0d57ffd7156083a33d9ea87611acfa59a6dbf8e02",
+    "translated_value": "تُشمل المجلدات الفرعية تلقائيًا",
+    "ignore_warnings": false
+  },
+  "pref_exclusion_storage_volume": {
+    "source_hash": "2c773ccceea84d8e3b96d20a942681f5403563fddc5d5d32235aef1df88362a0",
+    "translated_value": "التخزين · %1$s",
+    "ignore_warnings": false
+  },
+  "pref_exclusion_included_by": {
+    "source_hash": "c8325a6a54d85ee666055acd90f8f794ee4570136c4249db8128bbee724463b9",
+    "translated_value": "مضمن مع %1$s",
+    "ignore_warnings": false
+  },
+  "pref_exclusion_choose_subfolder": {
+    "source_hash": "01264bebea094d2b81acf3a189d20ddfeafe66a437fa7a9e7c3dfd5182b7024c",
+    "translated_value": "اختر مجلدًا داخل وحدة التخزين هذه.",
+    "ignore_warnings": false
+  },
+  "pref_show_hidden_files_title": {
+    "source_hash": "ca75e94301b7de006c5e408e8900437468399547d561e7d37d10d3bcf5ad24b3",
+    "translated_value": "إظهار المجلدات والملفات المخفية",
+    "ignore_warnings": false
+  },
+  "pref_show_hidden_files_summary": {
+    "source_hash": "ec2d45ea699f285ea9d5a32568491f1a3c93b691de99a894427e81c6d3e62853",
+    "translated_value": "اشمل الوسائط في المجلدات والملفات التي تبدأ أسماؤها بنقطة. تطبق إعداد .nomedia بشكل منفصل.",
+    "ignore_warnings": false
+  },
+  "pref_exclusion_selected_count#plural#other": {
+    "source_hash": "9a7bdb4d5a20574cd14f83a9a386b5ad5c2ba0ad269a4dc2549b75cfaf89c3fc",
+    "translated_value": "حُدد %d ملف",
+    "ignore_warnings": false
+  },
+  "pref_exclusion_selected_count#plural#one": {
+    "source_hash": "92d30f00e88a38b8970ba579d02209e8f070abf42b314bb5aa1837e641ce5630",
+    "translated_value": "حُدد ملف",
+    "ignore_warnings": false
+  },
+  "pref_exclusion_action_count#plural#one": {
+    "source_hash": "c91617d5821f7241683f391efc98ac498f17ca58079002d61e5ec9e84796b10a",
+    "translated_value": "استبعد ملف",
+    "ignore_warnings": false
+  },
+  "pref_exclusion_action_count#plural#other": {
+    "source_hash": "c695ad79c912922905546ab75210abf2f220b65469418f25896f0a06cec6dc8d",
+    "translated_value": "استبعد %d ملف",
+    "ignore_warnings": false
+  },
+  "pref_exclusion_selected_inside#plural#one": {
+    "source_hash": "34bf1dfd13e16420cc36b8e2a088427a7be13484c803e67266d81dd2e6968695",
+    "translated_value": "حُدد %d بالداخل",
+    "ignore_warnings": false
+  },
+  "pref_exclusion_selected_inside#plural#other": {
+    "source_hash": "34bf1dfd13e16420cc36b8e2a088427a7be13484c803e67266d81dd2e6968695",
+    "translated_value": "حُدد %d بالداخل",
+    "ignore_warnings": false
+  },
+  "custom_buttons_imported_count#plural#few": {
+    "source_hash": "b2e18b06ad27cc447cd221f54335914547c1adaedf6c3bc9b6271452d35c0df6",
+    "translated_value": "استورد %1$d أزرار",
+    "ignore_warnings": false
+  },
+  "custom_buttons_imported_count#plural#many": {
+    "source_hash": "b2e18b06ad27cc447cd221f54335914547c1adaedf6c3bc9b6271452d35c0df6",
+    "translated_value": "استورد %1$d زرًا",
     "ignore_warnings": false
   }
 }
