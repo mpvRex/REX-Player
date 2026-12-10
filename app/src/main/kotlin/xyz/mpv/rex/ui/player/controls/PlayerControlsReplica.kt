@@ -356,9 +356,11 @@ private fun ReplicaButtonSlot(
 ) {
   when (button) {
     PlayerButton.CURRENT_CHAPTER -> {
-      if (isPortrait.not()) {
-        ReplicaTextElement(label = stringResource(R.string.btn_label_chapter))
-      }
+      // Placeholder in both orientations. The real player hides this pill in portrait
+      // (isPortraitButtonVisible) and whenever there is no chapter/bookmark stop, but the editor
+      // must still draw it — otherwise a placed pill is invisible and cannot be selected, moved or
+      // removed, even though it occupies a slot in the layout tree.
+      ReplicaTextElement(label = stringResource(R.string.btn_label_chapter))
     }
     PlayerButton.VIDEO_TITLE -> ReplicaTextElement(label = stringResource(R.string.btn_label_title))
     else ->
@@ -391,11 +393,16 @@ private fun ReplicaRegion(
   val nodes = layout[region].nodes
   if (nodes.isEmpty()) return
   if (centerWhenFits) {
-    // Mirror BottomPlayerControlsPortrait: the Box centers the wrap-content row while it fits
-    // the filled width; when the buttons overflow, the row takes the full width and stays
-    // start-aligned (the editor row does not scroll, so the overflow clips at the end as before).
+    // Mirror BottomPlayerControlsPortrait: the Box centers the wrap-content row while it fits the
+    // filled width; when the buttons overflow, the scrollable row takes the full width and scrolls
+    // horizontally, so every button stays reachable in the editor instead of clipping at the end.
+    val scrollState = rememberScrollState()
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
-      NodeRow(nodes = nodes, groupGap = spacing) { node ->
+      NodeRow(
+        nodes = nodes,
+        modifier = Modifier.horizontalScroll(scrollState),
+        groupGap = spacing,
+      ) { node ->
         ReplicaNode(node, region, selection, buttonContext, onSelect, isPortrait)
       }
     }
