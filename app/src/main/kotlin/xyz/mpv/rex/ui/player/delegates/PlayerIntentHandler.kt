@@ -232,6 +232,19 @@ class PlayerIntentHandler(
     }.getOrNull()
 
   /**
+   * Whether the intent points at an M3U/M3U8 playlist. Checked against the
+   * ORIGINAL intent URI (path, display name, mime type) because
+   * getPlayableUri()/resolveUri() strips content:// URIs down to a bare
+   * path or fd://, losing the extension the M3U check relies on.
+   */
+  fun isM3uIntent(intent: Intent): Boolean {
+    val uri = extractUriFromIntent(intent) ?: return false
+    if (activity.isUriM3U(uri)) return true
+    if (intent.type?.contains("mpegurl", ignoreCase = true) == true) return true
+    return getDisplayNameFromUri(uri)?.let { activity.isUriM3U(it) } == true
+  }
+
+  /**
    * Converts the intent URI to a playable URI string for MPV.
    *
    * @param intent The intent containing the file URI
@@ -469,6 +482,7 @@ class PlayerIntentHandler(
         items = playlistFromIntent,
         index = newPlaylistIndex,
         id = newPlaylistId,
+        isM3u = intent.getBooleanExtra("is_m3u_playlist", false),
         titles = titlesFromIntent
       )
     }
@@ -478,6 +492,7 @@ class PlayerIntentHandler(
       activity.lifecycleScope.launch(Dispatchers.IO) {
         val pid = activity.viewModel.playlistManager.playlistId ?: return@launch
         try {
+          val isM3u = activity.playlistRepository.getPlaylistById(pid)?.isM3uPlaylist ?: false
           val playlistItems = activity.playlistRepository.getPlaylistItems(pid)
           val items = playlistItems.map { item ->
             if (item.filePath.startsWith("/") || item.filePath.startsWith("file://")) {
@@ -495,6 +510,7 @@ class PlayerIntentHandler(
               index = activity.viewModel.playlistManager.currentIndex.value,
               id = pid,
               totalCount = totalCount,
+              isM3u = isM3u,
               titles = titles
             )
             Log.d(TAG, "onNewIntent: Loaded ${items.size} items from playlist $pid")
@@ -506,8 +522,9 @@ class PlayerIntentHandler(
       }
     }
 
-    // Auto-generate playlist from folder if playlist mode is enabled and no playlist_id
-    if (activity.viewModel.playlistManager.playlist.value.isEmpty() && activity.viewModel.playlistManager.playlistId == null && activity.playerPreferences.playlistMode.get()) {
+    // Auto-generate playlist from folder if playlist mode is enabled and no playlist_id.
+    // Never for M3U intents: the parsed M3U playlist would race the folder scan.
+    if (activity.viewModel.playlistManager.playlist.value.isEmpty() && activity.viewModel.playlistManager.playlistId == null && activity.playerPreferences.playlistMode.get() && !isM3uIntent(intent)) {
       activity.autoGeneratePlaylist(intent)
     }
 
@@ -542,8 +559,9 @@ class PlayerIntentHandler(
       val isNetwork = parsedUri != null && HttpUtils.isNetworkStream(parsedUri)
       activity.viewModel.prepareForFileLoad(fastDurationSec, isNetwork = isNetwork)
 
-      if (parsedUri != null && activity.isUriM3U(parsedUri)) {
-        activity.loadM3uPlaylistOrPlayDirectly(uriStr)
+      if (parsedUri != null && (isM3uIntent(intent) || activity.isUriM3U(parsedUri))) {
+        val m3uSourceUri = activity.extractUriFromIntent(intent) ?: parsedUri
+        activity.loadM3uPlaylistOrPlayDirectly(m3uSourceUri, uriStr)
       } else {
         activity.loadMediaOrResolveWebStream(uriStr)
       }

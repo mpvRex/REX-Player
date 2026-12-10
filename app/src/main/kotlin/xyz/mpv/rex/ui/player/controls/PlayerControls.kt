@@ -253,6 +253,7 @@ fun PlayerControls(
   val mediaIdentifier by viewModel.mediaIdentifier.collectAsState()
   val playlistItems by viewModel.playlistManager.playlist.collectAsState()
   val playlistIndex by viewModel.playlistManager.currentIndex.collectAsState()
+  val playlistTitles by viewModel.playlistManager.playlistTitles.collectAsState()
   var isSeeking by remember { mutableStateOf(false) }
   // Fixed zone (seconds) at the very start of the file (00:00:00) where release-to-cancel
   // is suppressed so seeking to the beginning always starts playback from the start.
@@ -480,7 +481,7 @@ fun PlayerControls(
         val currentZoom by viewModel.videoZoom.collectAsState()
 
         val rawMediaTitle by MPVLib.propString["media-title"].collectAsState()
-        val mediaTitle by remember(rawMediaTitle, activity) {
+        val mediaTitle by remember(rawMediaTitle, activity, playlistItems, playlistIndex, playlistTitles) {
           derivedStateOf {
             val title = activity.getTitleForControls()
             val resolvedTitle =

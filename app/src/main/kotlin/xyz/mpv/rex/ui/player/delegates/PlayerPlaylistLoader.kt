@@ -452,12 +452,14 @@ class PlayerPlaylistLoader(
    * populates the playlist, and triggers playback of the first item.
    * Falls back to direct playback if the parse fails (e.g. HLS streams).
    */
-  fun loadM3uPlaylistOrPlayDirectly(uriStr: String) {
+  fun loadM3uPlaylistOrPlayDirectly(uriStr: String) =
+    loadM3uPlaylistOrPlayDirectly(Uri.parse(uriStr), uriStr)
+
+  fun loadM3uPlaylistOrPlayDirectly(uri: Uri, fallbackPlayableUri: String = uri.toString()) {
     val loadGeneration = activity.beginPlaybackLoadRequest()
-    val uri = Uri.parse(uriStr)
     activity.lifecycleScope.launch(Dispatchers.IO) {
       val result = if (uri.scheme == "http" || uri.scheme == "https") {
-        M3UParser.parseFromUrl(uriStr)
+        M3UParser.parseFromUrl(uri.toString())
       } else {
         M3UParser.parseFromUri(activity, uri)
       }
@@ -480,19 +482,20 @@ class PlayerPlaylistLoader(
           // Play the first item
           loadPlaylistItemInternal(0, loadGeneration)
 
-          // Set media title in UI
+          // loadPlaylistItemInternal() already applied the first item's title;
+          // do not overwrite it with the playlist name here.
           val playlistName = result.playlistName
-          activity.viewModel.setMediaTitle(playlistName)
           Log.d(TAG, "Loaded M3U playlist '${playlistName}' with ${items.size} items")
         } else {
           // If parsing failed or HLS, play the URI directly in MPV
-          Log.d(TAG, "M3U parsing failed or HLS stream. Playing directly: $uriStr")
+          val errorMessage = (result as? M3UParseResult.Error)?.message
+          Log.d(TAG, "M3U parsing failed or HLS stream ($errorMessage). Playing directly: $fallbackPlayableUri")
           if (activity.mpvInitialized) {
             activity.safeSetPropertyString("vid", "no")
           }
           runCatching { MPVLib.setPropertyBoolean("pause", true) }
           activity.lifecycleScope.launch {
-            activity.loadMediaWithPlaybackState(uriStr, loadGeneration)
+            activity.loadMediaWithPlaybackState(fallbackPlayableUri, loadGeneration)
           }
         }
       }

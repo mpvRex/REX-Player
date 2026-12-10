@@ -412,47 +412,30 @@ data class PlaylistDetailScreen(val playlistId: Int) : Screen {
                     // Play button
                     Button(
                       onClick = {
-                        if (playlist?.isM3uPlaylist == true) {
-                          // M3U playlists: Play only the first/most recent stream (no playlist navigation)
-                          val mostRecentlyPlayedItem = videoItems
-                            .filter { it.playlistItem.lastPlayedAt > 0 }
-                            .maxByOrNull { it.playlistItem.lastPlayedAt }
+                        // All playlists (including imported M3U): play with full playlist navigation
+                        val mostRecentlyPlayedItem = videoItems
+                          .filter { it.playlistItem.lastPlayedAt > 0 }
+                          .maxByOrNull { it.playlistItem.lastPlayedAt }
 
-                          val itemToPlay = mostRecentlyPlayedItem ?: videoItems.firstOrNull()
-
-                          if (itemToPlay != null) {
-                            coroutineScope.launch {
-                              viewModel.updatePlayHistory(itemToPlay.video.path)
-                            }
-
-                            // Play single stream URL without playlist
-                            MediaUtils.playFile(itemToPlay.video, context, "m3u_playlist")
-                          }
+                        val startIndex = if (mostRecentlyPlayedItem != null) {
+                          videoItems.indexOfFirst { it.playlistItem.id == mostRecentlyPlayedItem.playlistItem.id }
                         } else {
-                          // Regular playlists: Play with full playlist navigation
-                          val mostRecentlyPlayedItem = videoItems
-                            .filter { it.playlistItem.lastPlayedAt > 0 }
-                            .maxByOrNull { it.playlistItem.lastPlayedAt }
+                          0
+                        }
 
-                          val startIndex = if (mostRecentlyPlayedItem != null) {
-                            videoItems.indexOfFirst { it.playlistItem.id == mostRecentlyPlayedItem.playlistItem.id }
-                          } else {
-                            0
+                        if (videos.isNotEmpty() && startIndex >= 0) {
+                          coroutineScope.launch {
+                            viewModel.updatePlayHistory(videos[startIndex].path)
                           }
 
-                          if (videos.isNotEmpty() && startIndex >= 0) {
-                            coroutineScope.launch {
-                              viewModel.updatePlayHistory(videos[startIndex].path)
-                            }
-
-                            MediaUtils.playPlaylist(
-                              videos = videos,
-                              startIndex = startIndex,
-                              context = context,
-                              launchSource = if (isAutoPlaylist) "auto_playlist" else "playlist",
-                              playlistId = if (isAutoPlaylist) null else playlistId
-                            )
-                          }
+                          MediaUtils.playPlaylist(
+                            videos = videos,
+                            startIndex = startIndex,
+                            context = context,
+                            launchSource = if (isAutoPlaylist) "auto_playlist" else "playlist",
+                            playlistId = if (isAutoPlaylist) null else playlistId,
+                            isM3uPlaylist = playlist?.isM3uPlaylist == true
+                          )
                         }
                       },
                       colors = ButtonDefaults.buttonColors(
@@ -573,7 +556,8 @@ data class PlaylistDetailScreen(val playlistId: Int) : Screen {
                       startIndex = startIndex,
                       context = context,
                       launchSource = if (isAutoPlaylist) "auto_playlist" else "playlist",
-                      playlistId = if (isAutoPlaylist) null else playlistId
+                      playlistId = if (isAutoPlaylist) null else playlistId,
+                      isM3uPlaylist = playlist?.isM3uPlaylist == true
                     )
                   }
                 } else {

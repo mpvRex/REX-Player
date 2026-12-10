@@ -76,19 +76,27 @@ object M3UParser {
     try {
       Log.d(TAG, "Parsing M3U playlist from URI: $uri")
       
-      val content = context.contentResolver.openInputStream(uri)?.use { inputStream ->
-        BufferedReader(InputStreamReader(inputStream, "UTF-8")).use { reader ->
+      // content:// goes through the provider; file:// and schemeless bare paths
+      // (what resolveUri() hands back for local files) read the file directly.
+      val inputStream = when (uri.scheme) {
+        "file", null -> uri.path?.let { java.io.File(it).inputStream() }
+        else -> context.contentResolver.openInputStream(uri)
+      }
+      val content = inputStream?.use { stream ->
+        BufferedReader(InputStreamReader(stream, "UTF-8")).use { reader ->
           reader.readText()
         }
       } ?: return@withContext M3UParseResult.Error("Failed to open file")
-      
-      // Get filename for playlist name
-      val filename = context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
-        val nameIndex = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
-        if (nameIndex >= 0 && cursor.moveToFirst()) {
-          cursor.getString(nameIndex)
-        } else null
-      } ?: uri.lastPathSegment ?: "Local M3U Playlist"
+
+      // Get filename for playlist name (non-fatal: providers may reject file/bare URIs)
+      val filename = runCatching {
+        context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+          val nameIndex = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+          if (nameIndex >= 0 && cursor.moveToFirst()) {
+            cursor.getString(nameIndex)
+          } else null
+        }
+      }.getOrNull() ?: uri.lastPathSegment ?: "Local M3U Playlist"
       
       parseContent(content, filename)
     } catch (e: Exception) {

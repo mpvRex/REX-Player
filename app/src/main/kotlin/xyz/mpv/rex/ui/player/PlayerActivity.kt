@@ -692,6 +692,7 @@ class PlayerActivity :
           items = playlistFromIntent,
           index = playlistIndex,
           id = playlistId,
+          isM3u = intent.getBooleanExtra("is_m3u_playlist", false),
           titles = titlesFromIntent
         )
         updateMiniPlayerPlaylistState()
@@ -739,8 +740,9 @@ class PlayerActivity :
       }
     }
 
-    // Only auto-generate playlist from folder if playlist mode is enabled and no playlist_id
-    if (viewModel.playlistManager.playlist.value.isEmpty() && playlistId == null && playerPreferences.playlistMode.get()) {
+    // Only auto-generate playlist from folder if playlist mode is enabled and no playlist_id.
+    // Never for M3U intents: the parsed M3U playlist would race the folder scan.
+    if (viewModel.playlistManager.playlist.value.isEmpty() && playlistId == null && playerPreferences.playlistMode.get() && !isM3uIntent(intent)) {
       autoGeneratePlaylist(intent)
     }
 
@@ -782,8 +784,9 @@ class PlayerActivity :
         enableVideoAfterBackground()
         miniPlayerStateManager.clearState()
       }
-      if (isUriM3U(playableUri)) {
-        loadM3uPlaylistOrPlayDirectly(playableUri)
+      if (isM3uIntent(intent) || isUriM3U(playableUri)) {
+        val m3uSourceUri = extractUriFromIntent(intent) ?: Uri.parse(playableUri)
+        loadM3uPlaylistOrPlayDirectly(m3uSourceUri, playableUri)
       } else {
         loadMediaOrResolveWebStream(playableUri)
       }
@@ -3115,7 +3118,12 @@ class PlayerActivity :
 
   internal fun isUriM3U(uri: Uri): Boolean = playlistLoader.isUriM3U(uri)
 
+  internal fun isM3uIntent(intent: Intent): Boolean = intentHandler.isM3uIntent(intent)
+
   internal fun loadM3uPlaylistOrPlayDirectly(uriStr: String) = playlistLoader.loadM3uPlaylistOrPlayDirectly(uriStr)
+
+  internal fun loadM3uPlaylistOrPlayDirectly(uri: Uri, fallbackPlayableUri: String) =
+    playlistLoader.loadM3uPlaylistOrPlayDirectly(uri, fallbackPlayableUri)
 
   internal suspend fun saveRecentlyPlayedForUri(uri: Uri, name: String) = playlistLoader.saveRecentlyPlayedForUri(uri, name)
 

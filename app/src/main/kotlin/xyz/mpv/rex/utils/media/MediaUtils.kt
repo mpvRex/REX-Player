@@ -226,6 +226,7 @@ object MediaUtils : KoinComponent {
     context: Context,
     launchSource: String? = "playlist",
     playlistId: Int? = null,
+    isM3uPlaylist: Boolean = false,
   ) {
     if (videos.isEmpty() || startIndex < 0 || startIndex >= videos.size) return
 
@@ -253,9 +254,11 @@ object MediaUtils : KoinComponent {
     intent.putExtra("rotation", firstVideo.rotation)
     firstVideo.savedOrientation?.let { intent.putExtra("saved_orientation", it) }
     
-    // Pass playlist data
+    // Pass playlist data (titles carry e.g. EXTINF titles for M3U items)
     intent.putParcelableArrayListExtra("playlist", ArrayList(videos.map { it.uri }))
     intent.putExtra("playlist_index", startIndex)
+    intent.putStringArrayListExtra("playlist_titles", ArrayList(videos.map { it.displayName }))
+    intent.putExtra("is_m3u_playlist", isM3uPlaylist)
     launchSource?.let { intent.putExtra("launch_source", it) }
     playlistId?.let { intent.putExtra("playlist_id", it) }
     
