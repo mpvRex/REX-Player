@@ -63,6 +63,26 @@ class AppearancePreferences(
     )
 
   /**
+   * Saved profile snapshots, one share-encoded string per slot (see [exportPlayerLayoutShare]).
+   * Blank means the slot has never been switched away from, so there is nothing to restore yet.
+   * The live [playerLayoutJson] / [controlStyle] always hold the active profile; a slot is only a
+   * snapshot taken when leaving that profile (see [switchPlayerLayoutProfile]).
+   */
+  private val playerLayoutProfile1 = preferenceStore.getString("player_layout_profile_1", "")
+  private val playerLayoutProfile2 = preferenceStore.getString("player_layout_profile_2", "")
+  private val playerLayoutProfile3 = preferenceStore.getString("player_layout_profile_3", "")
+
+  /** Which profile (1..[PLAYER_LAYOUT_PROFILE_COUNT]) the live layout currently belongs to. */
+  val activePlayerLayoutProfile = preferenceStore.getInt("player_layout_active_profile", 1)
+
+  private fun playerLayoutProfileSlot(profile: Int): Preference<String> =
+    when (profile.coerceIn(1, PLAYER_LAYOUT_PROFILE_COUNT)) {
+      1 -> playerLayoutProfile1
+      2 -> playerLayoutProfile2
+      else -> playerLayoutProfile3
+    }
+
+  /**
    * Returns the live layout: the persisted tree if the user has ever edited it, otherwise a one-time
    * migration from the legacy CSV prefs (each non-empty region becomes a single group).
    */
@@ -156,6 +176,36 @@ class AppearancePreferences(
     }
 
   /**
+   * Switches the live layout to profile [profile] (1..[PLAYER_LAYOUT_PROFILE_COUNT]).
+   *
+   * Deliberately the paste mechanism with a stored snapshot instead of the clipboard: the outgoing
+   * live layout + style is snapshotted into its slot via [exportPlayerLayoutShare], then the
+   * incoming slot is applied via [importPlayerLayoutShare] (settle, [persistLayout] with its CSV
+   * mirrors, and style). An empty slot has nothing to apply, so the live layout simply carries over
+   * and becomes that profile's starting point. Because the live prefs stay the single source every
+   * reader (player, editor, More sheet, Settings) already uses, nothing else changes — and existing
+   * users need no migration: their current layout is profile 1 until first switched away from.
+   *
+   * Returns false only when the stored snapshot is unreadable; then the active profile and the live
+   * layout are unchanged (the outgoing slot was refreshed with that same live layout).
+   */
+  fun switchPlayerLayoutProfile(profile: Int): Boolean {
+    val target = profile.coerceIn(1, PLAYER_LAYOUT_PROFILE_COUNT)
+    val outgoing = activePlayerLayoutProfile.get().coerceIn(1, PLAYER_LAYOUT_PROFILE_COUNT)
+    if (target == outgoing) return true
+
+    playerLayoutProfileSlot(outgoing).set(exportPlayerLayoutShare())
+    val incoming = playerLayoutProfileSlot(target).get()
+    if (incoming.isBlank()) {
+      activePlayerLayoutProfile.set(target)
+      return true
+    }
+    return importPlayerLayoutShare(incoming)
+      .onSuccess { activePlayerLayoutProfile.set(target) }
+      .isSuccess
+  }
+
+  /**
    * Persists [style] and keeps the legacy [hidePlayerButtonsBackground] flag in sync, so screens that
    * still write only the flag (More sheet, Settings) keep matching. The flag is only written when it
    * actually changes to avoid redundant preference notifications.
@@ -218,6 +268,9 @@ class AppearancePreferences(
 
   companion object {
       const val THUMBNAIL_POSITION_DEFAULT = 30
+
+      /** How many independent player-layout profiles are offered. */
+      const val PLAYER_LAYOUT_PROFILE_COUNT = 3
   }
 
   val topLeftControls =

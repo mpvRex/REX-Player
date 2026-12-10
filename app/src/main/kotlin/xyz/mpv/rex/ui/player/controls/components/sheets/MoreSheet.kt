@@ -495,6 +495,10 @@ fun ControlsTab(
 
       Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
 
+      LayoutProfileRow(onDismissRequest = onDismissRequest)
+
+      Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
+
       LayoutShareRow()
 
       FilledTonalButton(
@@ -509,6 +513,40 @@ fun ControlsTab(
         Text(stringResource(R.string.player_layout_editor_open))
       }
 
+  }
+}
+
+/**
+ * Profile picker above Copy/Edit layout: switching applies the stored snapshot exactly like pasting
+ * a layout (see [AppearancePreferences.switchPlayerLayoutProfile]), then closes so the new layout is
+ * visible. Editing a profile is just switching to it and using Edit layout below.
+ */
+@Composable
+private fun LayoutProfileRow(onDismissRequest: () -> Unit) {
+  val appearancePreferences = koinInject<AppearancePreferences>()
+  val activeProfile by appearancePreferences.activePlayerLayoutProfile.collectAsState()
+  val active = activeProfile.coerceIn(1, AppearancePreferences.PLAYER_LAYOUT_PROFILE_COUNT)
+
+  Column(modifier = Modifier.fillMaxWidth()) {
+    Text(
+      text = stringResource(R.string.player_layout_profile_title),
+      style = MaterialTheme.typography.titleMedium,
+      color = MaterialTheme.colorScheme.primary,
+    )
+    Spacer(modifier = Modifier.height(MaterialTheme.spacing.smaller))
+    Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller)) {
+      (1..AppearancePreferences.PLAYER_LAYOUT_PROFILE_COUNT).forEach { profile ->
+        FilterChip(
+          label = { Text(stringResource(R.string.player_layout_profile_chip, profile)) },
+          selected = active == profile,
+          onClick = {
+            if (profile != active && appearancePreferences.switchPlayerLayoutProfile(profile)) {
+              onDismissRequest()
+            }
+          },
+        )
+      }
+    }
   }
 }
 

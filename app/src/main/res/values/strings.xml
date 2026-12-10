@@ -1179,6 +1179,8 @@
     <string name="player_layout_share_include_style">Include style</string>
     <string name="player_layout_share_copy">Copy layout</string>
     <string name="player_layout_share_paste">Paste layout</string>
+    <string name="player_layout_profile_title">Layout profile</string>
+    <string name="player_layout_profile_chip">Profile %1$d</string>
     <string name="player_layout_share_copied">Layout copied</string>
     <string name="player_layout_share_invalid">Not a valid layout</string>
     <string name="player_layout_share_nothing_to_paste">Clipboard is empty</string>
