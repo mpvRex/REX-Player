@@ -149,33 +149,42 @@ fun BottomPlayerControlsPortrait(
   }
 
   if (nodes.isNotEmpty()) {
-    Row(
+    // Center the row only while the buttons fit: the scrollable Row wraps to its content width
+    // when it fits (so this Box centers it) and takes the full width when it overflows (so it
+    // stays left-aligned and scrolls, exactly as before). Arrangement.Center on the Row itself
+    // would not work — a scrollable Row measures its children with unbounded width, leaving no
+    // slack for the arrangement to distribute.
+    Box(
       modifier = Modifier
         .fillMaxWidth()
         .padding(bottom = bottomPadding)
-        .height(48.dp)
-        .horizontalScroll(scrollState),
-      horizontalArrangement = Arrangement.Start,
-      verticalAlignment = Alignment.CenterVertically,
+        .height(48.dp),
+      contentAlignment = Alignment.Center,
     ) {
-      // Start padding
-      Spacer(modifier = Modifier.width(spacing.medium))
+      Row(
+        modifier = Modifier.horizontalScroll(scrollState),
+        horizontalArrangement = Arrangement.Start,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        // Start padding
+        Spacer(modifier = Modifier.width(spacing.medium))
 
-      RegionRenderer(
-        region = LayoutRegion.PORTRAIT_BOTTOM,
-        nodes = nodes,
-        isPortrait = true,
-        renderButton = { button, inDock ->
-          context.Render(
-            button,
-            isPortrait = true,
-            buttonSize = if (inDock) 38.dp else ControlStyle.CAPSULE_HEIGHT,
-          )
-        },
-      )
+        RegionRenderer(
+          region = LayoutRegion.PORTRAIT_BOTTOM,
+          nodes = nodes,
+          isPortrait = true,
+          renderButton = { button, inDock ->
+            context.Render(
+              button,
+              isPortrait = true,
+              buttonSize = if (inDock) 38.dp else ControlStyle.CAPSULE_HEIGHT,
+            )
+          },
+        )
 
-      // End padding
-      Spacer(modifier = Modifier.width(spacing.medium))
+        // End padding
+        Spacer(modifier = Modifier.width(spacing.medium))
+      }
     }
   }
 }

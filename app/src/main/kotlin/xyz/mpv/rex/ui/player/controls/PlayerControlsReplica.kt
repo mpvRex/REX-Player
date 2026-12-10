@@ -218,6 +218,7 @@ private fun BoxScope.ReplicaPortrait(
     selection = selection,
     onSelect = onSelect,
     spacing = MaterialTheme.spacing.extraSmall,
+    centerWhenFits = true,
     modifier =
       Modifier
         .align(Alignment.BottomCenter)
@@ -385,14 +386,35 @@ private fun ReplicaRegion(
   onSelect: (LayoutSelection) -> Unit,
   spacing: androidx.compose.ui.unit.Dp,
   modifier: Modifier = Modifier,
+  centerWhenFits: Boolean = false,
 ) {
   val nodes = layout[region].nodes
   if (nodes.isEmpty()) return
-  NodeRow(
-    nodes = nodes,
-    modifier = modifier,
-    groupGap = spacing,
-  ) { node ->
+  if (centerWhenFits) {
+    // Mirror BottomPlayerControlsPortrait: the Box centers the wrap-content row while it fits
+    // the filled width; when the buttons overflow, the row takes the full width and stays
+    // start-aligned (the editor row does not scroll, so the overflow clips at the end as before).
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+      NodeRow(nodes = nodes, groupGap = spacing) { node ->
+        ReplicaNode(node, region, selection, buttonContext, onSelect, isPortrait)
+      }
+    }
+  } else {
+    NodeRow(nodes = nodes, modifier = modifier, groupGap = spacing) { node ->
+      ReplicaNode(node, region, selection, buttonContext, onSelect, isPortrait)
+    }
+  }
+}
+
+@Composable
+private fun ReplicaNode(
+  node: LayoutNode,
+  region: LayoutRegion,
+  selection: LayoutSelection?,
+  buttonContext: PlayerButtonContext,
+  onSelect: (LayoutSelection) -> Unit,
+  isPortrait: Boolean,
+) {
       when (node) {
         is LayoutNode.Group -> {
           if (node.buttons.isEmpty()) {
@@ -460,7 +482,6 @@ private fun ReplicaRegion(
           }
         }
     }
-  }
 }
 
 /**
