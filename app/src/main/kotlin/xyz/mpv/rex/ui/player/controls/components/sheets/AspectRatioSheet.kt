@@ -285,131 +285,56 @@ fun AspectRatioSheet(
         }
       }
 
-      // Zoom Slider
-      if (!advancedZoomEnabled) Column(
-        modifier = Modifier
-          .fillMaxWidth()
-          .padding(horizontal = MaterialTheme.spacing.medium)
-      ) {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.SpaceBetween,
-          modifier = Modifier.fillMaxWidth()
-        ) {
-          val zoomFactor = java.lang.Math.pow(2.0, videoZoom.toDouble())
-          Text(
-            text = stringResource(R.string.player_sheets_aspect_ratio_zoom_value, zoomFactor),
-            style = MaterialTheme.typography.bodyMedium
-          )
-          
-          if (videoZoom != 0f) {
-            IconButton(
-              onClick = { onZoomChange(0f) },
-              modifier = Modifier.size(24.dp)
-            ) {
-              Icon(
-                imageVector = Icons.Default.Refresh,
-                contentDescription = stringResource(R.string.player_sheets_aspect_ratio_reset_zoom),
-                modifier = Modifier.size(16.dp)
-              )
-            }
-          }
-        }
-
-        Slider(
+      // Zoom Slider (non-advanced): styled exactly like the Advanced Zoom axes above.
+      if (!advancedZoomEnabled) {
+        AdvancedZoomAxisControl(
+          label = stringResource(
+            R.string.player_sheets_aspect_ratio_zoom_value,
+            java.lang.Math.pow(2.0, videoZoom.toDouble()),
+          ),
           value = videoZoom,
           onValueChange = onZoomChange,
+          decreaseDescription = stringResource(R.string.player_sheets_zoom_decrease),
+          increaseDescription = stringResource(R.string.player_sheets_zoom_increase),
+          resetDescription = stringResource(R.string.player_sheets_aspect_ratio_reset_zoom),
           valueRange = -1f..3f,
-          modifier = Modifier.fillMaxWidth()
+          defaultValue = 0f,
         )
       }
 
       Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
 
-      // Horizontal Pan Slider
-      Column(
-        modifier = Modifier
-          .fillMaxWidth()
-          .padding(horizontal = MaterialTheme.spacing.medium)
-      ) {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.SpaceBetween,
-          modifier = Modifier.fillMaxWidth()
-        ) {
-          Text(
-            text =
-              stringResource(
-                R.string.player_sheets_aspect_ratio_horizontal_offset_value,
-                videoPanX,
-              ),
-            style = MaterialTheme.typography.bodyMedium
-          )
-          
-          if (videoPanX != 0f) {
-            IconButton(
-              onClick = { onPanXChange(0f) },
-              modifier = Modifier.size(24.dp)
-            ) {
-              Icon(
-                imageVector = Icons.Default.Refresh,
-                contentDescription = stringResource(R.string.player_sheets_aspect_ratio_reset_pan),
-                modifier = Modifier.size(16.dp)
-              )
-            }
-          }
-        }
-
-        Slider(
-          value = videoPanX,
-          onValueChange = onPanXChange,
-          valueRange = -1f..1f,
-          modifier = Modifier.fillMaxWidth()
-        )
-      }
+      // Horizontal Pan Slider: styled exactly like the Advanced Zoom axes.
+      AdvancedZoomAxisControl(
+        label = stringResource(
+          R.string.player_sheets_aspect_ratio_horizontal_offset_value,
+          videoPanX,
+        ),
+        value = videoPanX,
+        onValueChange = onPanXChange,
+        decreaseDescription = stringResource(R.string.player_sheets_aspect_ratio_decrease_horizontal_zoom),
+        increaseDescription = stringResource(R.string.player_sheets_aspect_ratio_increase_horizontal_zoom),
+        resetDescription = stringResource(R.string.player_sheets_aspect_ratio_reset_pan),
+        valueRange = -1f..1f,
+        defaultValue = 0f,
+      )
 
       Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
 
-      Column(
-        modifier = Modifier
-          .fillMaxWidth()
-          .padding(horizontal = MaterialTheme.spacing.medium)
-      ) {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.SpaceBetween,
-          modifier = Modifier.fillMaxWidth()
-        ) {
-          Text(
-            text =
-              stringResource(
-                R.string.player_sheets_aspect_ratio_vertical_offset_value,
-                videoPanY,
-              ),
-            style = MaterialTheme.typography.bodyMedium
-          )
-
-          if (videoPanY != 0f) {
-            IconButton(
-              onClick = { onPanYChange(0f) },
-              modifier = Modifier.size(24.dp)
-            ) {
-              Icon(
-                imageVector = Icons.Default.Refresh,
-                contentDescription = stringResource(R.string.player_sheets_aspect_ratio_reset_pan),
-                modifier = Modifier.size(16.dp)
-              )
-            }
-          }
-        }
-
-        Slider(
-          value = videoPanY,
-          onValueChange = onPanYChange,
-          valueRange = -1f..1f,
-          modifier = Modifier.fillMaxWidth()
-        )
-      }
+      // Vertical Pan Slider: styled exactly like the Advanced Zoom axes.
+      AdvancedZoomAxisControl(
+        label = stringResource(
+          R.string.player_sheets_aspect_ratio_vertical_offset_value,
+          videoPanY,
+        ),
+        value = videoPanY,
+        onValueChange = onPanYChange,
+        decreaseDescription = stringResource(R.string.player_sheets_aspect_ratio_decrease_vertical_zoom),
+        increaseDescription = stringResource(R.string.player_sheets_aspect_ratio_increase_vertical_zoom),
+        resetDescription = stringResource(R.string.player_sheets_aspect_ratio_reset_pan),
+        valueRange = -1f..1f,
+        defaultValue = 0f,
+      )
     }
   }
 }
@@ -576,6 +501,9 @@ private fun AdvancedZoomAxisControl(
   increaseDescription: String,
   resetDescription: String,
   modifier: Modifier = Modifier,
+  valueRange: ClosedFloatingPointRange<Float> = ADVANCED_ZOOM_MIN..ADVANCED_ZOOM_MAX,
+  step: Float = ADVANCED_ZOOM_STEP,
+  defaultValue: Float = 1f,
 ) {
   Column(
     modifier = modifier
@@ -589,9 +517,9 @@ private fun AdvancedZoomAxisControl(
     ) {
       Text(text = label, style = MaterialTheme.typography.bodyMedium)
 
-      if (value != 1f) {
+      if (value != defaultValue) {
         IconButton(
-          onClick = { onValueChange(1f) },
+          onClick = { onValueChange(defaultValue) },
           modifier = Modifier.size(24.dp)
         ) {
           Icon(
@@ -609,7 +537,7 @@ private fun AdvancedZoomAxisControl(
       modifier = Modifier.fillMaxWidth(),
     ) {
       FilledTonalIconButton(
-        onClick = { onValueChange((value - ADVANCED_ZOOM_STEP).coerceAtLeast(ADVANCED_ZOOM_MIN)) },
+        onClick = { onValueChange((value - step).coerceAtLeast(valueRange.start)) },
         modifier = Modifier.size(36.dp),
       ) {
         Icon(Icons.Default.Remove, contentDescription = decreaseDescription, modifier = Modifier.size(18.dp))
@@ -618,12 +546,12 @@ private fun AdvancedZoomAxisControl(
       Slider(
         value = value,
         onValueChange = onValueChange,
-        valueRange = ADVANCED_ZOOM_MIN..ADVANCED_ZOOM_MAX,
+        valueRange = valueRange,
         modifier = Modifier.weight(1f)
       )
 
       FilledTonalIconButton(
-        onClick = { onValueChange((value + ADVANCED_ZOOM_STEP).coerceAtMost(ADVANCED_ZOOM_MAX)) },
+        onClick = { onValueChange((value + step).coerceAtMost(valueRange.endInclusive)) },
         modifier = Modifier.size(36.dp),
       ) {
         Icon(Icons.Default.Add, contentDescription = increaseDescription, modifier = Modifier.size(18.dp))
