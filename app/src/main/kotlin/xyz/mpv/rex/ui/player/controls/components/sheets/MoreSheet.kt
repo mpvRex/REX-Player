@@ -297,6 +297,8 @@ fun ControlsTab(
   val bottomLeftControlsPref by appearancePreferences.bottomLeftControls.collectAsState()
   val portraitBottomControlsPref by appearancePreferences.portraitBottomControls.collectAsState()
   val moreSheetControlsPref by appearancePreferences.moreSheetControls.collectAsState()
+  val moreSheetControlsHiddenPref by appearancePreferences.moreSheetControlsHidden.collectAsState()
+  val moreSheetExplicitOnly = appearancePreferences.moreSheetControls.isSet()
 
   val bottomControlsBelowSeekbar by playerPreferences.bottomControlsBelowSeekbar.collectAsState()
   val showControlsOnPlay by playerPreferences.showControlsOnPlay.collectAsState()
@@ -371,18 +373,28 @@ fun ControlsTab(
   }
 
   // 2. Calculate the dynamic list of buttons for the sheet
-  val buttons = remember(moreSheetControlsPref, visibleOnScreen, chapters, hasPlaylistSupport, hasMultipleQualities) {
+  val buttons = remember(moreSheetControlsPref, moreSheetControlsHiddenPref, moreSheetExplicitOnly, visibleOnScreen, chapters, hasPlaylistSupport, hasMultipleQualities) {
       // Start with buttons the user explicitly wants in the More Sheet (respect order)
       val userOrderedMoreButtons = appearancePreferences.parseButtons(moreSheetControlsPref, mutableSetOf())
 
-      // Calculate "Orphaned" buttons: items in ALL buttons that are NOT on screen AND NOT in the More Sheet pref
+      // Buttons removed in Settings stay removed: without this they would come back as orphans below.
+      val hiddenButtons = appearancePreferences.parseButtons(moreSheetControlsHiddenPref, mutableSetOf()).toSet()
+
+      // Calculate "Orphaned" buttons: items in ALL buttons that are NOT on screen AND NOT in the More Sheet pref.
+      // Only while the list is untouched: once the user curates it in Settings the explicit list is
+      // authoritative (editor top section == sheet contents), so removed buttons cannot resurrect.
       val allAvailable = xyz.mpv.rex.preferences.allPlayerButtons
-      val orphanedButtons = allAvailable.filter { it !in visibleOnScreen && it !in userOrderedMoreButtons }
+      val orphanedButtons =
+        if (moreSheetExplicitOnly) {
+          emptyList()
+        } else {
+          allAvailable.filter { it !in visibleOnScreen && it !in userOrderedMoreButtons && it !in hiddenButtons }
+        }
 
       // Combine them: User Order first, then the rest
       (userOrderedMoreButtons + orphanedButtons).filter { button ->
-          // Don't show if already visible on screen
-          if (visibleOnScreen.contains(button)) return@filter false
+          // Don't show if already visible on screen or explicitly hidden in Settings
+          if (visibleOnScreen.contains(button) || hiddenButtons.contains(button)) return@filter false
 
           // Functional filters (don't show buttons that can't work)
           when (button) {

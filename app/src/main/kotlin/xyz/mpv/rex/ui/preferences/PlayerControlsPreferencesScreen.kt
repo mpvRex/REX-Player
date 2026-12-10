@@ -101,6 +101,8 @@ object PlayerControlsPreferencesScreen : Screen {
         val bottomLState by appearancePrefs.bottomLeftControls.collectAsState()
         val portraitBottomState by appearancePrefs.portraitBottomControls.collectAsState()
         val moreSheetState by appearancePrefs.moreSheetControls.collectAsState()
+        val moreSheetHiddenState by appearancePrefs.moreSheetControlsHidden.collectAsState()
+        val moreSheetExplicitOnly = appearancePrefs.moreSheetControls.isSet()
 
         val topRightButtons = remember(topRState) {
             appearancePrefs.parseButtons(topRState, mutableSetOf())
@@ -114,7 +116,7 @@ object PlayerControlsPreferencesScreen : Screen {
         val portraitBottomButtons = remember(portraitBottomState) {
             appearancePrefs.parseButtons(portraitBottomState, mutableSetOf()).filter { it != PlayerButton.MORE_OPTIONS }
         }
-        val moreSheetButtons = remember(moreSheetState, topRState, bottomRState, bottomLState, portraitBottomState) {
+        val moreSheetButtons = remember(moreSheetState, moreSheetHiddenState, moreSheetExplicitOnly, topRState, bottomRState, bottomLState, portraitBottomState) {
             val manualOrder = appearancePrefs.parseButtons(moreSheetState, mutableSetOf()).filter { it != PlayerButton.MORE_OPTIONS }
             val landscapeSet = (topRState.split(',') + bottomRState.split(',') + bottomLState.split(','))
                 .filter(String::isNotBlank)
@@ -126,10 +128,16 @@ object PlayerControlsPreferencesScreen : Screen {
                 .toSet()
 
             val intersection = landscapeSet.intersect(portraitSet)
-            val orphans = allPlayerButtons.filter { it != PlayerButton.NONE && it != PlayerButton.MORE_OPTIONS && it !in intersection }
+            val hiddenButtons = appearancePrefs.parseButtons(moreSheetHiddenState, mutableSetOf()).toSet()
+            val orphans = allPlayerButtons.filter { it != PlayerButton.NONE && it != PlayerButton.MORE_OPTIONS && it !in intersection && it !in hiddenButtons }
             val orderedOrphans = manualOrder.filter { it in orphans }
             val remainingOrphans = orphans.filter { it !in orderedOrphans }
-            orderedOrphans + remainingOrphans
+            // Same rule as the sheet: once curated in the editor, the explicit list is authoritative.
+            if (moreSheetExplicitOnly) {
+                manualOrder.filter { it !in hiddenButtons }
+            } else {
+                orderedOrphans + remainingOrphans
+            }
         }
 
         val pageColor = MaterialTheme.colorScheme.surfaceContainer

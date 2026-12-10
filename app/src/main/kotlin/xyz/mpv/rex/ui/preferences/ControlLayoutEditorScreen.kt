@@ -150,13 +150,32 @@ data class ControlLayoutEditorScreen(
       )
     }
 
+    // More-sheet removals are remembered separately so the sheet does not resurrect the button as
+    // an orphan. More-sheet only: hiding never affects player placement or editor availability.
+    var hiddenButtons by remember {
+      mutableStateOf(
+        if (region == ControlRegion.MORE_SHEET) {
+          preferences.moreSheetControlsHidden.get()
+            .split(',')
+            .filter(String::isNotBlank)
+            .mapNotNull { try { PlayerButton.valueOf(it) } catch (_: Exception) { null } }
+            .toSet()
+        } else {
+          emptySet()
+        },
+      )
+    }
+
     var showResetDialog by remember { mutableStateOf(false) }
     var isReset by remember { mutableStateOf(false) }
 
-    DisposableEffect(selectedButtons) {
+    DisposableEffect(selectedButtons, hiddenButtons) {
       onDispose {
         if (!isReset) {
           prefToEdit.set(selectedButtons.joinToString(","))
+          if (region == ControlRegion.MORE_SHEET) {
+            preferences.moreSheetControlsHidden.set(hiddenButtons.joinToString(",") { it.name })
+          }
           // Keep the shared layout tree in sync so the in-player editor sees the same thing. The More
           // sheet is not part of the tree (it is its own ordered list), so skip it.
           val treeRegion =
@@ -201,6 +220,7 @@ data class ControlLayoutEditorScreen(
         onConfirm = {
           isReset = true
           prefToEdit.deleteAndGet()
+          if (region == ControlRegion.MORE_SHEET) preferences.moreSheetControlsHidden.delete()
           backstack.navigateBack()
         },
         onCancel = { showResetDialog = false },
@@ -314,7 +334,10 @@ data class ControlLayoutEditorScreen(
                   PlayerButtonChip(
                     button = button,
                     enabled = true,
-                    onClick = { selectedButtons = selectedButtons - button },
+                    onClick = {
+                      selectedButtons = selectedButtons - button
+                      if (region == ControlRegion.MORE_SHEET) hiddenButtons = hiddenButtons + button
+                    },
                     badgeIcon = Icons.Default.RemoveCircle,
                     badgeColor = Color(0xFFEF5350),
                   )
@@ -344,7 +367,10 @@ data class ControlLayoutEditorScreen(
                   PlayerButtonChip(
                     button = button,
                     enabled = isEnabled,
-                    onClick = { selectedButtons = selectedButtons + button },
+                    onClick = {
+                      selectedButtons = selectedButtons + button
+                      if (region == ControlRegion.MORE_SHEET) hiddenButtons = hiddenButtons - button
+                    },
                     badgeIcon = Icons.Default.AddCircle,
                     badgeColor = if (isEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
                   )

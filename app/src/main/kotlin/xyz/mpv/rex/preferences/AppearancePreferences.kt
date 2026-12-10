@@ -309,6 +309,13 @@ class AppearancePreferences(
       "VIDEO_QUALITY,SCREEN_ROTATION,DECODER,AUDIO_TRACK,SUBTITLES,PLAYBACK_SPEED,REPEAT_MODE,SHUFFLE,VIDEO_ZOOM,FRAME_NAVIGATION,ASPECT_RATIO,PICTURE_IN_PICTURE,LOCK_CONTROLS,SLEEP_TIMER",
     )
 
+  /**
+   * Buttons the user removed from the More sheet in Settings. The sheet otherwise resurrects every
+   * off-screen button as an orphan, so removal has to be remembered explicitly here. This only ever
+   * hides a button from the More sheet — it never affects the player layout or editor availability.
+   */
+  val moreSheetControlsHidden = preferenceStore.getString("more_sheet_controls_hidden", "")
+
   fun parseButtons(
     csv: String,
     usedButtons: MutableSet<PlayerButton>,
