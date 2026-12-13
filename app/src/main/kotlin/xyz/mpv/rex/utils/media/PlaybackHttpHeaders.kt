@@ -52,6 +52,49 @@ object PlaybackHttpHeaders {
       .replace("\\", "\\\\")
       .replace(",", "\\,")
 
+  /**
+   * Parses an mpv `http-header-fields` list value ("Name: value,Other: value")
+   * back into a header map. Backslash-escaped commas/backslashes inside values
+   * (see [escapeMpvListValue]) are unescaped so a round trip is lossless.
+   * Used to recover the headers the user set via `http-header-fields` in
+   * mpv.conf, which libmpv applies to the property at init.
+   */
+  fun parseMpvHeaderFields(value: String?): Map<String, String> {
+    if (value.isNullOrBlank()) return emptyMap()
+
+    val tokens = mutableListOf<String>()
+    val current = StringBuilder()
+    var i = 0
+    while (i < value.length) {
+      val c = value[i]
+      if (c == '\\' && i + 1 < value.length) {
+        current.append(value[i + 1])
+        i += 2
+        continue
+      }
+      if (c == ',') {
+        tokens += current.toString()
+        current.clear()
+      } else {
+        current.append(c)
+      }
+      i++
+    }
+    tokens += current.toString()
+
+    val result = linkedMapOf<String, String>()
+    for (token in tokens) {
+      val separator = token.indexOf(':')
+      if (separator <= 0) continue
+      var headerValue = token.substring(separator + 1).trim()
+      if (headerValue.length >= 2 && headerValue.first() == '"' && headerValue.last() == '"') {
+        headerValue = headerValue.drop(1).dropLast(1)
+      }
+      put(result, token.substring(0, separator), headerValue)
+    }
+    return result
+  }
+
   fun withFallbackHeaders(headers: Map<String, String>, playableUriStr: String?): Map<String, String> {
     if (playableUriStr.isNullOrBlank()) return headers
     val uri = runCatching { Uri.parse(playableUriStr) }.getOrNull()

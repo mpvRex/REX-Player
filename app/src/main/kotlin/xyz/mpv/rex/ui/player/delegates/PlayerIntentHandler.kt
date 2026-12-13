@@ -25,6 +25,7 @@ import xyz.mpv.rex.ui.player.openContentFd
 import xyz.mpv.rex.ui.player.resolveUri
 import xyz.mpv.rex.utils.media.FolderPlaylistOps
 import xyz.mpv.rex.utils.media.HttpUtils
+import xyz.mpv.rex.utils.media.PlaybackHttpHeaders
 
 /**
  * Controller responsible for parsing incoming launch intents, content URIs,
@@ -312,15 +313,11 @@ class PlayerIntentHandler(
    * Sets HTTP headers from intent extras for network playback.
    */
   fun setHttpHeadersFromExtras(extras: Bundle?) {
-    val headerMap = mutableMapOf<String, String>()
-
-    val uri = extractUriFromIntent(activity.intent)
-    if (uri != null && HttpUtils.isNetworkStream(uri)) {
-      HttpUtils.extractRefererDomain(uri)?.let { referer ->
-        headerMap["Referer"] = referer
-        Log.d(TAG, "Auto-detected Referer: $referer")
-      }
-    }
+    // mpv.conf headers (already applied by libmpv at init) are the base;
+    // explicit intent extras override them, and the auto-detected Referer
+    // is only a fallback when no Referer is configured at all. Must read
+    // configuredHttpHeaders() before overwriting the property below.
+    val headerMap = PlaybackHttpHeaders.merge(activity.configuredHttpHeaders()).toMutableMap()
 
     extras?.getStringArray("headers")?.let { headers ->
       if (headers.size < 2) return@let
@@ -335,15 +332,22 @@ class PlayerIntentHandler(
         .chunked(2)
         .filter { it.size == 2 && !it[0].isNullOrBlank() && !it[1].isNullOrBlank() }
         .forEach { (key, value) ->
-          headerMap[key!!] = value!!
+          PlaybackHttpHeaders.put(headerMap, key!!, value!!)
         }
     }
 
-    if (headerMap.isNotEmpty()) {
-      val headersString = headerMap
-        .map { "${it.key}: ${it.value.replace(",", "\\,")}" }
-        .joinToString(",")
+    val uri = extractUriFromIntent(activity.intent)
+    if (uri != null && HttpUtils.isNetworkStream(uri) &&
+      PlaybackHttpHeaders.value(headerMap, "Referer") == null
+    ) {
+      HttpUtils.extractRefererDomain(uri)?.let { referer ->
+        PlaybackHttpHeaders.put(headerMap, "Referer", referer)
+        Log.d(TAG, "Auto-detected Referer: $referer")
+      }
+    }
 
+    val headersString = PlaybackHttpHeaders.toMpvHeaderFields(headerMap)
+    if (headersString.isNotBlank()) {
       activity.safeSetPropertyString("http-header-fields", headersString)
       Log.d(TAG, "Set HTTP headers: $headersString")
     } else {

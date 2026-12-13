@@ -18,6 +18,7 @@ import xyz.mpv.rex.ui.player.PlayerActivity.Companion.TAG
 import xyz.mpv.rex.ui.player.resolveUri
 import xyz.mpv.rex.utils.media.FolderPlaylistOps
 import xyz.mpv.rex.utils.media.HttpUtils
+import xyz.mpv.rex.utils.media.PlaybackHttpHeaders
 import xyz.mpv.rex.utils.media.M3UParseResult
 import xyz.mpv.rex.utils.media.M3UParser
 
@@ -668,20 +669,22 @@ class PlayerPlaylistLoader(
   fun setHttpHeadersForUri(uri: Uri) {
     if (!HttpUtils.isNetworkStream(uri)) return
 
-    val headerMap = mutableMapOf<String, String>()
+    // mpv.conf headers are the base (see PlayerIntentHandler); the
+    // auto-detected Referer is only a fallback for this item's host when
+    // no Referer is configured. Recomputed per item from the cached
+    // configured headers, never from the property the previous item set.
+    val headerMap = PlaybackHttpHeaders.merge(activity.configuredHttpHeaders()).toMutableMap()
 
-    // Automatically extract and set referer domain from the URI
-    HttpUtils.extractRefererDomain(uri)?.let { referer ->
-      headerMap["Referer"] = referer
-      Log.d(TAG, "Auto-detected Referer for playlist item: $referer")
+    if (PlaybackHttpHeaders.value(headerMap, "Referer") == null) {
+      HttpUtils.extractRefererDomain(uri)?.let { referer ->
+        PlaybackHttpHeaders.put(headerMap, "Referer", referer)
+        Log.d(TAG, "Auto-detected Referer for playlist item: $referer")
+      }
     }
 
     // Set all headers in MPV, or clear them if empty
-    if (headerMap.isNotEmpty()) {
-      val headersString = headerMap
-        .map { "${it.key}: ${it.value.replace(",", "\\,")}" }
-        .joinToString(",")
-
+    val headersString = PlaybackHttpHeaders.toMpvHeaderFields(headerMap)
+    if (headersString.isNotBlank()) {
       activity.safeSetPropertyString("http-header-fields", headersString)
       Log.d(TAG, "Set HTTP headers for playlist item: $headersString")
     } else {

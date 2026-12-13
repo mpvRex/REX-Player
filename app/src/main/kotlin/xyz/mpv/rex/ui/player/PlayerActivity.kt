@@ -514,6 +514,27 @@ class PlayerActivity :
       playlistLoader.activeNetworkStreamId = value
     }
 
+  private var configuredHttpHeadersCache: Map<String, String>? = null
+
+  /**
+   * Headers the user configured via `http-header-fields` in mpv.conf.
+   * libmpv applies mpv.conf to the property at init, so the first read —
+   * before any app code overwrites the property — captures the user's
+   * value. Cached because later reads would return whatever the previous
+   * playback set (e.g. an auto-detected Referer), not the user's config.
+   */
+  internal fun configuredHttpHeaders(): Map<String, String> {
+    configuredHttpHeadersCache?.let { return it }
+    val parsed = PlaybackHttpHeaders.parseMpvHeaderFields(
+      runCatching { MPVLib.getPropertyString("http-header-fields") }.getOrNull(),
+    )
+    configuredHttpHeadersCache = parsed
+    if (parsed.isNotEmpty()) {
+      Log.d(TAG, "Using http-header-fields from mpv.conf: ${PlaybackHttpHeaders.toMpvHeaderFields(parsed)}")
+    }
+    return parsed
+  }
+
   /**
    * Helper for managing Picture-in-Picture mode.
    */
@@ -1068,8 +1089,17 @@ class PlayerActivity :
       if (resolved.isSuccess && !resolved.videoUrl.isNullOrBlank()) {
         Log.d(TAG, "Stream resolved successfully: ${resolved.title}, isDASH=${resolved.isDASH}")
 
-        // Set up headers using PlaybackHttpHeaders
-        val fullHeaders = PlaybackHttpHeaders.withFallbackHeaders(resolved.httpHeaders, playableUri)
+        // Set up headers using PlaybackHttpHeaders. mpv.conf headers are
+        // the base; extractor-supplied headers win over them, and the
+        // auto-detected Referer fallback only applies when neither the
+        // extractor nor mpv.conf provides a Referer.
+        val configuredHeaders = configuredHttpHeaders()
+        val extractorHeaders = if (PlaybackHttpHeaders.value(configuredHeaders, "Referer") != null) {
+          resolved.httpHeaders
+        } else {
+          PlaybackHttpHeaders.withFallbackHeaders(resolved.httpHeaders, playableUri)
+        }
+        val fullHeaders = PlaybackHttpHeaders.merge(configuredHeaders, extractorHeaders)
         val userAgent = PlaybackHttpHeaders.userAgent(fullHeaders)
         val mpvHeaderFields = PlaybackHttpHeaders.toMpvHeaderFields(fullHeaders)
 
