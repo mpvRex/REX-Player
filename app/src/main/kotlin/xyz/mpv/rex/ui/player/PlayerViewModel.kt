@@ -1191,6 +1191,9 @@ class PlayerViewModel(
 
   fun showControls() {
     if (sheetShown.value != Sheets.None || panelShown.value != Panels.None) return
+    // Showing the chrome always wins over a volume/brightness slider: the slider overlays the
+    // buttons, so the tap that asked for the chrome must not leave the slider covering it.
+    hideSliders()
     try {
       if (playerPreferences.showSystemStatusBar.get()) {
         host.windowInsetsController.show(WindowInsetsCompat.Type.statusBars())
@@ -1391,6 +1394,12 @@ class PlayerViewModel(
   fun displayBrightnessSlider() {
     isBrightnessSliderShown.value = true
     brightnessSliderTimestamp.value = System.currentTimeMillis()
+  }
+
+  /** Dismisses both gesture sliders now instead of waiting for their display timeout. */
+  fun hideSliders() {
+    isBrightnessSliderShown.value = false
+    isVolumeSliderShown.value = false
   }
 
   fun changeVolumeBy(change: Int) {

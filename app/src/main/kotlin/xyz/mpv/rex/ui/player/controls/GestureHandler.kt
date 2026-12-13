@@ -140,6 +140,8 @@ fun GestureHandler(
   val position by MPVLib.propInt["time-pos"].collectAsState()
   val playbackSpeed by MPVLib.propFloat["speed"].collectAsState()
   val controlsShown by viewModel.controlsShown.collectAsState()
+  val isVolumeSliderShown by viewModel.isVolumeSliderShown.collectAsState()
+  val isBrightnessSliderShown by viewModel.isBrightnessSliderShown.collectAsState()
   val areControlsLocked by viewModel.areControlsLocked.collectAsState()
   val isEditingLayout by viewModel.isEditingLayout.collectAsState()
   // While the layout editor is open the gesture layer must stay inert, otherwise a tap meant to
@@ -229,6 +231,7 @@ fun GestureHandler(
   // values only. Read the live visibility through rememberUpdatedState so a long-lived lambda can't
   // act on a stale snapshot.
   val currentControlsShown by rememberUpdatedState(controlsShown)
+  val currentAreSlidersShown by rememberUpdatedState(isVolumeSliderShown || isBrightnessSliderShown)
   val currentAreControlsLocked by rememberUpdatedState(gesturesBlocked)
   val currentPanelShown by rememberUpdatedState(panelShown)
   val currentSheetShown by rememberUpdatedState(sheetShown)
@@ -252,7 +255,11 @@ fun GestureHandler(
   // recomposition, so a deferred toggle always sees the chrome as it is when it fires.
   val tapEnvNow = {
     TapEnv(
-      chromeShown = currentControlsShown,
+      // While a volume/brightness slider is up every button (seekbar included) is hidden, so for
+      // tap purposes the chrome counts as not shown even when controlsShown is still true: a tap
+      // then means "bring the UI back" (showControls dismisses the slider) instead of toggling
+      // the already-invisible chrome off.
+      chromeShown = currentControlsShown && !currentAreSlidersShown,
       locked = currentAreControlsLocked,
       panelOrSheetOpen = currentPanelShown != Panels.None || currentSheetShown != Sheets.None,
     )
@@ -268,6 +275,9 @@ fun GestureHandler(
         override fun onHideChrome() = viewModel.hideControls()
 
         override fun onAction(region: TapRegion, isSingleTap: Boolean) {
+          // A tap action (instant single tap / double-tap seek) takes over the screen, so a
+          // lingering volume/brightness slider gives way to it instead of floating over it.
+          viewModel.hideSliders()
           val action = when (region) {
             TapRegion.Left -> gesturePreferences.leftSingleActionGesture.get()
             TapRegion.Right -> gesturePreferences.rightSingleActionGesture.get()

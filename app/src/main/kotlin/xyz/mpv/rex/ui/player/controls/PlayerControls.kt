@@ -222,6 +222,12 @@ fun PlayerControls(
   val areControlsLocked by viewModel.areControlsLocked.collectAsState()
   val isEditingLayout by viewModel.isEditingLayout.collectAsState()
   val seekBarShown by viewModel.seekBarShown.collectAsState()
+  val isBrightnessSliderShown by viewModel.isBrightnessSliderShown.collectAsState()
+  val isVolumeSliderShown by viewModel.isVolumeSliderShown.collectAsState()
+  // While either slider is up it exclusively owns the chrome: every button region below (top
+  // corners, centre transport, bottom corners, custom buttons, seekbar, floating panels) hides
+  // behind `!areSlidersShown` and returns on its own when the slider times out or is dismissed.
+  val areSlidersShown = isBrightnessSliderShown || isVolumeSliderShown
   val pausedForCache by MPVLib.propBoolean["paused-for-cache"].collectAsState()
   val seeking by MPVLib.propBoolean["seeking"].collectAsState()
   val paused by MPVLib.propBoolean["pause"].collectAsState()
@@ -389,8 +395,12 @@ fun PlayerControls(
     isUnlockSliderDragging,
     playerTimeToDisappear,
     isEditingLayout,
+    areSlidersShown,
   ) {
-    if (controlsShown && paused == false && !isSeeking && !isUnlockSliderDragging && !isEditingLayout) {
+    // A shown slider pauses the countdown (areSlidersShown is a key, so the effect restarts when
+    // it hides): otherwise the chrome could auto-hide a moment after a tap dismisses the slider
+    // and brings the buttons back.
+    if (controlsShown && paused == false && !isSeeking && !isUnlockSliderDragging && !isEditingLayout && !areSlidersShown) {
       if (areControlsLocked) {
         // Use 2 second delay when controls are locked
         delay(2000L)
@@ -403,7 +413,7 @@ fun PlayerControls(
   }
 
   val transparentOverlay by animateFloatAsState(
-    if (controlsShown && !areControlsLocked) .8f else 0f,
+    if (controlsShown && !areControlsLocked && !areSlidersShown) .8f else 0f,
     animationSpec = playerControlsExitAnimationSpec(),
     label = "controls_transparent_overlay",
   )
@@ -468,8 +478,6 @@ fun PlayerControls(
         val playbackControlsPosition by playerPreferences.playbackControlsPosition.collectAsState()
         val isPlaybackControlsAtBottom = playbackControlsPosition == PlaybackControlsPosition.Bottom
 
-        val isBrightnessSliderShown by viewModel.isBrightnessSliderShown.collectAsState()
-        val isVolumeSliderShown by viewModel.isVolumeSliderShown.collectAsState()
         val brightness by viewModel.currentBrightness.collectAsState()
         val volume by viewModel.currentVolume.collectAsState()
         val mpvVolume by MPVLib.propInt["volume"].collectAsState()
@@ -530,7 +538,6 @@ fun PlayerControls(
           }
         }
 
-        val areSlidersShown = isBrightnessSliderShown || isVolumeSliderShown
         val areButtonsVisible = controlsShown && !areControlsLocked && !areSlidersShown
 
         // Frame navigation keeps its own floating position and stays on screen when the OSD
@@ -678,7 +685,7 @@ fun PlayerControls(
         val shouldShowSpeedUpdate = if (isSpeedUpdate) showSpeedIndicatorOverlay else true
 
         AnimatedVisibility(
-          shouldShowSpeedUpdate && (currentPlayerUpdate !is PlayerUpdates.None || isSpeedLocked || (doubleTapSeekAmount != 0 && !hideOsdText)),
+          shouldShowSpeedUpdate && !areSlidersShown && (currentPlayerUpdate !is PlayerUpdates.None || isSpeedLocked || (doubleTapSeekAmount != 0 && !hideOsdText)),
           enter = fadeIn(playerControlsEnterAnimationSpec()),
           exit = fadeOut(playerControlsExitAnimationSpec()),
           modifier =
@@ -1080,7 +1087,7 @@ fun PlayerControls(
         }
 
         AnimatedVisibility(
-          visible = controlsShown && areControlsLocked,
+          visible = controlsShown && areControlsLocked && !areSlidersShown,
           enter = fadeIn(),
           exit = fadeOut(),
           modifier =
@@ -1213,7 +1220,7 @@ fun PlayerControls(
           )        }
 
         AnimatedVisibility(
-          visible = (controlsShown || seekBarShown) && !areControlsLocked,
+          visible = (controlsShown || seekBarShown) && !areControlsLocked && !areSlidersShown,
           enter =
             if (!reduceMotion) {
               slideInVertically(playerControlsEnterAnimationSpec()) { it } +
@@ -1365,7 +1372,7 @@ fun PlayerControls(
         }
 
         AnimatedVisibility(
-          visible = controlsShown && !areControlsLocked,
+          visible = controlsShown && !areControlsLocked && !areSlidersShown,
           enter =
             if (!reduceMotion) {
               slideInHorizontally(playerControlsEnterAnimationSpec()) { -it } +
@@ -1423,7 +1430,7 @@ fun PlayerControls(
         }
 
         AnimatedVisibility(
-          visible = controlsShown && !areControlsLocked,
+          visible = controlsShown && !areControlsLocked && !areSlidersShown,
           enter =
           if (!reduceMotion) {
             slideInHorizontally(playerControlsEnterAnimationSpec()) { it } +
@@ -1620,7 +1627,7 @@ fun PlayerControls(
         }
 
         AnimatedVisibility(
-          visible = currentPlayerUpdate is PlayerUpdates.SpeedLockHint,
+          visible = currentPlayerUpdate is PlayerUpdates.SpeedLockHint && !areSlidersShown,
           enter = fadeIn(playerControlsEnterAnimationSpec()),
           exit = fadeOut(playerControlsExitAnimationSpec()),
           modifier = Modifier.constrainAs(playerLockHint) {
@@ -1749,7 +1756,7 @@ fun PlayerControls(
         }
 
         AnimatedVisibility(
-          visible = isFrameNavigationExpanded,
+          visible = isFrameNavigationExpanded && !areSlidersShown,
           enter = fadeIn(tween(200)) + slideInHorizontally(initialOffsetX = { it }),
           exit = fadeOut(tween(200)) + slideOutHorizontally(targetOffsetX = { it }),
           modifier = Modifier
