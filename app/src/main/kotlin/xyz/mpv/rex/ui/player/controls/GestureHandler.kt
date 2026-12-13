@@ -351,6 +351,12 @@ fun GestureHandler(
     }
   }
 
+  // These keys restart the gesture below without its end code, for example when the next file starts
+  // during a hold.
+  DisposableEffect(gesturesBlocked, mediaIdentifier) {
+    onDispose { viewModel.endSpeedRamp() }
+  }
+
   Box(
     modifier = modifier
       .fillMaxSize()
@@ -546,6 +552,7 @@ fun GestureHandler(
                     } ?: multipleSpeedGesture
                 }
                 // Ramp speed up incrementally to avoid audio filter stutter
+                viewModel.beginSpeedRamp()
                 val startSpeed = originalSpeed
                 val steps = 5
                 val stepDelay = 16L // ~one frame per step
@@ -852,9 +859,11 @@ fun GestureHandler(
                     MPVLib.setPropertyFloat("speed", intermediateSpeed)
                     if (i < steps) delay(stepDelay)
                   }
+                  viewModel.endSpeedRamp()
                 }
                 viewModel.playerUpdate.update { PlayerUpdates.None }
             } else {
+                viewModel.endSpeedRamp()
                 // If locked, just clear the hint overlay
                 viewModel.playerUpdate.update { PlayerUpdates.None }
             }
