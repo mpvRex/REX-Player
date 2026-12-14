@@ -135,7 +135,15 @@ fun LayoutEditorHost(
       val placedInOrientation =
         LayoutRegion.of(snapshot.isPortrait).flatMap { seeded[it].allButtons() }
       if (seeded[centerRegion].nodes.isEmpty() && placedInOrientation.none { it in mediaButtons }) {
-        seeded = seeded.with(centerRegion, PlayerLayoutOps.defaultCenterRegion())
+        seeded =
+          seeded.with(
+            centerRegion,
+            if (snapshot.isPortrait) {
+              PlayerLayoutOps.defaultPortraitCenterRegion()
+            } else {
+              PlayerLayoutOps.defaultCenterRegion()
+            },
+          )
       }
       seeded
     }

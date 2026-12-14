@@ -1195,7 +1195,13 @@ fun PlayerControls(
             if (isPortrait) LayoutRegion.PORTRAIT_CENTER else LayoutRegion.CENTER
           val centerNodes =
             playerLayout[centerRegion].nodes.ifEmpty {
-              xyz.mpv.rex.preferences.PlayerLayoutOps.defaultCenterRegion().nodes
+              val fallback =
+                if (isPortrait) {
+                  xyz.mpv.rex.preferences.PlayerLayoutOps.defaultPortraitCenterRegion()
+                } else {
+                  xyz.mpv.rex.preferences.PlayerLayoutOps.defaultCenterRegion()
+                }
+              fallback.nodes
             }
           val run = isPlaybackControlsAtBottom
           RegionRenderer(

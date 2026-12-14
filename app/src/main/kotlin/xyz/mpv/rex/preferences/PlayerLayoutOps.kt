@@ -39,6 +39,70 @@ object PlayerLayoutOps {
     )
 
   /**
+   * Default portrait rows for a fresh install: the transport row is flanked by the buttons that the
+   * landscape layout puts in its bottom corners, and the bottom dock keeps the rest.
+   */
+  fun defaultPortraitCenterRegion(): RegionLayout =
+    RegionLayout(
+      listOf(
+        LayoutNode.Group(buttons = listOf(PlayerButton.LOCK_CONTROLS, PlayerButton.SCREEN_ROTATION)),
+        LayoutNode.Group(
+          buttons = listOf(PlayerButton.MEDIA_PREVIOUS, PlayerButton.MEDIA_PLAY_PAUSE, PlayerButton.MEDIA_NEXT),
+        ),
+        LayoutNode.Group(buttons = listOf(PlayerButton.PICTURE_IN_PICTURE, PlayerButton.ASPECT_RATIO)),
+      ),
+    )
+
+  /**
+   * Default [LayoutRegion.PORTRAIT_TOP_RIGHT]. Video quality sits outside the capsule, next to the
+   * decoder and More buttons that are the only way back into the More sheet.
+   */
+  fun defaultPortraitTopRightRegion(): RegionLayout =
+    RegionLayout(
+      listOf(
+        LayoutNode.Button(button = PlayerButton.VIDEO_QUALITY),
+        LayoutNode.Group(buttons = listOf(PlayerButton.DECODER, PlayerButton.MORE_OPTIONS)),
+      ),
+    )
+
+  /**
+   * The portrait rows a fresh install starts with, keyed by region. Used both by [migrateFromCsv]
+   * (seeding a first run) and by the player as its fallback when a region is empty, so an install
+   * that has never been edited and one that was reset look the same.
+   */
+  fun defaultPortraitRegions(): Map<LayoutRegion, RegionLayout> =
+    mapOf(
+      LayoutRegion.PORTRAIT_CENTER to defaultPortraitCenterRegion(),
+      LayoutRegion.PORTRAIT_TOP_RIGHT to defaultPortraitTopRightRegion(),
+      // The bottom dock is two capsules; the flat CSV default cannot express that split.
+      LayoutRegion.PORTRAIT_BOTTOM to defaultPortraitBottomRegion(),
+    )
+
+  /** Default [LayoutRegion.PORTRAIT_BOTTOM]: playback options, then the track pickers. */
+  fun defaultPortraitBottomRegion(): RegionLayout =
+    RegionLayout(
+      listOf(
+        LayoutNode.Group(
+          buttons =
+            listOf(
+              PlayerButton.SHUFFLE,
+              PlayerButton.REPEAT_MODE,
+              PlayerButton.PLAYBACK_SPEED,
+              PlayerButton.BOOKMARKS_CHAPTERS,
+            ),
+        ),
+        LayoutNode.Group(
+          buttons =
+            listOf(
+              PlayerButton.BACKGROUND_PLAYBACK,
+              PlayerButton.AUDIO_TRACK,
+              PlayerButton.SUBTITLES,
+            ),
+        ),
+      ),
+    )
+
+  /**
    * Removes [PlayerButton.NONE], drops empty groups, and ensures each button appears at most once
    * across all regions (first occurrence wins, regions visited in [dedupeOrder]). This is the same
    * invariant the old CSV `parseButtons(usedButtons)` enforced.
@@ -711,7 +775,17 @@ object PlayerLayoutOps {
 
     val portraitButtons = parseCsv(portraitBottom).distinct()
     val portraitLayout =
-      if (portraitButtons.isEmpty()) RegionLayout() else RegionLayout(listOf(LayoutNode.Group(buttons = portraitButtons)))
+      if (portraitButtons.isEmpty()) {
+        // Nothing stored yet: use the two-capsule dock the flat CSV cannot express.
+        defaultPortraitBottomRegion()
+      } else {
+        RegionLayout(listOf(LayoutNode.Group(buttons = portraitButtons)))
+      }
+
+    // Portrait centre/transport and its top rows have no legacy CSV, so a fresh install had to
+    // synthesize them at render time. Seed them here instead: the editor then shows the rows it is
+    // actually displaying instead of empty regions.
+    val portraitDefaults = defaultPortraitRegions()
 
     // Each orientation is deduped above (landscape regions share one `used` set, portrait its own).
     // Do NOT run `normalize` here: it dedupes globally and would strip buttons the portrait tree is
@@ -724,6 +798,8 @@ object PlayerLayoutOps {
           if (!topRightLayout.isEmpty) put(LayoutRegion.TOP_RIGHT, topRightLayout)
           if (!bottomLeftLayout.isEmpty) put(LayoutRegion.BOTTOM_LEFT, bottomLeftLayout)
           if (!bottomRightLayout.isEmpty) put(LayoutRegion.BOTTOM_RIGHT, bottomRightLayout)
+          portraitDefaults[LayoutRegion.PORTRAIT_CENTER]?.let { put(LayoutRegion.PORTRAIT_CENTER, it) }
+          portraitDefaults[LayoutRegion.PORTRAIT_TOP_RIGHT]?.let { put(LayoutRegion.PORTRAIT_TOP_RIGHT, it) }
           if (!portraitLayout.isEmpty) put(LayoutRegion.PORTRAIT_BOTTOM, portraitLayout)
         },
     )

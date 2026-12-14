@@ -49,7 +49,19 @@ class PlayerLayoutOpsTest {
     assertEquals(listOf(PlayerButton.AUDIO_TRACK, PlayerButton.SUBTITLES), layout[LayoutRegion.TOP_RIGHT].allButtons())
     assertEquals(listOf(PlayerButton.LOCK_CONTROLS), layout[LayoutRegion.BOTTOM_LEFT].allButtons())
     assertTrue(layout[LayoutRegion.BOTTOM_RIGHT].isEmpty)
-    assertTrue(layout[LayoutRegion.PORTRAIT_BOTTOM].isEmpty)
+    // An empty CSV still seeds the two-capsule default dock rather than an empty portrait row.
+    assertEquals(
+      listOf(
+        PlayerButton.SHUFFLE,
+        PlayerButton.REPEAT_MODE,
+        PlayerButton.PLAYBACK_SPEED,
+        PlayerButton.BOOKMARKS_CHAPTERS,
+        PlayerButton.BACKGROUND_PLAYBACK,
+        PlayerButton.AUDIO_TRACK,
+        PlayerButton.SUBTITLES,
+      ),
+      layout[LayoutRegion.PORTRAIT_BOTTOM].allButtons(),
+    )
   }
 
   @Test
@@ -91,6 +103,50 @@ class PlayerLayoutOpsTest {
   fun `migrateFromCsv ignores unknown names and NONE`() {
     val layout = PlayerLayoutOps.migrateFromCsv("NOT_A_BUTTON,NONE,SHUFFLE", "", "", "", "")
     assertEquals(listOf(PlayerButton.SHUFFLE), layout[LayoutRegion.TOP_LEFT].allButtons())
+  }
+
+  @Test
+  fun `migrateFromCsv seeds the portrait centre, top-right and dock`() {
+    // A fresh install draws these rows without ever saving a layout, so migration must contain them
+    // or the editor would open on empty regions.
+    val layout = PlayerLayoutOps.migrateFromCsv("", "", "", "", "")
+
+    assertEquals(
+      listOf(
+        PlayerButton.LOCK_CONTROLS,
+        PlayerButton.SCREEN_ROTATION,
+        PlayerButton.MEDIA_PREVIOUS,
+        PlayerButton.MEDIA_PLAY_PAUSE,
+        PlayerButton.MEDIA_NEXT,
+        PlayerButton.PICTURE_IN_PICTURE,
+        PlayerButton.ASPECT_RATIO,
+      ),
+      layout[LayoutRegion.PORTRAIT_CENTER].allButtons(),
+    )
+    assertEquals(
+      listOf(PlayerButton.VIDEO_QUALITY, PlayerButton.DECODER, PlayerButton.MORE_OPTIONS),
+      layout[LayoutRegion.PORTRAIT_TOP_RIGHT].allButtons(),
+    )
+  }
+
+  @Test
+  fun `default portrait centre groups play pause with its neighbours`() {
+    val nodes = PlayerLayoutOps.defaultPortraitCenterRegion().nodes
+    val transport =
+      nodes.filterIsInstance<LayoutNode.Group>().single { PlayerButton.MEDIA_PLAY_PAUSE in it.buttons }
+    assertEquals(
+      listOf(PlayerButton.MEDIA_PREVIOUS, PlayerButton.MEDIA_PLAY_PAUSE, PlayerButton.MEDIA_NEXT),
+      transport.buttons,
+    )
+    // Nothing in the centre row is standalone: every button shares a capsule.
+    assertTrue(nodes.none { it is LayoutNode.Button })
+  }
+
+  @Test
+  fun `default portrait dock is two capsules`() {
+    val nodes = PlayerLayoutOps.defaultPortraitBottomRegion().nodes
+    assertEquals(2, nodes.size)
+    assertTrue(nodes.all { it is LayoutNode.Group })
   }
 
   @Test
