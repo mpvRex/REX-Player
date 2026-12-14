@@ -929,6 +929,17 @@ private fun ShortPageItem(
         // video frame centre identically and the crossfade does not jump.
         val statusTopPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
+        // Match the video's fit/fill decision (see ShortsPlayerHost) so the thumbnail crops
+        // the same way the frame will; display aspect is rotation-corrected.
+        val viewportHeight = maxHeight - statusTopPadding - bottomBarHeight
+        val videoDisplayAspect = when {
+            video.width <= 0 || video.height <= 0 -> 0f
+            video.rotation % 180 == 90 -> video.height.toFloat() / video.width.toFloat()
+            else -> video.width.toFloat() / video.height.toFloat()
+        }
+        val fillViewport = viewportHeight > 0.dp &&
+            shouldFillShortsViewport(videoDisplayAspect, maxWidth / viewportHeight)
+
         val showThumbnail = !isPlaying || !isPlayerReady
         
         Crossfade(
@@ -945,7 +956,7 @@ private fun ShortPageItem(
                             .fillMaxSize()
                             .background(Color.Black)
                             .padding(top = statusTopPadding, bottom = bottomBarHeight),
-                        contentScale = ContentScale.Fit
+                        contentScale = if (fillViewport) ContentScale.Crop else ContentScale.Fit
                     )
                 } ?: Box(modifier = Modifier.fillMaxSize().background(Color.Black))
             } else {
