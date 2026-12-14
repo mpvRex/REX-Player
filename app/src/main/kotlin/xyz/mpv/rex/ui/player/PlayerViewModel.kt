@@ -1351,6 +1351,10 @@ class PlayerViewModel(
     _playbackManager.resetSpeed()
   }
 
+  fun beginSpeedRamp() = _playbackManager.beginSpeedRamp(viewModelScope)
+
+  fun endSpeedRamp() = _playbackManager.endSpeedRamp(viewModelScope)
+
   fun setSubtitleSpeed(speed: Double) {
     _playbackManager.setSubSpeed(speed)
   }
