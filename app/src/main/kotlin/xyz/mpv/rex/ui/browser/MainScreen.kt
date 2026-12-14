@@ -81,6 +81,7 @@ import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
 import xyz.mpv.rex.ui.motion.RexMotion
 import xyz.mpv.rex.ui.motion.RexPress
+import xyz.mpv.rex.ui.theme.MpvexShortsTheme
 
 @Serializable
 object MainScreen : Screen {
@@ -305,13 +306,13 @@ object MainScreen : Screen {
     // Publish the navigation bar's real height to the activity, because the mini player sheet is
     // composed *beside* this screen (in MainActivity's window, so it can cover pushed screens) and
     // cannot see this tree's composition locals. This mirrors the `isNavBarVisible` used by the
-    // Scaffold below: no bar on Shorts, in selection mode, or when there is only one tab.
+    // Scaffold below: no bar in selection mode, or when there is only one tab. Shorts keeps its
+    // bar (black) like every other tab; Shorts clears mini-player state on entry, so this only
+    // matters if playback restarts while on Shorts — then docking above the bar is correct.
     //
     // Zero when there is no bar, so the sheet docks on the window edge rather than leaving a 64 dp
     // gap above a navigation bar that is not being painted.
-    val navBarVisibleForSheet =
-      !hideNavigationBar && !(isShortsEnabled && shortsIdx != -1 && selectedTab == shortsIdx) &&
-        visibleTabs.size > 1
+    val navBarVisibleForSheet = !hideNavigationBar && visibleTabs.size > 1
     val navBarInsetForSheet =
       ShortNavigationBarDefaults.windowInsets.asPaddingValues().calculateBottomPadding()
     LaunchedEffect(navBarVisibleForSheet, navBarInsetForSheet) {
@@ -391,6 +392,10 @@ object MainScreen : Screen {
       }
     }
 
+    // Shorts renders on black; pin the Scaffold backdrop black while it is active so no
+    // light-mode flash shows behind the black bar/page during the tab transition.
+    val backdropIsShorts = isShortsEnabled && shortsIdx != -1 && selectedTab == shortsIdx
+
     // Scaffold with bottom navigation bar
     Scaffold(
       modifier = Modifier.fillMaxSize(),
@@ -399,15 +404,18 @@ object MainScreen : Screen {
       // backdrop is the darker `surfaceContainer`; leaving the Scaffold on the
       // default `background` made the filled sheet sit on an almost identical
       // tone.
-      containerColor = MaterialTheme.colorScheme.surfaceContainer,
+      containerColor = if (backdropIsShorts) Color.Black else MaterialTheme.colorScheme.surfaceContainer,
       bottomBar = {
-        // Animated bottom navigation bar with slide animations
-        // Also hide if Shorts tab is active (index 1 when enabled, index -1 when disabled)
+        // Animated bottom navigation bar with slide animations.
+        // Shorts keeps its bar like every other tab, but opaque black (white icons) wrapped
+        // in the forced-black Shorts theme (MpvexShortsTheme) so it stays black whatever
+        // the user's theme is. The video frame is inset above the bar (see ShortsScreen),
+        // so the opaque bar covers no content.
         val shortsIdx = visibleTabs.indexOfFirst { it.id == "shorts" }
         val isShortsTabActive = isShortsEnabled && shortsIdx != -1 && selectedTab == shortsIdx
-        
+
         AnimatedVisibility(
-            visible = !hideNavigationBar && !isShortsTabActive && visibleTabs.size > 1,
+            visible = !hideNavigationBar && visibleTabs.size > 1,
             // Dock expand: the navigation bar grows out of the bottom edge it is anchored to.
             enter = RexMotion.dockEnter(LocalContext.current),
             exit = RexMotion.dockExit(LocalContext.current)
@@ -415,81 +423,88 @@ object MainScreen : Screen {
             val navBarBottomInset = ShortNavigationBarDefaults.windowInsets.asPaddingValues().calculateBottomPadding()
             // The expressive navigation bar animates a pill behind the selected item and swaps the
             // icon for its filled variant, instead of cross-fading a fixed rounded rectangle.
-            ShortNavigationBar(
-              modifier = Modifier.height(64.dp + navBarBottomInset),
-              containerColor = if (isShortsTabActive) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
-              contentColor = if (isShortsTabActive) Color.White else MaterialTheme.colorScheme.onSurface,
-            ) {
-              val itemColors = if (isShortsTabActive) {
-                ShortNavigationBarItemDefaults.colors(
-                  selectedIconColor = Color.White,
-                  selectedTextColor = Color.White,
-                  unselectedIconColor = Color.White.copy(alpha = 0.7f),
-                  unselectedTextColor = Color.White.copy(alpha = 0.7f),
-                  selectedIndicatorColor = Color.White.copy(alpha = 0.2f),
-                )
-              } else {
-                ShortNavigationBarItemDefaults.colors(
-                  selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                  selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                  selectedIndicatorColor = MaterialTheme.colorScheme.secondaryContainer,
-                  unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                  unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-              }
+            val barContent: @Composable () -> Unit = {
+              ShortNavigationBar(
+                modifier = Modifier.height(64.dp + navBarBottomInset),
+                containerColor = if (isShortsTabActive) Color.Black else MaterialTheme.colorScheme.surfaceContainer,
+                contentColor = if (isShortsTabActive) Color.White else MaterialTheme.colorScheme.onSurface,
+              ) {
+                val itemColors = if (isShortsTabActive) {
+                  ShortNavigationBarItemDefaults.colors(
+                    selectedIconColor = Color.White,
+                    selectedTextColor = Color.White,
+                    unselectedIconColor = Color.White.copy(alpha = 0.7f),
+                    unselectedTextColor = Color.White.copy(alpha = 0.7f),
+                    selectedIndicatorColor = Color.White.copy(alpha = 0.2f),
+                  )
+                } else {
+                  ShortNavigationBarItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                    selectedIndicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                  )
+                }
 
-              visibleTabs.forEachIndexed { index, tab ->
-                val isSelected = selectedTab == index
-                val isYouTabWithCustomAvatar = tab.id == "you" && customAvatarBitmap != null
-                val interactionSource = remember { MutableInteractionSource() }
-                val pressScale by RexPress.pressScale(interactionSource)
+                visibleTabs.forEachIndexed { index, tab ->
+                  val isSelected = selectedTab == index
+                  val isYouTabWithCustomAvatar = tab.id == "you" && customAvatarBitmap != null
+                  val interactionSource = remember { MutableInteractionSource() }
+                  val pressScale by RexPress.pressScale(interactionSource)
 
-                ShortNavigationBarItem(
-                  modifier = Modifier
-                    .offset(y = 2.dp)
-                    .graphicsLayer {
-                      scaleX = pressScale
-                      scaleY = pressScale
+                  ShortNavigationBarItem(
+                    modifier = Modifier
+                      .offset(y = 2.dp)
+                      .graphicsLayer {
+                        scaleX = pressScale
+                        scaleY = pressScale
+                      },
+                    interactionSource = interactionSource,
+                    icon = {
+                      if (isYouTabWithCustomAvatar) {
+                        Image(
+                          bitmap = customAvatarBitmap!!,
+                          contentDescription = tab.label,
+                          contentScale = ContentScale.Crop,
+                          modifier = Modifier
+                            .size(24.dp)
+                            .clip(CircleShape)
+                            .border(
+                              width = if (isSelected) 1.5.dp else 1.dp,
+                              color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                              shape = CircleShape,
+                            ),
+                        )
+                      } else if (tab.rexIcon != null) {
+                        RexIcon(
+                          icon = tab.rexIcon,
+                          isFilled = isSelected,
+                          modifier = Modifier.size(24.dp),
+                        )
+                      } else {
+                        Icon(tab.icon, contentDescription = tab.label)
+                      }
                     },
-                  interactionSource = interactionSource,
-                  icon = {
-                    if (isYouTabWithCustomAvatar) {
-                      Image(
-                        bitmap = customAvatarBitmap!!,
-                        contentDescription = tab.label,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                          .size(24.dp)
-                          .clip(CircleShape)
-                          .border(
-                            width = if (isSelected) 1.5.dp else 1.dp,
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                            shape = CircleShape,
-                          ),
-                      )
-                    } else if (tab.rexIcon != null) {
-                      RexIcon(
-                        icon = tab.rexIcon,
-                        isFilled = isSelected,
-                        modifier = Modifier.size(24.dp),
-                      )
-                    } else {
-                      Icon(tab.icon, contentDescription = tab.label)
-                    }
-                  },
-                  label = { Text(tab.label) },
-                  selected = isSelected,
-                  onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    if (isSelected) {
-                      _scrollToTopRequest.tryEmit(tab.id)
-                    } else {
-                      selectedTab = index
-                    }
-                  },
-                  colors = itemColors,
-                )
+                    label = { Text(tab.label) },
+                    selected = isSelected,
+                    onClick = {
+                      haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                      if (isSelected) {
+                        _scrollToTopRequest.tryEmit(tab.id)
+                      } else {
+                        selectedTab = index
+                      }
+                    },
+                    colors = itemColors,
+                  )
+                }
               }
+            }
+            if (isShortsTabActive) {
+              MpvexShortsTheme { barContent() }
+            } else {
+              barContent()
             }
           }
         }
@@ -512,13 +527,13 @@ object MainScreen : Screen {
           },
           label = "tab_animation"
         ) { targetTab ->
-          val shortsIdx = visibleTabs.indexOfFirst { it.id == "shorts" }
-          val isShortsTabActive = isShortsEnabled && shortsIdx != -1 && selectedTab == shortsIdx
-          val isNavBarVisible = !hideNavigationBar && !isShortsTabActive && visibleTabs.size > 1
+          val isNavBarVisible = !hideNavigationBar && visibleTabs.size > 1
           val navBarBottomInset = ShortNavigationBarDefaults.windowInsets.asPaddingValues().calculateBottomPadding()
           // Docks the content sheet flush against the top edge of the navigation bar (64.dp bar
-          // height + device navigation bar inset). If the bottom bar is hidden, the content sheet
-          // still reserves the device inset so its rounded corners clear the 3-button bar.
+          // height + device navigation bar inset). Shorts is full-bleed behind its transparent
+          // bar and consumes this height for its in-page UI padding instead (see ShortPageItem).
+          // If the bottom bar is hidden, the content sheet still reserves the device inset so
+          // its rounded corners clear the 3-button bar.
           val navBarHeight = if (isNavBarVisible) 64.dp + navBarBottomInset else navBarBottomInset
           
           CompositionLocalProvider(

@@ -110,6 +110,16 @@ fun ShortsPlayerHost(
         MpvConfigSync.prepare(context)
 
         mpvView.initialize(context.filesDir.path, context.cacheDir.path)
+
+        // Shorts always fits the whole frame in the (bar-reduced) viewport — never crop-fill.
+        // A panscan/aspect override can leak in from the user's mpv.conf or a previous full-
+        // player aspect choice (the libmpv session is shared), so pin fit for this session and
+        // restore the prior values on dispose rather than leaking Shorts' choice back out.
+        val previousPanscan = MPVLib.getPropertyDouble("panscan")
+        val previousAspectOverride = MPVLib.getPropertyDouble("video-aspect-override")
+        MPVLib.setPropertyDouble("panscan", 0.0)
+        MPVLib.setPropertyDouble("video-aspect-override", -1.0)
+
         MPVLib.setPropertyString("loop-file", "inf")
         MPVLib.observeProperty("time-pos", MPVLib.MpvFormat.MPV_FORMAT_DOUBLE)
         MPVLib.observeProperty("duration", MPVLib.MpvFormat.MPV_FORMAT_INT64)
@@ -120,6 +130,8 @@ fun ShortsPlayerHost(
             fileLoadedJob?.cancel()
             fileLoadedJob = null
             MPVLib.removeObserver(observer)
+            previousPanscan?.let { MPVLib.setPropertyDouble("panscan", it) }
+            previousAspectOverride?.let { MPVLib.setPropertyDouble("video-aspect-override", it) }
             MPVLifecycleLock.onTeardownStart()
             try {
                 mpvView.destroy()

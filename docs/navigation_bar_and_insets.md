@@ -135,3 +135,9 @@ When touching insets or navigation bar code in the future, always verify both na
 2. **Gesture Navigation**:
    - Home tab: Nav bar area is transparent; pill sits above the gesture bar line.
    - Pushed screens (`VideoListScreen`): Sheet ends 14.dp above the bottom of the screen without dead space or double padding.
+3. **Shorts tab** (keeps the app bottom bar like every tab; bar colours use the forced-black `MpvexShortsTheme`):
+   - Bar container is **opaque pure black** across the full `64.dp + navBarBottomInset` height (no scrim strip in either nav mode); white icons/labels readable in both light and dark user themes.
+   - Pager is full-bleed; the video surface itself is inset by the status-bar height (top) and `LocalNavigationBarHeight` (bottom), so the fit frame centres between status bar and nav bar — letterbox gaps above and below the frame are equal, and the opaque bar covers no frame content (it sits in the black area below the surface). The in-page UI (title/chips/progress, action rail) pads its bottom by `16.dp + LocalNavigationBarHeight` so no control sits under the bar. The fit thumbnail and centre overlays (play/pause, seek time) use the same surface insets to stay registered with the frame. (History: a transparent-bar iteration aimed at Instagram's overlay look was reverted to opaque black per the original black-theme requirement — with the surface inset above the bar, transparency bought nothing.)
+   - The "More" sheet and Shorts dialogs render in the forced-black scheme; the sheet's last row clears the system bar in both nav modes (no double inset).
+   - Cold start directly on Shorts and return-from-selection-hidden: dock enter/exit animates the bar's measured height — confirm no page/aspect jump.
+   - Pushed Shorts route (from You/Blocked when the tab is disabled) has no app bar, as all pushed screens; its bottom protective strip is retained there only.

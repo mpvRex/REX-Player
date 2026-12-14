@@ -31,10 +31,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -118,7 +121,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import xyz.mpv.rex.domain.media.model.Video
 import xyz.mpv.rex.presentation.Screen
+import xyz.mpv.rex.ui.browser.LocalBottomBarPresent
+import xyz.mpv.rex.ui.browser.LocalNavigationBarHeight
 import xyz.mpv.rex.ui.browser.MainScreen
+import xyz.mpv.rex.ui.theme.MpvexShortsTheme
 import xyz.mpv.rex.ui.player.MPVView
 import xyz.mpv.rex.ui.preferences.BlockedShortsScreen
 import xyz.mpv.rex.ui.utils.LocalBackStack
@@ -195,6 +201,10 @@ data class ShortsScreen(
             viewModel.loadShorts(initialVideoPath, blockedOnly)
         }
 
+        // Shorts always renders on black, whatever the user's app theme. The ambient
+        // `isDarkTheme` above is read outside this wrapper on purpose: it restores the
+        // system-bar icon appearance on exit and must reflect the user's theme, not this one.
+        MpvexShortsTheme {
         Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
             if (isLoading && shorts.isEmpty()) {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
@@ -225,6 +235,17 @@ data class ShortsScreen(
                         if (shorts.isNotEmpty()) shorts.size + 1 else 0 
                     }
                 )
+
+                // Tapping the already-selected Shorts tab in the bottom navigation bar emits a
+                // scroll-to-top request (see MainScreen); restart the feed from the first short.
+                LaunchedEffect(pagerState) {
+                    MainScreen.scrollToTopRequest.collect { tabId ->
+                        if (tabId == "shorts") {
+                            pagerState.animateScrollToPage(0)
+                        }
+                    }
+                }
+
                 val lifecycleOwner = LocalLifecycleOwner.current
                 val density = LocalDensity.current
                 val coroutineScope = rememberCoroutineScope()
@@ -232,15 +253,27 @@ data class ShortsScreen(
                     mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
                 }
 
+                // Full-bleed like Instagram/Reels: the video surface and pager extend behind
+                // the transparent bottom bar. The in-page UI instead pads itself above the
+                // bar (see ShortPageItem, which adds LocalNavigationBarHeight to its bottom
+                // padding), so no control is ever covered while the frame stays edge-to-edge.
                 BoxWithConstraints(modifier = Modifier.fillMaxSize().background(Color.Black)) {
                     val heightPx = with(density) { maxHeight.toPx() }
                     val totalScroll = pagerState.currentPage + pagerState.currentPageOffsetFraction
                     val scrollOffset = totalScroll * heightPx
-                    
+
+                    // Centre the video frame between the status bar and the bottom bar: the
+                    // surface is inset by both, so mpv's fit centres the frame in that area
+                    // and the letterbox gaps above and below the frame come out equal. The
+                    // page/pager stay full-bleed; only the surface is inset.
+                    val statusTopPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+                    val bottomBarPadding = LocalNavigationBarHeight.current
+
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(Color.Black)
+                            .padding(top = statusTopPadding, bottom = bottomBarPadding)
                             .graphicsLayer {
                                 translationY = -scrollOffset + (playingPageIndex * heightPx)
                                 alpha = if (isPlayerReady && pagerState.settledPage < shorts.size) 1f else 0f
@@ -410,15 +443,21 @@ data class ShortsScreen(
                             .align(Alignment.TopCenter)
                     )
 
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(navigationBarHeight)
-                            .background(Color.Black)
-                            .align(Alignment.BottomCenter)
-                    )
+                    // Only needed when no app bottom bar reserves the space below this
+                    // content (pushed Shorts route). With the bar present (Shorts tab) this
+                    // strip would just black out a band of video above the bar.
+                    if (!LocalBottomBarPresent.current) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(navigationBarHeight)
+                                .background(Color.Black)
+                                .align(Alignment.BottomCenter)
+                        )
+                    }
                 }
             }
+        }
         }
     }
 
@@ -697,6 +736,10 @@ private fun ShortPageItem(
 ) {
     val backstack = LocalBackStack.current
     val coroutineScope = rememberCoroutineScope()
+    // Height of the app bottom bar (64.dp + system inset on the Shorts tab, 0 on the pushed
+    // route). The video is full-bleed behind the transparent bar, but this page's UI stacks
+    // above the bar by this much so nothing is ever covered by it.
+    val bottomBarHeight = LocalNavigationBarHeight.current
     var progress by remember { mutableFloatStateOf(0f) }
     var isPaused by remember { mutableStateOf(false) }
     var thumbnail by remember { mutableStateOf<Bitmap?>(null) }
@@ -881,6 +924,11 @@ private fun ShortPageItem(
                 )
             }
     ) {
+        // Same surface insets as the video (see ShortsPlayerHost placement in Content):
+        // status bar on top, bottom bar at the bottom, so the fit thumbnail and the
+        // video frame centre identically and the crossfade does not jump.
+        val statusTopPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+
         val showThumbnail = !isPlaying || !isPlayerReady
         
         Crossfade(
@@ -893,7 +941,10 @@ private fun ShortPageItem(
                     Image(
                         bitmap = it.asImageBitmap(),
                         contentDescription = null,
-                        modifier = Modifier.fillMaxSize().background(Color.Black),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black)
+                            .padding(top = statusTopPadding, bottom = bottomBarHeight),
                         contentScale = ContentScale.Fit
                     )
                 } ?: Box(modifier = Modifier.fillMaxSize().background(Color.Black))
@@ -949,6 +1000,9 @@ private fun ShortPageItem(
                         .clip(RoundedCornerShape(50))
                         .background(Color.Black.copy(alpha = 0.5f))
                         .padding(16.dp)
+                        // Centre on the video frame (between status bar and bottom bar),
+                        // not on the full-bleed page.
+                        .padding(top = statusTopPadding, bottom = bottomBarHeight)
                 ) {
                     Icon(
                         imageVector = if (isPaused) Icons.Filled.Pause else Icons.Filled.PlayArrow,
@@ -972,7 +1026,7 @@ private fun ShortPageItem(
                             colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f))
                         )
                     )
-                    .padding(start = 16.dp, end = 96.dp, bottom = 48.dp)
+                    .padding(start = 16.dp, end = 96.dp, bottom = 16.dp + bottomBarHeight)
             ) {
                 Text(
                     text = video.displayName,
@@ -1006,7 +1060,7 @@ private fun ShortPageItem(
             ActionColumn(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(bottom = 48.dp, end = 16.dp),
+                    .padding(bottom = 16.dp + bottomBarHeight, end = 16.dp),
                 isLoved = isLoved,
                 isBlocked = isBlocked,
                 isFreeModeEnabled = isFreeModeEnabled,
@@ -1023,6 +1077,7 @@ private fun ShortPageItem(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .padding(top = statusTopPadding, bottom = bottomBarHeight)
                     .background(Color.Black.copy(alpha = 0.3f)),
                 contentAlignment = Alignment.Center
             ) {
@@ -1040,6 +1095,9 @@ private fun ShortPageItem(
         if (showInfo) {
             AlertDialog(
                 onDismissRequest = { showInfo = false },
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                titleContentColor = MaterialTheme.colorScheme.onSurface,
+                textContentColor = MaterialTheme.colorScheme.onSurface,
                 title = { Text(text = stringResource(R.string.shorts_video_info_title)) },
                 text = {
                     Column {
@@ -1096,6 +1154,9 @@ private fun ShortPageItem(
         if (showDeleteConfirmation) {
             AlertDialog(
                 onDismissRequest = { showDeleteConfirmation = false },
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                titleContentColor = MaterialTheme.colorScheme.onSurface,
+                textContentColor = MaterialTheme.colorScheme.onSurface,
                 title = { Text(text = stringResource(R.string.delete_short)) },
                 text = {
                     Column {
@@ -1205,7 +1266,9 @@ private fun MoreActionsSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(),
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         dragHandle = {
             Box(
                 modifier = Modifier
@@ -1218,11 +1281,16 @@ private fun MoreActionsSheet(
             )
         }
     ) {
-        Column(modifier = Modifier.padding(bottom = 32.dp)) {
+        Column(
+            modifier = Modifier
+                .navigationBarsPadding()
+                .padding(bottom = 24.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
             ListItem(
                 headlineContent = { Text(stringResource(R.string.auto_swipe_to_next_short)) },
                 supportingContent = { Text(stringResource(R.string.auto_swipe_to_next_short_desc)) },
-                leadingContent = { Icon(Icons.Default.Speed, contentDescription = null) },
+                leadingContent = { Icon(Icons.Default.Speed, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                 trailingContent = {
                     Switch(
                         checked = isAutoSwipeEnabled,
@@ -1265,7 +1333,7 @@ private fun MoreActionsSheet(
                         color = if (isSpeedLocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
-                leadingContent = { Icon(Icons.Default.Speed, contentDescription = null) },
+                leadingContent = { Icon(Icons.Default.Speed, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                 trailingContent = {
                     Box(
                         modifier = Modifier
@@ -1308,20 +1376,20 @@ private fun MoreActionsSheet(
 
             ListItem(
                 headlineContent = { Text(stringResource(R.string.generic_share)) },
-                leadingContent = { Icon(Icons.Default.Share, contentDescription = null) },
+                leadingContent = { Icon(Icons.Default.Share, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                 modifier = Modifier.clickable { onShare() },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent)
             )
 
             ListItem(
                 headlineContent = { Text(stringResource(R.string.video_information)) },
-                leadingContent = { Icon(Icons.Default.Info, contentDescription = null) },
+                leadingContent = { Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                 modifier = Modifier.clickable { onShowInfo() },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent)
             )
             ListItem(
                 headlineContent = { Text(stringResource(R.string.blocked_videos_manager)) },
-                leadingContent = { Icon(Icons.Default.Block, contentDescription = null) },
+                leadingContent = { Icon(Icons.Default.Block, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                 modifier = Modifier.clickable { onShowBlocked() },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent)
             )

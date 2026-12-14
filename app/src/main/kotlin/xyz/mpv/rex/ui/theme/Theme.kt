@@ -526,6 +526,40 @@ fun MpvexPlayerTheme(content: @Composable () -> Unit) {
     }
 }
 
+/**
+ * Scoped, always-black theme for Shorts.
+ *
+ * Shorts is a video-first surface that always renders on black, whatever the user's app theme
+ * (light/dynamic/preset) is. This provides only the [MaterialTheme] layer — colour scheme
+ * resolved dark + AMOLED via [resolveColorScheme], keeping the user's accent hue — over the
+ * ambient typography/shapes/motion, and deliberately has no `ThemeTransitionContent` of its own:
+ * it is nested inside `MpvexTheme`, whose transition state and screenshot overlay must not be
+ * duplicated or shadowed. No preference is read for gating and none is written; leaving the
+ * Shorts subtree restores the ambient theme untouched.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun MpvexShortsTheme(content: @Composable () -> Unit) {
+    val preferences = koinInject<AppearancePreferences>()
+    val appTheme by preferences.appTheme.collectAsState()
+    val themePreset by preferences.themePreset.collectAsState()
+    val context = LocalContext.current
+    val colorScheme = resolveColorScheme(
+        appTheme = appTheme,
+        themePreset = themePreset,
+        useDarkTheme = true,
+        isAmoled = true,
+        context = context,
+    )
+    MaterialTheme(
+        colorScheme = colorScheme,
+        typography = MaterialTheme.typography,
+        shapes = MaterialTheme.shapes,
+        motionScheme = MaterialTheme.motionScheme,
+        content = content,
+    )
+}
+
 
 enum class DarkMode(
   @StringRes val titleRes: Int,
