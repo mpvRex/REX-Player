@@ -95,6 +95,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -253,27 +254,33 @@ data class ShortsScreen(
                     mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
                 }
 
-                // Full-bleed like Instagram/Reels: the video surface and pager extend behind
-                // the transparent bottom bar. The in-page UI instead pads itself above the
-                // bar (see ShortPageItem, which adds LocalNavigationBarHeight to its bottom
-                // padding), so no control is ever covered while the frame stays edge-to-edge.
-                BoxWithConstraints(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+                // The whole pager area is inset between the status bar and the bottom bar
+                // (LocalNavigationBarHeight: 64.dp + system inset on the Shorts tab, 0 on the
+                // pushed route). Pages are exactly this area, so frames centre with equal
+                // letterbox gaps when settled AND touch seamlessly at the seam mid-scroll —
+                // insetting each surface inside a full-height page instead stacked the two
+                // insets into a black band between shorts during a swipe. Page-bottom UI
+                // anchors to this area's bottom (just above the bar) with plain padding.
+                val statusTopPadding =
+                    with(density) { WindowInsets.statusBars.asPaddingValues().calculateTopPadding() }
+                val bottomBarPadding = LocalNavigationBarHeight.current
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black)
+                        .padding(top = statusTopPadding, bottom = bottomBarPadding)
+                        // Clip sliding pages/surface to the inset area: without this the
+                        // pager draws overflowing pages into the status/bar bands mid-scroll.
+                        .clipToBounds()
+                ) {
                     val heightPx = with(density) { maxHeight.toPx() }
                     val totalScroll = pagerState.currentPage + pagerState.currentPageOffsetFraction
                     val scrollOffset = totalScroll * heightPx
-
-                    // Centre the video frame between the status bar and the bottom bar: the
-                    // surface is inset by both, so mpv's fit centres the frame in that area
-                    // and the letterbox gaps above and below the frame come out equal. The
-                    // page/pager stay full-bleed; only the surface is inset.
-                    val statusTopPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-                    val bottomBarPadding = LocalNavigationBarHeight.current
 
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(Color.Black)
-                            .padding(top = statusTopPadding, bottom = bottomBarPadding)
                             .graphicsLayer {
                                 translationY = -scrollOffset + (playingPageIndex * heightPx)
                                 alpha = if (isPlayerReady && pagerState.settledPage < shorts.size) 1f else 0f
@@ -431,21 +438,12 @@ data class ShortsScreen(
                         }
                     )
 
-                    // System status & navigation bar protective overlays (drawn on top of sliding pages)
-                    val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-                    val navigationBarHeight = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(statusBarHeight)
-                            .background(Color.Black)
-                            .align(Alignment.TopCenter)
-                    )
-
+                    // Bottom system-bar protective strip (drawn on top of sliding pages). The
+                    // top strip lives at the root level below, drawn above everything.
                     // Only needed when no app bottom bar reserves the space below this
                     // content (pushed Shorts route). With the bar present (Shorts tab) this
                     // strip would just black out a band of video above the bar.
+                    val navigationBarHeight = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                     if (!LocalBottomBarPresent.current) {
                         Box(
                             modifier = Modifier
@@ -457,6 +455,19 @@ data class ShortsScreen(
                     }
                 }
             }
+
+            // Constant black status-bar strip at the root level, drawn above everything:
+            // mid-scroll the pager can draw overflowing pages into the status band, and
+            // neither the black root background nor the inset alone keeps it black then.
+            val rootStatusBarHeight =
+                with(LocalDensity.current) { WindowInsets.statusBars.asPaddingValues().calculateTopPadding() }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(rootStatusBarHeight)
+                    .background(Color.Black)
+                    .align(Alignment.TopCenter)
+            )
         }
         }
     }
@@ -736,10 +747,6 @@ private fun ShortPageItem(
 ) {
     val backstack = LocalBackStack.current
     val coroutineScope = rememberCoroutineScope()
-    // Height of the app bottom bar (64.dp + system inset on the Shorts tab, 0 on the pushed
-    // route). The video is full-bleed behind the transparent bar, but this page's UI stacks
-    // above the bar by this much so nothing is ever covered by it.
-    val bottomBarHeight = LocalNavigationBarHeight.current
     var progress by remember { mutableFloatStateOf(0f) }
     var isPaused by remember { mutableStateOf(false) }
     var thumbnail by remember { mutableStateOf<Bitmap?>(null) }
@@ -924,21 +931,16 @@ private fun ShortPageItem(
                 )
             }
     ) {
-        // Same surface insets as the video (see ShortsPlayerHost placement in Content):
-        // status bar on top, bottom bar at the bottom, so the fit thumbnail and the
-        // video frame centre identically and the crossfade does not jump.
-        val statusTopPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-
         // Match the video's fit/fill decision (see ShortsPlayerHost) so the thumbnail crops
-        // the same way the frame will; display aspect is rotation-corrected.
-        val viewportHeight = maxHeight - statusTopPadding - bottomBarHeight
+        // the same way the frame will; display aspect is rotation-corrected. The page is
+        // already the status-bar-to-bottom-bar area, so its aspect is the decision viewport.
         val videoDisplayAspect = when {
             video.width <= 0 || video.height <= 0 -> 0f
             video.rotation % 180 == 90 -> video.height.toFloat() / video.width.toFloat()
             else -> video.width.toFloat() / video.height.toFloat()
         }
-        val fillViewport = viewportHeight > 0.dp &&
-            shouldFillShortsViewport(videoDisplayAspect, maxWidth / viewportHeight)
+        val fillViewport = maxHeight > 0.dp &&
+            shouldFillShortsViewport(videoDisplayAspect, maxWidth / maxHeight)
 
         val showThumbnail = !isPlaying || !isPlayerReady
         
@@ -952,10 +954,7 @@ private fun ShortPageItem(
                     Image(
                         bitmap = it.asImageBitmap(),
                         contentDescription = null,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color.Black)
-                            .padding(top = statusTopPadding, bottom = bottomBarHeight),
+                        modifier = Modifier.fillMaxSize().background(Color.Black),
                         contentScale = if (fillViewport) ContentScale.Crop else ContentScale.Fit
                     )
                 } ?: Box(modifier = Modifier.fillMaxSize().background(Color.Black))
@@ -1011,9 +1010,6 @@ private fun ShortPageItem(
                         .clip(RoundedCornerShape(50))
                         .background(Color.Black.copy(alpha = 0.5f))
                         .padding(16.dp)
-                        // Centre on the video frame (between status bar and bottom bar),
-                        // not on the full-bleed page.
-                        .padding(top = statusTopPadding, bottom = bottomBarHeight)
                 ) {
                     Icon(
                         imageVector = if (isPaused) Icons.Filled.Pause else Icons.Filled.PlayArrow,
@@ -1037,7 +1033,7 @@ private fun ShortPageItem(
                             colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f))
                         )
                     )
-                    .padding(start = 16.dp, end = 96.dp, bottom = 16.dp + bottomBarHeight)
+                    .padding(start = 16.dp, end = 96.dp, bottom = 16.dp)
             ) {
                 Text(
                     text = video.displayName,
@@ -1071,7 +1067,7 @@ private fun ShortPageItem(
             ActionColumn(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(bottom = 16.dp + bottomBarHeight, end = 16.dp),
+                    .padding(bottom = 16.dp, end = 16.dp),
                 isLoved = isLoved,
                 isBlocked = isBlocked,
                 isFreeModeEnabled = isFreeModeEnabled,
@@ -1088,7 +1084,6 @@ private fun ShortPageItem(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = statusTopPadding, bottom = bottomBarHeight)
                     .background(Color.Black.copy(alpha = 0.3f)),
                 contentAlignment = Alignment.Center
             ) {
