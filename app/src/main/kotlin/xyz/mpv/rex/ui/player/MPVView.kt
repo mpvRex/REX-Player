@@ -47,6 +47,7 @@ class MPVView(
   private var pendingOptionedLoad: PendingOptionedLoad? = null
 
   var isExiting = false
+  var preferLowLatencyAudio = true
 
   /**
    * Loads with per-file options while preserving BaseMPVView's deferred-first-load behavior.
@@ -234,6 +235,12 @@ class MPVView(
     // Re-enable the GPU VO the headless controller disabled; surfaceCreated() will attach the
     // surface and flip force-window on.
     setVo(if (decoderPreferences.gpuNext.get()) "gpu-next" else "gpu")
+    runCatching {
+      MPVLib.setPropertyString(
+        "audiotrack-performance-mode",
+        if (preferLowLatencyAudio) "low-latency" else "none",
+      )
+    }
     holder.addCallback(this)
     observeProperties()
   }
@@ -391,6 +398,12 @@ class MPVView(
     )
 
   private fun setupAudioOptions() {
+    // Use low-latency AudioTrack for foreground video so libmpv's software AO queue trim
+    // makes speed changes immediate, while keeping deep-buffer mode for headless audio.
+    MPVLib.setOptionString(
+      "audiotrack-performance-mode",
+      if (preferLowLatencyAudio) "low-latency" else "none",
+    )
     // Disable MPV's automatic audio selection
     // App will handle track selection manually via TrackSelector to respect user choices
     MPVLib.setOptionString("alang", "")
