@@ -148,6 +148,8 @@ class HeadlessPlaybackController(private val appContext: Context) : KoinComponen
         view.attachToExistingSession()
         MPVLib.setPropertyString("vo", "null")
       }
+      // Keep deep-buffer AudioTrack in headless/background mode for lower power draw.
+      runCatching { MPVLib.setPropertyString("audiotrack-performance-mode", "none") }
       // BaseMPVView initializes with idle=once. A stopped headless session must stay alive so
       // the next loadfile can reuse the process-global native instance.
       MPVLib.setPropertyString("idle", "yes")
@@ -563,6 +565,7 @@ class HeadlessPlaybackController(private val appContext: Context) : KoinComponen
     ) { /* advance to first tag */ }
     val attrs = Xml.asAttributeSet(parser)
     return MPVView(appContext, attrs).apply {
+      preferLowLatencyAudio = false
       layoutParams = ViewGroup.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT,
         ViewGroup.LayoutParams.MATCH_PARENT,
