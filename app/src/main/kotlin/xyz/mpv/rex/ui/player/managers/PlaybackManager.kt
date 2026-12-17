@@ -10,8 +10,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.math.abs
-import kotlin.math.roundToInt
 import xyz.mpv.rex.ui.player.MPVLifecycleLock
 import xyz.mpv.rex.ui.player.VideoAspect
 
@@ -25,27 +23,10 @@ class PlaybackManager(
         private const val TAG = "PlaybackManager"
         private const val SEEK_COALESCE_REMOTE_MS = 150L
         private const val SEEK_COALESCE_LOCAL_MS = 40L
-
-        // mpv divides every A/V sync correction by its autosync option.
-        private const val AUTOSYNC_FREE_RUN = 10_000
-        private const val AUTOSYNC_AT_ONCE = 1
-        private const val RESYNC_STEP_S = 0.001
-        private const val RESYNC_DONE_S = 0.02
-        private const val RESYNC_POLL_MS = 100L
-        private const val RESYNC_STABLE_POLLS = 5
-
-        // The longest audio buffer to expect (Bluetooth included), and the lead on top of it that can
-        // only come from a stall.
-        private const val MAX_AUDIO_BUFFER_S = 1.2
-        private const val STALL_MARGIN_S = 0.25
-        private const val STALL_POLLS = 2
     }
 
     private var seekJob: Job? = null
     private var resyncJob: Job? = null
-    private var gentleSyncJob: Job? = null
-    private var userAutosync: String? = null
-    @Volatile private var lastSyncedSpeed = 1.0
     @Volatile private var lastSeekAt = 0L
 
     /**
@@ -62,7 +43,6 @@ class PlaybackManager(
         seekJob = null
         resyncJob?.cancel()
         resyncJob = null
-        restoreAutosync()
     }
 
     fun onPlaybackRestart() {
@@ -223,117 +203,6 @@ class PlaybackManager(
 
     fun resetSpeed() {
         setSpeed(1.0f)
-    }
-
-    /**
-     * Call before the first step of a hold-to-speed-up ramp; [endSpeedRamp] must follow.
-     *
-     * mpv times the next frame as if the audio that is already buffered played at the new speed, so
-     * speeding up makes the picture wait (about 0.2 s at 1.5x with usual Android buffers). Letting
-     * the picture run ahead on its own clock for the hold avoids the freeze. Only a picture that is
-     * ahead can freeze, so a late one (slide to a lower speed, slow device) is corrected at once.
-     * After a stall, a pause or a seek that clock is wrong, so then mpv gets the sync back.
-     */
-    @Synchronized
-    fun beginSpeedRamp(scope: CoroutineScope) {
-        gentleSyncJob?.cancel()
-        // A hold that starts before the last one is in sync again still carries that lead.
-        if (userAutosync == null) lastSyncedSpeed = currentSpeed() ?: 1.0
-        setTemporaryAutosync(AUTOSYNC_FREE_RUN)
-        gentleSyncJob = scope.launch(Dispatchers.IO) {
-            var stalledPolls = 0
-            while (stalledPolls < STALL_POLLS) {
-                delay(RESYNC_POLL_MS)
-                if (isPausedOrSeeking()) break
-                val lead = pictureLead() ?: break
-                val isLate = lead < -RESYNC_DONE_S
-                if (isLate) lastSyncedSpeed = currentSpeed() ?: lastSyncedSpeed
-                stalledPolls = if (isStalled(lead)) stalledPolls + 1 else 0
-                synchronized(this@PlaybackManager) {
-                    if (isActive) setTemporaryAutosync(if (isLate) AUTOSYNC_AT_ONCE else AUTOSYNC_FREE_RUN)
-                }
-            }
-            synchronized(this@PlaybackManager) { if (isActive) restoreAutosync() }
-        }
-    }
-
-    /** Call after the last step of the ramp, or when the speed gets locked. Safe to call twice. */
-    @Synchronized
-    fun endSpeedRamp(scope: CoroutineScope) {
-        if (userAutosync != null) syncGently(scope)
-    }
-
-    /**
-     * How far the picture is ahead of the sound in seconds of the file, negative when it is late. Null
-     * when mpv has no sound or no picture to compare.
-     */
-    private fun pictureLead(): Double? {
-        if (!canAccessMpv()) return null
-        // avsync is the audio position minus the video position.
-        return runCatching { MPVLib.getPropertyDouble("avsync") }.getOrNull()?.let { -it }
-    }
-
-    private fun currentSpeed(): Double? {
-        if (!canAccessMpv()) return null
-        return runCatching { MPVLib.getPropertyDouble("speed") }.getOrNull()
-    }
-
-    /** True when the picture is further ahead than the speed change can explain. */
-    private fun isStalled(lead: Double): Boolean {
-        val speed = currentSpeed() ?: return false
-        return lead / speed > MAX_AUDIO_BUFFER_S * (1 - lastSyncedSpeed / speed).coerceAtLeast(0.0) + STALL_MARGIN_S
-    }
-
-    /** A resume or a seek restarts the audio output and its timing, so there is no difference to keep. */
-    private fun isPausedOrSeeking(): Boolean {
-        if (!canAccessMpv()) return true
-        return listOf("pause", "seeking").any { runCatching { MPVLib.getPropertyBoolean(it) }.getOrNull() != false }
-    }
-
-    /** The autosync value that takes a lead back in steps of about [RESYNC_STEP_S]. */
-    private fun gentleAutosync(lead: Double): Int =
-        if (lead < -RESYNC_DONE_S) AUTOSYNC_AT_ONCE else (lead / RESYNC_STEP_S).roundToInt().coerceIn(30, 1000)
-
-    /**
-     * Takes the picture's lead back in steps of about 1 ms, then puts the user's own autosync back.
-     * Without this mpv corrects everything on the next frame, which shows as a freeze. Bigger steps
-     * freeze it too: mpv corrects a waiting frame again whenever it wakes up, so the frame keeps
-     * moving away until the step is small.
-     */
-    private fun syncGently(scope: CoroutineScope) {
-        gentleSyncJob?.cancel()
-        setTemporaryAutosync(gentleAutosync(pictureLead() ?: 0.0))
-        gentleSyncJob = scope.launch(Dispatchers.IO) {
-            var stablePolls = 0
-            var stalledPolls = 0
-            while (stablePolls < RESYNC_STABLE_POLLS && stalledPolls < STALL_POLLS) {
-                delay(RESYNC_POLL_MS)
-                if (isPausedOrSeeking()) break
-                val lead = pictureLead() ?: break
-                stalledPolls = if (isStalled(lead)) stalledPolls + 1 else 0
-                stablePolls = if (abs(lead) < RESYNC_DONE_S) stablePolls + 1 else 0
-                synchronized(this@PlaybackManager) { if (isActive) setTemporaryAutosync(gentleAutosync(lead)) }
-            }
-            synchronized(this@PlaybackManager) { if (isActive) restoreAutosync() }
-        }
-    }
-
-    @Synchronized
-    private fun setTemporaryAutosync(value: Int) {
-        if (!canAccessMpv()) return
-        runCatching {
-            if (userAutosync == null) userAutosync = MPVLib.getPropertyString("autosync") ?: return
-            MPVLib.setPropertyString("autosync", value.toString())
-        }
-    }
-
-    @Synchronized
-    private fun restoreAutosync() {
-        gentleSyncJob?.cancel()
-        gentleSyncJob = null
-        val previous = userAutosync ?: return
-        userAutosync = null
-        if (canAccessMpv()) runCatching { MPVLib.setPropertyString("autosync", previous) }
     }
 
     fun setSubSpeed(speed: Double) {
