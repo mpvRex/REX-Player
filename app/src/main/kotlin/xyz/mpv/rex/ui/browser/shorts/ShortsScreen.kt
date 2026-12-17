@@ -16,7 +16,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
@@ -805,6 +806,7 @@ private fun ShortPageItem(
         }
     }
 
+
     LaunchedEffect(playbackPaused, isPlaying) {
         if (isPlaying) {
             isPaused = playbackPaused
@@ -854,78 +856,6 @@ private fun ShortPageItem(
                             }
                             // Double click only ADDS love, never removes it.
                             if (!isLoved) onLove()
-                        }
-                    }
-                )
-            }
-            // 2. Left/Right long press speed-up (temporary while holding)
-            .pointerInput(holdForMultipleSpeed, isSpeedLockedState) {
-                awaitPointerEventScope {
-                    while (true) {
-                        val down = awaitFirstDown(requireUnconsumed = false)
-                        val startX = down.position.x
-                        val screenWidth = size.width.toFloat()
-                        val isLeftOrRight = startX < screenWidth * 0.35f || startX > screenWidth * 0.65f
-                        
-                        if (isLeftOrRight && isSettled && isPlaying && !isPaused) {
-                            var longPressTriggered = false
-                            val job = coroutineScope.launch {
-                                delay(400)
-                                longPressTriggered = true
-                                isLongPressSpeedActive = true
-                                MPVLib.setPropertyFloat("speed", holdForMultipleSpeed)
-                                view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                            }
-                            
-                            var pointerId = down.id
-                            do {
-                                val event = awaitPointerEvent()
-                                val pointer = event.changes.firstOrNull { it.id == pointerId }
-                                if (pointer != null) {
-                                    if (!pointer.pressed) {
-                                        job.cancel()
-                                        if (longPressTriggered) {
-                                            isLongPressSpeedActive = false
-                                            val targetSpeed = if (isSpeedLockedState) holdForMultipleSpeed else 1.0f
-                                            MPVLib.setPropertyFloat("speed", targetSpeed)
-                                        }
-                                    }
-                                }
-                            } while (event.changes.any { it.pressed })
-                            job.cancel()
-                        }
-                    }
-                }
-            }
-            // 3. Center drag seeking
-            .pointerInput(Unit) {
-                detectDragGesturesAfterLongPress(
-                    onDragStart = { offset ->
-                        val screenWidth = size.width.toFloat()
-                        val isCenter = offset.x in (screenWidth * 0.35f)..(screenWidth * 0.65f)
-                        if (isSettled && isPlaying && isCenter) {
-                            isSeeking = true
-                            seekProgress = progress
-                        }
-                    },
-                    onDragEnd = {
-                        if (isSeeking) {
-                            val duration = MPVLib.getPropertyInt("duration") ?: 0
-                            if (duration > 0) {
-                                val newPos = (seekProgress * duration).toInt()
-                                MPVLib.setPropertyInt("time-pos", newPos)
-                                progress = seekProgress
-                            }
-                            isSeeking = false
-                        }
-                    },
-                    onDragCancel = { isSeeking = false },
-                    onDrag = { change, dragAmount ->
-                        if (isSeeking) {
-                            val screenWidth = size.width.toFloat()
-                            val delta = dragAmount.x / screenWidth
-                            seekProgress = (seekProgress + delta).coerceIn(0f, 1f)
-                            change.consume()
                         }
                     }
                 )
@@ -1021,7 +951,44 @@ private fun ShortPageItem(
             }
         }
 
-        val isUiVisible = !isFreeModeEnabled || isPaused
+        // Hold-to-speed zones: left and right 35%. Placed before the UI so buttons and bar draw on top and take their own touches.
+        listOf(Alignment.CenterStart, Alignment.CenterEnd).forEach { zone ->
+            Box(
+                modifier = Modifier
+                    .align(zone)
+                    .fillMaxHeight()
+                    .fillMaxWidth(0.35f)
+                    .pointerInput(isSettled, isPlaying, isPaused, holdForMultipleSpeed, isSpeedLockedState) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false)
+                            if (!(isSettled && isPlaying && !isPaused)) return@awaitEachGesture
+                            val releasedEarly = withTimeoutOrNull(400L) {
+                                do {
+                                    val ev = awaitPointerEvent()
+                                } while (ev.changes.any { it.pressed && !it.isConsumed })
+                                true
+                            }
+                            if (releasedEarly != null) return@awaitEachGesture
+                            isLongPressSpeedActive = true
+                            MPVLib.setPropertyFloat("speed", holdForMultipleSpeed)
+                            view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                            try {
+                                var held = true
+                                while (held) {
+                                    val ev = awaitPointerEvent()
+                                    ev.changes.forEach { it.consume() }
+                                    held = ev.changes.any { it.pressed }
+                                }
+                            } finally {
+                                isLongPressSpeedActive = false
+                                MPVLib.setPropertyFloat("speed", if (isSpeedLockedState) holdForMultipleSpeed else 1.0f)
+                            }
+                        }
+                    }
+            )
+        }
+
+        val isUiVisible = (!isFreeModeEnabled || isPaused) && !isSeeking
 
         if (isUiVisible) {
             Column(
@@ -1033,7 +1000,7 @@ private fun ShortPageItem(
                             colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f))
                         )
                     )
-                    .padding(start = 16.dp, end = 96.dp, bottom = 16.dp)
+                    .padding(start = 16.dp, end = 96.dp, bottom = 20.dp)
             ) {
                 Text(
                     text = video.displayName,
@@ -1055,16 +1022,90 @@ private fun ShortPageItem(
                         MetadataChip(text = video.sizeFormatted)
                     }
                 }
-                Spacer(modifier = Modifier.height(14.dp))
+            }
+        }
+
+        // Full-width progress bar pinned to this page's bottom edge, so it slides
+        // with the page (between the video content and the bottom navigation bar).
+        // Always composed (not gated on isUiVisible) so a drag that hides the UI
+        // cannot cancel its own gesture.
+        Box(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth()
+                    .height(32.dp)
+                    .pointerInput(Unit) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            if (!isSettled) return@awaitEachGesture
+                            val duration = MPVLib.getPropertyInt("duration") ?: 0
+                            if (duration <= 0) return@awaitEachGesture
+                            // Claim the gesture immediately so the pager / tap detector
+                            // cannot steal it before the drag begins.
+                            down.consume()
+                            isSeeking = true
+                            seekProgress = (down.position.x / size.width.toFloat()).coerceIn(0f, 1f)
+                            var pointerId = down.id
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val change = event.changes.firstOrNull { it.id == pointerId }
+                                    ?: event.changes.firstOrNull() ?: break
+                                if (!change.pressed) {
+                                    change.consume()
+                                    break
+                                }
+                                val delta = (change.position.x - change.previousPosition.x) / size.width.toFloat()
+                                seekProgress = (seekProgress + delta).coerceIn(0f, 1f)
+                                change.consume()
+                            }
+                            val finalDuration = MPVLib.getPropertyInt("duration") ?: 0
+                            if (finalDuration > 0) {
+                                MPVLib.setPropertyInt("time-pos", (seekProgress * finalDuration).toInt())
+                                progress = seekProgress
+                            }
+                            isSeeking = false
+                        }
+                    },
+                contentAlignment = Alignment.BottomStart
+            ) {
+                val duration = MPVLib.getPropertyInt("duration") ?: 0
+                val shownProgress = if (isSeeking) seekProgress else progress
+                val currentMs = (shownProgress * duration * 1000f).toLong()
+                val totalMs = duration.toLong() * 1000L
+                if (isSeeking) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .align(Alignment.TopStart)
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = xyz.mpv.rex.utils.media.MediaFormatter.formatDuration(currentMs),
+                            color = Color.White,
+                            fontSize = 11.sp,
+                            style = textWithStroke
+                        )
+                        Text(
+                            text = xyz.mpv.rex.utils.media.MediaFormatter.formatDuration(totalMs),
+                            color = Color.White,
+                            fontSize = 11.sp,
+                            style = textWithStroke
+                        )
+                    }
+                }
                 LinearProgressIndicator(
-                    progress = { if (isSeeking) seekProgress else progress },
-                    modifier = Modifier.fillMaxWidth().height(progressBarHeight).clip(RoundedCornerShape(50)),
+                    progress = { shownProgress },
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth()
+                        .height(progressBarHeight),
                     color = if (isSeeking) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
                     trackColor = Color.White.copy(alpha = 0.25f)
                 )
             }
 
-            ActionColumn(
+            if (!isSeeking) ActionColumn(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(bottom = 16.dp, end = 16.dp),
@@ -1078,24 +1119,6 @@ private fun ShortPageItem(
                 onMore = { showMore = true },
                 onLoveButtonPositioned = { loveButtonCenter = it }
             )
-        }
-
-        if (isSeeking) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.3f)),
-                contentAlignment = Alignment.Center
-            ) {
-                val duration = MPVLib.getPropertyInt("duration") ?: 0
-                val currentSeekTime = (seekProgress * duration).toInt()
-                Text(
-                    text = xyz.mpv.rex.utils.media.MediaFormatter.formatDuration(currentSeekTime.toLong() * 1000),
-                    color = Color.White,
-                    fontSize = 48.sp,
-                    style = textWithStroke
-                )
-            }
         }
 
         if (showInfo) {
@@ -1203,7 +1226,7 @@ private fun ShortPageItem(
                     }
                 }
             )
-        }    }
+        }
 }
 
 @Composable
