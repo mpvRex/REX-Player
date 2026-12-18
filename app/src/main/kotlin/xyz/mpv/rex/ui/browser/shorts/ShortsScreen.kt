@@ -439,6 +439,8 @@ data class ShortsScreen(
                             pinchResetJob?.cancel()
                             pinchZoom = zoom
                             pinchPan = pan
+                            // Zooming back out below fit size exits free mode, restoring the UI.
+                            if (zoom < 1f) isFreeModeEnabled = false
                         },
                         onPinchEnd = { enterFreeMode ->
                             pinchResetJob = coroutineScope.launch {
