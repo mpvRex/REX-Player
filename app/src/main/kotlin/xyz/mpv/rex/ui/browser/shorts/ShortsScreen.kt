@@ -56,7 +56,6 @@ import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Pause
@@ -102,7 +101,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -143,6 +144,7 @@ import xyz.mpv.rex.ui.browser.miniplayer.MiniPlayerStateManager
 import xyz.mpv.rex.ui.motion.RexPress
 import xyz.mpv.rex.ui.player.HeadlessPlaybackController
 import xyz.mpv.rex.ui.player.PlayerActivity
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -225,6 +227,12 @@ data class ShortsScreen(
                 var currentPlaybackPaused by remember { mutableStateOf(false) }
                 var isManuallyPaused by remember { mutableStateOf(false) }
                 var isFreeModeEnabled by remember { mutableStateOf(false) }
+                // Temporary pinch zoom+pan of the video surface; springs back when fingers lift.
+                // While pinching the pager is scroll-locked so the gesture can't change shorts.
+                var pinchZoom by remember { mutableFloatStateOf(1f) }
+                var pinchPan by remember { mutableStateOf(Offset.Zero) }
+                var isPinching by remember { mutableStateOf(false) }
+                var pinchResetJob by remember { mutableStateOf<Job?>(null) }
                 
                 // Compute once: the feed now grows while the user watches, so keying this
                 // on `shorts` would restart the pager on every appended page.
@@ -283,8 +291,12 @@ data class ShortsScreen(
                             .fillMaxSize()
                             .background(Color.Black)
                             .graphicsLayer {
-                                translationY = -scrollOffset + (playingPageIndex * heightPx)
+                                translationX = pinchPan.x
+                                translationY = -scrollOffset + (playingPageIndex * heightPx) + pinchPan.y
                                 alpha = if (isPlayerReady && pagerState.settledPage < shorts.size) 1f else 0f
+                                scaleX = pinchZoom
+                                scaleY = pinchZoom
+                                transformOrigin = TransformOrigin(0f, 0f)
                             }
                     ) {
                         ShortsPlayerHost(
@@ -410,6 +422,48 @@ data class ShortsScreen(
                         playbackPaused = currentPlaybackPaused,
                         isFreeModeEnabled = isFreeModeEnabled,
                         onFreeModeToggle = { isFreeModeEnabled = !isFreeModeEnabled },
+                        pinchZoom = pinchZoom,
+                        pinchPan = pinchPan,
+                        isPinching = isPinching,
+                        onPinchStart = {
+                            // Lock pager scroll for the whole pinch (until every finger lifts)
+                            // and settle back if the first finger had already started scrolling.
+                            isPinching = true
+                            if (pagerState.currentPageOffsetFraction != 0f) {
+                                coroutineScope.launch {
+                                    pagerState.animateScrollToPage(pagerState.settledPage)
+                                }
+                            }
+                        },
+                        onPinchZoom = { zoom, pan ->
+                            pinchResetJob?.cancel()
+                            pinchZoom = zoom
+                            pinchPan = pan
+                        },
+                        onPinchEnd = { enterFreeMode ->
+                            pinchResetJob = coroutineScope.launch {
+                                val startZoom = pinchZoom
+                                val startPan = pinchPan
+                                Animatable(0f).animateTo(
+                                    targetValue = 1f,
+                                    animationSpec = spring()
+                                ) {
+                                    pinchZoom = startZoom + (1f - startZoom) * value
+                                    pinchPan = startPan * (1f - value)
+                                }
+                                pinchZoom = 1f
+                                pinchPan = Offset.Zero
+                            }
+                            if (enterFreeMode) isFreeModeEnabled = true
+                        },
+                        onPinchReleased = {
+                            isPinching = false
+                            if (pagerState.currentPageOffsetFraction != 0f) {
+                                coroutineScope.launch {
+                                    pagerState.animateScrollToPage(pagerState.settledPage)
+                                }
+                            }
+                        },
                         onTogglePause = {
                             val currentPause = MPVLib.getPropertyBoolean("pause") ?: false
                             val nextPause = !currentPause
@@ -476,6 +530,12 @@ data class ShortsScreen(
         else -> null
     }
 }
+
+// Spread (pinch-out) past this zoom while pinching, then release, to enter free mode.
+private const val SHORTS_FREE_MODE_PINCH_THRESHOLD = 1.4f
+
+// Zooming out shrinks the video below its fit size (down to this scale) so it can be panned.
+private const val SHORTS_MIN_PINCH_ZOOM = 0.80f
 
 private val textWithStroke = TextStyle(
     fontWeight = FontWeight.Bold,
@@ -644,6 +704,13 @@ private fun ShortsPager(
     playbackPaused: Boolean,
     isFreeModeEnabled: Boolean,
     onFreeModeToggle: () -> Unit,
+    pinchZoom: Float,
+    pinchPan: Offset,
+    isPinching: Boolean,
+    onPinchStart: () -> Unit,
+    onPinchZoom: (Float, Offset) -> Unit,
+    onPinchEnd: (Boolean) -> Unit,
+    onPinchReleased: () -> Unit,
     onTogglePause: () -> Unit,
     viewModel: ShortsViewModel,
     onLove: (Video) -> Unit,
@@ -654,6 +721,8 @@ private fun ShortsPager(
     VerticalPager(
         state = pagerState,
         modifier = Modifier.fillMaxSize(),
+        // A pinch must never scroll to another short.
+        userScrollEnabled = !isPinching,
         beyondViewportPageCount = 1,
         key = { page -> if (page < shorts.size) shorts[page].path else "finished_end_card" }
     ) { page ->
@@ -672,6 +741,13 @@ private fun ShortsPager(
                 playbackPaused = playbackPaused,
                 isFreeModeEnabled = isFreeModeEnabled,
                 onFreeModeToggle = onFreeModeToggle,
+                pinchZoom = pinchZoom,
+                pinchPan = pinchPan,
+                isPinching = isPinching,
+                onPinchStart = onPinchStart,
+                onPinchZoom = onPinchZoom,
+                onPinchEnd = onPinchEnd,
+                onPinchReleased = onPinchReleased,
                 onTogglePause = onTogglePause,
                 viewModel = viewModel,
                 onLove = { onLove(video) },
@@ -700,6 +776,13 @@ private fun ShortPageItem(
     playbackPaused: Boolean,
     isFreeModeEnabled: Boolean,
     onFreeModeToggle: () -> Unit,
+    pinchZoom: Float,
+    pinchPan: Offset,
+    isPinching: Boolean,
+    onPinchStart: () -> Unit,
+    onPinchZoom: (Float, Offset) -> Unit,
+    onPinchEnd: (Boolean) -> Unit,
+    onPinchReleased: () -> Unit,
     onTogglePause: () -> Unit,
     viewModel: ShortsViewModel,
     onLove: () -> Unit,
@@ -736,6 +819,14 @@ private fun ShortPageItem(
             isSpeedLockedState = false
             isLongPressSpeedActive = false
             MPVLib.setPropertyFloat("speed", 1.0f)
+        }
+    }
+
+    // A pinch starting on a side zone must not leave hold-to-speed running.
+    LaunchedEffect(isPinching) {
+        if (isPinching) {
+            isLongPressSpeedActive = false
+            MPVLib.setPropertyFloat("speed", if (isSpeedLockedState) holdForMultipleSpeed else 1.0f)
         }
     }
     
@@ -819,6 +910,96 @@ private fun ShortPageItem(
                     }
                 )
             }
+            // 2. Pinch zoom+pan while two fingers are down; springs back on release (host).
+            // Spreading past the threshold enters free mode on release. Pager scroll is
+            // locked via onPinchStart/onPinchReleased so this never changes shorts.
+            .pointerInput(isSettled, isSeeking) {
+                if (isSettled && !isSeeking) {
+                    awaitEachGesture {
+                        val first = awaitFirstDown(requireUnconsumed = false)
+                        val positions = mutableMapOf<PointerId, Offset>(first.id to first.position)
+                        var secondId: PointerId? = null
+                        var scale = 1f
+                        var peakScale = 1f
+                        var pan = Offset.Zero
+                        var prevDistance = 0f
+                        var prevCentroid = Offset.Zero
+                        var trackingTwo = false
+                        var pinchEnded = false
+                        try {
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                var trackedReleased = false
+                                event.changes.forEach { change ->
+                                    if (change.pressed) {
+                                        positions[change.id] = change.position
+                                    } else {
+                                        if (change.id == first.id || change.id == secondId) {
+                                            trackedReleased = true
+                                        }
+                                        positions.remove(change.id)
+                                    }
+                                }
+                                if (secondId == null) {
+                                    secondId = positions.keys.firstOrNull { it != first.id }
+                                }
+                                val second = secondId
+                                val firstPos = positions[first.id]
+                                val secondPos = second?.let { positions[it] }
+                                if (trackedReleased || second == null || firstPos == null || secondPos == null) {
+                                    break
+                                }
+                                if (!trackingTwo) {
+                                    trackingTwo = true
+                                    onPinchStart()
+                                }
+                                val centroid = (firstPos + secondPos) / 2f
+                                val distance = (firstPos - secondPos).getDistance()
+                                if (prevDistance > 0f && distance > 0f) {
+                                    // Zoom about the moving centroid = zoom and pan in one step:
+                                    // the content point that was under the fingers last frame
+                                    // stays under them now, so spreading zooms and dragging
+                                    // both fingers (even at a constant distance) pans.
+                                    val newScale = (scale * distance / prevDistance)
+                                        .coerceIn(SHORTS_MIN_PINCH_ZOOM, 3f)
+                                    val contentPoint = (prevCentroid - pan) / scale
+                                    pan = centroid - contentPoint * newScale
+                                    scale = newScale
+                                    peakScale = maxOf(peakScale, scale)
+                                    // Pan range wide enough to bring any video corner to the
+                                    // screen centre at any scale (including shrunk below 1x),
+                                    // but no further (video can't be lost off-screen).
+                                    pan = Offset(
+                                        pan.x.coerceIn(size.width / 2f - scale * size.width, size.width / 2f),
+                                        pan.y.coerceIn(size.height / 2f - scale * size.height, size.height / 2f)
+                                    )
+                                    onPinchZoom(scale, pan)
+                                }
+                                prevCentroid = centroid
+                                prevDistance = distance
+                                event.changes.forEach { it.consume() }
+                            }
+                            if (trackingTwo) {
+                                // Keep the pager locked until every finger is up, so the
+                                // remaining finger can't be taken as a scroll drag.
+                                while (true) {
+                                    val event = awaitPointerEvent()
+                                    event.changes.forEach { it.consume() }
+                                    if (event.changes.none { it.pressed }) break
+                                }
+                                pinchEnded = true
+                                onPinchEnd(peakScale >= SHORTS_FREE_MODE_PINCH_THRESHOLD)
+                                onPinchReleased()
+                            }
+                        } finally {
+                            if (trackingTwo && !pinchEnded) {
+                                onPinchEnd(false)
+                                onPinchReleased()
+                            }
+                        }
+                    }
+                }
+            }
     ) {
         // Match the video's fit/fill decision (see ShortsPlayerHost) so the thumbnail crops
         // the same way the frame will; display aspect is rotation-corrected. The page is
@@ -832,11 +1013,25 @@ private fun ShortPageItem(
             shouldFillShortsViewport(videoDisplayAspect, maxWidth / maxHeight)
 
         val showThumbnail = !isPlaying || !isPlayerReady
-        
+
+        // Pinch transform belongs to the settled page only: applying the shared zoom/pan
+        // to neighbour pages lets their scaled thumbnails overflow into this page.
+        val effectivePinchZoom = if (isSettled) pinchZoom else 1f
+        val effectivePinchPan = if (isSettled) pinchPan else Offset.Zero
+
         Crossfade(
             targetState = showThumbnail,
             animationSpec = tween(300),
-            label = "thumbnail_fade"
+            label = "thumbnail_fade",
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    translationX = effectivePinchPan.x
+                    translationY = effectivePinchPan.y
+                    scaleX = effectivePinchZoom
+                    scaleY = effectivePinchZoom
+                    transformOrigin = TransformOrigin(0f, 0f)
+                }
         ) { targetShowThumbnail ->
             if (targetShowThumbnail) {
                 thumbnail?.let {
@@ -917,10 +1112,10 @@ private fun ShortPageItem(
                     .align(zone)
                     .fillMaxHeight()
                     .fillMaxWidth(0.35f)
-                    .pointerInput(isSettled, isPlaying, isPaused, holdForMultipleSpeed, isSpeedLockedState) {
+                    .pointerInput(isSettled, isPlaying, isPaused, isPinching, holdForMultipleSpeed, isSpeedLockedState) {
                         awaitEachGesture {
                             awaitFirstDown(requireUnconsumed = false)
-                            if (!(isSettled && isPlaying && !isPaused)) return@awaitEachGesture
+                            if (!(isSettled && isPlaying && !isPaused && !isPinching)) return@awaitEachGesture
                             val releasedEarly = withTimeoutOrNull(400L) {
                                 do {
                                     val ev = awaitPointerEvent()
@@ -947,7 +1142,9 @@ private fun ShortPageItem(
             )
         }
 
-        val isUiVisible = (!isFreeModeEnabled || isPaused) && !isSeeking
+        // UI hides only while zoomed in; at or below fit size (zoomed out) it stays.
+        val isUiHiddenForZoom = isPinching && pinchZoom > 1f
+        val isUiVisible = (!isFreeModeEnabled || isPaused) && !isSeeking && !isUiHiddenForZoom
 
         if (isUiVisible) {
             Column(
@@ -987,12 +1184,13 @@ private fun ShortPageItem(
         // Full-width progress bar pinned to this page's bottom edge, so it slides
         // with the page (between the video content and the bottom navigation bar).
         // Always composed (not gated on isUiVisible) so a drag that hides the UI
-        // cannot cancel its own gesture.
+        // cannot cancel its own gesture; only faded out while zoomed in.
         Box(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
                     .height(32.dp)
+                    .alpha(if (isUiHiddenForZoom) 0f else 1f)
                     .pointerInput(Unit) {
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
@@ -1064,7 +1262,7 @@ private fun ShortPageItem(
                 )
             }
 
-            if (!isSeeking) ActionColumn(
+            if (!isSeeking && !isUiHiddenForZoom) ActionColumn(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(bottom = 16.dp, end = 16.dp),
@@ -1538,47 +1736,48 @@ private fun ActionColumn(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Love Button (Semi-transparent as requested)
-        Box(modifier = Modifier.alpha(0.8f)) {
+        if (isFreeModeEnabled) {
+            // Free mode (entered by pinch-out) hides the action buttons; this single
+            // exit button, where More was, brings them back.
             ActionButton(
-                icon = if (isLoved) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                label = if (isLoved) stringResource(R.string.shorts_action_loved) else stringResource(R.string.shorts_action_love),
-                iconColor = if (isLoved) Color.Red else Color.White,
-                onClick = onLove,
-                modifier = Modifier.onGloballyPositioned { coords ->
-                    val position = coords.positionInRoot()
-                    onLoveButtonPositioned(
-                        Offset(
-                            position.x + coords.size.width / 2,
-                            position.y + coords.size.height / 2
-                        )
-                    )
-                }
+                icon = Icons.Filled.FullscreenExit,
+                label = stringResource(R.string.shorts_action_free),
+                iconColor = MaterialTheme.colorScheme.primary,
+                onClick = onFreeModeToggle
             )
+        } else {
+            // Love Button (Semi-transparent as requested)
+            Box(modifier = Modifier.alpha(0.8f)) {
+                ActionButton(
+                    icon = if (isLoved) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                    label = if (isLoved) stringResource(R.string.shorts_action_loved) else stringResource(R.string.shorts_action_love),
+                    iconColor = if (isLoved) Color.Red else Color.White,
+                    onClick = onLove,
+                    modifier = Modifier.onGloballyPositioned { coords ->
+                        val position = coords.positionInRoot()
+                        onLoveButtonPositioned(
+                            Offset(
+                                position.x + coords.size.width / 2,
+                                position.y + coords.size.height / 2
+                            )
+                        )
+                    }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            ActionButton(
+                icon = Icons.Filled.Block,
+                label = if (isBlocked) stringResource(R.string.shorts_action_blocked) else stringResource(R.string.shorts_action_block),
+                iconColor = if (isBlocked) Color.Red else Color.White,
+                onClick = onBlock
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            ActionButton(icon = Icons.Filled.MoreVert, label = stringResource(R.string.shorts_action_more), onClick = onMore)
         }
-        
-        Spacer(modifier = Modifier.height(12.dp))
-        
-        ActionButton(
-            icon = Icons.Filled.Block, 
-            label = if (isBlocked) stringResource(R.string.shorts_action_blocked) else stringResource(R.string.shorts_action_block), 
-            iconColor = if (isBlocked) Color.Red else Color.White,
-            onClick = onBlock
-        )
-        
-        Spacer(modifier = Modifier.height(12.dp))
-        
-        // Free button (Clean UI Toggle)
-        ActionButton(
-            icon = if (isFreeModeEnabled) Icons.Filled.FullscreenExit else Icons.Filled.Fullscreen, 
-            label = stringResource(R.string.shorts_action_free), 
-            iconColor = if (isFreeModeEnabled) MaterialTheme.colorScheme.primary else Color.White,
-            onClick = onFreeModeToggle
-        )
-        
-        Spacer(modifier = Modifier.height(12.dp))
-        
-        ActionButton(icon = Icons.Filled.MoreVert, label = stringResource(R.string.shorts_action_more), onClick = onMore)
     }
 }
 
