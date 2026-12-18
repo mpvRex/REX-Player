@@ -103,6 +103,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -427,11 +428,12 @@ data class ShortsScreen(
                         isPinching = isPinching,
                         onPinchStart = {
                             // Lock pager scroll for the whole pinch (until every finger lifts)
-                            // and settle back if the first finger had already started scrolling.
+                            // and snap back instantly if the first finger had already started
+                            // scrolling — an animated settle can lose to the ongoing drag/fling.
                             isPinching = true
                             if (pagerState.currentPageOffsetFraction != 0f) {
                                 coroutineScope.launch {
-                                    pagerState.animateScrollToPage(pagerState.settledPage)
+                                    pagerState.scrollToPage(pagerState.settledPage)
                                 }
                             }
                         },
@@ -930,7 +932,10 @@ private fun ShortPageItem(
                         var pinchEnded = false
                         try {
                             while (true) {
-                                val event = awaitPointerEvent()
+                                // Initial pass: consuming here means the pager's Main-pass
+                                // drag detector sees these changes as already consumed and
+                                // never accumulates a scroll/fling from a pinch.
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
                                 var trackedReleased = false
                                 event.changes.forEach { change ->
                                     if (change.pressed) {
@@ -985,7 +990,7 @@ private fun ShortPageItem(
                                 // Keep the pager locked until every finger is up, so the
                                 // remaining finger can't be taken as a scroll drag.
                                 while (true) {
-                                    val event = awaitPointerEvent()
+                                    val event = awaitPointerEvent(PointerEventPass.Initial)
                                     event.changes.forEach { it.consume() }
                                     if (event.changes.none { it.pressed }) break
                                 }
