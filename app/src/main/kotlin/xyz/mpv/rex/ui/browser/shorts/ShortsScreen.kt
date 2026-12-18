@@ -42,6 +42,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Block
@@ -67,13 +68,13 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -1079,27 +1080,41 @@ private fun ShortPageItem(
         }
 
         if (showInfo) {
-            AlertDialog(
+            ModalBottomSheet(
                 onDismissRequest = { showInfo = false },
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                titleContentColor = MaterialTheme.colorScheme.onSurface,
-                textContentColor = MaterialTheme.colorScheme.onSurface,
-                title = { Text(text = stringResource(R.string.shorts_video_info_title)) },
-                text = {
-                    Column {
-                        Text(text = stringResource(R.string.name) + ": ${video.displayName}", fontWeight = FontWeight.Bold)
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(text = stringResource(R.string.shorts_video_info_resolution, video.width, video.height))
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(text = stringResource(R.string.path) + ": ${video.path}", fontSize = 12.sp)
-                    }
-                },
-                confirmButton = {
-                    TextButton(onClick = { showInfo = false }) {
-                        Text(stringResource(R.string.close))
-                    }
+                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                dragHandle = { ShortsSheetDragHandle() }
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(bottom = 12.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    ShortsSheetHeader(
+                        icon = Icons.Default.Info,
+                        title = stringResource(R.string.shorts_video_info_title),
+                        subtitle = video.displayName
+                    )
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                    ShortsInfoSheetRow(
+                        label = stringResource(R.string.name),
+                        value = video.displayName
+                    )
+                    ShortsInfoSheetRow(
+                        label = stringResource(R.string.field_resolution),
+                        value = "${video.width} x ${video.height}"
+                    )
+                    ShortsInfoSheetRow(
+                        label = stringResource(R.string.path),
+                        value = video.path
+                    )
                 }
-            )
+            }
         }
 
         if (showMore) {
@@ -1233,6 +1248,140 @@ private fun ConfettiBurst(trigger: Long, center: Offset) {
     }
 }
 
+@Composable
+private fun ShortsSheetDragHandle() {
+    Box(
+        modifier = Modifier
+            .padding(top = 16.dp, bottom = 10.dp)
+            .size(width = 36.dp, height = 4.dp)
+            .background(
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
+                shape = CircleShape,
+            )
+    )
+}
+
+@Composable
+private fun ShortsSheetHeader(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    subtitle: String
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            modifier = Modifier.size(44.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (subtitle.isNotBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.outline,
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ShortsSheetActionItem(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = MaterialTheme.colorScheme.onSurface,
+    supportingText: String? = null,
+    supportingColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    onLongClick: (() -> Unit)? = null,
+    trailingContent: (@Composable () -> Unit)? = null,
+) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = Color.Transparent,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 2.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier.size(24.dp),
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Normal,
+                    color = tint,
+                )
+                if (!supportingText.isNullOrEmpty()) {
+                    Text(
+                        text = supportingText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = supportingColor,
+                    )
+                }
+            }
+            trailingContent?.invoke()
+        }
+    }
+}
+
+@Composable
+private fun ShortsInfoSheetRow(label: String, value: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 6.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.outline,
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 private fun MoreActionsSheet(
@@ -1253,35 +1402,27 @@ private fun MoreActionsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        dragHandle = {
-            Box(
-                modifier = Modifier
-                    .padding(vertical = 12.dp)
-                    .size(width = 32.dp, height = 4.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                        shape = MaterialTheme.shapes.extraLarge
-                    )
-            )
-        }
+        dragHandle = { ShortsSheetDragHandle() }
     ) {
         Column(
             modifier = Modifier
+                .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(bottom = 24.dp)
+                .padding(bottom = 12.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.auto_swipe_to_next_short)) },
-                supportingContent = { Text(stringResource(R.string.auto_swipe_to_next_short_desc)) },
-                leadingContent = { Icon(Icons.Default.Speed, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+            ShortsSheetActionItem(
+                icon = Icons.Default.Speed,
+                label = stringResource(R.string.auto_swipe_to_next_short),
+                supportingText = stringResource(R.string.auto_swipe_to_next_short_desc),
+                onClick = onToggleAutoSwipe,
                 trailingContent = {
                     Switch(
                         checked = isAutoSwipeEnabled,
                         onCheckedChange = { onToggleAutoSwipe() },
-                        modifier = Modifier.scale(0.8f),
                         thumbContent = {
                             Crossfade(
                                 targetState = isAutoSwipeEnabled,
@@ -1306,20 +1447,31 @@ private fun MoreActionsSheet(
                             }
                         }
                     )
-                },
-                modifier = Modifier.clickable { onToggleAutoSwipe() },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                }
             )
-            
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.long_press_speed)) },
-                supportingContent = { 
-                    Text(
-                        text = stringResource(R.string.long_press_speed_desc),
-                        color = if (isSpeedLocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+
+            ShortsSheetActionItem(
+                icon = Icons.Default.Speed,
+                label = stringResource(R.string.long_press_speed),
+                supportingText = stringResource(R.string.long_press_speed_desc),
+                supportingColor = if (isSpeedLocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                onClick = {
+                    val nextSpeed = when (holdForMultipleSpeed) {
+                        1.5f -> 2.0f
+                        2.0f -> 2.5f
+                        2.5f -> 3.0f
+                        3.0f -> 4.0f
+                        else -> 1.5f
+                    }
+                    playerPreferences.holdForMultipleSpeed.set(nextSpeed)
+                    if (isSpeedLocked) {
+                        MPVLib.setPropertyFloat("speed", nextSpeed)
+                    }
                 },
-                leadingContent = { Icon(Icons.Default.Speed, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                onLongClick = {
+                    onToggleSpeedLock(!isSpeedLocked)
+                    view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                },
                 trailingContent = {
                     Box(
                         modifier = Modifier
@@ -1337,60 +1489,34 @@ private fun MoreActionsSheet(
                             fontSize = 13.sp
                         )
                     }
-                },
-                modifier = Modifier.combinedClickable(
-                    onClick = {
-                        val nextSpeed = when (holdForMultipleSpeed) {
-                            1.5f -> 2.0f
-                            2.0f -> 2.5f
-                            2.5f -> 3.0f
-                            3.0f -> 4.0f
-                            else -> 1.5f
-                        }
-                        playerPreferences.holdForMultipleSpeed.set(nextSpeed)
-                        if (isSpeedLocked) {
-                            MPVLib.setPropertyFloat("speed", nextSpeed)
-                        }
-                    },
-                    onLongClick = {
-                        onToggleSpeedLock(!isSpeedLocked)
-                        view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                    }
-                ),
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                }
             )
 
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.generic_share)) },
-                leadingContent = { Icon(Icons.Default.Share, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-                modifier = Modifier.clickable { onShare() },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+            ShortsSheetActionItem(
+                icon = Icons.Default.Share,
+                label = stringResource(R.string.generic_share),
+                onClick = onShare
             )
 
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.video_information)) },
-                leadingContent = { Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-                modifier = Modifier.clickable { onShowInfo() },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+            ShortsSheetActionItem(
+                icon = Icons.Default.Info,
+                label = stringResource(R.string.video_information),
+                onClick = onShowInfo
             )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.blocked_videos_manager)) },
-                leadingContent = { Icon(Icons.Default.Block, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-                modifier = Modifier.clickable { onShowBlocked() },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+
+            ShortsSheetActionItem(
+                icon = Icons.Default.Block,
+                label = stringResource(R.string.blocked_videos_manager),
+                onClick = onShowBlocked
             )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.delete_short), color = MaterialTheme.colorScheme.error) },
-                supportingContent = { Text(stringResource(R.string.delete_short_desc), color = MaterialTheme.colorScheme.error.copy(alpha = 0.8f)) },
-                leadingContent = { 
-                    Icon(
-                        Icons.Default.Delete, 
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error
-                    ) 
-                },
-                modifier = Modifier.clickable { onDeleteShort() },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+
+            ShortsSheetActionItem(
+                icon = Icons.Default.Delete,
+                label = stringResource(R.string.delete_short),
+                supportingText = stringResource(R.string.delete_short_desc),
+                tint = MaterialTheme.colorScheme.error,
+                supportingColor = MaterialTheme.colorScheme.error.copy(alpha = 0.8f),
+                onClick = onDeleteShort
             )
         }
     }
