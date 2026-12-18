@@ -899,8 +899,6 @@
 	<string name="pref_auto_swipe_shorts_summary">Автоматически переходить к следующему короткому видео по окончании текущего</string>
 	<string name="pref_enable_glass_shorts_controls">Стеклянные элементы Shorts</string>
 	<string name="pref_enable_glass_shorts_controls_summary">Применить эффект стекла к кнопкам действий Shorts</string>
-	<string name="pref_show_shorts_back_button">Показывать кнопку назад</string>
-	<string name="pref_show_shorts_back_button_summary">Показывать кнопку назад на боковой панели управления Shorts</string>
 	<string name="pref_category_discovery">Обнаружение</string>
 	<string name="pref_include_short_horizontal_videos">Включать короткие горизонтальные видео</string>
 	<string name="pref_include_short_horizontal_videos_summary">Показывать горизонтальные видео в ленте, если они короткие</string>
@@ -1198,7 +1196,6 @@
 	<string name="shorts_action_block">Заблокировать</string>
 	<string name="shorts_action_blocked">Заблокировано</string>
 	<string name="shorts_action_free">Свободно</string>
-	<string name="shorts_action_back">Назад</string>
 	<string name="shorts_action_more">Ещё</string>
 
 		<!-- Shorts Empty / Exhausted States -->

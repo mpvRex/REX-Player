@@ -822,8 +822,6 @@
     <string name="pref_auto_swipe_shorts_summary">Wische automatisch zum nächsten Kurzschluss, wenn der aktuelle endet</string>
     <string name="pref_enable_glass_shorts_controls">Glaskurzschlusskontrollen</string>
     <string name="pref_enable_glass_shorts_controls_summary">Wende den Glasmorphismus-Stil auf die Aktionsschaltflächen der Shorts an</string>
-    <string name="pref_show_shorts_back_button">Schaltfläche „Zurück anzeigen“.</string>
-    <string name="pref_show_shorts_back_button_summary">Zeige die Zurück-Taste im seitlichen Bedienfeld der Shorts an</string>
     <string name="pref_category_discovery">Entdeckung</string>
     <string name="pref_include_short_horizontal_videos">Füge kurze normale Videos hinzu</string>
     <string name="pref_include_short_horizontal_videos_summary">Zeige horizontale Videos im Feed an, wenn sie kurz sind</string>
@@ -1082,7 +1080,6 @@
     <string name="shorts_action_block">Block</string>
     <string name="shorts_action_blocked">Blockiert</string>
     <string name="shorts_action_free">Frei</string>
-    <string name="shorts_action_back">Zurück</string>
     <string name="shorts_action_more">Mehr</string>
     <string name="shorts_no_blocked_videos_found">Keine blockierten Videos gefunden</string>
     <string name="shorts_no_vertical_videos_found">Keine vertikalen Videos gefunden</string>

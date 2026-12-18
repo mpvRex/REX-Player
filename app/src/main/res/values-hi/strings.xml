@@ -822,8 +822,6 @@
     <string name="pref_auto_swipe_shorts_summary">मौजूदा शॉर्ट खत्म होने पर अपने आप अगले शॉर्ट पर स्वाइप करें</string>
     <string name="pref_enable_glass_shorts_controls">ग्लास शॉर्ट्स कंट्रोल</string>
     <string name="pref_enable_glass_shorts_controls_summary">शॉर्ट्स एक्शन बटन पर ग्लास - मॉर्फिज़्म स्टाइल लगाएँ</string>
-    <string name="pref_show_shorts_back_button">वापस बटन दिखाएँ</string>
-    <string name="pref_show_shorts_back_button_summary">शॉर्ट्स साइड कंट्रोल पैनल में बैक बटन दिखाएं</string>
     <string name="pref_category_discovery">खोज</string>
     <string name="pref_include_short_horizontal_videos">सामान्य शॉर्ट वीडियो शामिल करें</string>
     <string name="pref_include_short_horizontal_videos_summary">यदि वे शॉर्ट्स हैं तो फ़ीड में हॉरिजॉन्टल वीडियो दिखाएं</string>
@@ -1086,7 +1084,6 @@
     <string name="shorts_action_block">ब्लॉक</string>
     <string name="shorts_action_blocked">ब्लैक्ड</string>
     <string name="shorts_action_free">मुफ़्त</string>
-    <string name="shorts_action_back">पीछे</string>
     <string name="shorts_action_more">अधिक</string>
     <string name="shorts_no_blocked_videos_found">कोई ब्लॉक वीडियो नहीं मिला</string>
     <string name="shorts_no_vertical_videos_found">कोई वर्टिकल वीडियो नहीं मिला</string>

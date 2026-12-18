@@ -822,8 +822,6 @@
     <string name="pref_auto_swipe_shorts_summary">বর্তমানটি শেষ হলে স্বয়ংক্রিয়ভাবে পরবর্তী শর্টে সোয়াইপ করুন</string>
     <string name="pref_enable_glass_shorts_controls">গ্লাস শর্টস নিয়ন্ত্রণ</string>
     <string name="pref_enable_glass_shorts_controls_summary">শর্টস অ্যাকশন বোতামগুলিতে গ্লাস-মর্ফিজম শৈলী প্রয়োগ করুন</string>
-    <string name="pref_show_shorts_back_button">ব্যাক বোতাম দেখান</string>
-    <string name="pref_show_shorts_back_button_summary">শর্টস সাইড কন্ট্রোল প্যানেলে ব্যাক বোতামটি দেখান</string>
     <string name="pref_category_discovery">আবিষ্কার</string>
     <string name="pref_include_short_horizontal_videos">সংক্ষিপ্ত সাধারণ ভিডিও অন্তর্ভুক্ত করুন</string>
     <string name="pref_include_short_horizontal_videos_summary">ফিডে অনুভূমিক ভিডিও দেখান যদি সেগুলি ছোট হয়</string>
@@ -1084,7 +1082,6 @@
     <string name="shorts_all_finished_message">আপনি আপাতত সমস্ত উল্লম্ব ভিডিও দেখেছেন৷</string>
     <string name="shorts_video_info_title">ভিডিও তথ্য</string>
     <string name="shorts_action_more">আরও</string>
-    <string name="shorts_action_back">ব্যাক</string>
     <string name="shorts_video_info_resolution">রেজোলিউশন: %1$dx%2$d</string>
     <string name="player_sheets_zoom_decrease">জুম কমিয়ে দিন</string>
     <string name="player_sheets_zoom_increase">জুম বাড়ান</string>

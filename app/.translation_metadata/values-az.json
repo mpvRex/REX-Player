@@ -3495,14 +3495,6 @@
     "source_hash": "f2a9d90064da2118bf97971aeb12330c4d31a91efd578fbeca6afc5ad4c167e9",
     "translated_value": "Qısa videoların əməliyyat düymələrinə şüşə görünüşü tətbiq et"
   },
-  "pref_show_shorts_back_button": {
-    "source_hash": "91ebe6a73e65e915b39955dd1353682888b8fa966f2e9e7806bd221e0d05b2ca",
-    "translated_value": "Geri düyməsini göstər"
-  },
-  "pref_show_shorts_back_button_summary": {
-    "source_hash": "1b046a0eb669dc0add1ceb84213a49e0780c0aec0d87765a1b9a889c0f281377",
-    "translated_value": "Qısa videoların yan idarəetmə panelində geri düyməsini göstər"
-  },
   "pref_category_discovery": {
     "source_hash": "80fc402133201fbe0e4e9962a9570e741856aa8b0c033f1a20a9bcb06c68e809",
     "translated_value": "Kəşf"

@@ -994,8 +994,6 @@
     <string name="mark_as_new_desc">إزالة جميع العلامات والوسم كجديد</string>
     <string name="pref_enable_glass_shorts_controls">عناصر التحكم زجاجية للمقاطع القصيرة</string>
     <string name="pref_enable_glass_shorts_controls_summary">تطبيق النمط الزجاجي على أزرار التحكم في المقاطع القصيرة</string>
-    <string name="pref_show_shorts_back_button">إظهار زر الرجوع</string>
-    <string name="pref_show_shorts_back_button_summary">إظهار زر الرجوع في لوحة التحكم الجانبية للمقاطع القصيرة</string>
 
     <string name="item_type_video">فيديو</string>
     <string name="item_type_folder">مجلد</string>
@@ -1141,7 +1139,6 @@
     <string name="shorts_action_block">حظر</string>
     <string name="shorts_action_blocked">محظور</string>
     <string name="shorts_action_free">حـر</string>
-    <string name="shorts_action_back">رجوع</string>
     <string name="shorts_action_more">المزيد</string>
 
         <!-- Shorts Empty / Exhausted States -->

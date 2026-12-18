@@ -951,8 +951,6 @@
     <string name="pref_auto_swipe_shorts_summary">Geçerli short bittiğinde otomatik olarak sıradakine geç</string>
     <string name="pref_enable_glass_shorts_controls">Cam efektli shorts kontrolleri</string>
     <string name="pref_enable_glass_shorts_controls_summary">Shorts eylem düğmelerine cam görünümü (glass-morphism) uygula</string>
-    <string name="pref_show_shorts_back_button">Geri düğmesini göster</string>
-    <string name="pref_show_shorts_back_button_summary">Shorts yan kontrol panelinde geri düğmesini göster</string>
     <string name="pref_category_discovery">Keşif</string>
     <string name="pref_include_short_horizontal_videos">Kısa Normal Videoları Dahil Et</string>
     <string name="pref_include_short_horizontal_videos_summary">Kısaysa yatay videoları akışta göster</string>
@@ -1264,7 +1262,6 @@
     <string name="shorts_action_block">Engelle</string>
     <string name="shorts_action_blocked">Engellendi</string>
     <string name="shorts_action_free">Serbest Bırak</string>
-    <string name="shorts_action_back">Geri</string>
     <string name="shorts_action_more">Daha Fazla</string>
 
         <!-- Shorts Empty / Exhausted States -->

@@ -809,8 +809,6 @@
     <string name="pref_auto_swipe_shorts_summary">Pase automáticamente al siguiente short cuando finalice el actual</string>
     <string name="pref_enable_glass_shorts_controls">Controles de Shorts con efecto cristal</string>
     <string name="pref_enable_glass_shorts_controls_summary">Aplicar efecto cristal a los botones de acción de Shorts</string>
-    <string name="pref_show_shorts_back_button">Mostrar botón Atrás</string>
-    <string name="pref_show_shorts_back_button_summary">Muestra el botón Atrás en el panel de control lateral de los shorts</string>
     <string name="pref_category_discovery">Descubrir</string>
     <string name="pref_include_short_horizontal_videos">Incluir videos normales en Shorts</string>
     <string name="pref_include_short_horizontal_videos_summary">Mostrar vídeos horizontales en el feed si son shorts</string>
@@ -1087,7 +1085,6 @@
     <string name="shorts_action_block">Bloquear</string>
     <string name="shorts_action_blocked">Bloqueado</string>
     <string name="shorts_action_free">Libre</string>
-    <string name="shorts_action_back">Atrás</string>
     <string name="shorts_action_more">Más</string>
     <string name="shorts_no_blocked_videos_found">No se encontraron videos bloqueados</string>
     <string name="shorts_no_vertical_videos_found">No se encontraron videos verticales</string>

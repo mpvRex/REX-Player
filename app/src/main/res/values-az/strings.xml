@@ -950,8 +950,6 @@
     <string name="pref_auto_swipe_shorts_summary">Cari qısa video bitdikdə növbətisinə avtomatik sürüşdür</string>
     <string name="pref_enable_glass_shorts_controls">Qısa videolarda şüşə üslublu idarəetmə düymələri</string>
     <string name="pref_enable_glass_shorts_controls_summary">Qısa videoların əməliyyat düymələrinə şüşə görünüşü tətbiq et</string>
-    <string name="pref_show_shorts_back_button">Geri düyməsini göstər</string>
-    <string name="pref_show_shorts_back_button_summary">Qısa videoların yan idarəetmə panelində geri düyməsini göstər</string>
     <string name="pref_category_discovery">Kəşf</string>
     <string name="pref_include_short_horizontal_videos">Qısa üfüqi videoları daxil et</string>
     <string name="pref_include_short_horizontal_videos_summary">Üfüqi videolar qısadırsa, onları lentdə göstər</string>
@@ -1262,7 +1260,6 @@
     <string name="shorts_action_block">Blokla</string>
     <string name="shorts_action_blocked">Bloklanıb</string>
     <string name="shorts_action_free">Sərbəst burax</string>
-    <string name="shorts_action_back">Geri</string>
     <string name="shorts_action_more">Daha çox</string>
 
         <!-- Shorts Empty / Exhausted States -->

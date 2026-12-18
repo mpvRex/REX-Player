@@ -865,8 +865,6 @@
     <string name="pref_auto_swipe_shorts_summary">当前视频播放完毕后自动滑动切换下一条</string>
     <string name="pref_enable_glass_shorts_controls">磨砂玻璃短视频控制栏</string>
     <string name="pref_enable_glass_shorts_controls_summary">为短视频操作按钮启用毛玻璃拟态样式</string>
-    <string name="pref_show_shorts_back_button">显示返回按钮</string>
-    <string name="pref_show_shorts_back_button_summary">在短视频侧边控制面板展示返回按钮</string>
     <string name="pref_category_discovery">内容发现</string>
     <string name="pref_include_short_horizontal_videos">纳入横向短视频</string>
     <string name="pref_include_short_horizontal_videos_summary">短视频信息流中展示时长较短的横版视频</string>
@@ -1145,7 +1143,6 @@
     <string name="shorts_action_block">屏蔽</string>
     <string name="shorts_action_blocked">已屏蔽</string>
     <string name="shorts_action_free">解除</string>
-    <string name="shorts_action_back">返回</string>
     <string name="shorts_action_more">更多</string>
 
         <!-- Shorts Empty / Exhausted States -->

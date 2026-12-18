@@ -1369,14 +1369,6 @@ object SearchablePreferences {
                 targetIndex = 1,
             ))
             add(SearchablePreference(
-                titleRes = R.string.pref_show_shorts_back_button,
-                summaryRes = R.string.pref_show_shorts_back_button_summary,
-                keywords = listOf("back button", "navigation", "shorts", "rexshorts", "controls"),
-                category = "RexShorts",
-                screen = ShortsPreferencesScreen,
-                targetIndex = 1,
-            ))
-            add(SearchablePreference(
                 titleRes = R.string.pref_include_short_horizontal_videos,
                 summaryRes = R.string.pref_include_short_horizontal_videos_summary,
                 keywords = listOf("horizontal", "landscape", "short videos", "shorts", "rexshorts"),

@@ -76,7 +76,6 @@ object ShortsPreferencesScreen : Screen {
         val enableShorts by browserPreferences.enableShorts.collectAsState()
         val autoSwipeShorts by browserPreferences.autoSwipeShorts.collectAsState()
         val enableGlassShortsControls by browserPreferences.enableGlassShortsControls.collectAsState()
-        val showShortsBackButton by browserPreferences.showShortsBackButton.collectAsState()
         val includeHorizontal by browserPreferences.includeShortHorizontalVideos.collectAsState()
         val maxDuration by browserPreferences.maxHorizontalVideoDurationMinutes.collectAsState()
         val context = LocalContext.current
@@ -140,7 +139,7 @@ object ShortsPreferencesScreen : Screen {
 
                             GroupedPreferenceCard(
                               color = cardColor, tonalElevation = 0.dp,
-                                position = GroupPosition.MIDDLE,
+                                position = GroupPosition.LAST,
                                 highlightKey = R.string.pref_enable_glass_shorts_controls,
                             ) {
                                 SwitchPreference(
@@ -148,19 +147,6 @@ object ShortsPreferencesScreen : Screen {
                                     onValueChange = { browserPreferences.enableGlassShortsControls.set(it) },
                                     title = { Text(stringResource(R.string.pref_enable_glass_shorts_controls)) },
                                     summary = { Text(stringResource(R.string.pref_enable_glass_shorts_controls_summary)) },
-                                )
-                            }
-
-                            GroupedPreferenceCard(
-                              color = cardColor, tonalElevation = 0.dp,
-                                position = GroupPosition.LAST,
-                                highlightKey = R.string.pref_show_shorts_back_button,
-                            ) {
-                                SwitchPreference(
-                                    value = showShortsBackButton,
-                                    onValueChange = { browserPreferences.showShortsBackButton.set(it) },
-                                    title = { Text(stringResource(R.string.pref_show_shorts_back_button)) },
-                                    summary = { Text(stringResource(R.string.pref_show_shorts_back_button_summary)) },
                                 )
                             }
                         }

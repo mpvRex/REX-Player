@@ -44,7 +44,6 @@ import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -417,13 +416,6 @@ data class ShortsScreen(
                             isManuallyPaused = nextPause
                         },
                         viewModel = viewModel,
-                        onBack = { 
-                            if (backstack.size > 1) {
-                                backstack.navigateBack()
-                            } else {
-                                MainScreen.requestPreviousTab()
-                            }
-                        },
                         onLove = { viewModel.toggleLove(it) },
                         onBlock = { viewModel.toggleBlock(it) },
                         onRestart = {
@@ -496,8 +488,7 @@ private val textWithStroke = TextStyle(
 @Composable
 private fun FinishedPageItem(
     onRestart: () -> Unit,
-    onReshuffle: () -> Unit,
-    onBack: () -> Unit
+    onReshuffle: () -> Unit
 ) {
     val browserPreferences = koinInject<BrowserPreferences>()
     val enableGlass by browserPreferences.enableGlassShortsControls.collectAsState()
@@ -635,35 +626,6 @@ private fun FinishedPageItem(
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // 3. Go Back Button
-            TextButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.7f),
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.go_back),
-                        color = Color.White.copy(alpha = 0.7f),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            }
         }
     }
 }
@@ -683,7 +645,6 @@ private fun ShortsPager(
     onFreeModeToggle: () -> Unit,
     onTogglePause: () -> Unit,
     viewModel: ShortsViewModel,
-    onBack: () -> Unit,
     onLove: (Video) -> Unit,
     onBlock: (Video) -> Unit,
     onRestart: () -> Unit,
@@ -712,15 +673,13 @@ private fun ShortsPager(
                 onFreeModeToggle = onFreeModeToggle,
                 onTogglePause = onTogglePause,
                 viewModel = viewModel,
-                onBack = onBack,
                 onLove = { onLove(video) },
                 onBlock = { onBlock(video) }
             )
         } else {
             FinishedPageItem(
                 onRestart = onRestart,
-                onReshuffle = onReshuffle,
-                onBack = onBack
+                onReshuffle = onReshuffle
             )
         }
     }
@@ -742,7 +701,6 @@ private fun ShortPageItem(
     onFreeModeToggle: () -> Unit,
     onTogglePause: () -> Unit,
     viewModel: ShortsViewModel,
-    onBack: () -> Unit,
     onLove: () -> Unit,
     onBlock: () -> Unit
 ) {
@@ -1115,7 +1073,6 @@ private fun ShortPageItem(
                 onLove = onLove,
                 onBlock = onBlock,
                 onFreeModeToggle = onFreeModeToggle,
-                onBack = onBack,
                 onMore = { showMore = true },
                 onLoveButtonPositioned = { loveButtonCenter = it }
             )
@@ -1448,13 +1405,9 @@ private fun ActionColumn(
     onLove: () -> Unit,
     onBlock: () -> Unit,
     onFreeModeToggle: () -> Unit,
-    onBack: () -> Unit,
     onMore: () -> Unit,
     onLoveButtonPositioned: (Offset) -> Unit
 ) {
-    val browserPreferences = koinInject<BrowserPreferences>()
-    val showBackButton by browserPreferences.showShortsBackButton.collectAsState()
-
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
@@ -1496,17 +1449,6 @@ private fun ActionColumn(
             iconColor = if (isFreeModeEnabled) MaterialTheme.colorScheme.primary else Color.White,
             onClick = onFreeModeToggle
         )
-        
-        if (showBackButton) {
-            Spacer(modifier = Modifier.height(12.dp))
-            
-            // Back Button (replaces speed button)
-            ActionButton(
-                icon = Icons.AutoMirrored.Filled.ArrowBack, 
-                label = stringResource(R.string.shorts_action_back), 
-                onClick = onBack
-            )
-        }
         
         Spacer(modifier = Modifier.height(12.dp))
         

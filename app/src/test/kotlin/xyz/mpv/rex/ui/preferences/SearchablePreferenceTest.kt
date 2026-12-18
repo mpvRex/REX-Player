@@ -105,7 +105,6 @@ class SearchablePreferenceTest {
         R.string.pref_auto_swipe_shorts to "Auto swipe RexShorts",
         R.string.pref_auto_swipe_shorts_summary to "Automatically move to the next short after playback finishes",
         R.string.pref_enable_glass_shorts_controls to "Enable glass shorts controls",
-        R.string.pref_show_shorts_back_button to "Show back button in shorts player",
         R.string.pref_include_short_horizontal_videos to "Include horizontal videos",
         R.string.pref_max_horizontal_video_duration to "Max horizontal video duration",
         R.string.pref_sourced_folders to "Sourced folders",

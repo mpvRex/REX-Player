@@ -3710,14 +3710,6 @@
     "source_hash": "f2a9d90064da2118bf97971aeb12330c4d31a91efd578fbeca6afc5ad4c167e9",
     "translated_value": "تطبيق نمط الزجاج Glass-morphism على أزرار التحكم في المقاطع القصيرة"
   },
-  "pref_show_shorts_back_button": {
-    "source_hash": "91ebe6a73e65e915b39955dd1353682888b8fa966f2e9e7806bd221e0d05b2ca",
-    "translated_value": "إظهار زر الرجوع"
-  },
-  "pref_show_shorts_back_button_summary": {
-    "source_hash": "1b046a0eb669dc0add1ceb84213a49e0780c0aec0d87765a1b9a889c0f281377",
-    "translated_value": "إظهار زر الرجوع في لوحة التحكم الجانبية للمقاطع القصيرة"
-  },
   "config_editor_unsaved_changes": {
     "source_hash": "a710c2b90913b5375ca6ac865341e49dd6daa42f6d95182e6ed1a7b1b650ff4c",
     "translated_value": "تغييرات غير محفوظة"

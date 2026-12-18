@@ -1022,8 +1022,6 @@
     <string name="pref_auto_swipe_shorts_summary">目前短片播放結束時自動滑動至下一部</string>
     <string name="pref_enable_glass_shorts_controls">毛玻璃短片控制項</string>
     <string name="pref_enable_glass_shorts_controls_summary">為短片操作按鈕套用毛玻璃 (Glassmorphism) 質感風格</string>
-    <string name="pref_show_shorts_back_button">顯示返回按鈕</string>
-    <string name="pref_show_shorts_back_button_summary">在短片側邊控制面板中顯示返回按鈕</string>
     <string name="pref_category_discovery">探索</string>
     <string name="pref_include_short_horizontal_videos">包含簡短的橫向影片</string>
     <string name="pref_include_short_horizontal_videos_summary">在動態中顯示時間較短的橫向影片</string>
@@ -1398,7 +1396,6 @@
     <string name="shorts_action_block">封鎖</string>
     <string name="shorts_action_blocked">已封鎖</string>
     <string name="shorts_action_free">純淨</string>
-    <string name="shorts_action_back">返回</string>
     <string name="shorts_action_more">更多</string>
 
     <!-- Shorts Empty / Exhausted States -->

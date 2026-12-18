@@ -805,8 +805,6 @@
     <string name="pref_auto_swipe_shorts_summary">Deslize automaticamente para o próximo short quando o atual terminar</string>
     <string name="pref_enable_glass_shorts_controls">Controles de shorts de vidro</string>
     <string name="pref_enable_glass_shorts_controls_summary">Aplicar estilo de morfismo de vidro aos botões de ação do short</string>
-    <string name="pref_show_shorts_back_button">Mostrar botão Voltar</string>
-    <string name="pref_show_shorts_back_button_summary">Mostrar o botão Voltar no painel de controle lateral do short</string>
     <string name="pref_category_discovery">Descoberta</string>
     <string name="pref_include_short_horizontal_videos">Incluir vídeos curtos normais</string>
     <string name="pref_include_short_horizontal_videos_summary">Mostrar vídeos horizontais no feed se forem curtos</string>
@@ -1033,7 +1031,6 @@
     <string name="shorts_action_block">Bloquear</string>
     <string name="shorts_action_blocked">Bloqueado</string>
     <string name="shorts_action_free">Livre</string>
-    <string name="shorts_action_back">Voltar</string>
     <string name="shorts_action_more">Mais</string>
     <string name="shorts_no_blocked_videos_found">Nenhum vídeo bloqueado encontrado</string>
     <string name="shorts_no_vertical_videos_found">Nenhum vídeo vertical encontrado</string>

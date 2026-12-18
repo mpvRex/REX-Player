@@ -809,8 +809,6 @@
     <string name="pref_auto_swipe_shorts_summary">Secara otomatis menggeser ke short berikutnya ketika short saat ini berakhir</string>
     <string name="pref_enable_glass_shorts_controls">Kontrol Shorts gaya kaca </string>
     <string name="pref_enable_glass_shorts_controls_summary">Terapkan gaya glass-morphism pada tombol aksi shorts </string>
-    <string name="pref_show_shorts_back_button">Tampilkan tombol kembali</string>
-    <string name="pref_show_shorts_back_button_summary">Tampilkan tombol kembali di panel kontrol samping short</string>
     <string name="pref_category_discovery">Eksplorasi </string>
     <string name="pref_include_short_horizontal_videos">Sertakan Video Normal Pendek</string>
     <string name="pref_max_horizontal_video_duration">Durasi Horisontal Maks</string>
@@ -1045,7 +1043,6 @@
     <string name="shorts_action_block">Memblokir</string>
     <string name="shorts_action_blocked">Diblokir</string>
     <string name="shorts_action_free">Bebas</string>
-    <string name="shorts_action_back">Kembali</string>
     <string name="shorts_action_more">Lainnya</string>
     <string name="shorts_no_blocked_videos_found">Tidak ditemukan video yang diblokir</string>
     <string name="shorts_no_vertical_videos_found">Tidak ada video vertikal yang ditemukan</string>

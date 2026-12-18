@@ -821,8 +821,6 @@
     <string name="pref_auto_swipe_shorts_summary">وقتی کوتاه فعلی تمام شد، به طور خودکار به کوتاه بعدی بروید</string>
     <string name="pref_enable_glass_shorts_controls">کنترل شورت شیشه ای</string>
     <string name="pref_enable_glass_shorts_controls_summary">به دکمه‌های اکشن شلوارک سبک مورفیسم شیشه‌ای را اعمال کنید</string>
-    <string name="pref_show_shorts_back_button">نمایش دکمه بازگشت</string>
-    <string name="pref_show_shorts_back_button_summary">دکمه برگشت را در پانل کنترل کنار شورت نشان دهید</string>
     <string name="pref_category_discovery">کشف</string>
     <string name="pref_include_short_horizontal_videos">شامل ویدیوهای معمولی کوتاه</string>
     <string name="pref_include_short_horizontal_videos_summary">اگر ویدیوهای افقی کوتاه هستند در فید نمایش داده شود</string>
@@ -1057,7 +1055,6 @@
     <string name="shorts_action_block">مسدود کردن</string>
     <string name="shorts_action_blocked">مسدود شده است</string>
     <string name="shorts_action_free">رایگان</string>
-    <string name="shorts_action_back">برگشت</string>
     <string name="shorts_action_more">بیشتر</string>
     <string name="shorts_no_blocked_videos_found">هیچ ویدیوی مسدود شده ای یافت نشد</string>
     <string name="shorts_no_vertical_videos_found">هیچ ویدیوی عمودی یافت نشد</string>

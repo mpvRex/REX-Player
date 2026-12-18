@@ -1098,8 +1098,6 @@
     <string name="pref_auto_swipe_shorts_summary">Automatically swipe to the next short when current one ends</string>
     <string name="pref_enable_glass_shorts_controls">Glass shorts controls</string>
     <string name="pref_enable_glass_shorts_controls_summary">Apply glass-morphism style to shorts action buttons</string>
-    <string name="pref_show_shorts_back_button">Show back button</string>
-    <string name="pref_show_shorts_back_button_summary">Show the back button in the shorts side control panel</string>
     <string name="pref_category_discovery">Discovery</string>
     <string name="pref_include_short_horizontal_videos">Include Short Normal Videos</string>
     <string name="pref_include_short_horizontal_videos_summary">Show horizontal videos in the feed if they are short</string>
@@ -1502,7 +1500,6 @@
     <string name="shorts_action_block">Block</string>
     <string name="shorts_action_blocked">Blocked</string>
     <string name="shorts_action_free">Free</string>
-    <string name="shorts_action_back">Back</string>
     <string name="shorts_action_more">More</string>
 
         <!-- Shorts Empty / Exhausted States -->
