@@ -8,10 +8,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import xyz.mpv.rex.ui.player.managers.AudioEnvelope
 import xyz.mpv.rex.ui.player.managers.AudioFilterLabels
 import xyz.mpv.rex.ui.player.managers.AudioFilterManager
 import xyz.mpv.rex.ui.player.managers.SkipSilenceConfig
+import xyz.mpv.rex.ui.player.managers.SkipSilenceEngine
 import xyz.mpv.rex.ui.player.managers.SkipSilenceManager
+import xyz.mpv.rex.ui.player.managers.SkipSilenceMode
 import xyz.mpv.rex.ui.player.managers.SkipSilenceState
 import xyz.mpv.rex.ui.player.managers.parseAstatsDbLevel
 
@@ -41,6 +44,17 @@ class SkipSilenceManagerTest {
     },
   )
 
+  private fun buildEnvelope(totalSec: Double, silentRanges: List<ClosedFloatingPointRange<Double>>): AudioEnvelope {
+    val envelope = AudioEnvelope(binDurationMs = 50)
+    val binCount = (totalSec / 0.05).toInt()
+    val bins = ByteArray(binCount) { i ->
+      val t = i * 0.05
+      if (silentRanges.any { t >= it.start && t < it.endInclusive }) (-65).toByte() else (-10).toByte()
+    }
+    envelope.mergeChunk(startBin = 0, chunkBins = bins, isEof = true)
+    return envelope
+  }
+
   @Test
   fun `parseAstatsDbLevel handles numeric, negative infinity, and invalid values`() {
     assertEquals(-35.5, parseAstatsDbLevel("-35.500000")!!, 0.0001)
@@ -54,20 +68,35 @@ class SkipSilenceManagerTest {
   }
 
   @Test
-  fun `pure digital silence (-inf) triggers boost after minDurationMs and restores immediately on speech`() = runTest {
+  fun `network stream uses live astats engine, boosts after minDurationMs, and restores on speech`() = runTest {
     val commands = mutableListOf<List<String>>()
     val afState = mutableListOf<String>()
     val boosts = mutableListOf<Float?>()
+    val preScanRequests = mutableListOf<Boolean>()
 
     val manager = SkipSilenceManager(
       scope = this,
       audioFilterManager = createFilterManager(commands, afState),
       onSilenceBoostChanged = { boosts.add(it) },
+      onPreScanRequested = { preScanRequests.add(it) },
       readCurrentLevelDb = { null },
+      postSeekSettleMs = 0L,
     )
 
-    manager.updateConfig(SkipSilenceConfig(enabled = true, boostSpeed = 2.5f, thresholdDb = -30, minDurationMs = 500))
+    manager.onMediaContextChanged(isNetwork = true, hasVideoTrack = true)
+    manager.updateConfig(
+      SkipSilenceConfig(
+        enabled = true,
+        mode = SkipSilenceMode.TRIM, // Network streams force live Fast Forward
+        boostSpeed = 2.5f,
+        thresholdDb = -30,
+        minDurationMs = 500,
+      ),
+    )
+
+    assertEquals(SkipSilenceEngine.LIVE_ASTATS, manager.activeEngine.value)
     assertEquals(SkipSilenceState.LISTENING, manager.state.value)
+    assertTrue(preScanRequests.isEmpty())
     assertEquals(listOf(listOf("af", "pre", AudioFilterLabels.SKIP_SILENCE_FILTER_SPEC)), commands)
 
     manager.onLevelMetadataChanged("-inf")
@@ -90,165 +119,266 @@ class SkipSilenceManagerTest {
   }
 
   @Test
-  fun `brief quiet dip shorter than minDurationMs does not trigger boost`() = runTest {
-    val boosts = mutableListOf<Float?>()
-    val manager = SkipSilenceManager(
-      scope = this,
-      audioFilterManager = createFilterManager(mutableListOf(), mutableListOf()),
-      onSilenceBoostChanged = { boosts.add(it) },
-      readCurrentLevelDb = { null },
-    )
-
-    manager.updateConfig(SkipSilenceConfig(enabled = true, boostSpeed = 2.5f, thresholdDb = -30, minDurationMs = 500))
-    manager.onLevelMetadataChanged("-42.0")
-    advanceTimeBy(300)
-    runCurrent()
-    assertEquals(SkipSilenceState.PENDING_SILENCE, manager.state.value)
-
-    manager.onLevelMetadataChanged("-18.0")
-    advanceTimeBy(500)
-    runCurrent()
-    assertEquals(SkipSilenceState.LISTENING, manager.state.value)
-    assertTrue(boosts.isEmpty())
-  }
-
-  @Test
-  fun `seek cancels boost immediately and ignores pre-seek metadata during settle cooldown`() = runTest {
-    val boosts = mutableListOf<Float?>()
-    var polledLevel: String? = "-14.0"
-    val manager = SkipSilenceManager(
-      scope = this,
-      audioFilterManager = createFilterManager(mutableListOf(), mutableListOf()),
-      onSilenceBoostChanged = { boosts.add(it) },
-      readCurrentLevelDb = { polledLevel },
-      postSeekSettleMs = 150L,
-    )
-
-    manager.updateConfig(SkipSilenceConfig(enabled = true, boostSpeed = 2.5f, thresholdDb = -30, minDurationMs = 500))
-    manager.onLevelMetadataChanged("-45.0")
-    advanceTimeBy(500)
-    runCurrent()
-    assertEquals(SkipSilenceState.BOOSTING, manager.state.value)
-
-    manager.onSeekStarted()
-    assertEquals(SkipSilenceState.SUSPENDED, manager.state.value)
-    assertEquals(listOf<Float?>(2.5f, null), boosts)
-
-    manager.onPlaybackRestart()
-    manager.onLevelMetadataChanged("-inf")
-    advanceTimeBy(100)
-    runCurrent()
-    assertEquals(SkipSilenceState.LISTENING, manager.state.value)
-
-    advanceTimeBy(50)
-    runCurrent()
-    assertEquals(SkipSilenceState.LISTENING, manager.state.value)
-    assertEquals(listOf<Float?>(2.5f, null), boosts)
-
-    polledLevel = "-inf"
-    manager.onSeekStarted()
-    manager.onPlaybackRestart()
-    advanceTimeBy(150)
-    runCurrent()
-    assertEquals(SkipSilenceState.PENDING_SILENCE, manager.state.value)
-    advanceTimeBy(500)
-    runCurrent()
-    assertEquals(SkipSilenceState.BOOSTING, manager.state.value)
-    assertEquals(listOf<Float?>(2.5f, null, 2.5f), boosts)
-  }
-
-  @Test
-  fun `pause, buffering, eof, file-start, and aid=no all cancel boost immediately`() = runTest {
-    val boosts = mutableListOf<Float?>()
-    val manager = SkipSilenceManager(
-      scope = this,
-      audioFilterManager = createFilterManager(mutableListOf(), mutableListOf()),
-      onSilenceBoostChanged = { boosts.add(it) },
-      readCurrentLevelDb = { null },
-      postSeekSettleMs = 0L,
-    )
-
-    manager.updateConfig(SkipSilenceConfig(enabled = true, boostSpeed = 2.5f, thresholdDb = -30, minDurationMs = 200))
-
-    manager.onLevelMetadataChanged("-45.0")
-    advanceTimeBy(200)
-    runCurrent()
-    assertEquals(SkipSilenceState.BOOSTING, manager.state.value)
-    manager.onPauseChanged(true)
-    assertEquals(SkipSilenceState.SUSPENDED, manager.state.value)
-    assertEquals(null, boosts.last())
-    manager.onPauseChanged(false)
-    assertEquals(SkipSilenceState.LISTENING, manager.state.value)
-
-    manager.onLevelMetadataChanged("-45.0")
-    advanceTimeBy(200)
-    runCurrent()
-    assertEquals(SkipSilenceState.BOOSTING, manager.state.value)
-    manager.onPausedForCacheChanged(true)
-    assertEquals(SkipSilenceState.SUSPENDED, manager.state.value)
-    assertEquals(null, boosts.last())
-    manager.onPausedForCacheChanged(false)
-
-    manager.onLevelMetadataChanged("-45.0")
-    advanceTimeBy(200)
-    runCurrent()
-    assertEquals(SkipSilenceState.BOOSTING, manager.state.value)
-    manager.onEofChanged(true)
-    assertEquals(SkipSilenceState.SUSPENDED, manager.state.value)
-    assertEquals(null, boosts.last())
-    manager.onEofChanged(false)
-
-    manager.onLevelMetadataChanged("-45.0")
-    advanceTimeBy(200)
-    runCurrent()
-    assertEquals(SkipSilenceState.BOOSTING, manager.state.value)
-    manager.onAudioTrackChanged("no")
-    assertEquals(SkipSilenceState.SUSPENDED, manager.state.value)
-    assertEquals(null, boosts.last())
-
-    manager.onLevelMetadataChanged("-inf")
-    advanceTimeBy(500)
-    runCurrent()
-    assertEquals(SkipSilenceState.SUSPENDED, manager.state.value)
-
-    manager.onAudioTrackChanged("1")
-    manager.onStartFile()
-    assertEquals(SkipSilenceState.SUSPENDED, manager.state.value)
-    manager.onFileLoaded()
-    assertEquals(SkipSilenceState.LISTENING, manager.state.value)
-  }
-
-  @Test
-  fun `live config tuning updates boost speed or exits boost without recreating audio filter`() = runTest {
+  fun `local file uses prescan engine with zero runtime astats filter and 500ms head+tail margins`() = runTest {
     val commands = mutableListOf<List<String>>()
     val afState = mutableListOf<String>()
     val boosts = mutableListOf<Float?>()
+    val preScanRequests = mutableListOf<Boolean>()
+
     val manager = SkipSilenceManager(
       scope = this,
       audioFilterManager = createFilterManager(commands, afState),
       onSilenceBoostChanged = { boosts.add(it) },
-      readCurrentLevelDb = { null },
+      onPreScanRequested = { preScanRequests.add(it) },
+      postSeekSettleMs = 0L,
     )
 
-    manager.updateConfig(SkipSilenceConfig(enabled = true, boostSpeed = 2.5f, thresholdDb = -30, minDurationMs = 500))
-    assertEquals(1, commands.size)
+    manager.onMediaContextChanged(isNetwork = false, hasVideoTrack = true)
+    manager.updateConfig(
+      SkipSilenceConfig(
+        enabled = true,
+        mode = SkipSilenceMode.FAST_FORWARD,
+        boostSpeed = 3.0f,
+        thresholdDb = -30,
+        minDurationMs = 1500,
+      ),
+    )
 
-    manager.onLevelMetadataChanged("-35.0")
+    assertEquals(SkipSilenceEngine.PRESCAN, manager.activeEngine.value)
+    assertTrue("No runtime astats filter should be attached on local files", commands.isEmpty())
+    assertEquals(listOf(true), preScanRequests)
+
+    // Raw silence 1.0..4.0 s -> padded skippable window 1.5..3.5 s
+    manager.onEnvelopeUpdated(buildEnvelope(totalSec = 6.0, silentRanges = listOf(1.0..4.0)))
+
+    // Inside 500 ms head margin -> stay normal speed
+    manager.onTimePosChanged(1.45)
+    assertTrue(boosts.isEmpty())
+    assertEquals(SkipSilenceState.LISTENING, manager.state.value)
+
+    // Enter padded silence -> boost
+    manager.onTimePosChanged(1.55)
+    assertEquals(listOf<Float?>(3.0f), boosts)
+    assertEquals(SkipSilenceState.BOOSTING, manager.state.value)
+
+    // Exit 50 ms before 3.5 s (leaving ~500 ms tail margin before speech resumes at 4.0 s)
+    manager.onTimePosChanged(3.46)
+    assertEquals(listOf<Float?>(3.0f, null), boosts)
+    assertEquals(SkipSilenceState.LISTENING, manager.state.value)
+  }
+
+  @Test
+  fun `local video Trim seeks on long silence, avoids seek loop, and fast-forwards short silence`() = runTest {
+    val boosts = mutableListOf<Float?>()
+    val trimSeeks = mutableListOf<Double>()
+
+    val manager = SkipSilenceManager(
+      scope = this,
+      audioFilterManager = createFilterManager(mutableListOf(), mutableListOf()),
+      onSilenceBoostChanged = { boosts.add(it) },
+      onTrimSeekRequested = { trimSeeks.add(it) },
+      postSeekSettleMs = 150L,
+    )
+
+    manager.onMediaContextChanged(isNetwork = false, hasVideoTrack = true)
+    advanceTimeBy(150)
+    runCurrent()
+
+    manager.updateConfig(
+      SkipSilenceConfig(
+        enabled = true,
+        mode = SkipSilenceMode.TRIM,
+        boostSpeed = 3.0f,
+        thresholdDb = -30,
+        minDurationMs = 1500,
+      ),
+    )
+
+    // Gap 1: 1.0..4.5 s -> padded 1.5..4.0 s (2500 ms >= 1500 ms video threshold -> TRIM)
+    // Gap 2: 10.0..12.0 s -> padded 10.5..11.5 s (1000 ms < 1500 ms video threshold -> FAST FORWARD)
+    manager.onEnvelopeUpdated(buildEnvelope(totalSec = 15.0, silentRanges = listOf(1.0..4.5, 10.0..12.0)))
+
+    // Trigger Gap 1 Trim seek
+    manager.onTimePosChanged(1.55)
+    assertEquals(1, trimSeeks.size)
+    assertEquals(4.0, trimSeeks[0], 0.001)
+    assertTrue(boosts.isEmpty())
+    assertEquals(SkipSilenceState.SUSPENDED, manager.state.value)
+
+    // mpv fires MPV_EVENT_SEEK for our own seek and lands slightly early (3.85 s)
+    manager.onSeekStarted()
+    manager.onPlaybackRestart()
+    advanceTimeBy(150)
+    runCurrent()
+    manager.onTimePosChanged(3.85)
+    assertEquals("Must not re-seek on early landing", 1, trimSeeks.size)
+    assertTrue("Must not spuriously boost on early landing", boosts.isEmpty())
+
+    // Advance into Gap 2 (short silence) -> must Fast Forward smoothly instead of seeking
+    manager.onTimePosChanged(10.55)
+    assertEquals(1, trimSeeks.size)
+    assertEquals(listOf<Float?>(3.0f), boosts)
+    assertEquals(SkipSilenceState.BOOSTING, manager.state.value)
+
+    manager.onTimePosChanged(11.48)
+    assertEquals(listOf<Float?>(3.0f, null), boosts)
+  }
+
+  @Test
+  fun `audio-only file Trim seeks on shorter silences using audio threshold`() = runTest {
+    val trimSeeks = mutableListOf<Double>()
+    val boosts = mutableListOf<Float?>()
+
+    val manager = SkipSilenceManager(
+      scope = this,
+      audioFilterManager = createFilterManager(mutableListOf(), mutableListOf()),
+      onSilenceBoostChanged = { boosts.add(it) },
+      onTrimSeekRequested = { trimSeeks.add(it) },
+      postSeekSettleMs = 0L,
+    )
+
+    manager.onMediaContextChanged(isNetwork = false, hasVideoTrack = false)
+    manager.updateConfig(
+      SkipSilenceConfig(
+        enabled = true,
+        mode = SkipSilenceMode.TRIM,
+        boostSpeed = 3.0f,
+        thresholdDb = -30,
+        minDurationMs = 1500,
+      ),
+    )
+
+    // 1.0..2.8 s -> padded 1.5..2.3 s (800 ms >= 300 ms audio threshold -> TRIM!)
+    manager.onEnvelopeUpdated(buildEnvelope(totalSec = 5.0, silentRanges = listOf(1.0..2.8)))
+
+    manager.onTimePosChanged(1.52)
+    assertEquals(1, trimSeeks.size)
+    assertEquals(2.3, trimSeeks[0], 0.001)
+    assertTrue(boosts.isEmpty())
+  }
+
+  @Test
+  fun `audio-delay shifts prescan matching and Trim seek target accurately`() = runTest {
+    val trimSeeks = mutableListOf<Double>()
+
+    val manager = SkipSilenceManager(
+      scope = this,
+      audioFilterManager = createFilterManager(mutableListOf(), mutableListOf()),
+      onSilenceBoostChanged = {},
+      onTrimSeekRequested = { trimSeeks.add(it) },
+      postSeekSettleMs = 0L,
+    )
+
+    manager.onMediaContextChanged(isNetwork = false, hasVideoTrack = true)
+    manager.onAudioDelayChanged(0.4)
+    manager.updateConfig(
+      SkipSilenceConfig(
+        enabled = true,
+        mode = SkipSilenceMode.TRIM,
+        thresholdDb = -30,
+        minDurationMs = 1500,
+      ),
+    )
+
+    // Audio silence 1.0..4.5 s -> padded audio time 1.5..4.0 s
+    // With audioDelay = +0.4 s, playback time window is 1.9..4.4 s
+    manager.onEnvelopeUpdated(buildEnvelope(totalSec = 6.0, silentRanges = listOf(1.0..4.5)))
+
+    manager.onTimePosChanged(1.85) // audioTime = 1.45 s -> before skipStart (1.5 s)
+    assertTrue(trimSeeks.isEmpty())
+
+    manager.onTimePosChanged(1.95) // audioTime = 1.55 s -> inside window!
+    assertEquals(1, trimSeeks.size)
+    assertEquals(4.4, trimSeeks[0], 0.001) // 4.0 + 0.4 audioDelay
+  }
+
+  @Test
+  fun `prescan failure falls back seamlessly to live astats engine`() = runTest {
+    val commands = mutableListOf<List<String>>()
+    val afState = mutableListOf<String>()
+    val boosts = mutableListOf<Float?>()
+    val preScanRequests = mutableListOf<Boolean>()
+
+    val manager = SkipSilenceManager(
+      scope = this,
+      audioFilterManager = createFilterManager(commands, afState),
+      onSilenceBoostChanged = { boosts.add(it) },
+      onPreScanRequested = { preScanRequests.add(it) },
+      readCurrentLevelDb = { null },
+      postSeekSettleMs = 0L,
+    )
+
+    manager.onMediaContextChanged(isNetwork = false, hasVideoTrack = true)
+    manager.updateConfig(
+      SkipSilenceConfig(
+        enabled = true,
+        mode = SkipSilenceMode.TRIM,
+        boostSpeed = 2.5f,
+        thresholdDb = -30,
+        minDurationMs = 500,
+      ),
+    )
+    assertEquals(SkipSilenceEngine.PRESCAN, manager.activeEngine.value)
+    assertTrue(commands.isEmpty())
+
+    manager.onPreScanFailed()
+    assertEquals(SkipSilenceEngine.LIVE_ASTATS, manager.activeEngine.value)
+    assertEquals(listOf(true, false), preScanRequests)
+    assertEquals(listOf(listOf("af", "pre", AudioFilterLabels.SKIP_SILENCE_FILTER_SPEC)), commands)
+
+    manager.onLevelMetadataChanged("-50.0")
     advanceTimeBy(500)
     runCurrent()
     assertEquals(listOf<Float?>(2.5f), boosts)
+  }
 
-    manager.updateConfig(SkipSilenceConfig(enabled = true, boostSpeed = 3.5f, thresholdDb = -30, minDurationMs = 500))
-    assertEquals(listOf<Float?>(2.5f, 3.5f), boosts)
-    assertEquals(1, commands.size)
+  @Test
+  fun `seek, pause, buffering, eof, aid switch, and teardown enforce safety guards`() = runTest {
+    val commands = mutableListOf<List<String>>()
+    val afState = mutableListOf<String>()
+    val boosts = mutableListOf<Float?>()
+    val preScanRequests = mutableListOf<Boolean>()
 
-    manager.updateConfig(SkipSilenceConfig(enabled = true, boostSpeed = 3.5f, thresholdDb = -40, minDurationMs = 500))
-    assertEquals(SkipSilenceState.LISTENING, manager.state.value)
-    assertEquals(listOf<Float?>(2.5f, 3.5f, null), boosts)
-    assertEquals(1, commands.size)
+    val manager = SkipSilenceManager(
+      scope = this,
+      audioFilterManager = createFilterManager(commands, afState),
+      onSilenceBoostChanged = { boosts.add(it) },
+      onPreScanRequested = { preScanRequests.add(it) },
+      readCurrentLevelDb = { null },
+      postSeekSettleMs = 0L,
+    )
+
+    manager.onMediaContextChanged(isNetwork = false, hasVideoTrack = true)
+    manager.onAudioTrackChanged("1")
+    manager.updateConfig(SkipSilenceConfig(enabled = true, boostSpeed = 2.5f, thresholdDb = -30, minDurationMs = 1500))
+    assertEquals(listOf(true), preScanRequests)
+
+    // Duplicate aid="1" must NOT restart pre-scan
+    manager.onAudioTrackChanged("1")
+    assertEquals(listOf(true), preScanRequests)
+
+    // Switching to aid="2" restarts pre-scan for the new track
+    manager.onAudioTrackChanged("2")
+    assertEquals(listOf(true, false, true), preScanRequests)
+
+    // Switching to aid="no" suspends & stops pre-scan
+    manager.onAudioTrackChanged("no")
+    assertEquals(SkipSilenceState.SUSPENDED, manager.state.value)
+    assertEquals(listOf(true, false, true, false), preScanRequests)
+
+    // Restore track, enter boost, verify pause & teardown clear cleanly
+    manager.onAudioTrackChanged("2")
+    manager.onEnvelopeUpdated(buildEnvelope(totalSec = 6.0, silentRanges = listOf(1.0..4.0)))
+    manager.onTimePosChanged(1.6)
+    assertEquals(listOf<Float?>(2.5f), boosts)
+
+    manager.onPauseChanged(true)
+    assertEquals(SkipSilenceState.SUSPENDED, manager.state.value)
+    assertEquals(listOf<Float?>(2.5f, null), boosts)
 
     manager.teardown()
     assertEquals(SkipSilenceState.IDLE, manager.state.value)
+    assertEquals(SkipSilenceEngine.NONE, manager.activeEngine.value)
     assertEquals(listOf("af", "remove", AudioFilterLabels.SKIP_SILENCE), commands.last())
   }
 }

@@ -412,11 +412,17 @@
     <string name="pref_audio_preferred_language">Audio language(s) to be selected by default on a video with multiple audio streams, Two- or three-letter languages codes work. Multiple values can be delimited by comma.</string>
     <string name="pref_audio_volume_boost_cap">Volume boost cap</string>
     <string name="pref_audio_skip_silence_title">Skip silence</string>
-    <string name="pref_audio_skip_silence_summary">Automatically speed up silent gaps during playback</string>
-    <string name="pref_audio_skip_silence_inline_summary">Speed up silent gaps (%1$.2fx, %2$d dB)</string>
+    <string name="pref_audio_skip_silence_summary">Automatically skip or speed up silent gaps</string>
+    <string name="pref_audio_skip_silence_inline_summary">Fast forward (%1$.2fx, %2$d dB)</string>
+    <string name="pref_audio_skip_silence_inline_summary_trim">Trim silences (≥ %1$.1f s, %2$d dB)</string>
+    <string name="pref_audio_skip_silence_mode_title">Skip mode</string>
+    <string name="pref_audio_skip_silence_mode_fast_forward">Fast forward</string>
+    <string name="pref_audio_skip_silence_mode_trim">Trim</string>
+    <string name="pref_audio_skip_silence_trim_local_only">Trim is available for local files only</string>
+    <string name="pref_audio_skip_silence_trim_short_gap_note">Short video silences still fast-forward smoothly</string>
     <string name="pref_audio_skip_silence_speed_title">Silence skip speed</string>
     <string name="pref_audio_skip_silence_threshold_title">Noise threshold</string>
-    <string name="pref_audio_skip_silence_min_duration_title">Delay before speeding up</string>
+    <string name="pref_audio_skip_silence_min_duration_title">Minimum silence length</string>
 
     <string name="pref_advanced">Advanced</string>
     <string name="pref_advanced_summary">Configuration location, mpv.conf</string>

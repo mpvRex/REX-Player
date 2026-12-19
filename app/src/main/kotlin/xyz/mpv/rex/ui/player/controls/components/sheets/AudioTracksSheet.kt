@@ -33,6 +33,7 @@ import xyz.mpv.rex.preferences.AudioPreferences
 import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.ui.player.TrackNode
 import xyz.mpv.rex.ui.player.managers.SkipSilenceConfig
+import xyz.mpv.rex.ui.player.managers.SkipSilenceMode
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.koin.compose.koinInject
@@ -53,9 +54,11 @@ fun AudioTracksSheet(
   onAudioChannelsChange: (AudioChannels) -> Unit = {},
   skipSilenceEnabled: Boolean = false,
   onSkipSilenceEnabledChange: (Boolean) -> Unit = {},
+  isNetworkStream: Boolean = false,
 ) {
   val audioPreferences = koinInject<AudioPreferences>()
   val audioChannels by audioPreferences.audioChannels.collectAsState()
+  val skipSilenceMode by audioPreferences.skipSilenceMode.collectAsState()
   val skipSilenceSpeed by audioPreferences.skipSilenceSpeed.collectAsState()
   val skipSilenceThresholdDb by audioPreferences.skipSilenceThresholdDb.collectAsState()
   val skipSilenceMinDurationMs by audioPreferences.skipSilenceMinDurationMs.collectAsState()
@@ -140,6 +143,9 @@ fun AudioTracksSheet(
       SkipSilenceCard(
         enabled = skipSilenceEnabled,
         onEnabledChange = onSkipSilenceEnabledChange,
+        mode = skipSilenceMode,
+        onModeChange = { audioPreferences.skipSilenceMode.set(it) },
+        isNetworkStream = isNetworkStream,
         speed = skipSilenceSpeed,
         onSpeedChange = { audioPreferences.skipSilenceSpeed.set(it) },
         thresholdDb = skipSilenceThresholdDb,
@@ -158,6 +164,9 @@ fun AudioTracksSheet(
 private fun SkipSilenceCard(
   enabled: Boolean,
   onEnabledChange: (Boolean) -> Unit,
+  mode: SkipSilenceMode,
+  onModeChange: (SkipSilenceMode) -> Unit,
+  isNetworkStream: Boolean,
   speed: Float,
   onSpeedChange: (Float) -> Unit,
   thresholdDb: Int,
@@ -165,6 +174,7 @@ private fun SkipSilenceCard(
   minDurationMs: Int,
   onMinDurationMsChange: (Int) -> Unit,
 ) {
+  val effectiveMode = if (isNetworkStream) SkipSilenceMode.FAST_FORWARD else mode
   val clampedSpeed = speed.coerceIn(SkipSilenceConfig.MIN_BOOST_SPEED, SkipSilenceConfig.MAX_BOOST_SPEED)
   val clampedThreshold = thresholdDb.coerceIn(SkipSilenceConfig.MIN_THRESHOLD_DB, SkipSilenceConfig.MAX_THRESHOLD_DB)
   val clampedDuration = minDurationMs.coerceIn(SkipSilenceConfig.MIN_DURATION_MS, SkipSilenceConfig.MAX_DURATION_MS)
@@ -195,10 +205,18 @@ private fun SkipSilenceCard(
           )
           Spacer(modifier = Modifier.height(2.dp))
           Text(
-            text = if (enabled) {
-              stringResource(id = R.string.pref_audio_skip_silence_inline_summary, clampedSpeed, clampedThreshold)
-            } else {
-              stringResource(id = R.string.pref_audio_skip_silence_summary)
+            text = when {
+              !enabled -> stringResource(id = R.string.pref_audio_skip_silence_summary)
+              effectiveMode == SkipSilenceMode.TRIM -> stringResource(
+                id = R.string.pref_audio_skip_silence_inline_summary_trim,
+                clampedDuration / 1000f,
+                clampedThreshold,
+              )
+              else -> stringResource(
+                id = R.string.pref_audio_skip_silence_inline_summary,
+                clampedSpeed,
+                clampedThreshold,
+              )
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -217,6 +235,44 @@ private fun SkipSilenceCard(
             .padding(top = 12.dp),
           verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+          // Skip mode (Fast forward vs Trim)
+          Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+              text = stringResource(id = R.string.pref_audio_skip_silence_mode_title),
+              style = MaterialTheme.typography.labelLarge,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+            androidx.compose.foundation.layout.FlowRow(
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+              verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+              FilterChip(
+                selected = effectiveMode == SkipSilenceMode.FAST_FORWARD,
+                onClick = { onModeChange(SkipSilenceMode.FAST_FORWARD) },
+                label = { Text(text = stringResource(id = R.string.pref_audio_skip_silence_mode_fast_forward)) },
+              )
+              FilterChip(
+                selected = effectiveMode == SkipSilenceMode.TRIM,
+                enabled = !isNetworkStream,
+                onClick = { onModeChange(SkipSilenceMode.TRIM) },
+                label = { Text(text = stringResource(id = R.string.pref_audio_skip_silence_mode_trim)) },
+              )
+            }
+            if (isNetworkStream) {
+              Text(
+                text = stringResource(id = R.string.pref_audio_skip_silence_trim_local_only),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            } else if (effectiveMode == SkipSilenceMode.TRIM) {
+              Text(
+                text = stringResource(id = R.string.pref_audio_skip_silence_trim_short_gap_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+          }
+
           // Silence skip speed
           Column {
             Row(
@@ -316,7 +372,7 @@ private fun SkipSilenceCard(
                 color = MaterialTheme.colorScheme.onSurface,
               )
               Text(
-                text = "$clampedDuration ms",
+                text = String.format(Locale.US, "%.1f s", clampedDuration / 1000f),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,

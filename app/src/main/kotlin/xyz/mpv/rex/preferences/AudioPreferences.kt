@@ -5,6 +5,7 @@ import xyz.mpv.rex.R
 import xyz.mpv.rex.preferences.preference.PreferenceStore
 import xyz.mpv.rex.preferences.preference.getEnum
 import xyz.mpv.rex.ui.player.managers.SkipSilenceConfig
+import xyz.mpv.rex.ui.player.managers.SkipSilenceMode
 
 class AudioPreferences(
   preferenceStore: PreferenceStore,
@@ -16,6 +17,7 @@ class AudioPreferences(
   val volumeBoostCap = preferenceStore.getInt("audio_volume_boost_cap", 30)
   val automaticBackgroundPlayback = preferenceStore.getBoolean("automatic_background_playback", false)
   val volumeNormalization = preferenceStore.getBoolean("audio_volume_normalization", false)
+  val skipSilenceMode = preferenceStore.getEnum("audio_skip_silence_mode", SkipSilenceMode.FAST_FORWARD)
   val skipSilenceSpeed = preferenceStore.getFloat("audio_skip_silence_speed", SkipSilenceConfig.DEFAULT_BOOST_SPEED)
   val skipSilenceThresholdDb = preferenceStore.getInt("audio_skip_silence_threshold_db", SkipSilenceConfig.DEFAULT_THRESHOLD_DB)
   val skipSilenceMinDurationMs = preferenceStore.getInt("audio_skip_silence_min_duration_ms", SkipSilenceConfig.DEFAULT_MIN_DURATION_MS)

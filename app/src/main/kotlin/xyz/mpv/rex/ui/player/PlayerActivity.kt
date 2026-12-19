@@ -300,6 +300,16 @@ class PlayerActivity :
         viewModel.onMpvSpeedChanged(speed.toFloat())
       }
 
+      override fun onTimePosChanged(timePosSec: Double) {
+        if (!mpvInitialized || player.isExiting || isFinishing) return
+        viewModel.onSkipSilenceTimePosChanged(timePosSec)
+      }
+
+      override fun onAudioDelayChanged(delaySec: Double) {
+        if (!mpvInitialized || player.isExiting || isFinishing) return
+        viewModel.skipSilenceManager.onAudioDelayChanged(delaySec)
+      }
+
       override fun onPauseStateChanged(isPaused: Boolean) {
         viewModel.skipSilenceManager.onPauseChanged(isPaused)
         handlePauseStateChange(isPaused)
@@ -346,7 +356,7 @@ class PlayerActivity :
 
       override fun onStartFile() {
         isReady = false
-        viewModel.skipSilenceManager.onStartFile()
+        viewModel.onSkipSilenceStartFile()
         webSubtitlesJob?.cancel()
         webSubtitlesJob = null
 
@@ -395,7 +405,7 @@ class PlayerActivity :
         }
         handleFileLoaded(preparedState, wasAutoAdvancing)
         isReady = true
-        viewModel.skipSilenceManager.onFileLoaded()
+        notifySkipSilenceMediaReady()
 
         val subs = pendingWebSubtitles
         pendingWebSubtitles = null
@@ -687,6 +697,9 @@ class PlayerActivity :
     viewModel.onMpvCoreInitialized()
     MediaPlaybackService.createNotificationChannel(this)
     setupAudio()
+    if (attachExistingSession) {
+      notifySkipSilenceMediaReady()
+    }
     setupBackPressHandler()
     setupPlayerControls()
     setupPipHelper()
@@ -1344,6 +1357,24 @@ class PlayerActivity :
     }
 
     audioController.setupAudioFocus(serviceBound, playerPreferences.autoplayOnOpen.get())
+  }
+
+  private fun notifySkipSilenceMediaReady() {
+    val currentUri = viewModel.playlistManager.getCurrentUri()
+      ?: extractUriFromIntent(intent)
+      ?: viewModel.currentPlaybackUri()
+    val isNetwork = viewModel.isNetworkStream.value ||
+      (currentUri != null && HttpUtils.isNetworkStream(currentUri))
+    val hasVideoTrack = runCatching {
+      val vid = MPVLib.getPropertyString("vid")?.trim()?.lowercase()
+      val isAlbumArt = MPVLib.getPropertyBoolean("current-tracks/video/albumart") == true
+      !vid.isNullOrEmpty() && vid != "no" && vid != "false" && vid != "0" && !isAlbumArt
+    }.getOrDefault(true)
+    viewModel.onSkipSilenceMediaReady(
+      uri = currentUri,
+      isNetwork = isNetwork,
+      hasVideoTrack = hasVideoTrack,
+    )
   }
 
   /**
