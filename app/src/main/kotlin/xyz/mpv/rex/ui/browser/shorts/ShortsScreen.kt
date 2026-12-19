@@ -266,15 +266,22 @@ data class ShortsScreen(
                 }
 
                 // The whole pager area is inset between the status bar and the bottom bar
-                // (LocalNavigationBarHeight: 64.dp + system inset on the Shorts tab, 0 on the
-                // pushed route). Pages are exactly this area, so frames centre with equal
-                // letterbox gaps when settled AND touch seamlessly at the seam mid-scroll —
-                // insetting each surface inside a full-height page instead stacked the two
-                // insets into a black band between shorts during a swipe. Page-bottom UI
-                // anchors to this area's bottom (just above the bar) with plain padding.
+                // (LocalNavigationBarHeight on the Shorts tab, or the system navigation bar
+                // inset on the pushed route where LocalBottomBarPresent is false). Pages are
+                // exactly this area, so frames centre with equal letterbox gaps when settled
+                // AND touch seamlessly at the seam mid-scroll — insetting each surface inside
+                // a full-height page instead stacked the two insets into a black band between
+                // shorts during a swipe. Page-bottom UI anchors to this area's bottom with
+                // plain padding.
                 val statusTopPadding =
                     with(density) { WindowInsets.statusBars.asPaddingValues().calculateTopPadding() }
-                val bottomBarPadding = LocalNavigationBarHeight.current
+                val navBarBottomInset =
+                    WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                val bottomBarPadding = if (LocalBottomBarPresent.current) {
+                    LocalNavigationBarHeight.current
+                } else {
+                    LocalNavigationBarHeight.current.coerceAtLeast(navBarBottomInset)
+                }
                 BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxSize()
@@ -491,21 +498,6 @@ data class ShortsScreen(
                         }
                     )
 
-                    // Bottom system-bar protective strip (drawn on top of sliding pages). The
-                    // top strip lives at the root level below, drawn above everything.
-                    // Only needed when no app bottom bar reserves the space below this
-                    // content (pushed Shorts route). With the bar present (Shorts tab) this
-                    // strip would just black out a band of video above the bar.
-                    val navigationBarHeight = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-                    if (!LocalBottomBarPresent.current) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(navigationBarHeight)
-                                .background(Color.Black)
-                                .align(Alignment.BottomCenter)
-                        )
-                    }
                 }
             }
 
@@ -521,6 +513,21 @@ data class ShortsScreen(
                     .background(Color.Black)
                     .align(Alignment.TopCenter)
             )
+
+            // Bottom system-bar protective strip at the root level for the pushed route
+            // (no app bottom bar). Kept outside the inset pager area so it covers only the
+            // system navigation bar instead of overlapping the progress bar and More label.
+            if (!LocalBottomBarPresent.current) {
+                val rootNavigationBarHeight =
+                    WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(rootNavigationBarHeight)
+                        .background(Color.Black)
+                        .align(Alignment.BottomCenter)
+                )
+            }
         }
         }
     }
