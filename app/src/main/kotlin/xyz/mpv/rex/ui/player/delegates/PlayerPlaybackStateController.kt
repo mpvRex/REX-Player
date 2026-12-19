@@ -60,7 +60,7 @@ class PlayerPlaybackStateController(
     // Capture current playback state before switching files
     val currentPos = activity.viewModel.pos ?: 0
     val currentDuration = activity.viewModel.duration ?: 0
-    val currentSpeed = MPVLib.getPropertyDouble("speed") ?: DEFAULT_PLAYBACK_SPEED
+    val currentSpeed = activity.viewModel.baseSpeed.value.toDouble()
     val isStateLoaded = isPlaybackStateLoaded
     val currentZoom = activity.viewModel.videoZoom.value
     val currentAspect = activity.viewModel.videoAspect.value.name
@@ -334,7 +334,7 @@ class PlayerPlaybackStateController(
     }
 
     MPVLib.setPropertyDouble("sub-delay", subDelay)
-    MPVLib.setPropertyDouble("speed", state.playbackSpeed)
+    activity.viewModel.setBaseSpeed(state.playbackSpeed.toFloat())
     MPVLib.setPropertyDouble("audio-delay", audioDelay)
     MPVLib.setPropertyDouble("sub-speed", state.subSpeed)
 

@@ -1,5 +1,6 @@
 package xyz.mpv.rex.ui.player.controls.components.sheets
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
@@ -29,10 +32,13 @@ import xyz.mpv.rex.preferences.AudioChannels
 import xyz.mpv.rex.preferences.AudioPreferences
 import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.ui.player.TrackNode
-import `is`.xyz.mpv.MPVLib
+import xyz.mpv.rex.ui.player.managers.SkipSilenceConfig
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.koin.compose.koinInject
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 @Composable
 fun AudioTracksSheet(
@@ -44,9 +50,15 @@ fun AudioTracksSheet(
   modifier: Modifier = Modifier,
   alternateTracks: ImmutableList<xyz.mpv.rex.domain.ytdl.model.AudioTrack> = persistentListOf(),
   onSelectAlternate: (xyz.mpv.rex.domain.ytdl.model.AudioTrack) -> Unit = {},
+  onAudioChannelsChange: (AudioChannels) -> Unit = {},
+  skipSilenceEnabled: Boolean = false,
+  onSkipSilenceEnabledChange: (Boolean) -> Unit = {},
 ) {
   val audioPreferences = koinInject<AudioPreferences>()
   val audioChannels by audioPreferences.audioChannels.collectAsState()
+  val skipSilenceSpeed by audioPreferences.skipSilenceSpeed.collectAsState()
+  val skipSilenceThresholdDb by audioPreferences.skipSilenceThresholdDb.collectAsState()
+  val skipSilenceMinDurationMs by audioPreferences.skipSilenceMinDurationMs.collectAsState()
 
   GenericTracksSheet(
     tracks,
@@ -115,12 +127,7 @@ fun AudioTracksSheet(
                 selected = audioChannels == it,
                 onClick = {
                   audioPreferences.audioChannels.set(it)
-                  if (it == AudioChannels.ReverseStereo) {
-                    MPVLib.setPropertyString(AudioChannels.AutoSafe.property, AudioChannels.AutoSafe.value)
-                  } else {
-                    MPVLib.setPropertyString(AudioChannels.ReverseStereo.property, "")
-                  }
-                  MPVLib.setPropertyString(it.property, it.value)
+                  onAudioChannelsChange(it)
                 },
                 label = { Text(text = stringResource(id = it.title)) },
                 leadingIcon = null,
@@ -129,10 +136,207 @@ fun AudioTracksSheet(
           }
         }
       }
+
+      SkipSilenceCard(
+        enabled = skipSilenceEnabled,
+        onEnabledChange = onSkipSilenceEnabledChange,
+        speed = skipSilenceSpeed,
+        onSpeedChange = { audioPreferences.skipSilenceSpeed.set(it) },
+        thresholdDb = skipSilenceThresholdDb,
+        onThresholdDbChange = { audioPreferences.skipSilenceThresholdDb.set(it) },
+        minDurationMs = skipSilenceMinDurationMs,
+        onMinDurationMsChange = { audioPreferences.skipSilenceMinDurationMs.set(it) },
+      )
       }
     },
     modifier = modifier,
   )
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun SkipSilenceCard(
+  enabled: Boolean,
+  onEnabledChange: (Boolean) -> Unit,
+  speed: Float,
+  onSpeedChange: (Float) -> Unit,
+  thresholdDb: Int,
+  onThresholdDbChange: (Int) -> Unit,
+  minDurationMs: Int,
+  onMinDurationMsChange: (Int) -> Unit,
+) {
+  val clampedSpeed = speed.coerceIn(SkipSilenceConfig.MIN_BOOST_SPEED, SkipSilenceConfig.MAX_BOOST_SPEED)
+  val clampedThreshold = thresholdDb.coerceIn(SkipSilenceConfig.MIN_THRESHOLD_DB, SkipSilenceConfig.MAX_THRESHOLD_DB)
+  val clampedDuration = minDurationMs.coerceIn(SkipSilenceConfig.MIN_DURATION_MS, SkipSilenceConfig.MAX_DURATION_MS)
+
+  androidx.compose.material3.Surface(
+    modifier = Modifier
+      .fillMaxWidth()
+      .padding(horizontal = 16.dp, vertical = 8.dp),
+    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+  ) {
+    Column(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(14.dp),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        Column(modifier = Modifier.weight(1f)) {
+          Text(
+            text = stringResource(id = R.string.pref_audio_skip_silence_title),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+          )
+          Spacer(modifier = Modifier.height(2.dp))
+          Text(
+            text = if (enabled) {
+              stringResource(id = R.string.pref_audio_skip_silence_inline_summary, clampedSpeed, clampedThreshold)
+            } else {
+              stringResource(id = R.string.pref_audio_skip_silence_summary)
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        Switch(
+          checked = enabled,
+          onCheckedChange = onEnabledChange,
+        )
+      }
+
+      AnimatedVisibility(visible = enabled) {
+        Column(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp),
+          verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          // Silence skip speed
+          Column {
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.SpaceBetween,
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              Text(
+                text = stringResource(id = R.string.pref_audio_skip_silence_speed_title),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+              Text(
+                text = String.format(Locale.US, "%.2fx", clampedSpeed),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+              )
+            }
+            Slider(
+              value = clampedSpeed,
+              onValueChange = { raw ->
+                val snapped = ((raw * 4f).roundToInt() / 4f)
+                  .coerceIn(SkipSilenceConfig.MIN_BOOST_SPEED, SkipSilenceConfig.MAX_BOOST_SPEED)
+                onSpeedChange(snapped)
+              },
+              valueRange = SkipSilenceConfig.MIN_BOOST_SPEED..SkipSilenceConfig.MAX_BOOST_SPEED,
+              modifier = Modifier.fillMaxWidth(),
+            )
+            androidx.compose.foundation.layout.FlowRow(
+              horizontalArrangement = Arrangement.spacedBy(6.dp),
+              verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+              listOf(2.0f, 3.0f, 4.0f, 5.0f).forEach { preset ->
+                FilterChip(
+                  selected = abs(clampedSpeed - preset) < 0.01f,
+                  onClick = { onSpeedChange(preset) },
+                  label = { Text(text = "${preset.toInt()}x") },
+                )
+              }
+            }
+          }
+
+          // Noise threshold
+          Column {
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.SpaceBetween,
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              Text(
+                text = stringResource(id = R.string.pref_audio_skip_silence_threshold_title),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+              Text(
+                text = "$clampedThreshold dB",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+              )
+            }
+            Slider(
+              value = clampedThreshold.toFloat(),
+              onValueChange = { raw ->
+                val snapped = ((raw / SkipSilenceConfig.THRESHOLD_STEP_DB).roundToInt() * SkipSilenceConfig.THRESHOLD_STEP_DB)
+                  .coerceIn(SkipSilenceConfig.MIN_THRESHOLD_DB, SkipSilenceConfig.MAX_THRESHOLD_DB)
+                onThresholdDbChange(snapped)
+              },
+              valueRange = SkipSilenceConfig.MIN_THRESHOLD_DB.toFloat()..SkipSilenceConfig.MAX_THRESHOLD_DB.toFloat(),
+              modifier = Modifier.fillMaxWidth(),
+            )
+            androidx.compose.foundation.layout.FlowRow(
+              horizontalArrangement = Arrangement.spacedBy(6.dp),
+              verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+              listOf(-40, -30, -20).forEach { preset ->
+                FilterChip(
+                  selected = clampedThreshold == preset,
+                  onClick = { onThresholdDbChange(preset) },
+                  label = { Text(text = "$preset dB") },
+                )
+              }
+            }
+          }
+
+          // Minimum silence duration
+          Column {
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.SpaceBetween,
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              Text(
+                text = stringResource(id = R.string.pref_audio_skip_silence_min_duration_title),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+              Text(
+                text = "$clampedDuration ms",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+              )
+            }
+            Slider(
+              value = clampedDuration.toFloat(),
+              onValueChange = { raw ->
+                val snapped = ((raw / SkipSilenceConfig.MIN_DURATION_STEP_MS).roundToInt() * SkipSilenceConfig.MIN_DURATION_STEP_MS)
+                  .coerceIn(SkipSilenceConfig.MIN_DURATION_MS, SkipSilenceConfig.MAX_DURATION_MS)
+                onMinDurationMsChange(snapped)
+              },
+              valueRange = SkipSilenceConfig.MIN_DURATION_MS.toFloat()..SkipSilenceConfig.MAX_DURATION_MS.toFloat(),
+              modifier = Modifier.fillMaxWidth(),
+            )
+          }
+        }
+      }
+    }
+  }
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)

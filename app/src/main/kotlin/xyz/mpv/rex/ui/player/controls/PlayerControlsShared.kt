@@ -126,6 +126,7 @@ fun RenderPlayerButton(
   isMoreSheet: Boolean = false,
   interactive: Boolean = true,
   isPlaybackControlsAtBottom: Boolean = false,
+  isSkippingSilence: Boolean = false,
 ) {
   val appearancePreferences = org.koin.compose.koinInject<xyz.mpv.rex.preferences.AppearancePreferences>()
   val gesturePreferences = org.koin.compose.koinInject<xyz.mpv.rex.preferences.GesturePreferences>()
@@ -392,19 +393,20 @@ fun RenderPlayerButton(
         } else {
           sortedCyclePresets.firstOrNull { it > playbackSpeed + 0.01f } ?: sortedCyclePresets.first()
         }
-        `is`.xyz.mpv.MPVLib.setPropertyFloat("speed", nextSpeed.toFixed(2))
+        viewModel.setBaseSpeed(nextSpeed.toFixed(2))
       }
 
+      val isHighlighted = isSpeedNonOne || isSkippingSilence
       val showText = isSpeedNonOne || isMoreSheet
 
       @OptIn(ExperimentalFoundationApi::class)
       Surface(
         shape = itemShape,
-        color = if (isSpeedNonOne) activeSurfaceColor else surfaceColor,
-        contentColor = if (isSpeedNonOne && !hideBackground) activeContentColor else contentColor,
+        color = if (isHighlighted) activeSurfaceColor else surfaceColor,
+        contentColor = if (isHighlighted && !hideBackground) activeContentColor else contentColor,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
-        border = if (isSpeedNonOne) activeBorderColor else borderColor,
+        border = if (isHighlighted) activeBorderColor else borderColor,
         modifier = Modifier
           .height(buttonSize)
           .animateContentSize()
@@ -440,7 +442,7 @@ fun RenderPlayerButton(
           Icon(
             imageVector = Icons.Default.Speed,
             contentDescription = stringResource(R.string.playback_speed),
-            tint = if (isSpeedNonOne && !hideBackground) activeContentColor else contentColor,
+            tint = if (isHighlighted && !hideBackground) activeContentColor else contentColor,
             modifier = Modifier.size(24.dp),
           )
           AnimatedVisibility(
@@ -455,15 +457,28 @@ fun RenderPlayerButton(
               modifier = Modifier.padding(start = 4.dp),
             )
           }
+          AnimatedVisibility(
+            visible = isSkippingSilence,
+            enter = fadeIn() + expandHorizontally(),
+            exit = fadeOut() + shrinkHorizontally(),
+          ) {
+            Box(
+              modifier = Modifier
+                .padding(start = 5.dp)
+                .size(6.dp)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .background(MaterialTheme.colorScheme.primary),
+            )
+          }
         }
-        if (hideBackground && isSpeedNonOne) {
+        if (hideBackground && isHighlighted) {
           Box(
             modifier = Modifier
               .align(Alignment.BottomCenter)
               .padding(bottom = 3.dp)
               .size(width = 12.dp, height = 2.dp)
               .clip(androidx.compose.foundation.shape.CircleShape)
-              .background(contentColor),
+              .background(if (isSkippingSilence) MaterialTheme.colorScheme.primary else contentColor),
           )
         }
         }

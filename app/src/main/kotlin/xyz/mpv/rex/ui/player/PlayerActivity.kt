@@ -295,14 +295,31 @@ class PlayerActivity :
         }
       }
 
+      override fun onSpeedChanged(speed: Double) {
+        if (!mpvInitialized || player.isExiting || isFinishing) return
+        viewModel.onMpvSpeedChanged(speed.toFloat())
+      }
+
       override fun onPauseStateChanged(isPaused: Boolean) {
+        viewModel.skipSilenceManager.onPauseChanged(isPaused)
         handlePauseStateChange(isPaused)
         if (!isPaused && !isReady && !viewModel.isLoadingFile.value && !isAutoAdvancing) {
           isReady = true
         }
       }
 
+      override fun onPausedForCacheChanged(isBuffering: Boolean) {
+        if (!mpvInitialized || player.isExiting || isFinishing) return
+        viewModel.skipSilenceManager.onPausedForCacheChanged(isBuffering)
+      }
+
+      override fun onSeekingChanged(isSeeking: Boolean) {
+        if (!mpvInitialized || player.isExiting || isFinishing) return
+        viewModel.skipSilenceManager.onSeekingChanged(isSeeking)
+      }
+
       override fun onEofReached(isEof: Boolean) {
+        viewModel.skipSilenceManager.onEofChanged(isEof)
         if (isEof && (!isReady || isAutoAdvancing || viewModel.isLoadingFile.value)) {
           Log.w(
             TAG,
@@ -313,12 +330,23 @@ class PlayerActivity :
         handleEndOfFile(isEof)
       }
 
+      override fun onAudioTrackChanged(aid: String) {
+        if (!mpvInitialized || player.isExiting || isFinishing) return
+        viewModel.skipSilenceManager.onAudioTrackChanged(aid)
+      }
+
+      override fun onSkipSilenceLevelChanged(levelDb: String) {
+        if (!mpvInitialized || player.isExiting || isFinishing) return
+        viewModel.skipSilenceManager.onLevelMetadataChanged(levelDb)
+      }
+
       override fun onLuaInvocation(property: String, value: String) {
         viewModel.handleLuaInvocation(property, value)
       }
 
       override fun onStartFile() {
         isReady = false
+        viewModel.skipSilenceManager.onStartFile()
         webSubtitlesJob?.cancel()
         webSubtitlesJob = null
 
@@ -367,6 +395,7 @@ class PlayerActivity :
         }
         handleFileLoaded(preparedState, wasAutoAdvancing)
         isReady = true
+        viewModel.skipSilenceManager.onFileLoaded()
 
         val subs = pendingWebSubtitles
         pendingWebSubtitles = null
@@ -385,9 +414,15 @@ class PlayerActivity :
         }
       }
 
+      override fun onSeek() {
+        if (!mpvInitialized || player.isExiting || isFinishing) return
+        viewModel.skipSilenceManager.onSeekStarted()
+      }
+
       override fun onPlaybackRestart() {
         if (isFinishing || isUserFinishing || player.isExiting || MPVLifecycleLock.isTearingDown.value) return
         player.isExiting = false
+        viewModel.skipSilenceManager.onPlaybackRestart()
         if (!isReady && !viewModel.isLoadingFile.value && !isAutoAdvancing) {
           isReady = true
         }
@@ -1302,12 +1337,10 @@ class PlayerActivity :
   }
 
   private fun setupAudio() {
-    audioPreferences.audioChannels.get().let {
-      runCatching {
-        safeSetPropertyString(it.property, it.value)
-      }.onFailure { e ->
-        Log.e(TAG, "Error setting audio channels: ${it.property}=${it.value}", e)
-      }
+    runCatching {
+      viewModel.syncAudioFiltersFromPreferences()
+    }.onFailure { e ->
+      Log.e(TAG, "Error syncing audio filters from preferences", e)
     }
 
     audioController.setupAudioFocus(serviceBound, playerPreferences.autoplayOnOpen.get())
@@ -1397,6 +1430,7 @@ class PlayerActivity :
 
     player.isExiting = true
     viewModel.playbackManager.cancelPendingJobs()
+    runCatching { viewModel.teardownSkipSilenceAndSpeed() }
 
     // Stop media notification service when activity is destroyed
     endBackgroundPlayback()

@@ -409,9 +409,10 @@ fun ControlsTab(
   }
 
   val currentChapter by MPVLib.propInt["chapter"].collectAsState(0)
-  val playbackSpeed by MPVLib.propFloat["speed"].collectAsState(1f)
+  val playbackSpeed by viewModel.baseSpeed.collectAsState()
+  val isSkippingSilence by viewModel.isSkippingSilence.collectAsState()
   val isSpeedNonOne by remember(playbackSpeed) {
-    derivedStateOf { abs((playbackSpeed ?: 1f) - 1f) > 0.001f }
+    derivedStateOf { abs(playbackSpeed - 1f) > 0.001f }
   }
   val currentZoom by viewModel.videoZoom.collectAsState()
   val aspect by viewModel.videoAspect.collectAsState()
@@ -459,7 +460,7 @@ fun ControlsTab(
                   mediaTitle = mediaTitle,
                   hideBackground = false, // Force background for better visibility on sheet surface
                   decoder = decoder,
-                  playbackSpeed = playbackSpeed ?: 1f,
+                  playbackSpeed = playbackSpeed,
                   onBackPress = { activity.onBackPressedDispatcher.onBackPressed() },
                   onOpenSheet = {
                       onDismissRequest()
@@ -472,7 +473,8 @@ fun ControlsTab(
                   viewModel = viewModel,
                   activity = activity,
                   buttonSize = 40.dp,
-                  isMoreSheet = true
+                  isMoreSheet = true,
+                  isSkippingSilence = isSkippingSilence,
               )
           }
       }

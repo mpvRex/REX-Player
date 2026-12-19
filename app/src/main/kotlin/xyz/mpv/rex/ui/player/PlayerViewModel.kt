@@ -17,6 +17,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import xyz.mpv.rex.R
 import xyz.mpv.rex.database.entities.BookmarkEntity
+import xyz.mpv.rex.preferences.AudioChannels
 import xyz.mpv.rex.preferences.AudioPreferences
 import xyz.mpv.rex.preferences.DecoderPreferences
 import xyz.mpv.rex.preferences.GesturePreferences
@@ -62,12 +63,16 @@ import xyz.mpv.rex.preferences.AdvancedPreferences
 import xyz.mpv.rex.ui.browser.miniplayer.MiniPlayerStateManager
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
+import xyz.mpv.rex.ui.player.managers.AudioFilterManager
 import xyz.mpv.rex.ui.player.managers.CustomButtonManager
 import xyz.mpv.rex.ui.player.managers.BookmarkManager
 import xyz.mpv.rex.ui.player.managers.PlaybackManager
+import xyz.mpv.rex.ui.player.managers.PlaybackSpeedController
 import xyz.mpv.rex.ui.player.managers.PlayerGestureManager
 import xyz.mpv.rex.ui.player.managers.PlayerSnapshotManager
 import xyz.mpv.rex.ui.player.managers.PlaylistManager
+import xyz.mpv.rex.ui.player.managers.SkipSilenceConfig
+import xyz.mpv.rex.ui.player.managers.SkipSilenceManager
 import xyz.mpv.rex.ui.player.managers.SubtitleManager
 import xyz.mpv.rex.ui.player.managers.TrackManager
 import xyz.mpv.rex.ui.player.managers.VideoFlipFilterManager
@@ -535,7 +540,30 @@ class PlayerViewModel(
   val sheetShown = MutableStateFlow(Sheets.None)
   val lastMoreSheetTab = playerPreferences.lastMoreSheetTab
   val panelShown = MutableStateFlow(Panels.None)
-  val isSpeedLocked = MutableStateFlow(false)
+
+  val audioFilterManager = AudioFilterManager()
+
+  private val playbackSpeedController = PlaybackSpeedController(
+    initialBaseSpeed = playerPreferences.defaultSpeed.get(),
+  )
+
+  val baseSpeed: StateFlow<Float> = playbackSpeedController.baseSpeed
+  val userSpeed: StateFlow<Float> = playbackSpeedController.userSpeed
+  val isSpeedLocked: StateFlow<Boolean> = playbackSpeedController.isSpeedLocked
+  val isSkippingSilence: StateFlow<Boolean> = playbackSpeedController.isSkippingSilence
+
+  // Session-scoped toggle: starts OFF for each player launch so Skip Silence is opt-in per session,
+  // while tuning knobs (speed, threshold, min duration) stay remembered in AudioPreferences.
+  private val _isSkipSilenceEnabled = MutableStateFlow(false)
+  val isSkipSilenceEnabled: StateFlow<Boolean> = _isSkipSilenceEnabled.asStateFlow()
+
+  val skipSilenceManager: SkipSilenceManager = SkipSilenceManager(
+    scope = viewModelScope,
+    audioFilterManager = audioFilterManager,
+    onSilenceBoostChanged = { boostSpeed ->
+      playbackSpeedController.setSilenceBoostSpeed(boostSpeed)
+    },
+  )
 
   // Web stream video qualities
   val availableVideoQualities = MutableStateFlow<List<VideoQuality>>(emptyList())
@@ -809,6 +837,25 @@ class PlayerViewModel(
       }
     }
 
+    // Observe session skip-silence toggle + remembered tuning preferences for live updates
+    viewModelScope.launch {
+      combine(
+        _isSkipSilenceEnabled,
+        audioPreferences.skipSilenceSpeed.changes(),
+        audioPreferences.skipSilenceThresholdDb.changes(),
+        audioPreferences.skipSilenceMinDurationMs.changes(),
+      ) { enabled, speed, thresholdDb, minDurationMs ->
+        SkipSilenceConfig(
+          enabled = enabled,
+          boostSpeed = speed,
+          thresholdDb = thresholdDb,
+          minDurationMs = minDurationMs,
+        )
+      }.collect { config ->
+        skipSilenceManager.updateConfig(config)
+      }
+    }
+
     // Monitor duration and AB loop changes to automatically enable precise seeking
     viewModelScope.launch {
       combine(
@@ -917,6 +964,50 @@ class PlayerViewModel(
 
   fun onMpvCoreInitialized() {
     _customButtonManager.onMpvInitialized()
+    val currentMpvSpeed = runCatching { MPVLib.getPropertyFloat("speed") }.getOrNull()
+    playbackSpeedController.syncSessionStart(
+      currentMpvSpeed = currentMpvSpeed,
+      defaultSpeed = playerPreferences.defaultSpeed.get(),
+    )
+    val initialPaused = runCatching { MPVLib.getPropertyBoolean("pause") }.getOrNull()
+    if (initialPaused != null) {
+      skipSilenceManager.onPauseChanged(initialPaused)
+    }
+    val initialAid = runCatching { MPVLib.getPropertyString("aid") }.getOrNull()
+    if (initialAid != null) {
+      skipSilenceManager.onAudioTrackChanged(initialAid)
+    }
+  }
+
+  fun syncAudioFiltersFromPreferences() {
+    val skipEnabled = _isSkipSilenceEnabled.value
+    audioFilterManager.syncFromPreferences(
+      volumeNormalization = audioPreferences.volumeNormalization.get(),
+      audioChannels = audioPreferences.audioChannels.get(),
+      skipSilenceEnabled = skipEnabled,
+    )
+    skipSilenceManager.updateConfig(
+      SkipSilenceConfig(
+        enabled = skipEnabled,
+        boostSpeed = audioPreferences.skipSilenceSpeed.get(),
+        thresholdDb = audioPreferences.skipSilenceThresholdDb.get(),
+        minDurationMs = audioPreferences.skipSilenceMinDurationMs.get(),
+      ),
+    )
+  }
+
+  fun setSkipSilenceEnabled(enabled: Boolean) {
+    _isSkipSilenceEnabled.value = enabled
+  }
+
+  fun setAudioChannels(channels: AudioChannels) {
+    audioFilterManager.setAudioChannels(channels)
+  }
+
+  fun teardownSkipSilenceAndSpeed() {
+    _isSkipSilenceEnabled.value = false
+    skipSilenceManager.teardown()
+    playbackSpeedController.restoreBaseSpeedForExit()
   }
 
   // ==================== Custom Buttons ====================
@@ -1343,12 +1434,40 @@ class PlayerViewModel(
     }
   }
 
+  fun setBaseSpeed(speed: Float) {
+    playbackSpeedController.setBaseSpeed(speed)
+  }
+
   fun setPlaybackSpeed(speed: Float) {
-    _playbackManager.setSpeed(speed)
+    setBaseSpeed(speed)
   }
 
   fun resetPlaybackSpeed() {
-    _playbackManager.resetSpeed()
+    playbackSpeedController.resetSpeed()
+  }
+
+  fun startGestureSpeed(speed: Float) {
+    playbackSpeedController.startGestureSpeed(speed)
+  }
+
+  fun updateGestureSpeed(speed: Float) {
+    playbackSpeedController.updateGestureSpeed(speed)
+  }
+
+  fun setSpeedLocked(locked: Boolean) {
+    playbackSpeedController.setSpeedLocked(locked)
+  }
+
+  fun endGestureSpeed() {
+    playbackSpeedController.endGestureSpeed()
+  }
+
+  fun unlockSpeed() {
+    playbackSpeedController.unlockSpeed()
+  }
+
+  fun onMpvSpeedChanged(speed: Float) {
+    playbackSpeedController.onMpvSpeedObserved(speed)
   }
 
   fun setSubtitleSpeed(speed: Double) {
@@ -2424,6 +2543,7 @@ class PlayerViewModel(
 
   override fun onCleared() {
     super.onCleared()
+    skipSilenceManager.teardown()
     _playbackManager.cancelPendingJobs()
     _bookmarkManager.cancel()
     optimisticStopJob?.cancel()

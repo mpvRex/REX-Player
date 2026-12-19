@@ -362,6 +362,8 @@ class MPVView(
       "track-list" to MPVLib.MpvFormat.MPV_FORMAT_NODE,
       "chapter-list" to MPVLib.MpvFormat.MPV_FORMAT_NODE,
       "speed" to MPVLib.MpvFormat.MPV_FORMAT_DOUBLE,
+      "aid" to MPVLib.MpvFormat.MPV_FORMAT_STRING,
+      xyz.mpv.rex.ui.player.managers.AudioFilterLabels.SKIP_SILENCE_METADATA_PROPERTY to MPVLib.MpvFormat.MPV_FORMAT_STRING,
       "chapter" to MPVLib.MpvFormat.MPV_FORMAT_INT64,
       "volume" to MPVLib.MpvFormat.MPV_FORMAT_INT64,
       "hwdec-current" to MPVLib.MpvFormat.MPV_FORMAT_STRING,
@@ -411,9 +413,9 @@ class MPVView(
     MPVLib.setOptionString("audio-pitch-correction", audioPreferences.audioPitchCorrection.get().toString())
     MPVLib.setOptionString("volume-max", (audioPreferences.volumeBoostCap.get() + 100).toString())
     
-    // Volume normalization using dynamic audio normalization filter
+    // Volume normalization using labeled dynamic audio normalization filter (never overwrite global "af")
     if (audioPreferences.volumeNormalization.get()) {
-      MPVLib.setOptionString("af", "dynaudnorm")
+      MPVLib.setOptionString("af-append", xyz.mpv.rex.ui.player.managers.AudioFilterLabels.DYNAUDNORM_FILTER_SPEC)
     }
   }
 

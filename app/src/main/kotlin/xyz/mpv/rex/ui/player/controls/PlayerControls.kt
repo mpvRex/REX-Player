@@ -237,7 +237,9 @@ fun PlayerControls(
   val cacheBufferingState by MPVLib.propInt["cache-buffering-state"].collectAsState()
   val precisePosition by viewModel.precisePosition.collectAsState()
   val preciseDuration by viewModel.preciseDuration.collectAsState()
-  val playbackSpeed by MPVLib.propFloat["speed"].collectAsState()
+  val playbackSpeed by viewModel.baseSpeed.collectAsState()
+  val userSpeed by viewModel.userSpeed.collectAsState()
+  val isSkippingSilence by viewModel.isSkippingSilence.collectAsState()
 
   val doubleTapSeekAmount by viewModel.doubleTapSeekAmount.collectAsState()
   val doubleTapSeekBasePos by viewModel.doubleTapSeekBasePos.collectAsState()
@@ -286,7 +288,7 @@ fun PlayerControls(
   val mpvDecoder by MPVLib.propString["hwdec-current"].collectAsState()
   val decoder by remember { derivedStateOf { getDecoderFromValue(mpvDecoder ?: "auto") } }
   val isSpeedNonOne by remember(playbackSpeed) {
-    derivedStateOf { abs((playbackSpeed ?: 1f) - 1f) > 0.001f }
+    derivedStateOf { abs(playbackSpeed - 1f) > 0.001f }
   }
   val playerTimeToDisappear by playerPreferences.playerTimeToDisappear.collectAsState()
   val chapters by viewModel.chapters.collectAsState(persistentListOf())
@@ -571,7 +573,7 @@ fun PlayerControls(
               (controlsShown && !areControlsLocked &&
                 doubleTapSeekAmount == 0 &&
                 (currentPlayerUpdate !is PlayerUpdates.None ||
-                  (isSpeedLocked && abs((playbackSpeed ?: 1f) - 1f) > 0.01f)))
+                  (isSpeedLocked && abs(userSpeed - 1f) > 0.01f)))
           ) {
             if (isPortrait) 104.dp else 68.dp
           } else {
@@ -702,7 +704,7 @@ fun PlayerControls(
                 top.linkTo(parent.top, margin = osdTopMargin)
               },
         ) {
-          val currentPlaybackSpeed = playbackSpeed ?: 1f
+          val currentLockedSpeed = userSpeed
           if (doubleTapSeekAmount != 0 && !hideOsdText && !showDoubleTapOvals && !showCircularDoubleTapSeek) {
             val seekAmount = doubleTapSeekAmount
             // Use the position captured before the first seek so the displayed
@@ -717,11 +719,10 @@ fun PlayerControls(
               seekDelta = seekDelta,
               modifier = Modifier,
             )
-          } else if (isSpeedLocked && currentPlayerUpdate is PlayerUpdates.None && abs(currentPlaybackSpeed - 1f) > 0.01f) {
+          } else if (isSpeedLocked && currentPlayerUpdate is PlayerUpdates.None && abs(currentLockedSpeed - 1f) > 0.01f) {
             CompactSpeedIndicator(
-              currentSpeed = currentPlaybackSpeed,
+              currentSpeed = currentLockedSpeed,
               onReset = {
-                viewModel.isSpeedLocked.value = false
                 viewModel.resetPlaybackSpeed()
               }
             )
@@ -750,7 +751,6 @@ fun PlayerControls(
                     currentSpeed = currentSpeed,
                     onReset = if (isLocked) {
                         {
-                            viewModel.isSpeedLocked.value = false
                             viewModel.resetPlaybackSpeed()
                         }
                     } else null
@@ -1133,7 +1133,8 @@ fun PlayerControls(
             mediaTitle = mediaTitle,
             hideBackground = hideBackground,
             decoder = decoder,
-            playbackSpeed = playbackSpeed ?: 1f,
+            playbackSpeed = playbackSpeed,
+            isSkippingSilence = isSkippingSilence,
             onBackPress = onBackPress,
             onOpenSheet = onOpenSheet,
             onOpenPanel = onOpenPanel,
@@ -1276,7 +1277,6 @@ fun PlayerControls(
         ) {
           val invertDuration by playerPreferences.invertDuration.collectAsState()
           val speedAdjustedRemaining by playerPreferences.speedAdjustedRemainingTime.collectAsState()
-          val playbackSpeed by MPVLib.propFloat["speed"].collectAsState()
           val seekbarStyle by appearancePreferences.seekbarStyle.collectAsState()
           val effectiveDuration = if (preciseDuration > 0f) preciseDuration else if (isLoadingFile) 0f else duration?.toFloat() ?: 0f
 
@@ -1357,7 +1357,7 @@ fun PlayerControls(
                 viewModel.showControls()
               },
               timersInverted = Pair(false, invertDuration),
-              speed = { MPVLib.getPropertyFloat("speed") ?: playbackSpeed ?: 1f },
+              speed = { playbackSpeed },
               speedAdjustedRemaining = speedAdjustedRemaining,
               durationTimerOnCLick = {
                 resetControlsTimestamp = System.currentTimeMillis()
@@ -1926,8 +1926,8 @@ fun PlayerControls(
       onDeleteBookmark = viewModel::deleteBookmark,
       decoder = decoder,
       onUpdateDecoder = { MPVLib.setPropertyString("hwdec", it.value) },
-      speed = playbackSpeed ?: playerPreferences.defaultSpeed.get(),
-      onSpeedChange = { MPVLib.setPropertyFloat("speed", it.toFixed(2)) },
+      speed = playbackSpeed,
+      onSpeedChange = { viewModel.setBaseSpeed(it.toFixed(2)) },
       onMakeDefaultSpeed = { playerPreferences.defaultSpeed.set(it.toFixed(2)) },
       onAddSpeedPreset = { targetSpeed ->
         val formatted = targetSpeed.toFixed(2).toString()
@@ -1983,7 +1983,7 @@ fun PlayerControls(
       speedPresets = speedPresets.mapNotNull { it.toFloatOrNull() }.sorted(),
       speedCyclePresets = speedCyclePresets.mapNotNull { it.toFloatOrNull() }.sorted(),
       onResetDefaultSpeed = {
-        MPVLib.setPropertyFloat("speed", playerPreferences.defaultSpeed.deleteAndGet().toFixed(2))
+        viewModel.setBaseSpeed(playerPreferences.defaultSpeed.deleteAndGet().toFixed(2))
       },
       sleepTimerTimeRemaining = sleepTimerTimeRemaining,
       onStartSleepTimer = viewModel::startTimer,
@@ -2025,7 +2025,8 @@ fun PlayerControls(
                 mediaTitle = mediaTitle,
                 hideBackground = hideBackground,
                 decoder = decoder,
-                playbackSpeed = playbackSpeed ?: 1f,
+                playbackSpeed = playbackSpeed,
+                isSkippingSilence = isSkippingSilence,
                 onBackPress = onBackPress,
                 onOpenSheet = onOpenSheet,
                 onOpenPanel = onOpenPanel,

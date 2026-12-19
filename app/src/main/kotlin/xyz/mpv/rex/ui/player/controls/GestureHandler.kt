@@ -138,7 +138,6 @@ fun GestureHandler(
   val duration by MPVLib.propInt["duration"].collectAsState()
   val preciseDuration by viewModel.preciseDuration.collectAsState()
   val position by MPVLib.propInt["time-pos"].collectAsState()
-  val playbackSpeed by MPVLib.propFloat["speed"].collectAsState()
   val controlsShown by viewModel.controlsShown.collectAsState()
   val isVolumeSliderShown by viewModel.isVolumeSliderShown.collectAsState()
   val isBrightnessSliderShown by viewModel.isBrightnessSliderShown.collectAsState()
@@ -516,9 +515,6 @@ fun GestureHandler(
           val volumeGestureSens = (viewModel.maxVolume * brightnessGestureSens).coerceAtLeast(0.001f)
           val mpvVolumeGestureSens = (volumeBoostingCap.coerceAtLeast(1) * brightnessGestureSens).coerceAtLeast(0.001f)
 
-          // Original speed for long press
-          var originalSpeed = playbackSpeed ?: 1f
-
           // Track long press separately
           var longPressTriggered = false
           var longPressJob = coroutineScope.launch {
@@ -536,7 +532,6 @@ fun GestureHandler(
                 // A hold is not a tap. The chrome block withholds the commit on its own (it checks
                 // the same LongPressDelayMs at lift), so nothing needs rolling back here.
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                originalSpeed = playbackSpeed ?: 1f
                 val targetSpeed = when (longPressSpeedMemoryMode) {
                   LongPressSpeedMemoryMode.Reset -> multipleSpeedGesture
                   LongPressSpeedMemoryMode.Global -> multipleSpeedGesture
@@ -545,10 +540,9 @@ fun GestureHandler(
                       playerPreferences.longPressSpeedForVideo(it, defaultSpeed = multipleSpeedGesture).get()
                     } ?: multipleSpeedGesture
                 }
-                // Apply target speed in a single step: libmpv trims and crossfades the
-                // software AO queue on speed change, whereas stepping intermediate speeds
-                // adds ~80 ms latency and consumes the queue trim on the first step.
-                MPVLib.setPropertyFloat("speed", targetSpeed)
+                // Apply target speed in a single step through speed arbitration so hold-to-speed
+                // cleanly overrides any active Skip Silence boost without corrupting baseSpeed.
+                viewModel.startGestureSpeed(targetSpeed)
 
                 if (showDynamicSpeedOverlay) {
                   isDynamicSpeedControlActive = true
@@ -600,7 +594,7 @@ fun GestureHandler(
                     when (gestureType) {
                       "speed_control" -> {
                         dynamicSpeedStartX = currentPosition.x
-                        dynamicSpeedStartValue = MPVLib.getPropertyFloat("speed") ?: lastAppliedSpeed
+                        dynamicSpeedStartValue = viewModel.userSpeed.value
                       }
                       "vertical" -> {
                         if ((brightnessGesture || volumeGesture) && !isLongPressing) {
@@ -648,13 +642,13 @@ fun GestureHandler(
                         if (abs(deltaY) > lockThreshold) {
                             if (deltaY < -lockThreshold && !viewModel.isSpeedLocked.value) {
                                 // Swipe Up -> Lock
-                                viewModel.isSpeedLocked.value = true
+                                viewModel.setSpeedLocked(true)
                                 playerTutorialManager.markSpeedLockCompleted()
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 viewModel.playerUpdate.update { PlayerUpdates.SpeedLockHint(lastAppliedSpeed, true) }
                             } else if (deltaY > lockThreshold && viewModel.isSpeedLocked.value) {
                                 // Swipe Down -> Unlock
-                                viewModel.isSpeedLocked.value = false
+                                viewModel.setSpeedLocked(false)
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 viewModel.playerUpdate.update { PlayerUpdates.SpeedLockHint(lastAppliedSpeed, false) }
                             }
@@ -678,7 +672,7 @@ fun GestureHandler(
                           if (abs(lastAppliedSpeed - newSpeed) > 0.01f) {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             lastAppliedSpeed = newSpeed
-                            MPVLib.setPropertyFloat("speed", newSpeed)
+                            viewModel.updateGestureSpeed(newSpeed)
                           }
                         }
 
@@ -832,10 +826,8 @@ fun GestureHandler(
             isDynamicSpeedControlActive = false
             hasSwipedEnough = false
             
-            // Only restore speed if NOT locked
-            if (!viewModel.isSpeedLocked.value) {
-                MPVLib.setPropertyFloat("speed", originalSpeed)
-            }
+            // End gesture override (preserves locked speed if user swiped up to lock)
+            viewModel.endGestureSpeed()
             viewModel.playerUpdate.update { PlayerUpdates.None }
           }
 
