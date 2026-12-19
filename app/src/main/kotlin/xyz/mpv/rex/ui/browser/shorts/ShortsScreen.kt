@@ -854,10 +854,9 @@ private fun ShortPageItem(
     
     // --- Visual Refinements ---
     var heartTapOffset by remember { mutableStateOf(Offset.Zero) }
-    var loveButtonCenter by remember { mutableStateOf(Offset.Zero) }
     val heartScale = remember { Animatable(0f) }
     val heartAlpha = remember { Animatable(0f) }
-    val confettiTrigger = remember { mutableStateOf(0L) }
+    var loveJellyTrigger by remember { mutableIntStateOf(0) }
     
     var isSeeking by remember { mutableStateOf(false) }
     var seekProgress by remember { mutableFloatStateOf(0f) }
@@ -919,10 +918,10 @@ private fun ShortPageItem(
                     onDoubleTap = { offset ->
                         if (isSettled) {
                             heartTapOffset = offset
+                            loveJellyTrigger++
                             coroutineScope.launch {
                                 heartAlpha.snapTo(1f)
                                 heartScale.snapTo(0.7f)
-                                confettiTrigger.value = System.currentTimeMillis()
                                 heartScale.animateTo(1.5f, spring(dampingRatio = 0.5f))
                                 delay(300)
                                 launch { heartScale.animateTo(2f, tween(400)) }
@@ -1077,9 +1076,6 @@ private fun ShortPageItem(
         if (!isCurrent) {
             Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)))
         }
-
-        // Confetti Effect - now anchored to loveButtonCenter
-        ConfettiBurst(trigger = confettiTrigger.value, center = loveButtonCenter)
 
         // Premium Heart Animation Overlay (still at tap location for visual feedback)
         if (heartAlpha.value > 0f) {
@@ -1324,7 +1320,7 @@ private fun ShortPageItem(
                 onBlock = onBlock,
                 onFreeModeToggle = onFreeModeToggle,
                 onMore = { showMore = true },
-                onLoveButtonPositioned = { loveButtonCenter = it }
+                loveJellyTrigger = loveJellyTrigger
             )
         }
 
@@ -1448,53 +1444,6 @@ private fun ShortPageItem(
                 }
             )
         }
-}
-
-@Composable
-private fun ConfettiBurst(trigger: Long, center: Offset) {
-    val animProgress = remember(trigger) { Animatable(0f) }
-    val particles = remember(trigger) {
-        if (trigger == 0L || center == Offset.Zero) {
-            emptyList()
-        } else {
-            val colors = listOf(Color.Red, Color.Yellow, Color.White, Color.Magenta)
-            List(15) {
-                val angle = Random.nextFloat() * 360f
-                val distance = 50f + Random.nextFloat() * 150f
-                val target = Offset(
-                    x = center.x + Math.cos(Math.toRadians(angle.toDouble())).toFloat() * distance,
-                    y = center.y + Math.sin(Math.toRadians(angle.toDouble())).toFloat() * distance
-                )
-                val color = colors.random()
-                target to color
-            }
-        }
-    }
-
-    LaunchedEffect(trigger) {
-        if (trigger != 0L && center != Offset.Zero) {
-            animProgress.snapTo(0f)
-            animProgress.animateTo(1f, tween(600))
-        }
-    }
-
-    if (trigger != 0L && center != Offset.Zero && animProgress.value < 1f) {
-        particles.forEach { (targetOffset, color) ->
-            Box(
-                modifier = Modifier
-                    .graphicsLayer {
-                        translationX = center.x + (targetOffset.x - center.x) * animProgress.value - 10f
-                        translationY = center.y + (targetOffset.y - center.y) * animProgress.value - 10f
-                        alpha = 1f - animProgress.value
-                        scaleX = 1f - animProgress.value * 0.5f
-                        scaleY = 1f - animProgress.value * 0.5f
-                    }
-                    .size(8.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(color)
-            )
-        }
-    }
 }
 
 @Composable
@@ -1781,7 +1730,7 @@ private fun ActionColumn(
     onBlock: () -> Unit,
     onFreeModeToggle: () -> Unit,
     onMore: () -> Unit,
-    onLoveButtonPositioned: (Offset) -> Unit
+    loveJellyTrigger: Int = 0
 ) {
     Column(
         modifier = modifier,
@@ -1803,16 +1752,9 @@ private fun ActionColumn(
                     icon = if (isLoved) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                     label = if (isLoved) stringResource(R.string.shorts_action_loved) else stringResource(R.string.shorts_action_love),
                     iconColor = if (isLoved) Color.Red else Color.White,
-                    onClick = onLove,
-                    modifier = Modifier.onGloballyPositioned { coords ->
-                        val position = coords.positionInRoot()
-                        onLoveButtonPositioned(
-                            Offset(
-                                position.x + coords.size.width / 2,
-                                position.y + coords.size.height / 2
-                            )
-                        )
-                    }
+                    jellyOnTrigger = true,
+                    externalJellyTrigger = loveJellyTrigger,
+                    onClick = onLove
                 )
             }
 
@@ -1822,6 +1764,7 @@ private fun ActionColumn(
                 icon = Icons.Filled.Block,
                 label = if (isBlocked) stringResource(R.string.shorts_action_blocked) else stringResource(R.string.shorts_action_block),
                 iconColor = if (isBlocked) Color.Red else Color.White,
+                jellyOnTrigger = true,
                 onClick = onBlock
             )
 
@@ -1838,6 +1781,8 @@ private fun ActionButton(
     label: String,
     modifier: Modifier = Modifier,
     iconColor: Color = Color.White,
+    jellyOnTrigger: Boolean = false,
+    externalJellyTrigger: Int = 0,
     onClick: () -> Unit
 ) {
     val browserPreferences = koinInject<BrowserPreferences>()
@@ -1846,9 +1791,26 @@ private fun ActionButton(
     val interactionSource = remember { MutableInteractionSource() }
     val scale by RexPress.pressScale(interactionSource, RexPress.SCALE_SMALL_TARGET)
 
+    var jellyCount by remember { mutableIntStateOf(0) }
+    var lastExternalJellyTrigger by remember { mutableIntStateOf(externalJellyTrigger) }
+    val jellyScaleX = remember { Animatable(1f) }
+    val jellyScaleY = remember { Animatable(1f) }
+
+    LaunchedEffect(jellyCount, externalJellyTrigger) {
+        val externalFired = externalJellyTrigger > lastExternalJellyTrigger
+        lastExternalJellyTrigger = externalJellyTrigger
+        if (jellyOnTrigger && (jellyCount > 0 || externalFired)) {
+            jellyScaleX.snapTo(1.22f)
+            jellyScaleY.snapTo(0.80f)
+            val jellySpring = spring<Float>(dampingRatio = 0.42f, stiffness = 500f)
+            launch { jellyScaleX.animateTo(1f, jellySpring) }
+            launch { jellyScaleY.animateTo(1f, jellySpring) }
+        }
+    }
+
     val buttonModifier = if (enableGlass) {
         Modifier.glassSurface(
-            shape = RoundedCornerShape(50),
+            shape = CircleShape,
             backgroundColor = Color.White.copy(alpha = 0.05f),
             borderColor = Color.White.copy(alpha = 0.15f),
             borderWidth = 1.dp,
@@ -1866,21 +1828,31 @@ private fun ActionButton(
             innerShadowOffsetY = 2.dp
         )
     } else {
-        Modifier.background(Color.White.copy(alpha = 0.15f), shape = RoundedCornerShape(50))
+        Modifier.background(Color.White.copy(alpha = 0.15f), shape = CircleShape)
     }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier.scale(scale)
     ) {
-        IconButton(
-            onClick = onClick,
-            interactionSource = interactionSource,
+        Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(48.dp)
+                .graphicsLayer {
+                    scaleX = jellyScaleX.value
+                    scaleY = jellyScaleY.value
+                }
                 .then(buttonModifier)
-                .clip(RoundedCornerShape(50))
-                .padding(4.dp)
+                .clip(CircleShape)
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = androidx.compose.foundation.LocalIndication.current,
+                    onClick = {
+                        if (jellyOnTrigger) jellyCount++
+                        onClick()
+                    }
+                )
         ) {
             Box {
                 // Soft centred halo behind the glyph (same position, blurred) instead
