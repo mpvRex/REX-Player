@@ -63,6 +63,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.SwitchDefaults
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.scale
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -149,6 +150,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.util.Locale
 import kotlinx.serialization.Serializable
 import kotlin.random.Random
 import kotlin.math.abs
@@ -541,14 +543,31 @@ private const val SHORTS_FREE_MODE_PINCH_THRESHOLD = 1.4f
 // Zooming out shrinks the video below its fit size (down to this scale) so it can be panned.
 private const val SHORTS_MIN_PINCH_ZOOM = 0.80f
 
-private val textWithStroke = TextStyle(
-    fontWeight = FontWeight.Bold,
+// Soft centred halo (Instagram-Reels style) instead of a hard offset drop shadow:
+// translucent black, near-zero offset, wide blur — feathered on every side rather
+// than a solid ghost glyph down-right. Weight is left to each caller (the old style
+// forced Bold onto, e.g., the 11sp seek timestamps).
+private val textWithSoftShadow = TextStyle(
     shadow = Shadow(
-        color = Color.Black,
-        offset = Offset(2f, 2f),
-        blurRadius = 4f
+        color = Color.Black.copy(alpha = 0.45f),
+        offset = Offset(0f, 1f),
+        blurRadius = 8f
     )
 )
+
+// Instagram-style scrub timestamps: always m:ss (0:23), never the "23s" chip
+// shorthand MediaFormatter uses for sub-minute durations elsewhere in the app.
+private fun formatScrubTimestamp(durationMs: Long): String {
+    val totalSeconds = (durationMs.coerceAtLeast(0L)) / 1000
+    val hours = totalSeconds / 3600
+    val minutes = (totalSeconds % 3600) / 60
+    val seconds = totalSeconds % 60
+    return if (hours > 0) {
+        String.format(Locale.getDefault(), "%d:%02d:%02d", hours, minutes, seconds)
+    } else {
+        String.format(Locale.getDefault(), "%d:%02d", minutes, seconds)
+    }
+}
 
 @Composable
 private fun FinishedPageItem(
@@ -605,7 +624,7 @@ private fun FinishedPageItem(
                 color = Color.White,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
-                style = textWithStroke
+                style = textWithSoftShadow
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -876,7 +895,7 @@ private fun ShortPageItem(
     }
 
     val progressBarHeight by animateDpAsState(
-        targetValue = if (isSeeking) 12.dp else 4.dp,
+        targetValue = if (isSeeking) 6.dp else 4.dp,
         animationSpec = tween(300)
     )
 
@@ -1169,10 +1188,10 @@ private fun ShortPageItem(
                     text = video.displayName,
                     color = Color.White,
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.Normal,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    style = textWithStroke
+                    style = textWithSoftShadow
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1232,32 +1251,7 @@ private fun ShortPageItem(
                     },
                 contentAlignment = Alignment.BottomStart
             ) {
-                val duration = MPVLib.getPropertyInt("duration") ?: 0
                 val shownProgress = if (isSeeking) seekProgress else progress
-                val currentMs = (shownProgress * duration * 1000f).toLong()
-                val totalMs = duration.toLong() * 1000L
-                if (isSeeking) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .align(Alignment.TopStart)
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = xyz.mpv.rex.utils.media.MediaFormatter.formatDuration(currentMs),
-                            color = Color.White,
-                            fontSize = 11.sp,
-                            style = textWithStroke
-                        )
-                        Text(
-                            text = xyz.mpv.rex.utils.media.MediaFormatter.formatDuration(totalMs),
-                            color = Color.White,
-                            fontSize = 11.sp,
-                            style = textWithStroke
-                        )
-                    }
-                }
                 LinearProgressIndicator(
                     progress = { shownProgress },
                     modifier = Modifier
@@ -1267,6 +1261,41 @@ private fun ShortPageItem(
                     color = if (isSeeking) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
                     trackColor = Color.White.copy(alpha = 0.25f)
                 )
+            }
+
+            // Scrub timestamps: a sibling of the 32dp progress box, NOT a child of it.
+            // Inside that box, a bottom-padded row was measured against the box's
+            // 32dp height, leaving <12dp for 15sp text and clipping the glyphs.
+            // Here it is measured against the full page and floats above the bar
+            // like Instagram's (16dp side insets, clear gap over the seeking bar).
+            if (isSeeking) {
+                val scrubDurationMs = (MPVLib.getPropertyInt("duration") ?: 0) * 1000L
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.BottomStart)
+                        .padding(
+                            start = 16.dp,
+                            end = 16.dp,
+                            bottom = progressBarHeight + 14.dp
+                        ),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = formatScrubTimestamp((seekProgress * scrubDurationMs).toLong()),
+                        color = Color.White,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        style = textWithSoftShadow
+                    )
+                    Text(
+                        text = formatScrubTimestamp(scrubDurationMs),
+                        color = Color.White,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        style = textWithSoftShadow
+                    )
+                }
             }
 
             if (!isSeeking && !isUiHiddenForZoom) ActionColumn(
@@ -1839,11 +1868,14 @@ private fun ActionButton(
                 .padding(4.dp)
         ) {
             Box {
+                // Soft centred halo behind the glyph (same position, blurred) instead
+                // of a solid black copy shifted 1px down-right, which read as a hard
+                // duplicate edge on light frames.
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = Color.Black,
-                    modifier = Modifier.size(24.dp).graphicsLayer { translationX = 1f; translationY = 1f }
+                    tint = Color.Black.copy(alpha = 0.45f),
+                    modifier = Modifier.size(24.dp).blur(1.5.dp)
                 )
                 Icon(
                     imageVector = icon,
@@ -1859,7 +1891,7 @@ private fun ActionButton(
             color = Color.White.copy(alpha = 0.9f),
             fontSize = 11.sp,
             fontWeight = FontWeight.Medium,
-            style = textWithStroke
+            style = textWithSoftShadow
         )
     }
 }
