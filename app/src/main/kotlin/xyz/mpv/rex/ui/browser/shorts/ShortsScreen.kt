@@ -71,7 +71,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -894,8 +893,10 @@ private fun ShortPageItem(
         }
     }
 
+    // Bar metrics: idle 2.5dp at reduced opacity, thickening to 5.5dp solid
+    // white while scrubbing.
     val progressBarHeight by animateDpAsState(
-        targetValue = if (isSeeking) 6.dp else 4.dp,
+        targetValue = if (isSeeking) 5.5.dp else 2.5.dp,
         animationSpec = tween(300)
     )
 
@@ -1252,15 +1253,29 @@ private fun ShortPageItem(
                 contentAlignment = Alignment.BottomStart
             ) {
                 val shownProgress = if (isSeeking) seekProgress else progress
-                LinearProgressIndicator(
-                    progress = { shownProgress },
+                // Plain square-edged bar, not Material3 LinearProgressIndicator:
+                // that draws rounded caps and a stop-indicator dot at the right
+                // end of the track, neither of which we want here.
+                // Idle: translucent white over the dark track; scrubbing: solid white.
+                Box(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .fillMaxWidth()
-                        .height(progressBarHeight),
-                    color = if (isSeeking) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
-                    trackColor = Color.White.copy(alpha = 0.25f)
-                )
+                        .height(progressBarHeight)
+                        .background(Color(0xFF363636))
+                ) {
+                    if (shownProgress > 0f) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .fillMaxWidth(shownProgress.coerceIn(0f, 1f))
+                                .background(
+                                    if (isSeeking) Color.White
+                                    else Color.White.copy(alpha = 0.6f)
+                                )
+                        )
+                    }
+                }
             }
 
             // Scrub timestamps: a sibling of the 32dp progress box, NOT a child of it.
