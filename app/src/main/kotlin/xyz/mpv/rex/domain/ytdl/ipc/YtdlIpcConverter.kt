@@ -6,6 +6,7 @@ import xyz.mpv.rex.domain.ytdl.model.ResolvedPlaylist
 import xyz.mpv.rex.domain.ytdl.model.ResolvedPlaylistEntry
 import xyz.mpv.rex.domain.ytdl.model.AudioTrack
 import xyz.mpv.rex.domain.ytdl.model.ResolvedStream
+import xyz.mpv.rex.domain.ytdl.model.StreamChapter
 import xyz.mpv.rex.domain.ytdl.model.StreamExtractionOptions
 import xyz.mpv.rex.domain.ytdl.model.VideoQuality
 import xyz.mpv.rex.domain.ytdl.model.YtdlpStatus
@@ -38,6 +39,7 @@ object YtdlIpcConverter {
     private const val KEY_UPLOADER = "uploader"
     private const val KEY_HTTP_HEADERS = "http_headers"
     private const val KEY_SUBTITLES = "subtitles"
+    private const val KEY_CHAPTERS_JSON = "chapters_json"
     private const val KEY_VIDEO_QUALITIES_JSON = "video_qualities_json"
     private const val KEY_AUDIO_TRACKS_JSON = "audio_tracks_json"
     private const val KEY_ERROR_MESSAGE = "error_message"
@@ -136,7 +138,23 @@ object YtdlIpcConverter {
             }
         }
 
-        android.util.Log.i("YtdlIpc", "parseResolvedStream: audioTracks=${audioTracks.size}")
+        val chapters = mutableListOf<StreamChapter>()
+        val chaptersJson = bundle.getString(KEY_CHAPTERS_JSON)
+        if (!chaptersJson.isNullOrBlank()) {
+            runCatching {
+                val arr = JSONArray(chaptersJson)
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    val start = o.optDouble("start_time", Double.NaN)
+                    if (start.isNaN() || start < 0.0) continue
+                    val title = o.optString("title").takeIf { it.isNotBlank() && it != "null" }
+                        ?: "Chapter ${chapters.size + 1}"
+                    chapters.add(StreamChapter(startTimeSeconds = start, title = title))
+                }
+            }
+        }
+
+        android.util.Log.i("YtdlIpc", "parseResolvedStream: audioTracks=${audioTracks.size} chapters=${chapters.size}")
 
         return ResolvedStream(
             isSuccess = bundle.getBoolean(KEY_IS_SUCCESS, false),
@@ -149,6 +167,7 @@ object YtdlIpcConverter {
             uploader = bundle.getString(KEY_UPLOADER),
             httpHeaders = headersMap,
             subtitles = subsMap,
+            chapters = chapters,
             availableQualities = qualities,
             errorMessage = bundle.getString(KEY_ERROR_MESSAGE),
         )

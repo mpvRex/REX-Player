@@ -250,6 +250,8 @@ dependencies {
   testImplementation(libs.mockk)
   testImplementation(libs.kotlinx.coroutines.test)
   testImplementation(libs.turbine)
+  // Real org.json implementation for JVM unit tests (the Android stub returns null).
+  testImplementation(libs.org.json)
 }
 
 /* ---------------- Git helpers ---------------- */

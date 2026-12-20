@@ -413,6 +413,15 @@ class PlayerActivity :
           loadWebSubtitlesAsync(subs)
         }
 
+        // Web (yt-dlp) streams carry no embedded chapter track — YouTube chapters come from the
+        // add-on's metadata (StreamExtractionResult.chapters). mpv's ytdl_hook does the same by
+        // writing "chapter-list" after load; a fresh loadfile resets it, so reapply on every load.
+        val webChapters = pendingWebChapters
+        pendingWebChapters = null
+        if (!webChapters.isNullOrEmpty()) {
+          applyWebChapters(webChapters)
+        }
+
         val extraAudio = pendingRemoteAudio
         pendingRemoteAudio = null
         if (!extraAudio.isNullOrEmpty()) {
@@ -604,6 +613,7 @@ class PlayerActivity :
   private val playbackLoadCommandLock = Any()
   private var pendingWebSubtitles: Map<String, String>? = null
   private var pendingRemoteAudio: List<xyz.mpv.rex.domain.ytdl.model.AudioTrack>? = null
+  private var pendingWebChapters: List<xyz.mpv.rex.domain.ytdl.model.StreamChapter>? = null
   private var currentActiveWebSubtitles: Map<String, String>? = null
   private var currentResolvedStream: ResolvedStream? = null
   private var isQualitySwitching = false
@@ -1090,6 +1100,8 @@ class PlayerActivity :
     isReady = false
     currentResolvedStream = null
     currentActiveWebSubtitles = null
+    pendingWebChapters = null
+    pendingWebSubtitles = null
     viewModel.clearVideoQualities()
     lifecycleScope.launch {
       loadMediaWithPlaybackState(playableUri, generation)
@@ -1217,6 +1229,7 @@ class PlayerActivity :
         }
 
         currentResolvedStream = resolved
+        pendingWebChapters = resolved.chapters.takeIf { it.isNotEmpty() }
         currentActiveWebSubtitles = resolved.subtitles.takeIf { it.isNotEmpty() }
         pendingWebSubtitles = currentActiveWebSubtitles
         val ytdlPref = ytdlPreferences.qualityPreference.get()
@@ -1286,8 +1299,10 @@ class PlayerActivity :
     isQualitySwitching = true
     viewModel.onQualitySwitchStarted(currentPos)
 
-    // Preserve pending subtitles so they reload once the new stream is loaded
+    // Preserve pending subtitles and chapters so they reload once the new stream is loaded.
+    // A fresh loadfile resets mpv's chapter-list, so the injected chapters must be reapplied.
     pendingWebSubtitles = currentActiveWebSubtitles
+    pendingWebChapters = resolved.chapters.takeIf { it.isNotEmpty() }
 
     val loadOptions = buildList {
       add(if (isPaused) "pause=yes" else "pause=no")
@@ -2681,6 +2696,32 @@ class PlayerActivity :
     MPVLib.setPropertyInt("secondary-sub-pos", subtitlesPreferences.secondarySubPos.get())
 
     Log.d(TAG, "Applied subtitle preferences")
+  }
+
+  /**
+   * Publishes yt-dlp chapter markers (e.g. YouTube chapters) to mpv's `chapter-list` property.
+   *
+   * Web/DASH streams have no embedded chapter track, and the `edl://` multi-stream wrapper
+   * explicitly suppresses EDL-generated chapters (`!no_chapters`), so the list is injected
+   * after the file has loaded. This mirrors mpv's own ytdl_hook, which sets the same property
+   * from the extractor's `chapters` JSON. Must be called after load; a new `loadfile` resets it.
+   */
+  private fun applyWebChapters(chapters: List<xyz.mpv.rex.domain.ytdl.model.StreamChapter>) {
+    if (chapters.isEmpty()) return
+    try {
+      val nodes = chapters.map { chapter ->
+        MPVNode.MapNode(
+          mapOf(
+            "title" to MPVNode.StringNode(chapter.title),
+            "time" to MPVNode.DoubleNode(chapter.startTimeSeconds),
+          ),
+        )
+      }
+      MPVLib.setPropertyNode("chapter-list", MPVNode.ArrayNode(nodes.toTypedArray()))
+      Log.d(TAG, "Applied ${chapters.size} web chapter(s) to mpv")
+    } catch (e: Exception) {
+      Log.w(TAG, "Failed to apply web chapters: ${e.message}", e)
+    }
   }
 
   /**
