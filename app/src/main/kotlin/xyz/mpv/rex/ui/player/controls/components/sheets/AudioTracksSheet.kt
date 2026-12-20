@@ -93,7 +93,7 @@ fun AudioTracksSheet(
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            modifier = Modifier.padding(vertical = 4.dp),
           )
           for (track in alternateTracks) {
             AlternateAudioRow(
@@ -105,7 +105,7 @@ fun AudioTracksSheet(
         androidx.compose.material3.Surface(
         modifier = Modifier
           .fillMaxWidth()
-          .padding(horizontal = 16.dp, vertical = 8.dp),
+          .padding(vertical = 8.dp),
         shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
       ) {
@@ -182,7 +182,7 @@ private fun SkipSilenceCard(
   androidx.compose.material3.Surface(
     modifier = Modifier
       .fillMaxWidth()
-      .padding(horizontal = 16.dp, vertical = 8.dp),
+      .padding(vertical = 8.dp),
     shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
     color = MaterialTheme.colorScheme.surfaceContainerHigh,
   ) {
@@ -546,7 +546,7 @@ fun AlternateAudioRow(
   androidx.compose.material3.Surface(
     modifier = modifier
       .fillMaxWidth()
-      .padding(horizontal = 16.dp, vertical = 2.dp),
+      .padding(vertical = 2.dp),
     shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
     color = MaterialTheme.colorScheme.surfaceContainerHigh,
     onClick = onClick,
