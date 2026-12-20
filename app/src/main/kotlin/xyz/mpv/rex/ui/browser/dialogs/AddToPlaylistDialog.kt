@@ -11,27 +11,33 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.res.stringResource
@@ -47,13 +53,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import xyz.mpv.rex.database.entities.PlaylistEntity
+import xyz.mpv.rex.database.repository.PlaylistDuplicateCheck
 import xyz.mpv.rex.database.repository.PlaylistRepository
 import xyz.mpv.rex.domain.media.model.Video
 import xyz.mpv.rex.ui.browser.states.EmptyState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -75,9 +86,28 @@ fun AddToPlaylistDialog(
   }
   val scope = rememberCoroutineScope()
   var showCreateDialog by remember { mutableStateOf(false) }
+  var pendingDuplicateWarning by remember { mutableStateOf<Pair<PlaylistEntity, PlaylistDuplicateCheck>?>(null) }
   val context = LocalContext.current
 
   if (!isOpen) return
+
+  val candidateItems = remember(videos) {
+    videos.map { video -> video.path to video.displayName }
+  }
+
+  fun showAddedToast(playlistName: String, addedCount: Int, skippedDuplicates: Int = 0) {
+    val message = when {
+      skippedDuplicates == 1 ->
+        context.getString(R.string.playlist_added_skipped_one_duplicate, addedCount, playlistName)
+      skippedDuplicates > 1 ->
+        context.getString(R.string.playlist_added_skipped_duplicates, addedCount, playlistName, skippedDuplicates)
+      addedCount == 1 ->
+        context.getString(R.string.video_added_to, playlistName)
+      else ->
+        context.getString(R.string.n_videos_added_to, addedCount, playlistName)
+    }
+    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+  }
 
   if (showCreateDialog) {
     CreatePlaylistDialog(
@@ -174,16 +204,15 @@ fun AddToPlaylistDialog(
                 repository = repository,
                 onClick = {
                   scope.launch {
-                    val items = videos.map { video ->
-                      video.path to video.displayName
+                    val check = withContext(Dispatchers.IO) {
+                      repository.partitionPlaylistDuplicates(playlist.id, candidateItems)
                     }
-                    repository.addItemsToPlaylist(playlist.id, items)
-                    val message = if (videos.size == 1) {
-                      context.getString(R.string.video_added_to, playlist.name)
+                    if (check.hasDuplicates) {
+                      pendingDuplicateWarning = playlist to check
                     } else {
-                      context.getString(R.string.n_videos_added_to, videos.size, playlist.name)
+                      repository.addItemsToPlaylist(playlist.id, candidateItems)
+                      showAddedToast(playlist.name, candidateItems.size)
                     }
-                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                   }
                 },
               )
@@ -231,6 +260,33 @@ fun AddToPlaylistDialog(
         }
       }
     }
+  }
+
+  pendingDuplicateWarning?.let { (playlist, check) ->
+    DuplicatePlaylistItemsDialog(
+      playlistName = playlist.name,
+      totalSelectedCount = videos.size,
+      duplicateCheck = check,
+      onDismiss = { pendingDuplicateWarning = null },
+      onSkipDuplicates = {
+        pendingDuplicateWarning = null
+        scope.launch {
+          repository.addItemsToPlaylist(playlist.id, check.newItems)
+          showAddedToast(
+            playlistName = playlist.name,
+            addedCount = check.newItems.size,
+            skippedDuplicates = check.duplicateItems.size,
+          )
+        }
+      },
+      onAddAllAnyway = {
+        pendingDuplicateWarning = null
+        scope.launch {
+          repository.addItemsToPlaylist(playlist.id, candidateItems)
+          showAddedToast(playlist.name, candidateItems.size)
+        }
+      },
+    )
   }
 }
 
@@ -295,6 +351,185 @@ private fun PlaylistItemCard(
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+      }
+    }
+  }
+}
+
+@Composable
+private fun DuplicatePlaylistItemsDialog(
+  playlistName: String,
+  totalSelectedCount: Int,
+  duplicateCheck: PlaylistDuplicateCheck,
+  onDismiss: () -> Unit,
+  onSkipDuplicates: () -> Unit,
+  onAddAllAnyway: () -> Unit,
+) {
+  val duplicateNames = remember(duplicateCheck) {
+    duplicateCheck.duplicateItems.map { it.second }.distinct()
+  }
+
+  Dialog(onDismissRequest = onDismiss) {
+    Surface(
+      modifier = Modifier.fillMaxWidth(),
+      shape = MaterialTheme.shapes.extraLarge,
+      color = MaterialTheme.colorScheme.surface,
+      tonalElevation = 6.dp,
+    ) {
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Filled.WarningAmber,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.error,
+          modifier = Modifier.size(28.dp),
+        )
+
+        Text(
+          text = stringResource(R.string.playlist_duplicate_title),
+          style = MaterialTheme.typography.headlineSmall,
+          fontWeight = FontWeight.Bold,
+          textAlign = TextAlign.Center,
+        )
+
+        Column(
+          modifier = Modifier.fillMaxWidth(),
+          verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          val headerMessage = when {
+            totalSelectedCount == 1 ->
+              stringResource(
+                R.string.playlist_duplicate_single_message,
+                duplicateNames.firstOrNull().orEmpty(),
+                playlistName,
+              )
+            duplicateCheck.allDuplicates ->
+              stringResource(
+                R.string.playlist_duplicate_all_message,
+                duplicateCheck.duplicateItems.size,
+                playlistName,
+              )
+            else ->
+              stringResource(
+                R.string.playlist_duplicate_partial_message,
+                duplicateCheck.duplicateItems.size,
+                totalSelectedCount,
+                playlistName,
+              )
+          }
+
+          Text(
+            text = headerMessage,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+
+          if (totalSelectedCount > 1 && duplicateNames.isNotEmpty()) {
+            Card(
+              colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+              ),
+              shape = MaterialTheme.shapes.large,
+            ) {
+              Column(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .heightIn(max = 180.dp)
+                  .verticalScroll(rememberScrollState())
+                  .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+              ) {
+                duplicateNames.forEach { name ->
+                  Text(
+                    text = "• $name",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                  )
+                }
+              }
+            }
+          }
+        }
+
+        if (duplicateCheck.allDuplicates) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            OutlinedButton(
+              onClick = onAddAllAnyway,
+              modifier = Modifier.weight(1f),
+              shape = MaterialTheme.shapes.extraLarge,
+            ) {
+              Text(
+                text = stringResource(R.string.playlist_duplicate_add_anyway),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
+            }
+            Button(
+              onClick = onDismiss,
+              modifier = Modifier.weight(1f),
+              shape = MaterialTheme.shapes.extraLarge,
+            ) {
+              Text(
+                text = stringResource(R.string.generic_cancel),
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+              )
+            }
+          }
+        } else {
+          Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Button(
+              onClick = onSkipDuplicates,
+              modifier = Modifier.fillMaxWidth(),
+              shape = MaterialTheme.shapes.extraLarge,
+            ) {
+              Text(
+                text = stringResource(R.string.playlist_duplicate_skip),
+                fontWeight = FontWeight.Bold,
+              )
+            }
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              OutlinedButton(
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f),
+                shape = MaterialTheme.shapes.extraLarge,
+              ) {
+                Text(
+                  text = stringResource(R.string.generic_cancel),
+                  maxLines = 1,
+                )
+              }
+              FilledTonalButton(
+                onClick = onAddAllAnyway,
+                modifier = Modifier.weight(1f),
+                shape = MaterialTheme.shapes.extraLarge,
+              ) {
+                Text(
+                  text = stringResource(R.string.playlist_duplicate_add_all),
+                  maxLines = 1,
+                )
+              }
+            }
+          }
+        }
       }
     }
   }

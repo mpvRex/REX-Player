@@ -1013,6 +1013,15 @@
     <string name="n_videos_added_to">%1$d videos added to \"%2$s\"</string>
     <string name="playlist_videos_count">%1$d videos • %2$s</string>
     <string name="create_first_playlist_above">Create your first playlist above</string>
+    <string name="playlist_duplicate_title">Already in playlist</string>
+    <string name="playlist_duplicate_single_message">\"%1$s\" is already in \"%2$s\".</string>
+    <string name="playlist_duplicate_all_message">All %1$d selected videos are already in \"%2$s\":</string>
+    <string name="playlist_duplicate_partial_message">%1$d of %2$d selected videos are already in \"%3$s\":</string>
+    <string name="playlist_duplicate_skip">Skip duplicates</string>
+    <string name="playlist_duplicate_add_anyway">Add anyway</string>
+    <string name="playlist_duplicate_add_all">Add all</string>
+    <string name="playlist_added_skipped_one_duplicate">Added %1$d to \"%2$s\" (skipped 1 duplicate)</string>
+    <string name="playlist_added_skipped_duplicates">Added %1$d to \"%2$s\" (skipped %3$d duplicates)</string>
 
     <!-- Copy Paste Dialog Strings -->
     <string name="copying_files">Copying files</string>

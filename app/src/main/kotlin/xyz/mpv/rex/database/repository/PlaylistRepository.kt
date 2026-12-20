@@ -10,6 +10,40 @@ import xyz.mpv.rex.utils.media.M3UParseResult
 import xyz.mpv.rex.utils.media.M3UPlaylistItem
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * Result of checking candidate `(filePath, fileName)` items against the items
+ * already stored in a target playlist.
+ */
+data class PlaylistDuplicateCheck(
+  val newItems: List<Pair<String, String>>,
+  val duplicateItems: List<Pair<String, String>>,
+) {
+  val hasDuplicates: Boolean get() = duplicateItems.isNotEmpty()
+  val allDuplicates: Boolean get() = newItems.isEmpty() && duplicateItems.isNotEmpty()
+
+  companion object {
+    fun partition(
+      existingPaths: Set<String>,
+      candidates: List<Pair<String, String>>,
+    ): PlaylistDuplicateCheck {
+      val seenNew = HashSet<String>()
+      val newItems = mutableListOf<Pair<String, String>>()
+      val duplicateItems = mutableListOf<Pair<String, String>>()
+      for (item in candidates) {
+        if (item.first in existingPaths || !seenNew.add(item.first)) {
+          duplicateItems += item
+        } else {
+          newItems += item
+        }
+      }
+      return PlaylistDuplicateCheck(
+        newItems = newItems,
+        duplicateItems = duplicateItems,
+      )
+    }
+  }
+}
+
 class PlaylistRepository(private val playlistDao: PlaylistDao) {
   // Playlist operations
   suspend fun createPlaylist(name: String): Long {
@@ -55,6 +89,15 @@ class PlaylistRepository(private val playlistDao: PlaylistDao) {
     getPlaylistById(playlistId)?.let { playlist ->
       updatePlaylist(playlist)
     }
+  }
+
+  suspend fun partitionPlaylistDuplicates(
+    playlistId: Int,
+    items: List<Pair<String, String>>,
+  ): PlaylistDuplicateCheck {
+    val existingPaths = playlistDao.getPlaylistItems(playlistId)
+      .mapTo(HashSet()) { it.filePath }
+    return PlaylistDuplicateCheck.partition(existingPaths, items)
   }
 
   suspend fun addItemsToPlaylist(playlistId: Int, items: List<Pair<String, String>>) {
