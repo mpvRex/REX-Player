@@ -18,8 +18,11 @@ import xyz.mpv.rex.utils.media.MediaFormatter
 import xyz.mpv.rex.utils.storage.VideoScanUtils
 import xyz.mpv.rex.utils.media.PlaybackStateIndex
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -42,6 +45,12 @@ class PlaylistDetailViewModel(
 
   private val _playlist = MutableStateFlow<PlaylistEntity?>(null)
   val playlist: StateFlow<PlaylistEntity?> = _playlist.asStateFlow()
+
+  private val _isSyncing = MutableStateFlow(false)
+  val isSyncing: StateFlow<Boolean> = _isSyncing.asStateFlow()
+
+  private val _autoSyncEvents = MutableSharedFlow<YoutubePlaylistImportStats>(extraBufferCapacity = 1)
+  val autoSyncEvents: SharedFlow<YoutubePlaylistImportStats> = _autoSyncEvents.asSharedFlow()
 
   // Re-add for screen compatibility
   val videoItems: StateFlow<List<PlaylistVideoItem>> = items
@@ -274,21 +283,53 @@ class PlaylistDetailViewModel(
 
   suspend fun refreshM3UPlaylist(): Result<Unit> {
     if (playlistId < 0) return Result.success(Unit)
+    if (_isSyncing.value) return Result.success(Unit)
     return try {
+      _isSyncing.value = true
       _isLoading.value = true
       playlistRepository.refreshM3UPlaylist(playlistId)
     } finally {
       _isLoading.value = false
+      _isSyncing.value = false
     }
   }
 
   suspend fun syncYoutubePlaylist(): Result<YoutubePlaylistImportStats> {
     if (playlistId < 0) return Result.success(YoutubePlaylistImportStats(0, 0, 0))
+    if (_isSyncing.value) return Result.success(YoutubePlaylistImportStats(playlistId.toLong(), 0, 0))
     return try {
+      _isSyncing.value = true
       _isLoading.value = true
       playlistRepository.syncYoutubePlaylist(playlistId)
     } finally {
       _isLoading.value = false
+      _isSyncing.value = false
+    }
+  }
+
+  /**
+   * Triggers a background YouTube resync if this playlist has auto-sync enabled
+   * and its configured interval has elapsed (or is set to Every time).
+   * Keeps existing cached items visible while syncing and fails quietly when offline.
+   */
+  fun maybeAutoSyncOnOpen() {
+    if (playlistId < 0 || _isSyncing.value) return
+    viewModelScope.launch(Dispatchers.IO) {
+      val current = _playlist.value ?: playlistRepository.getPlaylistById(playlistId) ?: return@launch
+      if (!current.isAutoSyncDue()) return@launch
+      if (_isSyncing.value) return@launch
+      _isSyncing.value = true
+      try {
+        playlistRepository.syncYoutubePlaylist(playlistId)
+          .onSuccess { stats ->
+            _autoSyncEvents.tryEmit(stats)
+          }
+          .onFailure { error ->
+            Log.w(TAG, "Auto-sync failed for playlist $playlistId: ${error.message}")
+          }
+      } finally {
+        _isSyncing.value = false
+      }
     }
   }
 

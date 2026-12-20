@@ -140,9 +140,29 @@ data class PlaylistDetailScreen(val playlistId: Int) : Screen {
     val videoItems by viewModel.videoItems.collectAsState()
     val videos = videoItems.map { it.video }
     val isLoading by viewModel.isLoading.collectAsState()
+    val isSyncing by viewModel.isSyncing.collectAsState()
     val hasLoaded by viewModel.hasLoaded.collectAsState()
     val uiSettings by viewModel.uiSettings.collectAsState()
     val isRefreshing = remember { mutableStateOf(false) }
+
+    // Trigger scheduled YouTube auto-sync once per screen entry (survives rotation without re-firing)
+    var hasTriggeredAutoSync by rememberSaveable(playlistId) { mutableStateOf(false) }
+    LaunchedEffect(playlistId) {
+      if (!hasTriggeredAutoSync) {
+        hasTriggeredAutoSync = true
+        viewModel.maybeAutoSyncOnOpen()
+      }
+    }
+    LaunchedEffect(viewModel) {
+      viewModel.autoSyncEvents.collect { stats ->
+        val message = if (stats.availableEntries > stats.importedEntries) {
+          context.getString(R.string.youtube_playlist_imported_truncated, stats.importedEntries, stats.availableEntries)
+        } else {
+          context.getString(R.string.youtube_playlist_synced)
+        }
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+      }
+    }
 
     var mediaInfoUri by remember { mutableStateOf<Uri?>(null) }
     var multiSelectionInfo by remember { mutableStateOf<Triple<Int, Long, Long>?>(null) }
@@ -201,9 +221,6 @@ data class PlaylistDetailScreen(val playlistId: Int) : Screen {
 
     // Reorder mode state
     var isReorderMode by rememberSaveable { mutableStateOf(false) }
-
-    // Remote playlist sync state (M3U refresh / YouTube sync)
-    var isSyncingPlaylist by rememberSaveable { mutableStateOf(false) }
 
     // Predictive back: Intercept when in selection mode, reorder mode, or searching
     BackHandler(enabled = selectionManager.isInSelectionMode || isReorderMode || isSearching) {
@@ -405,7 +422,7 @@ data class PlaylistDetailScreen(val playlistId: Int) : Screen {
 
                     // Sync button (M3U URL refresh / YouTube playlist re-fetch)
                     if (playlist?.canSyncFromSource == true) {
-                      if (isSyncingPlaylist) {
+                      if (isSyncing) {
                         Box(
                           modifier = Modifier.size(36.dp).padding(8.dp),
                           contentAlignment = Alignment.Center,
@@ -418,7 +435,6 @@ data class PlaylistDetailScreen(val playlistId: Int) : Screen {
                       } else {
                         IconButton(
                           onClick = {
-                            isSyncingPlaylist = true
                             coroutineScope.launch {
                               val current = playlist
                               when {
@@ -449,7 +465,6 @@ data class PlaylistDetailScreen(val playlistId: Int) : Screen {
                                     }
                                 }
                               }
-                              isSyncingPlaylist = false
                             }
                           },
                         ) {

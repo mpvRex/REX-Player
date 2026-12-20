@@ -1087,6 +1087,15 @@
     <string name="sync_playlist">Sync playlist</string>
     <string name="install_ytdlp_hint">REX Ytdlp companion is required to play and import YouTube content</string>
     <string name="open_ytdlp_settings">Open REX Ytdlp settings</string>
+    <string name="playlist_auto_sync">Auto sync</string>
+    <string name="playlist_auto_sync_desc">Resync automatically when opened</string>
+    <string name="playlist_auto_sync_period">Auto sync period</string>
+    <string name="playlist_auto_sync_every_time">Every time</string>
+    <string name="playlist_auto_sync_daily">Daily</string>
+    <string name="playlist_auto_sync_3_days">3 days</string>
+    <string name="playlist_auto_sync_weekly">Weekly</string>
+    <string name="edit">Edit</string>
+    <string name="edit_youtube_playlist">Edit YouTube Playlist</string>
 
     <!-- Component Strings -->
     <string name="more_options">More options</string>

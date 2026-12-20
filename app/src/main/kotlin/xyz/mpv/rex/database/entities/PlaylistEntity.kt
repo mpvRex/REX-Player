@@ -3,6 +3,28 @@ package xyz.mpv.rex.database.entities
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
+/**
+ * Scheduled auto-sync frequency for imported YouTube playlists.
+ * Stored on [PlaylistEntity.autoSyncPeriod]; `null` means auto-sync is disabled.
+ */
+enum class PlaylistAutoSyncPeriod(
+  val storageKey: String,
+  /** Minimum elapsed milliseconds since last sync before auto-sync runs again; `null` = every open. */
+  val intervalMillis: Long?,
+) {
+  EVERY_TIME("every_time", null),
+  DAILY("daily", 24L * 60L * 60L * 1000L),
+  THREE_DAYS("three_days", 3L * 24L * 60L * 60L * 1000L),
+  WEEKLY("weekly", 7L * 24L * 60L * 60L * 1000L);
+
+  companion object {
+    val DEFAULT = DAILY
+
+    fun fromStorageKey(key: String?): PlaylistAutoSyncPeriod? =
+      entries.firstOrNull { it.storageKey == key }
+  }
+}
+
 @Entity
 data class PlaylistEntity(
   @PrimaryKey(autoGenerate = true) val id: Int = 0,
@@ -13,6 +35,8 @@ data class PlaylistEntity(
   val isM3uPlaylist: Boolean = false, // True if this playlist was created from an M3U source (legacy flag — see sourceType)
   val customThumbnailPath: String? = null, // Custom video/cover path chosen as playlist thumbnail
   val sourceType: String? = null, // Origin: null = local, SOURCE_TYPE_M3U, SOURCE_TYPE_WEB (yt-dlp imported)
+  val autoSyncPeriod: String? = null, // Auto-sync frequency key (null = disabled)
+  val lastSyncedAt: Long = 0L, // Epoch millis of last successful remote import/sync
 ) {
   companion object {
     const val SOURCE_TYPE_M3U = "m3u"
@@ -38,4 +62,21 @@ data class PlaylistEntity(
    */
   val canSyncFromSource: Boolean
     get() = isRemotePlaylist && !m3uSourceUrl.isNullOrBlank()
+
+  val parsedAutoSyncPeriod: PlaylistAutoSyncPeriod?
+    get() = PlaylistAutoSyncPeriod.fromStorageKey(autoSyncPeriod)
+
+  val isAutoSyncEnabled: Boolean
+    get() = parsedAutoSyncPeriod != null
+
+  /**
+   * True when this YouTube playlist has auto-sync enabled and should resync on open.
+   */
+  fun isAutoSyncDue(nowMillis: Long = System.currentTimeMillis()): Boolean {
+    if (!isWebPlaylist || m3uSourceUrl.isNullOrBlank()) return false
+    val period = parsedAutoSyncPeriod ?: return false
+    val intervalMs = period.intervalMillis ?: return true
+    if (lastSyncedAt <= 0L) return true
+    return (nowMillis - lastSyncedAt) >= intervalMs
+  }
 }

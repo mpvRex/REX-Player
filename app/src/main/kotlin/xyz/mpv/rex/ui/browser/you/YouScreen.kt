@@ -143,6 +143,7 @@ import xyz.mpv.rex.ui.browser.components.rememberHeaderNestedScroll
 import xyz.mpv.rex.ui.browser.components.BrowserTopBar
 import xyz.mpv.rex.ui.browser.components.ContentSurfaceContainer
 import xyz.mpv.rex.ui.browser.dialogs.AddToPlaylistDialog
+import xyz.mpv.rex.ui.browser.dialogs.EditYoutubePlaylistDialog
 import xyz.mpv.rex.ui.browser.playlist.PlaylistDetailScreen
 import xyz.mpv.rex.ui.browser.playlist.PlaylistScreen
 import xyz.mpv.rex.ui.browser.playlist.PlaylistViewModel
@@ -219,6 +220,7 @@ object YouScreen : Screen {
     var videoForPlaylist by remember { mutableStateOf<Video?>(null) }
     var videoForInfo by remember { mutableStateOf<Video?>(null) }
     var playlistToRename by remember { mutableStateOf<PlaylistEntity?>(null) }
+    var playlistToEditYoutube by remember { mutableStateOf<PlaylistEntity?>(null) }
     var renameText by rememberSaveable { mutableStateOf("") }
     var playlistToDelete by remember { mutableStateOf<PlaylistEntity?>(null) }
     var videoToDeleteFromRecents by remember { mutableStateOf<RecentlyPlayedItem.VideoItem?>(null) }
@@ -688,7 +690,11 @@ object YouScreen : Screen {
             ) {
               Box(contentAlignment = Alignment.Center) {
                 Icon(
-                  imageVector = Icons.AutoMirrored.Filled.PlaylistPlay,
+                  imageVector = when {
+                    playlist.isWebPlaylist -> Icons.Filled.SmartDisplay
+                    playlist.isM3uPlaylist -> Icons.Filled.Stream
+                    else -> Icons.AutoMirrored.Filled.PlaylistPlay
+                  },
                   contentDescription = null,
                   tint = MaterialTheme.colorScheme.onPrimaryContainer,
                   modifier = Modifier.size(24.dp),
@@ -728,12 +734,16 @@ object YouScreen : Screen {
           )
           ActionSheetItem(
             icon = Icons.Filled.Edit,
-            label = stringResource(R.string.rename),
+            label = stringResource(if (playlist.isWebPlaylist) R.string.edit else R.string.rename),
             onClick = {
               val p = playlist
               activePlaylist = null
-              renameText = p.name
-              playlistToRename = p
+              if (p.isWebPlaylist) {
+                playlistToEditYoutube = p
+              } else {
+                renameText = p.name
+                playlistToRename = p
+              }
             },
           )
           ActionSheetItem(
@@ -772,6 +782,25 @@ object YouScreen : Screen {
       MediaInfoSheet(
         uri = videoForInfo!!.uri,
         onDismiss = { videoForInfo = null },
+      )
+    }
+
+    // YouTube Playlist Edit Dialog
+    playlistToEditYoutube?.let { target ->
+      EditYoutubePlaylistDialog(
+        playlist = target,
+        onDismiss = { playlistToEditYoutube = null },
+        onSave = { newName, newAutoSyncPeriod ->
+          playlistToEditYoutube = null
+          scope.launch {
+            playlistRepository.updateYoutubePlaylistSettings(
+              playlistId = target.id,
+              name = newName,
+              autoSyncPeriod = newAutoSyncPeriod,
+            )
+            playlistViewModel.loadData()
+          }
+        },
       )
     }
 

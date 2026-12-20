@@ -49,7 +49,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import xyz.mpv.rex.database.entities.PlaylistAutoSyncPeriod
 import xyz.mpv.rex.domain.ytdl.YtDlClient
+import xyz.mpv.rex.ui.browser.dialogs.YoutubeAutoSyncSection
 import xyz.mpv.rex.ui.preferences.YtdlSettingsScreen
 import xyz.mpv.rex.ui.utils.LocalBackStack
 
@@ -454,6 +456,8 @@ fun PlaylistActionSheet(
   if (showYoutubeDialog) {
     var playlistUrl by remember { mutableStateOf("") }
     var playlistName by remember { mutableStateOf("") }
+    var autoSyncEnabled by remember { mutableStateOf(false) }
+    var autoSyncPeriod by remember { mutableStateOf(PlaylistAutoSyncPeriod.DEFAULT) }
     var isUrlInvalid by remember { mutableStateOf(false) }
     var importError by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(false) }
@@ -510,6 +514,14 @@ fun PlaylistActionSheet(
               label = { Text(stringResource(R.string.playlist_name_optional)) },
               singleLine = true,
               modifier = Modifier.fillMaxWidth(),
+              enabled = !isLoading,
+            )
+
+            YoutubeAutoSyncSection(
+              autoSyncEnabled = autoSyncEnabled,
+              onAutoSyncEnabledChange = { autoSyncEnabled = it },
+              selectedPeriod = autoSyncPeriod,
+              onPeriodSelected = { autoSyncPeriod = it },
               enabled = !isLoading,
             )
 
@@ -598,6 +610,7 @@ fun PlaylistActionSheet(
                   val result = repository.createYoutubePlaylist(
                     url = trimmedUrl,
                     customName = playlistName.trim().takeIf { it.isNotBlank() },
+                    autoSyncPeriod = if (autoSyncEnabled) autoSyncPeriod else null,
                   )
                   result.onSuccess { stats ->
                     val message = if (stats.availableEntries > stats.importedEntries) {

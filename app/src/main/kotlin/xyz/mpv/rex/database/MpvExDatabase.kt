@@ -42,7 +42,7 @@ import xyz.mpv.rex.domain.network.NetworkConnection
     BookmarkEntity::class,
     FolderAggregateEntity::class,
   ],
-  version = 21,
+  version = 22,
   exportSchema = true,
 )
 @TypeConverters(NetworkProtocolConverter::class)

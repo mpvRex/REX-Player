@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RemoveCircle
@@ -140,6 +141,7 @@ fun BrowserTopBar(
   onSettingsClick: (() -> Unit)? = null,
   onDeleteClick: (() -> Unit)? = null,
   onRenameClick: (() -> Unit)? = null,
+  useEditIcon: Boolean = false,
   isSingleSelection: Boolean = false,
   onInfoClick: (() -> Unit)? = null,
   onPlayClick: (() -> Unit)? = null,
@@ -175,6 +177,7 @@ fun BrowserTopBar(
         onCancel = onCancelSelection,
         onDelete = onDeleteClick,
         onRename = onRenameClick,
+        useEditIcon = useEditIcon,
         isSingleSelection = isSingleSelection,
         onInfo = onInfoClick,
         onPlay = onPlayClick,
@@ -520,6 +523,7 @@ private fun SelectionTopBar(
   onCancel: () -> Unit,
   onDelete: (() -> Unit)?,
   onRename: (() -> Unit)?,
+  useEditIcon: Boolean = false,
   isSingleSelection: Boolean,
   onInfo: (() -> Unit)?,
   onPlay: (() -> Unit)?,
@@ -653,7 +657,7 @@ private fun SelectionTopBar(
         }
       }
 
-      // Rename icon
+      // Rename / Edit icon
       if (onRename != null) {
         IconButton(
           onClick = {
@@ -665,8 +669,8 @@ private fun SelectionTopBar(
           shapes = iconButtonShapes(),
         ) {
           Icon(
-            Icons.Filled.DriveFileRenameOutline,
-            contentDescription = stringResource(R.string.rename),
+            if (useEditIcon) Icons.Filled.Edit else Icons.Filled.DriveFileRenameOutline,
+            contentDescription = stringResource(if (useEditIcon) R.string.edit else R.string.rename),
             modifier = Modifier.size(24.dp),
             tint =
               if (isSingleSelection) {

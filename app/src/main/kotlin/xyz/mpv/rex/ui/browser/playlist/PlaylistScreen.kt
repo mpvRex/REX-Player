@@ -85,6 +85,7 @@ import xyz.mpv.rex.ui.browser.components.BrowserTopBar
 import xyz.mpv.rex.ui.browser.components.ContentSurfaceContainer
 import xyz.mpv.rex.ui.browser.components.UnifiedExplorerContent
 import xyz.mpv.rex.ui.browser.dialogs.DeleteConfirmationDialog
+import xyz.mpv.rex.ui.browser.dialogs.EditYoutubePlaylistDialog
 import xyz.mpv.rex.ui.browser.selection.rememberSelectionManager
 import xyz.mpv.rex.ui.browser.sheets.AutoPlaylistsSheet
 import xyz.mpv.rex.ui.browser.sheets.PlaylistActionSheet
@@ -180,6 +181,7 @@ object PlaylistScreen : Screen {
     }
     val isRefreshing = remember { mutableStateOf(false) }
     var showRenameDialog by rememberSaveable { mutableStateOf(false) }
+    var showEditYoutubeDialog by rememberSaveable { mutableStateOf(false) }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
     // Playlist action sheet state
     var showPlaylistActionSheet by remember { mutableStateOf(false) }
@@ -270,34 +272,45 @@ object PlaylistScreen : Screen {
               // Empty content for SearchBar
             }
           } else {
-            BrowserTopBar(
-              title = stringResource(R.string.playlists),
-              scrollBehavior = scrollBehavior,
-              isInSelectionMode = selectionManager.isInSelectionMode,
-              selectedCount = selectionManager.selectedCount,
-              totalCount = playlistsWithCount.size,
-              onBackClick = if (canNavigateBack) {
-                {
-                  when {
-                    isSearching -> {
-                      isSearching = false
-                      searchQuery = ""
+              val selectedSinglePlaylist = if (selectionManager.isSingleSelection) {
+                selectionManager.getSelectedItems().firstOrNull()?.playlist
+              } else null
+              val isSelectedYoutubePlaylist = selectedSinglePlaylist?.isWebPlaylist == true
+              BrowserTopBar(
+                title = stringResource(R.string.playlists),
+                scrollBehavior = scrollBehavior,
+                isInSelectionMode = selectionManager.isInSelectionMode,
+                selectedCount = selectionManager.selectedCount,
+                totalCount = playlistsWithCount.size,
+                onBackClick = if (canNavigateBack) {
+                  {
+                    when {
+                      isSearching -> {
+                        isSearching = false
+                        searchQuery = ""
+                      }
+                      selectionManager.isInSelectionMode -> selectionManager.clear()
+                      else -> backStack.navigateBack()
                     }
-                    selectionManager.isInSelectionMode -> selectionManager.clear()
-                    else -> backStack.navigateBack()
                   }
-                }
-              } else null,
-              onCancelSelection = { selectionManager.clear() },
-              isSingleSelection = selectionManager.isSingleSelection,
-              onSearchClick = { isSearching = true },
-              onSettingsClick = {
-                backStack.add(xyz.mpv.rex.ui.preferences.PreferencesScreen)
-              },
-              onRenameClick = if (selectionManager.isSingleSelection) {
-                { showRenameDialog = true }
-              } else null,
-              onDeleteClick = { showDeleteDialog = true },
+                } else null,
+                onCancelSelection = { selectionManager.clear() },
+                isSingleSelection = selectionManager.isSingleSelection,
+                onSearchClick = { isSearching = true },
+                onSettingsClick = {
+                  backStack.add(xyz.mpv.rex.ui.preferences.PreferencesScreen)
+                },
+                onRenameClick = if (selectionManager.isSingleSelection) {
+                  {
+                    if (isSelectedYoutubePlaylist) {
+                      showEditYoutubeDialog = true
+                    } else {
+                      showRenameDialog = true
+                    }
+                  }
+                } else null,
+                useEditIcon = isSelectedYoutubePlaylist,
+                onDeleteClick = { showDeleteDialog = true },
               onSelectAll = { selectionManager.selectAll() },
               onInvertSelection = { selectionManager.invertSelection() },
               onDeselectAll = { selectionManager.clear() },
@@ -395,6 +408,27 @@ object PlaylistScreen : Screen {
         repository = repository,
         context = context,
       )
+
+      if (showEditYoutubeDialog && selectionManager.isSingleSelection) {
+        val selectedPlaylist = selectionManager.getSelectedItems().firstOrNull()?.playlist
+        if (selectedPlaylist != null && selectedPlaylist.isWebPlaylist) {
+          EditYoutubePlaylistDialog(
+            playlist = selectedPlaylist,
+            onDismiss = { showEditYoutubeDialog = false },
+            onSave = { newName, newAutoSyncPeriod ->
+              scope.launch {
+                repository.updateYoutubePlaylistSettings(
+                  playlistId = selectedPlaylist.id,
+                  name = newName,
+                  autoSyncPeriod = newAutoSyncPeriod,
+                )
+                showEditYoutubeDialog = false
+                selectionManager.clear()
+              }
+            },
+          )
+        }
+      }
 
       if (showRenameDialog && selectionManager.isSingleSelection) {
         val selectedPlaylist = selectionManager.getSelectedItems().firstOrNull()

@@ -3,6 +3,7 @@ package xyz.mpv.rex.database.repository
 import android.content.Context
 import android.net.Uri
 import xyz.mpv.rex.database.dao.PlaylistDao
+import xyz.mpv.rex.database.entities.PlaylistAutoSyncPeriod
 import xyz.mpv.rex.database.entities.PlaylistEntity
 import xyz.mpv.rex.database.entities.PlaylistItemEntity
 import xyz.mpv.rex.domain.ytdl.YtDlClient
@@ -460,6 +461,7 @@ class PlaylistRepository internal constructor(
   suspend fun createYoutubePlaylist(
     url: String,
     customName: String? = null,
+    autoSyncPeriod: PlaylistAutoSyncPeriod? = null,
   ): Result<YoutubePlaylistImportStats> {
     if (!isYoutubePlaylistUrl(url)) {
       return Result.failure(IllegalArgumentException("Not a valid YouTube playlist URL"))
@@ -468,13 +470,15 @@ class PlaylistRepository internal constructor(
       sourceUrl = url.trim(),
       existing = null,
       customName = customName,
+      autoSyncPeriod = autoSyncPeriod,
     )
   }
 
   /**
    * Re-fetches a "web" playlist from its stored source URL and replaces all items.
-   * The playlist keeps its current name (user renames survive a sync), any
-   * user-set custom thumbnail, and per-item playback history for surviving URLs.
+   * The playlist keeps its current name (user renames survive a sync), auto-sync
+   * configuration, any user-set custom thumbnail, and per-item playback history
+   * for surviving URLs.
    */
   suspend fun syncYoutubePlaylist(playlistId: Int): Result<YoutubePlaylistImportStats> {
     val playlist = getPlaylistById(playlistId)
@@ -482,11 +486,32 @@ class PlaylistRepository internal constructor(
     if (!playlist.isWebPlaylist || playlist.m3uSourceUrl.isNullOrBlank()) {
       return Result.failure(Exception("Not a YouTube playlist or no source URL available"))
     }
-    // Keep the user-visible name unchanged on sync
+    // Keep the user-visible name and auto-sync period unchanged on sync
     return webPlaylistUpsert(
       sourceUrl = playlist.m3uSourceUrl,
       existing = playlist,
       customName = playlist.name,
+      autoSyncPeriod = playlist.parsedAutoSyncPeriod,
+    )
+  }
+
+  /**
+   * Updates editable settings (name and auto-sync period) on an existing YouTube playlist
+   * without altering its items, source URL, cover art, or last-synced timestamp.
+   */
+  suspend fun updateYoutubePlaylistSettings(
+    playlistId: Int,
+    name: String,
+    autoSyncPeriod: PlaylistAutoSyncPeriod?,
+  ) {
+    val playlist = getPlaylistById(playlistId) ?: return
+    val trimmedName = name.trim().ifBlank { playlist.name }
+    playlistDao.updatePlaylist(
+      playlist.copy(
+        name = trimmedName,
+        autoSyncPeriod = autoSyncPeriod?.storageKey,
+        updatedAt = System.currentTimeMillis(),
+      ),
     )
   }
 
@@ -494,6 +519,7 @@ class PlaylistRepository internal constructor(
     sourceUrl: String,
     existing: PlaylistEntity?,
     customName: String?,
+    autoSyncPeriod: PlaylistAutoSyncPeriod?,
   ): Result<YoutubePlaylistImportStats> {
     return try {
       val resolved = extractPlaylist(sourceUrl, YT_IMPORT_ENTRY_LIMIT)
@@ -522,7 +548,13 @@ class PlaylistRepository internal constructor(
 
           val playlistId: Long =
             if (existing != null) {
-              playlistDao.updatePlaylist(existing.copy(name = name, updatedAt = now))
+              playlistDao.updatePlaylist(
+                existing.copy(
+                  name = name,
+                  updatedAt = now,
+                  lastSyncedAt = now,
+                ),
+              )
               existing.id.toLong()
             } else {
               playlistDao.insertPlaylist(
@@ -532,6 +564,8 @@ class PlaylistRepository internal constructor(
                   updatedAt = now,
                   m3uSourceUrl = sourceUrl, // shared source-url column: M3U and web playlists both use it
                   sourceType = PlaylistEntity.SOURCE_TYPE_WEB,
+                  autoSyncPeriod = autoSyncPeriod?.storageKey,
+                  lastSyncedAt = now,
                 ),
               )
             }

@@ -13,6 +13,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import xyz.mpv.rex.database.dao.PlaylistDao
+import xyz.mpv.rex.database.entities.PlaylistAutoSyncPeriod
 import xyz.mpv.rex.database.entities.PlaylistEntity
 import xyz.mpv.rex.database.entities.PlaylistItemEntity
 import xyz.mpv.rex.domain.ytdl.model.ResolvedPlaylist
@@ -351,5 +352,107 @@ class YoutubePlaylistRepositoryTest {
     assertEquals(3, allItems[3].position)
     assertFalse(allItems[2].isRemoteItem)
     assertTrue(allItems[0].isRemoteItem)
+  }
+
+  @Test
+  fun `PlaylistEntity isAutoSyncDue respects off, every_time, daily, 3 days, and weekly intervals`() {
+    val t0 = 1_700_000_000_000L
+    val hour = 60L * 60L * 1000L
+    val day = 24L * hour
+
+    val base = PlaylistEntity(
+      name = "YT",
+      createdAt = t0,
+      updatedAt = t0,
+      m3uSourceUrl = "https://www.youtube.com/playlist?list=PL123",
+      sourceType = PlaylistEntity.SOURCE_TYPE_WEB,
+      lastSyncedAt = t0,
+    )
+
+    // Disabled -> never due
+    assertFalse(base.isAutoSyncEnabled)
+    assertFalse(base.isAutoSyncDue(t0 + 30 * day))
+
+    // Every time -> always due even 1ms later
+    val everyTime = base.copy(autoSyncPeriod = PlaylistAutoSyncPeriod.EVERY_TIME.storageKey)
+    assertTrue(everyTime.isAutoSyncEnabled)
+    assertTrue(everyTime.isAutoSyncDue(t0))
+    assertTrue(everyTime.isAutoSyncDue(t0 + 1))
+
+    // Daily -> due at >= 24h
+    val daily = base.copy(autoSyncPeriod = PlaylistAutoSyncPeriod.DAILY.storageKey)
+    assertFalse(daily.isAutoSyncDue(t0 + 23 * hour))
+    assertTrue(daily.isAutoSyncDue(t0 + day))
+
+    // 3 days -> due at >= 72h
+    val threeDays = base.copy(autoSyncPeriod = PlaylistAutoSyncPeriod.THREE_DAYS.storageKey)
+    assertFalse(threeDays.isAutoSyncDue(t0 + 2 * day + 23 * hour))
+    assertTrue(threeDays.isAutoSyncDue(t0 + 3 * day))
+
+    // Weekly -> due at >= 7d
+    val weekly = base.copy(autoSyncPeriod = PlaylistAutoSyncPeriod.WEEKLY.storageKey)
+    assertFalse(weekly.isAutoSyncDue(t0 + 6 * day + 23 * hour))
+    assertTrue(weekly.isAutoSyncDue(t0 + 7 * day))
+
+    // Never synced before (lastSyncedAt == 0) -> due immediately
+    assertTrue(weekly.copy(lastSyncedAt = 0L).isAutoSyncDue(t0))
+
+    // Non-web playlist -> never due
+    val local = base.copy(sourceType = null, autoSyncPeriod = PlaylistAutoSyncPeriod.EVERY_TIME.storageKey)
+    assertFalse(local.isAutoSyncDue(t0 + day))
+  }
+
+  @Test
+  fun `createYoutubePlaylist and updateYoutubePlaylistSettings persist auto-sync period and lastSyncedAt`() = runTest {
+    val dao = FakePlaylistDao()
+    val coversDir = File(tempFolder.root, "playlist_covers")
+
+    val repo = PlaylistRepository(
+      playlistDao = dao,
+      extractPlaylist = { url, _ ->
+        ResolvedPlaylist(
+          isSuccess = true,
+          sourceUrl = url,
+          title = "YT",
+          entries = listOf(
+            ResolvedPlaylistEntry("dQw4w9WgXcQ", "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "One", null, null, 100),
+          ),
+          totalCount = 1,
+        )
+      },
+      coversDirProvider = { coversDir },
+      fetchImageBytes = { null },
+    )
+
+    val pid = repo.createYoutubePlaylist(
+      url = "https://www.youtube.com/playlist?list=PL123",
+      autoSyncPeriod = PlaylistAutoSyncPeriod.DAILY,
+    ).getOrThrow().playlistId.toInt()
+
+    val created = dao.getPlaylistById(pid)!!
+    assertEquals(PlaylistAutoSyncPeriod.DAILY, created.parsedAutoSyncPeriod)
+    assertTrue(created.lastSyncedAt > 0L)
+    val initialSyncTs = created.lastSyncedAt
+
+    // Edit name and switch period to WEEKLY; lastSyncedAt must be preserved
+    repo.updateYoutubePlaylistSettings(
+      playlistId = pid,
+      name = "Renamed YT",
+      autoSyncPeriod = PlaylistAutoSyncPeriod.WEEKLY,
+    )
+    val edited = dao.getPlaylistById(pid)!!
+    assertEquals("Renamed YT", edited.name)
+    assertEquals(PlaylistAutoSyncPeriod.WEEKLY, edited.parsedAutoSyncPeriod)
+    assertEquals(initialSyncTs, edited.lastSyncedAt)
+
+    // Disable auto-sync
+    repo.updateYoutubePlaylistSettings(
+      playlistId = pid,
+      name = "Renamed YT",
+      autoSyncPeriod = null,
+    )
+    val disabled = dao.getPlaylistById(pid)!!
+    assertFalse(disabled.isAutoSyncEnabled)
+    assertNull(disabled.autoSyncPeriod)
   }
 }
