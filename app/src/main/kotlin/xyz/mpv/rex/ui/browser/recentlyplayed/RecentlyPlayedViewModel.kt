@@ -87,7 +87,7 @@ class RecentlyPlayedViewModel(application: Application) :
             var video = createVideoFromEntity(entity, autoRemoveDeleted)
             if (video != null) {
               // Map saved orientation and progress info if available
-              val state = playbackIndex.forVideoPathOrName(video.path, video.displayName)
+              val state = playbackIndex.forVideo(video)
               
               var progress: Float? = null
               var isWatched = false

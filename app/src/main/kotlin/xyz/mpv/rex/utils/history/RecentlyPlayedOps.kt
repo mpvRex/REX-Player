@@ -143,8 +143,14 @@ object RecentlyPlayedOps {
     historyManager.onVideoDeleted(filePath)
   }
 
-  suspend fun markAs(filePath: String, fileName: String, duration: Long, state: MarkAsState) {
-    historyManager.markAs(filePath, fileName, duration, state)
+  suspend fun markAs(
+    filePath: String,
+    fileName: String,
+    duration: Long,
+    state: MarkAsState,
+    fileSize: Long = 0L,
+  ) {
+    historyManager.markAs(filePath, fileName, duration, state, fileSize)
   }
 
   suspend fun onVideoRenamed(

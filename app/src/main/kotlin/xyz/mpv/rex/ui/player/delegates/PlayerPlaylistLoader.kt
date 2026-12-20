@@ -227,6 +227,9 @@ class PlayerPlaylistLoader(
     activity.fileName = if (!customTitle.isNullOrBlank()) customTitle else getFileNameFromUri(uri)
     // Generate new media identifier for playback state
     activity.mediaIdentifier = mediaIdentifierOverride ?: getMediaIdentifierFromUri(uri, activity.fileName)
+    val isOverride = mediaIdentifierOverride != null
+    activity.playbackStateFilePath = if (isOverride) null else getPlaybackStateFilePathFromUri(uri)
+    activity.playbackStateUri = if (isOverride || uri.scheme != "content") null else uri
     activity.viewModel.setMediaTitle(activity.fileName)
     activity.viewModel.setMediaIdentifier(activity.mediaIdentifier)
 
@@ -555,6 +558,32 @@ class PlayerPlaylistLoader(
    * For local/offline files, uses fileName (display name or path).
    * For network URIs (http/https/rtmp/etc.), uses a hash of the URI string to distinguish different streams.
    */
+  /**
+   * Resolves the local file path (when available) used for content-keyed playback state
+   * (`c:<sizeBytes>:<durationSeconds>`). Returns null for network streams and proxy URLs so they
+   * keep using their identifier key.
+   */
+  fun getPlaybackStateFilePath(intent: Intent): String? {
+    val networkFilePath = intent.getStringExtra("network_file_path")
+    val networkConnectionId = intent.getLongExtra("network_connection_id", -1L)
+    if (networkFilePath != null && networkConnectionId != -1L) return null
+    return getPlaybackStateFilePathFromUri(activity.extractUriFromIntent(intent))
+  }
+
+  fun getPlaybackStateFilePathFromUri(uri: Uri?): String? =
+    if (uri?.scheme == "file") uri.path else null
+
+  /**
+   * Returns the `content://` URI when playback state should still be keyed by content fingerprint
+   * (size + duration) for a local document/MediaStore URI, or null otherwise.
+   */
+  fun getPlaybackStateContentUri(intent: Intent): Uri? {
+    val networkFilePath = intent.getStringExtra("network_file_path")
+    val networkConnectionId = intent.getLongExtra("network_connection_id", -1L)
+    if (networkFilePath != null && networkConnectionId != -1L) return null
+    return activity.extractUriFromIntent(intent)?.takeIf { it.scheme == "content" }
+  }
+
   fun getMediaIdentifierFromUri(uri: Uri, fileName: String): String {
     return if (uri.scheme?.startsWith("http") == true || uri.scheme == "rtmp" || uri.scheme == "ftp" || uri.scheme == "rtsp" || uri.scheme == "mms" || uri.scheme.equals("smb", ignoreCase = true)) {
       "${fileName}_${uri.toString().hashCode()}"

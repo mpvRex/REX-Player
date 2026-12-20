@@ -355,12 +355,12 @@ class HybridMediaIndexRepository(
     includeNoMedia: Boolean = browserPreferences.includeNoMediaContent.get(),
   ): List<MediaFolder> = withContext(Dispatchers.IO) {
     val items = visibleMedia(includeNoMedia)
-    val stateByIdentity = playbackStates.associateBy { it.mediaTitle }
+    val playbackIndex = xyz.mpv.rex.utils.media.PlaybackStateIndex.of(playbackStates)
     val thresholdMillis = thresholdDays * 24L * 60L * 60L * 1000L
     val now = System.currentTimeMillis()
 
     items.groupBy { it.parentIdentity }.map { (parent, media) ->
-      val counts = presentationCounts(media, stateByIdentity, watchedThreshold, thresholdMillis, now)
+      val counts = presentationCounts(media, playbackIndex, watchedThreshold, thresholdMillis, now)
       var videoCount = 0
       var audioCount = 0
       var videoSize = 0L
@@ -804,7 +804,7 @@ class HybridMediaIndexRepository(
 
   private fun presentationCounts(
     items: List<HybridMediaEntity>,
-    stateByIdentity: Map<String, PlaybackStateEntity>,
+    playbackIndex: xyz.mpv.rex.utils.media.PlaybackStateIndex,
     watchedThreshold: Int,
     thresholdMillis: Long,
     now: Long,
@@ -814,8 +814,12 @@ class HybridMediaIndexRepository(
     var unwatchedCount = 0
     items.forEach { item ->
       if (!showAudioFiles && item.isAudio) return@forEach
-      val fileName = java.io.File(item.location).name
-      val state = stateByIdentity[item.location] ?: stateByIdentity[item.displayName] ?: stateByIdentity[fileName]
+      val state = playbackIndex.forMedia(
+        size = item.size,
+        durationMs = item.duration,
+        path = item.location,
+        displayName = item.displayName,
+      )
       val watched = state?.hasBeenWatched == true ||
         (state != null && item.duration > 0 && state.timeRemaining >= 0 &&
           ((item.duration / 1000 - state.timeRemaining).toFloat() / (item.duration / 1000).coerceAtLeast(1)) >= watchedThreshold / 100f)
@@ -834,13 +838,13 @@ class HybridMediaIndexRepository(
     watchedThreshold: Int,
   ): MutableMap<String, FolderStats> {
     val fileItems = items.filter { it.location.startsWith("/") }
-    val stateByIdentity = playbackStates.associateBy { it.mediaTitle }
+    val playbackIndex = xyz.mpv.rex.utils.media.PlaybackStateIndex.of(playbackStates)
     val thresholdMillis = thresholdDays * 24L * 60L * 60L * 1000L
     val now = System.currentTimeMillis()
     val tree = mutableMapOf<String, FolderStats>()
 
     fileItems.groupBy { it.parentIdentity }.forEach { (path, directItems) ->
-      val counts = presentationCounts(directItems, stateByIdentity, watchedThreshold, thresholdMillis, now)
+      val counts = presentationCounts(directItems, playbackIndex, watchedThreshold, thresholdMillis, now)
       var directVideos = 0
       var directAudios = 0
       var directVideoSize = 0L

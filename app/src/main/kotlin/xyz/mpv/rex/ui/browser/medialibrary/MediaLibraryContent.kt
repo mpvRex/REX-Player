@@ -648,6 +648,7 @@ fun MediaLibraryContent() {
                 fileName = video.displayName,
                 duration = video.duration,
                 state = state,
+                fileSize = video.size,
               )
             }
             viewModel.refresh()

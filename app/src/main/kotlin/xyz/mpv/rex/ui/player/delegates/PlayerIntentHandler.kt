@@ -387,9 +387,25 @@ class PlayerIntentHandler(
 
     // 3. Fallback: try saved orientation from DB or metadata cache asynchronously
     val targetFileName = getFileName(targetIntent).ifBlank { targetIntent.data?.lastPathSegment ?: "Unknown Video" }
+    val targetFilePath = activity.playlistLoader.getPlaybackStateFilePath(targetIntent)
     activity.lifecycleScope.launch(Dispatchers.IO) {
+      val path = parsePathFromIntent(targetIntent)
+      val file = path?.let(::File)?.takeIf { it.exists() && !xyz.mpv.rex.utils.storage.FileTypeUtils.isAudioFile(it) }
+      val metadata = if (file != null) {
+        activity.metadataCache.getOrExtractMetadata(file, targetIntent.data ?: "".toUri(), targetFileName)
+      } else {
+        null
+      }
+
       if (orient == PlayerOrientation.Smart) {
-        val state = activity.playbackStateRepository.getVideoDataByTitle(targetFileName)
+        val state = xyz.mpv.rex.utils.media.PlaybackStateKeys.resolve(
+          repository = activity.playbackStateRepository,
+          filePath = targetFilePath ?: file?.absolutePath,
+          legacyName = targetFileName,
+          knownSizeBytes = file?.length() ?: 0L,
+          knownDurationMs = metadata?.durationMs ?: 0L,
+          metadataCache = activity.metadataCache,
+        ).existing
         if (state?.savedOrientation != null && state.savedOrientation != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {
           withContext(Dispatchers.Main) {
             activity.requestedOrientation = state.savedOrientation!!
@@ -400,16 +416,9 @@ class PlayerIntentHandler(
         }
       }
 
-      val path = parsePathFromIntent(targetIntent)
-      if (path != null) {
-        val file = File(path)
-        if (file.exists() && !xyz.mpv.rex.utils.storage.FileTypeUtils.isAudioFile(file)) {
-          val metadata = activity.metadataCache.getOrExtractMetadata(file, targetIntent.data ?: "".toUri(), targetFileName)
-          if (metadata != null && metadata.width > 0 && metadata.height > 0) {
-            withContext(Dispatchers.Main) {
-              activity.setOrientation(metadata.width, metadata.height, metadata.rotation)
-            }
-          }
+      if (metadata != null && metadata.width > 0 && metadata.height > 0) {
+        withContext(Dispatchers.Main) {
+          activity.setOrientation(metadata.width, metadata.height, metadata.rotation)
         }
       }
     }
@@ -545,6 +554,8 @@ class PlayerIntentHandler(
     }
     activity.fileName = fileName
     activity.mediaIdentifier = activity.getMediaIdentifier(intent, fileName)
+    activity.playbackStateFilePath = activity.playlistLoader.getPlaybackStateFilePath(intent)
+    activity.playbackStateUri = activity.playlistLoader.getPlaybackStateContentUri(intent)
     activity.viewModel.setMediaTitle(fileName)
     activity.viewModel.setMediaIdentifier(activity.mediaIdentifier)
     activity.jellyfinExternalInfo = xyz.mpv.rex.jellyfin.JellyfinExternalHelper.detect(intent)

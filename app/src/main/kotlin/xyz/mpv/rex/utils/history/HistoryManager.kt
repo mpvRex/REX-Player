@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import xyz.mpv.rex.utils.media.PlaybackStateKeys
 
 /**
  * Centralized manager for all history-related operations, including recently played 
@@ -217,18 +218,32 @@ class HistoryManager(
     /**
      * Manually sets the watch state of a media item.
      *
-     * @param filePath  Stable file path (used for RecentlyPlayed lookups).
-     * @param fileName  Display name / mediaTitle key (used for PlaybackState lookups).
-     * @param duration  Video duration in milliseconds (needed for Finished state).
+     * @param filePath  Stable file path (used for RecentlyPlayed lookups and content-key size).
+     * @param fileName  Display name (legacy PlaybackState key / fallback for non-local media).
+     * @param duration  Video duration in milliseconds (needed for Finished state and content key).
+     * @param fileSize  Optional file size in bytes (avoids disk stat when already known).
      */
-    suspend fun markAs(filePath: String, fileName: String, duration: Long, state: MarkAsState) {
+    suspend fun markAs(
+        filePath: String,
+        fileName: String,
+        duration: Long,
+        state: MarkAsState,
+        fileSize: Long = 0L,
+    ) {
+        // Local files are keyed by size + duration so history survives renames and stays separate across folders.
+        val (stateKey, existing) = PlaybackStateKeys.resolve(
+            repository = playbackStateRepository,
+            filePath = filePath,
+            legacyName = fileName,
+            knownSizeBytes = fileSize,
+            knownDurationMs = duration,
+        )
         when (state) {
             MarkAsState.New -> {
                 // Remove progress, clear watched state, delete from history, and force the NEW badge by setting timeRemaining = -1.
-                val existing = playbackStateRepository.getVideoDataByTitle(fileName)
                 playbackStateRepository.upsert(
                     xyz.mpv.rex.database.entities.PlaybackStateEntity(
-                        mediaTitle = fileName,
+                        mediaTitle = stateKey,
                         lastPosition = 0,
                         playbackSpeed = existing?.playbackSpeed ?: 1.0,
                         videoZoom = existing?.videoZoom ?: 0f,
@@ -249,10 +264,9 @@ class HistoryManager(
             MarkAsState.LastPlayed -> {
                 // Clear watched status and progress first when marking as last played
                 val durationSeconds = (duration / 1000).toInt().coerceAtLeast(0)
-                val existing = playbackStateRepository.getVideoDataByTitle(fileName)
                 playbackStateRepository.upsert(
                     xyz.mpv.rex.database.entities.PlaybackStateEntity(
-                        mediaTitle = fileName,
+                        mediaTitle = stateKey,
                         lastPosition = 0,
                         playbackSpeed = existing?.playbackSpeed ?: 1.0,
                         videoZoom = existing?.videoZoom ?: 0f,
@@ -282,10 +296,9 @@ class HistoryManager(
             }
             MarkAsState.Finished -> {
                 val durationSeconds = (duration / 1000).toInt().coerceAtLeast(0)
-                val existing = playbackStateRepository.getVideoDataByTitle(fileName)
                 playbackStateRepository.upsert(
                     xyz.mpv.rex.database.entities.PlaybackStateEntity(
-                        mediaTitle = fileName,
+                        mediaTitle = stateKey,
                         lastPosition = durationSeconds,
                         playbackSpeed = existing?.playbackSpeed ?: 1.0,
                         videoZoom = existing?.videoZoom ?: 0f,
@@ -315,10 +328,9 @@ class HistoryManager(
             MarkAsState.None -> {
                 // Suppress "NEW" badge and reset progress by inserting an inactive state.
                 val durationSeconds = (duration / 1000).toInt().coerceAtLeast(0)
-                val existing = playbackStateRepository.getVideoDataByTitle(fileName)
                 playbackStateRepository.upsert(
                     xyz.mpv.rex.database.entities.PlaybackStateEntity(
-                        mediaTitle = fileName,
+                        mediaTitle = stateKey,
                         lastPosition = 0,
                         playbackSpeed = existing?.playbackSpeed ?: 1.0,
                         videoZoom = existing?.videoZoom ?: 0f,

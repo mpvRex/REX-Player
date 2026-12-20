@@ -813,6 +813,7 @@ data class SearchScreen(
                 fileName = video.displayName,
                 duration = video.duration,
                 state = state,
+                fileSize = video.size,
               )
             }
             folderSelectionManager.getSelectedItems().forEach { folder ->
@@ -823,6 +824,7 @@ data class SearchScreen(
                   fileName = video.displayName,
                   duration = video.duration,
                   state = state,
+                  fileSize = video.size,
                 )
               }
             }

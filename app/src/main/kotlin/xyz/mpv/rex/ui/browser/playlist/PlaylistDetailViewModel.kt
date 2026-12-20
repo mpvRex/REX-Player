@@ -117,7 +117,7 @@ class PlaylistDetailViewModel(
         if (playlistId == PlaylistViewModel.ID_RECENTLY_ADDED) {
           val videos = VideoScanUtils.getRecentlyAddedVideos(getApplication(), limit = 100)
           val videoItemsList = videos.mapIndexed { index, v ->
-            val state = playbackIndex.forVideoPathOrName(v.path, v.displayName)
+            val state = playbackIndex.forVideo(v)
             val video = if (state?.savedOrientation != null) v.copy(savedOrientation = state.savedOrientation) else v
             PlaylistVideoItem(
               playlistItem = PlaylistItemEntity(
@@ -138,7 +138,7 @@ class PlaylistDetailViewModel(
         if (playlistId == PlaylistViewModel.ID_MOST_PLAYED) {
           val videos = mediaPlayCountRepository.getMostPlayedVideos(getApplication(), limit = 100)
           val videoItemsList = videos.mapIndexed { index, v ->
-            val state = playbackIndex.forVideoPathOrName(v.path, v.displayName)
+            val state = playbackIndex.forVideo(v)
             val video = if (state?.savedOrientation != null) v.copy(savedOrientation = state.savedOrientation) else v
             PlaylistVideoItem(
               playlistItem = PlaylistItemEntity(
@@ -204,7 +204,7 @@ class PlaylistDetailViewModel(
                   resolution = "--",
                 )
 
-                val state = playbackIndex.forVideoPathOrName(item.filePath, video.displayName)
+                val state = playbackIndex.forVideo(video)
                 if (state?.savedOrientation != null) {
                   video = video.copy(savedOrientation = state.savedOrientation)
                 }
@@ -217,7 +217,7 @@ class PlaylistDetailViewModel(
               var matchedVideo = localVideosByPath[item.filePath]
                 ?: VideoScanUtils.getVideoByPath(getApplication(), item.filePath)
               if (matchedVideo != null) {
-                val state = playbackIndex.forVideoPathOrName(matchedVideo.path, matchedVideo.displayName)
+                val state = playbackIndex.forVideo(matchedVideo)
                 if (state?.savedOrientation != null) {
                   matchedVideo = matchedVideo.copy(savedOrientation = state.savedOrientation)
                 }

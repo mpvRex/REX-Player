@@ -18,6 +18,9 @@ class PlaybackStateRepositoryImpl(
     database.videoDataDao().clearAllPlaybackStates()
   }
 
+  override suspend fun getByTitlePrefix(prefix: String): List<PlaybackStateEntity> =
+    database.videoDataDao().getByTitlePrefix(prefix)
+
   override suspend fun deleteByTitle(mediaTitle: String) {
     database.videoDataDao().deleteByTitle(mediaTitle)
   }

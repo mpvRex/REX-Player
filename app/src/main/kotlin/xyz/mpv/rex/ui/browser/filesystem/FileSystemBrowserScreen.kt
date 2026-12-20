@@ -982,6 +982,7 @@ fun FileSystemBrowserScreen(path: String? = null) {
                 fileName = video.displayName,
                 duration = video.duration,
                 state = state,
+                fileSize = video.size,
               )
             }
             // Folders selected — apply to all videos inside recursively
@@ -992,6 +993,7 @@ fun FileSystemBrowserScreen(path: String? = null) {
                   fileName = video.displayName,
                   duration = video.duration,
                   state = state,
+                  fileSize = video.size,
                 )
               }
             }

@@ -256,7 +256,7 @@ class SearchViewModel(
 
     items.filterIsInstance<FileSystemItem.VideoFile>().forEach { item ->
       val video = item.video
-      val state = playbackIndex.forVideoPathOrName(video.path, video.displayName)
+      val state = playbackIndex.forVideo(video)
       if (state != null) {
         var isWatched = state.hasBeenWatched
         if (video.duration > 0 && state.timeRemaining != -1) {

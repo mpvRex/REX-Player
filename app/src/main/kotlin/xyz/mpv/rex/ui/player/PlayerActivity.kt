@@ -553,6 +553,12 @@ class PlayerActivity :
    */
   internal var mediaIdentifier = ""
 
+  /** Local file path (if known) used to compute content-keyed playback state (`size + duration`). */
+  internal var playbackStateFilePath: String? = null
+
+  /** `content://` URI for local document/MediaStore playback when no direct file path is known. */
+  internal var playbackStateUri: Uri? = null
+
   internal var activeNetworkStreamId: String?
     get() = playlistLoader.activeNetworkStreamId
     set(value) {
@@ -828,6 +834,8 @@ class PlayerActivity :
       fileName = if (!mpvTitle.isNullOrBlank()) mpvTitle else (intent.data?.lastPathSegment ?: "Unknown Video")
     }
     mediaIdentifier = getMediaIdentifier(intent, fileName)
+    playbackStateFilePath = playlistLoader.getPlaybackStateFilePath(intent)
+    playbackStateUri = playlistLoader.getPlaybackStateContentUri(intent)
     viewModel.setMediaTitle(fileName)
     viewModel.setMediaIdentifier(mediaIdentifier)
 
@@ -987,9 +995,13 @@ class PlayerActivity :
       .onFailure { Log.w(TAG, "Could not pause before preparing playback load", it) }
 
     val loadIdentifier = mediaIdentifier
+    val loadFilePath = playbackStateFilePath
+    val loadContentUri = playbackStateUri
     val (explicitPositionMs, jellyfinPositionMs) = getInitialIntentPosition()
     val preparedState = playbackStateController.preparePlaybackState(
       mediaIdentifier = loadIdentifier,
+      filePath = loadFilePath,
+      contentUri = loadContentUri,
       generation = generation,
       explicitPositionMs = explicitPositionMs,
       jellyfinPositionMs = jellyfinPositionMs,
@@ -1186,6 +1198,8 @@ class PlayerActivity :
         } else {
           getMediaIdentifier(intent, fileName)
         }
+        playbackStateFilePath = playlistLoader.getPlaybackStateFilePathFromUri(sourceUri)
+        playbackStateUri = sourceUri?.takeIf { it.scheme == "content" }
         viewModel.setMediaTitle(fileName)
         viewModel.setMediaIdentifier(mediaIdentifier)
         if (sourceUri == null) {
@@ -2183,9 +2197,13 @@ class PlayerActivity :
         fileName = intent.data?.lastPathSegment ?: "Unknown Video"
       }
       mediaIdentifier = getMediaIdentifier(intent, fileName)
+      playbackStateFilePath = playlistLoader.getPlaybackStateFilePath(intent)
+      playbackStateUri = playlistLoader.getPlaybackStateContentUri(intent)
     } else if (mediaIdentifier.isBlank()) {
       // If fileName was already set, but mediaIdentifier is missing, set it for safety
       mediaIdentifier = getMediaIdentifier(intent, fileName)
+      playbackStateFilePath = playlistLoader.getPlaybackStateFilePath(intent)
+      playbackStateUri = playlistLoader.getPlaybackStateContentUri(intent)
     }
 
     // Start media notification service only when going to background (like stock mpv-android)
@@ -2235,6 +2253,8 @@ class PlayerActivity :
     isPlaybackStateLoaded = false
 
     val loadedMediaIdentifier = mediaIdentifier
+    val loadedFilePath = playbackStateFilePath
+    val loadedContentUri = playbackStateUri
     val loadedMediaTitle = fileName
     val loadGeneration = preparedState?.generation ?: playbackLoadGeneration.get()
     val isPlaylistNavigation = isAutoplayNextTriggered
@@ -2252,7 +2272,7 @@ class PlayerActivity :
     // pair disagree.
     val backgroundPlayback = isInBackgroundPlayback
     playbackStateLoadJob = lifecycleScope.launch(Dispatchers.IO) {
-      val hasState = loadVideoPlaybackState(loadedMediaTitle, preparedState, loadedMediaIdentifier)
+      val hasState = loadVideoPlaybackState(loadedMediaTitle, preparedState, loadedMediaIdentifier, loadedFilePath, loadedContentUri)
       if (!isPlaybackLoadRequestCurrent(loadGeneration)) return@launch
 
       // Re-enable the video/album-art track when loading a file in the foreground.
@@ -2733,8 +2753,16 @@ class PlayerActivity :
     mediaTitle: String,
     preparedState: PlayerPlaybackStateController.PreparedPlaybackState? = null,
     expectedMediaIdentifier: String = mediaIdentifier,
+    expectedFilePath: String? = playbackStateFilePath,
+    expectedContentUri: Uri? = playbackStateUri,
   ): Boolean {
-    return playbackStateController.loadVideoPlaybackState(mediaTitle, preparedState, expectedMediaIdentifier)
+    return playbackStateController.loadVideoPlaybackState(
+      mediaTitle = mediaTitle,
+      preparedState = preparedState,
+      expectedMediaIdentifier = expectedMediaIdentifier,
+      expectedFilePath = expectedFilePath,
+      expectedContentUri = expectedContentUri,
+    )
   }
 
   /**

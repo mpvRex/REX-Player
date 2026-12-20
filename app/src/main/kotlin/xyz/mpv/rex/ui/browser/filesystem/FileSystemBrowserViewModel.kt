@@ -509,7 +509,7 @@ class FileSystemBrowserViewModel(
                   for (enriched in enrichedChunk) {
                     val originalVideo = chunk.firstOrNull { it.video.id == enriched.id }?.video
                     if (originalVideo != null && originalVideo.duration <= 0L && enriched.duration > 0L) {
-                      val state = playbackIndex.forVideoPathOrName(enriched.path, enriched.displayName)
+                      val state = playbackIndex.forVideo(enriched)
                       if (state != null && state.timeRemaining != -1) {
                         val durationSec = enriched.duration / 1000
                         val watched = durationSec - state.timeRemaining.toLong()

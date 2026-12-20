@@ -121,7 +121,7 @@ class MediaLibraryViewModel(
 
     val videosWithInfo =
       videos.map { video ->
-        val playbackState = playbackIndex.forVideoPathOrName(video.path, video.displayName)
+        val playbackState = playbackIndex.forVideo(video)
 
         // Map saved orientation to video
         val videoWithOrientation = if (playbackState?.savedOrientation != null) {

@@ -26,7 +26,7 @@ internal class FolderBadges {
   ): List<FileSystemItem> = items.map { item ->
     if (item !is FileSystemItem.VideoFile) return@map item
     val original = item.video
-    val state = playbackIndex.forVideoPathOrName(original.path, original.displayName)
+    val state = playbackIndex.forVideo(original)
 
     var video: Video = original
     if (state != null) {

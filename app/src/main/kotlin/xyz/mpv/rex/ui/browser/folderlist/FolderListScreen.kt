@@ -834,6 +834,7 @@ object FolderListScreen : Screen {
                   fileName = video.displayName,
                   duration = video.duration,
                   state = state,
+                  fileSize = video.size,
                 )
               }
             }

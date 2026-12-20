@@ -28,14 +28,9 @@ object PlaybackStateOps {
     if (oldPath.isBlank() || newPath.isBlank()) return
 
     try {
-      val oldFileName = File(oldPath).name
-      val newFileName = File(newPath).name
-
-      // Only update if the filename actually changed
-      if (oldFileName != newFileName) {
-        repository.updateMediaTitle(oldFileName, newFileName)
-        Log.d(TAG, "✓ Updated playback state: $oldFileName -> $newFileName")
-      }
+      // Content-keyed playback states (size + duration) survive renames/moves untouched.
+      // Legacy bare-file-name rows are intentionally left alone so same-named files in other
+      // folders are never mutated.
       mediaPlayCountRepository.updateFilePath(oldPath, newPath)
     } catch (e: Exception) {
       Log.w(TAG, "Failed to update playback state: ${e.message}")
@@ -44,18 +39,15 @@ object PlaybackStateOps {
 
   /**
    * Called when a video file is deleted
-   * Removes its playback state entry
-   *
-   * @param filePath The path of the deleted file
    */
   suspend fun onVideoDeleted(filePath: String) {
     if (filePath.isBlank()) return
 
     try {
-      val fileName = File(filePath).name
-      repository.deleteByTitle(fileName)
+      // Do not delete by bare file name: legacy rows may be shared with same-named files in other
+      // folders, and content-keyed rows are tied to the media content itself.
       mediaPlayCountRepository.deleteByFilePath(filePath)
-      Log.d(TAG, "✓ Deleted playback state for: $fileName")
+      Log.d(TAG, "✓ Deleted play count for: $filePath")
     } catch (e: Exception) {
       Log.w(TAG, "Failed to delete playback state: ${e.message}")
     }

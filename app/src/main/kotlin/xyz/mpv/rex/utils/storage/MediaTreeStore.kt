@@ -231,7 +231,12 @@ internal fun accumulateItem(
 
     if (!showAudioFiles && item.isAudio) return
 
-    val playbackState = playbackIndex.forPath(item.path) ?: playbackIndex.forName(item.name)
+    val playbackState = playbackIndex.forMedia(
+        size = item.size,
+        durationMs = item.duration,
+        path = item.path,
+        displayName = item.name,
+    )
     var isWatched = false
     if (playbackState != null) {
         if (playbackState.hasBeenWatched) {

@@ -230,4 +230,79 @@ class HistoryManagerTest {
 
     coVerify(exactly = 1) { recentlyPlayedRepository.deleteByFilePath(filePath) }
   }
+
+  @Test
+  fun `markAs Finished writes content key using file size and duration`() = runTest {
+    val filePath = "/storage/emulated/0/Movies/ep1.mp4"
+    val fileName = "ep1.mp4"
+    val durationMs = 120_400L
+    val fileSize = 55_000_000L
+
+    coEvery { playbackStateRepository.getVideoDataByTitle(fileName) } returns null
+    coEvery { playbackStateRepository.getByTitlePrefix("c:$fileSize:") } returns emptyList()
+
+    val entitySlot = slot<PlaybackStateEntity>()
+    coEvery { playbackStateRepository.upsert(capture(entitySlot)) } returns Unit
+
+    historyManager.markAs(filePath, fileName, durationMs, MarkAsState.Finished, fileSize = fileSize)
+
+    val captured = entitySlot.captured
+    assertEquals("c:$fileSize:120", captured.mediaTitle)
+    assertTrue(captured.hasBeenWatched)
+  }
+
+  @Test
+  fun `markAs Finished reuses existing content row within duration tolerance`() = runTest {
+    val filePath = "/storage/emulated/0/OtherFolder/renamed.mp4"
+    val fileName = "renamed.mp4"
+    val fileSize = 55_000_000L
+    val existingContent = createPlaybackState(
+      mediaTitle = "c:$fileSize:119",
+      lastPosition = 40,
+      timeRemaining = 80,
+      hasBeenWatched = false,
+      playbackSpeed = 1.5,
+      sid = 4,
+    )
+
+    coEvery { playbackStateRepository.getVideoDataByTitle(fileName) } returns null
+    coEvery { playbackStateRepository.getByTitlePrefix("c:$fileSize:") } returns listOf(existingContent)
+
+    val entitySlot = slot<PlaybackStateEntity>()
+    coEvery { playbackStateRepository.upsert(capture(entitySlot)) } returns Unit
+
+    historyManager.markAs(filePath, fileName, 120_000L, MarkAsState.Finished, fileSize = fileSize)
+
+    val captured = entitySlot.captured
+    assertEquals("c:$fileSize:119", captured.mediaTitle)
+    assertEquals(1.5, captured.playbackSpeed, 0.001)
+    assertEquals(4, captured.sid)
+    assertTrue(captured.hasBeenWatched)
+  }
+
+  @Test
+  fun `markAs Finished migrates legacy settings into new content key without overwriting legacy row`() = runTest {
+    val filePath = "/storage/emulated/0/Movies/ep1.mp4"
+    val fileName = "ep1.mp4"
+    val fileSize = 99_000_000L
+    val legacyRow = createPlaybackState(
+      mediaTitle = fileName,
+      playbackSpeed = 2.0,
+      aid = 3,
+    )
+
+    coEvery { playbackStateRepository.getVideoDataByTitle(fileName) } returns legacyRow
+    coEvery { playbackStateRepository.getByTitlePrefix("c:$fileSize:") } returns emptyList()
+
+    val entitySlot = slot<PlaybackStateEntity>()
+    coEvery { playbackStateRepository.upsert(capture(entitySlot)) } returns Unit
+
+    historyManager.markAs(filePath, fileName, 300_000L, MarkAsState.Finished, fileSize = fileSize)
+
+    val captured = entitySlot.captured
+    assertEquals("c:$fileSize:300", captured.mediaTitle)
+    assertEquals(2.0, captured.playbackSpeed, 0.001)
+    assertEquals(3, captured.aid)
+    assertTrue(captured.hasBeenWatched)
+  }
 }
