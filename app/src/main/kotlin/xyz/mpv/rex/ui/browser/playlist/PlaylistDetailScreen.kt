@@ -592,7 +592,8 @@ data class PlaylistDetailScreen(val playlistId: Int) : Screen {
         PullRefreshBox(
           isRefreshing = isRefreshing,
           enabled = pullToRefreshEnabled,
-          modifier = Modifier.fillMaxSize().padding(padding),
+          // Top inset only: ContentSurfaceContainer owns the bottom spacing.
+          modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
           headerScrollState = topAppBarState,
           onRefresh = {
             val currentPlaylist = playlist
