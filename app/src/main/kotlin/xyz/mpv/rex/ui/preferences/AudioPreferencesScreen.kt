@@ -79,6 +79,7 @@ object AudioPreferencesScreen : Screen {
           item {
             val preferredLanguages by preferences.preferredLanguages.collectAsState()
             val audioPitchCorrection by preferences.audioPitchCorrection.collectAsState()
+            val skipSilenceAlwaysOn by preferences.skipSilenceAlwaysOn.collectAsState()
             val volumeNormalization by preferences.volumeNormalization.collectAsState()
             val audioChannel by preferences.audioChannels.collectAsState()
             val volumeBoostCap by preferences.volumeBoostCap.collectAsState()
@@ -116,6 +117,24 @@ object AudioPreferencesScreen : Screen {
                         modifier = Modifier.fillMaxWidth(),
                       )
                     }
+                  },
+                )
+              }
+
+              GroupedPreferenceCard(
+                color = cardColor, tonalElevation = 0.dp,
+                position = GroupPosition.MIDDLE,
+                highlightKey = R.string.pref_audio_skip_silence_always_on_title,
+              ) {
+                SwitchPreference(
+                  value = skipSilenceAlwaysOn,
+                  onValueChange = { preferences.skipSilenceAlwaysOn.set(it) },
+                  title = { Text(stringResource(R.string.pref_audio_skip_silence_always_on_title)) },
+                  summary = {
+                    Text(
+                      stringResource(R.string.pref_audio_skip_silence_always_on_summary),
+                      color = MaterialTheme.colorScheme.outline,
+                    )
                   },
                 )
               }

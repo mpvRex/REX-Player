@@ -18,6 +18,7 @@ class AudioPreferences(
   val automaticBackgroundPlayback = preferenceStore.getBoolean("automatic_background_playback", false)
   val volumeNormalization = preferenceStore.getBoolean("audio_volume_normalization", false)
   val skipSilenceMode = preferenceStore.getEnum("audio_skip_silence_mode", SkipSilenceMode.FAST_FORWARD)
+  val skipSilenceAlwaysOn = preferenceStore.getBoolean("audio_skip_silence_always_on", false)
   val skipSilenceSpeed = preferenceStore.getFloat("audio_skip_silence_speed", SkipSilenceConfig.DEFAULT_BOOST_SPEED)
   val skipSilenceThresholdDb = preferenceStore.getInt("audio_skip_silence_threshold_db", SkipSilenceConfig.DEFAULT_THRESHOLD_DB)
   val skipSilenceMinDurationMs = preferenceStore.getInt("audio_skip_silence_min_duration_ms", SkipSilenceConfig.DEFAULT_MIN_DURATION_MS)

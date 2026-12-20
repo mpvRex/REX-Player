@@ -411,6 +411,8 @@
     <string name="pref_audio_channels_stereo_reversed">Reversed Stereo</string>
     <string name="pref_audio_preferred_language">Audio language(s) to be selected by default on a video with multiple audio streams, Two- or three-letter languages codes work. Multiple values can be delimited by comma.</string>
     <string name="pref_audio_volume_boost_cap">Volume boost cap</string>
+    <string name="pref_audio_skip_silence_always_on_title">Skip silence by default</string>
+    <string name="pref_audio_skip_silence_always_on_summary">Automatically enable Skip silence whenever a video opens</string>
     <string name="pref_audio_skip_silence_title">Skip silence</string>
     <string name="pref_audio_skip_silence_summary">Automatically skip or speed up silent gaps</string>
     <string name="pref_audio_skip_silence_inline_summary">Fast forward (%1$.2fx, %2$d dB)</string>

@@ -556,9 +556,8 @@ class PlayerViewModel(
   val isSpeedLocked: StateFlow<Boolean> = playbackSpeedController.isSpeedLocked
   val isSkippingSilence: StateFlow<Boolean> = playbackSpeedController.isSkippingSilence
 
-  // Session-scoped toggle: starts OFF for each player launch so Skip Silence is opt-in per session,
-  // while tuning knobs (mode, speed, threshold, min duration) stay remembered in AudioPreferences.
-  private val _isSkipSilenceEnabled = MutableStateFlow(false)
+  // Starts ON when the user opted into "always on" in AudioPreferences, otherwise OFF per session.
+  private val _isSkipSilenceEnabled = MutableStateFlow(audioPreferences.skipSilenceAlwaysOn.get())
   val isSkipSilenceEnabled: StateFlow<Boolean> = _isSkipSilenceEnabled.asStateFlow()
 
   private val _isSkipSilenceTrimSupported = MutableStateFlow(true)
@@ -1137,7 +1136,7 @@ class PlayerViewModel(
   }
 
   fun teardownSkipSilenceAndSpeed() {
-    _isSkipSilenceEnabled.value = false
+    _isSkipSilenceEnabled.value = audioPreferences.skipSilenceAlwaysOn.get()
     audioEnvelopeScanner.stop()
     skipSilenceManager.teardown()
     playbackSpeedController.restoreBaseSpeedForExit()
