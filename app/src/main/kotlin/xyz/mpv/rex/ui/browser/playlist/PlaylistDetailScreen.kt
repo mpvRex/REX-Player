@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.PictureInPictureAlt
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.outlined.PlaylistAdd
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material3.Button
@@ -66,6 +67,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import xyz.mpv.rex.database.entities.PlaylistItemEntity
 import xyz.mpv.rex.database.repository.PlaylistRepository
 import xyz.mpv.rex.domain.media.model.Video
 import xyz.mpv.rex.preferences.GesturePreferences
@@ -200,6 +202,9 @@ data class PlaylistDetailScreen(val playlistId: Int) : Screen {
     // Reorder mode state
     var isReorderMode by rememberSaveable { mutableStateOf(false) }
 
+    // Remote playlist sync state (M3U refresh / YouTube sync)
+    var isSyncingPlaylist by rememberSaveable { mutableStateOf(false) }
+
     // Predictive back: Intercept when in selection mode, reorder mode, or searching
     BackHandler(enabled = selectionManager.isInSelectionMode || isReorderMode || isSearching) {
       when {
@@ -293,7 +298,7 @@ data class PlaylistDetailScreen(val playlistId: Int) : Screen {
               if (selectionManager.isSingleSelection) {
                 val item = selected.firstOrNull()
                 if (item != null) {
-                  if (playlist?.isM3uPlaylist == true) {
+                  if (PlaylistItemEntity.isRemotePath(item.video.path)) {
                     urlDialogContent = item.video.path
                     showUrlDialog = true
                   } else {
@@ -318,7 +323,8 @@ data class PlaylistDetailScreen(val playlistId: Int) : Screen {
                   selectionManager.clear()
                 },
               ))
-              if (playlist?.isM3uPlaylist != true) {
+              val selectedItems = selectionManager.getSelectedItems()
+              if (selectedItems.isNotEmpty() && selectedItems.none { PlaylistItemEntity.isRemotePath(it.video.path) }) {
                 add(SelectionOverflowAction(
                   icon = Icons.Filled.Share,
                   label = "Share",
@@ -378,25 +384,87 @@ data class PlaylistDetailScreen(val playlistId: Int) : Screen {
                     )
                   }
                 }
-                // Show reorder button and play button when not in selection mode
-                !selectionManager.isInSelectionMode && videos.isNotEmpty() -> {
+                // Show toolbar actions when not in selection mode
+                !selectionManager.isInSelectionMode && (videos.isNotEmpty() || playlist?.canSyncFromSource == true) -> {
                   Row(
                     verticalAlignment = Alignment.CenterVertically,
                   ) {
-                    // Search button
-                    IconButton(
-                      onClick = { isSearching = true },
-                    ) {
-                      Icon(
-                        imageVector = Icons.Filled.Search,
-                        contentDescription = stringResource(R.string.search_videos),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                      )
+                    if (videos.isNotEmpty()) {
+                      // Search button
+                      IconButton(
+                        onClick = { isSearching = true },
+                      ) {
+                        Icon(
+                          imageVector = Icons.Filled.Search,
+                          contentDescription = stringResource(R.string.search_videos),
+                          tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                      }
+                      Spacer(modifier = Modifier.width(4.dp))
                     }
-                    Spacer(modifier = Modifier.width(4.dp))
 
-                    // Reorder button (hide for M3U playlists and auto playlists)
-                    if (playlist?.isM3uPlaylist != true && !isAutoPlaylist) {
+                    // Sync button (M3U URL refresh / YouTube playlist re-fetch)
+                    if (playlist?.canSyncFromSource == true) {
+                      if (isSyncingPlaylist) {
+                        Box(
+                          modifier = Modifier.size(36.dp).padding(8.dp),
+                          contentAlignment = Alignment.Center,
+                        ) {
+                          CircularProgressIndicator(
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.fillMaxSize(),
+                          )
+                        }
+                      } else {
+                        IconButton(
+                          onClick = {
+                            isSyncingPlaylist = true
+                            coroutineScope.launch {
+                              val current = playlist
+                              when {
+                                current?.isWebPlaylist == true -> {
+                                  val syncedMsg = context.getString(R.string.youtube_playlist_synced)
+                                  val failedMsg = context.getString(R.string.failed_sync_youtube_playlist)
+                                  val truncatedMsg = context.getString(R.string.youtube_playlist_imported_truncated)
+                                  viewModel.syncYoutubePlaylist()
+                                    .onSuccess { stats ->
+                                      val message = if (stats.availableEntries > stats.importedEntries) {
+                                        truncatedMsg.format(stats.importedEntries, stats.availableEntries)
+                                      } else {
+                                        syncedMsg
+                                      }
+                                      Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                                    }
+                                    .onFailure { error ->
+                                      Toast.makeText(context, "$failedMsg: ${error.message}", Toast.LENGTH_LONG).show()
+                                    }
+                                }
+                                else -> {
+                                  viewModel.refreshM3UPlaylist()
+                                    .onSuccess {
+                                      Toast.makeText(context, "Playlist refreshed successfully", Toast.LENGTH_SHORT).show()
+                                    }
+                                    .onFailure { error ->
+                                      Toast.makeText(context, "Failed to refresh: ${error.message}", Toast.LENGTH_LONG).show()
+                                    }
+                                }
+                              }
+                              isSyncingPlaylist = false
+                            }
+                          },
+                        ) {
+                          Icon(
+                            imageVector = Icons.Filled.Sync,
+                            contentDescription = stringResource(R.string.sync_playlist),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                          )
+                        }
+                      }
+                      Spacer(modifier = Modifier.width(4.dp))
+                    }
+
+                    // Reorder button (hide for remote playlists and auto playlists)
+                    if (videos.isNotEmpty() && playlist?.isRemotePlaylist != true && !isAutoPlaylist) {
                       IconButton(
                         onClick = { isReorderMode = true },
                       ) {
@@ -410,55 +478,57 @@ data class PlaylistDetailScreen(val playlistId: Int) : Screen {
                     }
 
                     // Play button
-                    Button(
-                      onClick = {
-                        // All playlists (including imported M3U): play with full playlist navigation
-                        val mostRecentlyPlayedItem = videoItems
-                          .filter { it.playlistItem.lastPlayedAt > 0 }
-                          .maxByOrNull { it.playlistItem.lastPlayedAt }
+                    if (videos.isNotEmpty()) {
+                      Button(
+                        onClick = {
+                          // All playlists (including imported M3U and YouTube): play with full playlist navigation
+                          val mostRecentlyPlayedItem = videoItems
+                            .filter { it.playlistItem.lastPlayedAt > 0 }
+                            .maxByOrNull { it.playlistItem.lastPlayedAt }
 
-                        val startIndex = if (mostRecentlyPlayedItem != null) {
-                          videoItems.indexOfFirst { it.playlistItem.id == mostRecentlyPlayedItem.playlistItem.id }
-                        } else {
-                          0
-                        }
-
-                        if (videos.isNotEmpty() && startIndex >= 0) {
-                          coroutineScope.launch {
-                            viewModel.updatePlayHistory(videos[startIndex].path)
+                          val startIndex = if (mostRecentlyPlayedItem != null) {
+                            videoItems.indexOfFirst { it.playlistItem.id == mostRecentlyPlayedItem.playlistItem.id }
+                          } else {
+                            0
                           }
 
-                          MediaUtils.playPlaylist(
-                            videos = videos,
-                            startIndex = startIndex,
-                            context = context,
-                            launchSource = if (isAutoPlaylist) "auto_playlist" else "playlist",
-                            playlistId = if (isAutoPlaylist) null else playlistId,
-                            isM3uPlaylist = playlist?.isM3uPlaylist == true
+                          if (videos.isNotEmpty() && startIndex >= 0) {
+                            coroutineScope.launch {
+                              viewModel.updatePlayHistory(videos[startIndex].path)
+                            }
+
+                            MediaUtils.playPlaylist(
+                              videos = videos,
+                              startIndex = startIndex,
+                              context = context,
+                              launchSource = if (isAutoPlaylist) "auto_playlist" else "playlist",
+                              playlistId = if (isAutoPlaylist) null else playlistId,
+                              isM3uPlaylist = playlist?.isM3uPlaylist == true
+                            )
+                          }
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                          containerColor = MaterialTheme.colorScheme.primaryContainer,
+                          contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ),
+                        shape = MaterialTheme.shapes.large,
+                        modifier = Modifier.padding(end = 20.dp),
+                      ) {
+                        Row(
+                          verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                          Icon(
+                            imageVector = Icons.Filled.PlayArrow,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                          )
+                          Spacer(modifier = Modifier.width(4.dp))
+                          Text(
+                            text = "Play",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                           )
                         }
-                      },
-                      colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                      ),
-                      shape = MaterialTheme.shapes.large,
-                      modifier = Modifier.padding(end = 20.dp),
-                    ) {
-                      Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                      ) {
-                        Icon(
-                          imageVector = Icons.Filled.PlayArrow,
-                          contentDescription = null,
-                          modifier = Modifier.size(20.dp),
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                          text = "Play",
-                          style = MaterialTheme.typography.labelLarge,
-                          fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                        )
                       }
                     }
                   }
@@ -510,18 +580,38 @@ data class PlaylistDetailScreen(val playlistId: Int) : Screen {
           modifier = Modifier.fillMaxSize().padding(padding),
           headerScrollState = topAppBarState,
           onRefresh = {
-            val isM3uPlaylist = playlist?.isM3uPlaylist == true
-            if (isM3uPlaylist) {
-              val result = viewModel.refreshM3UPlaylist()
-              result
-                .onSuccess {
-                  Toast.makeText(context, "Playlist refreshed successfully", Toast.LENGTH_SHORT).show()
-                }
-                .onFailure { error ->
-                  Toast.makeText(context, "Failed to refresh: ${error.message}", Toast.LENGTH_LONG).show()
-                }
-            } else {
-              viewModel.refreshNow()
+            val currentPlaylist = playlist
+            when {
+              currentPlaylist?.isWebPlaylist == true -> {
+                val syncedMsg = context.getString(R.string.youtube_playlist_synced)
+                val failedMsg = context.getString(R.string.failed_sync_youtube_playlist)
+                val truncatedMsg = context.getString(R.string.youtube_playlist_imported_truncated)
+                viewModel.syncYoutubePlaylist()
+                  .onSuccess { stats ->
+                    val message = if (stats.availableEntries > stats.importedEntries) {
+                      truncatedMsg.format(stats.importedEntries, stats.availableEntries)
+                    } else {
+                      syncedMsg
+                    }
+                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                  }
+                  .onFailure { error ->
+                    Toast.makeText(context, "$failedMsg: ${error.message}", Toast.LENGTH_LONG).show()
+                  }
+              }
+              currentPlaylist?.isM3uPlaylist == true && !currentPlaylist.m3uSourceUrl.isNullOrBlank() -> {
+                val result = viewModel.refreshM3UPlaylist()
+                result
+                  .onSuccess {
+                    Toast.makeText(context, "Playlist refreshed successfully", Toast.LENGTH_SHORT).show()
+                  }
+                  .onFailure { error ->
+                    Toast.makeText(context, "Failed to refresh: ${error.message}", Toast.LENGTH_LONG).show()
+                  }
+              }
+              else -> {
+                viewModel.refreshNow()
+              }
             }
           },
         ) {
@@ -531,7 +621,7 @@ data class PlaylistDetailScreen(val playlistId: Int) : Screen {
             hasLoaded = hasLoaded,
             uiSettings = uiSettings,
             selectionManager = selectionManager,
-            isM3uPlaylist = playlist?.isM3uPlaylist == true,
+            isM3uPlaylist = playlist?.isRemotePlaylist == true,
             isReorderMode = isReorderMode,
             onReorder = { fromIndex, toIndex ->
               coroutineScope.launch {

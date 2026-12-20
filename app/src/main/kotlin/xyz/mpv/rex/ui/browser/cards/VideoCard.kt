@@ -59,6 +59,8 @@ import org.koin.compose.koinInject
 import kotlin.math.roundToInt
 
 import xyz.mpv.rex.utils.media.MediaFormatter
+import xyz.mpv.rex.utils.media.YouTubeUtils
+import xyz.mpv.rex.database.entities.PlaylistItemEntity
 import xyz.mpv.rex.preferences.UiSettings
 import xyz.mpv.rex.ui.theme.pillShape
 
@@ -121,7 +123,10 @@ fun VideoCard(
     }
   }
 
-  val displayTitle = if (uiSettings.showFileExtension) {
+  val isRemoteVideo = remember(video.path) { PlaylistItemEntity.isRemotePath(video.path) }
+  val isYouTubeVideo = remember(video.path) { YouTubeUtils.videoIdFromUrl(video.path) != null }
+
+  val displayTitle = if (uiSettings.showFileExtension || isRemoteVideo) {
       video.displayName
   } else {
       val extensionIndex = video.displayName.lastIndexOf('.')
@@ -237,11 +242,18 @@ fun VideoCard(
           }
         }
       }
+      if (isYouTubeVideo) {
+        MediaMetadataChip(
+          text = "YouTube",
+          color = MaterialTheme.colorScheme.secondaryContainer,
+          contentColor = MaterialTheme.colorScheme.primary,
+        )
+      }
       if (uiSettings.showSizeChip && video.sizeFormatted != "0 B" && video.sizeFormatted != "--") {
         MediaMetadataChip(text = video.sizeFormatted)
       }
       val fpsOnly = video.resolution.substringAfter("@", "")
-      if (uiSettings.showResolutionChip && video.resolution != "--") {
+      if (uiSettings.showResolutionChip && video.resolution != "--" && !video.resolution.equals("Unknown", ignoreCase = true)) {
         val displayRes = if (uiSettings.showFramerateInResolution) video.resolution else video.resolution.substringBefore("@")
         MediaMetadataChip(text = displayRes)
       } else if (uiSettings.showFramerateInResolution && fpsOnly.isNotEmpty()) {

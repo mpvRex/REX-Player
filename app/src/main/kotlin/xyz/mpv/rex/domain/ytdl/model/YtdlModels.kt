@@ -89,6 +89,8 @@ data class ResolvedPlaylist(
     val title: String? = null,
     val entries: List<ResolvedPlaylistEntry> = emptyList(),
     val errorMessage: String? = null,
+    /** Total entries the source platform reports (yt-dlp `playlist_count`); 0 = unknown (legacy add-on). */
+    val totalCount: Int = 0,
 ) {
     companion object {
         fun failure(sourceUrl: String, message: String): ResolvedPlaylist =
@@ -108,4 +110,6 @@ data class StreamExtractionOptions(
     val cookiesFilePath: String? = null,
     val extractorArgs: String? = null,
     val geoBypass: Boolean = true,
+    /** Caps the number of playlist entries the add-on extracts (opt-in for imports); null = add-on default. */
+    val playlistLimit: Int? = null,
 )

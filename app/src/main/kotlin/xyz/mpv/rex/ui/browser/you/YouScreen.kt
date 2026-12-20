@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.SmartDisplay
 import androidx.compose.material.icons.filled.Stream
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.AlertDialog
@@ -703,7 +704,11 @@ object YouScreen : Screen {
                 overflow = TextOverflow.Ellipsis,
               )
               Text(
-                text = if (playlist.isM3uPlaylist) "Network Playlist" else "Local Playlist",
+                text = when {
+                  playlist.isWebPlaylist -> "YouTube Playlist"
+                  playlist.isM3uPlaylist -> "Network Playlist"
+                  else -> "Local Playlist"
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.outline,
               )
@@ -1553,7 +1558,11 @@ object YouScreen : Screen {
               contentScale = ContentScale.Crop,
             )
 
-            val iconVector = if (playlist.isM3uPlaylist) Icons.Filled.Stream else Icons.AutoMirrored.Filled.PlaylistPlay
+            val iconVector = when {
+              playlist.isWebPlaylist -> Icons.Filled.SmartDisplay
+              playlist.isM3uPlaylist -> Icons.Filled.Stream
+              else -> Icons.AutoMirrored.Filled.PlaylistPlay
+            }
             val iconSize = 36.dp
 
             Icon(
@@ -1588,7 +1597,11 @@ object YouScreen : Screen {
               contentAlignment = Alignment.Center,
             ) {
               Icon(
-                imageVector = if (playlist.isM3uPlaylist) Icons.Filled.Stream else Icons.AutoMirrored.Filled.PlaylistPlay,
+                imageVector = when {
+                  playlist.isWebPlaylist -> Icons.Filled.SmartDisplay
+                  playlist.isM3uPlaylist -> Icons.Filled.Stream
+                  else -> Icons.AutoMirrored.Filled.PlaylistPlay
+                },
                 contentDescription = null,
                 modifier = Modifier.size(36.dp),
                 tint = fallbackIconColor.copy(alpha = 0.85f),
@@ -1633,7 +1646,11 @@ object YouScreen : Screen {
           )
 
           Text(
-            text = if (playlist.isM3uPlaylist) "Network" else "Local",
+            text = when {
+              playlist.isWebPlaylist -> "YouTube"
+              playlist.isM3uPlaylist -> "Network"
+              else -> "Local"
+            },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.outline,
           )

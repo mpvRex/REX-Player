@@ -5,10 +5,29 @@ import android.net.Uri
 import xyz.mpv.rex.database.dao.PlaylistDao
 import xyz.mpv.rex.database.entities.PlaylistEntity
 import xyz.mpv.rex.database.entities.PlaylistItemEntity
+import xyz.mpv.rex.domain.ytdl.YtDlClient
+import xyz.mpv.rex.domain.ytdl.model.ResolvedPlaylist
+import xyz.mpv.rex.preferences.YtdlPreferences
 import xyz.mpv.rex.utils.media.M3UParser
 import xyz.mpv.rex.utils.media.M3UParseResult
 import xyz.mpv.rex.utils.media.M3UPlaylistItem
+import xyz.mpv.rex.utils.media.YouTubeUtils
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
+
+/**
+ * Outcome stats for a YouTube/web playlist import or sync — consumed by the UI
+ * to surface truncation notices when the remote playlist holds more entries
+ * than were imported.
+ */
+data class YoutubePlaylistImportStats(
+  val playlistId: Long,
+  val importedEntries: Int,
+  val availableEntries: Int,
+)
 
 /**
  * Result of checking candidate `(filePath, fileName)` items against the items
@@ -44,7 +63,31 @@ data class PlaylistDuplicateCheck(
   }
 }
 
-class PlaylistRepository(private val playlistDao: PlaylistDao) {
+class PlaylistRepository internal constructor(
+  private val playlistDao: PlaylistDao,
+  private val extractPlaylist: suspend (url: String, limit: Int) -> ResolvedPlaylist,
+  private val coversDirProvider: () -> File,
+  private val fetchImageBytes: (List<String>) -> ByteArray? = YouTubeUtils::fetchFirstImageBytes,
+) {
+  constructor(
+    playlistDao: PlaylistDao,
+    ytDlClient: YtDlClient,
+    ytdlPreferences: YtdlPreferences,
+    appContext: Context,
+  ) : this(
+    playlistDao = playlistDao,
+    extractPlaylist = { url, limit ->
+      val baseOptions = ytdlPreferences.buildExtractionOptions()
+      val options = baseOptions.copy(
+        playlistLimit = limit,
+        // Drop mobile UAs for YouTube playlist extraction so YouTube serves the
+        // desktop twoColumn layout that yt-dlp's YoutubeTabIE expects.
+        userAgent = baseOptions.userAgent?.takeUnless(YouTubeUtils::isMobileUserAgent),
+      )
+      ytDlClient.extractPlaylist(url, options)
+    },
+    coversDirProvider = { File(appContext.filesDir, "playlist_covers") },
+  )
   // Playlist operations
   suspend fun createPlaylist(name: String): Long {
     val now = System.currentTimeMillis()
@@ -63,6 +106,12 @@ class PlaylistRepository(private val playlistDao: PlaylistDao) {
 
   suspend fun deletePlaylist(playlist: PlaylistEntity) {
     playlistDao.deletePlaylist(playlist)
+    runCatching {
+      val generatedCover = coverFileFor(playlist.id.toLong())
+      if (generatedCover.exists()) {
+        generatedCover.delete()
+      }
+    }
   }
 
   fun observeAllPlaylists(): Flow<List<PlaylistEntity>> = playlistDao.observeAllPlaylists()
@@ -262,7 +311,8 @@ class PlaylistRepository(private val playlistDao: PlaylistDao) {
               createdAt = now,
               updatedAt = now,
               m3uSourceUrl = url,
-              isM3uPlaylist = true
+              isM3uPlaylist = true,
+              sourceType = PlaylistEntity.SOURCE_TYPE_M3U,
             )
           )
           
@@ -303,7 +353,8 @@ class PlaylistRepository(private val playlistDao: PlaylistDao) {
               createdAt = now,
               updatedAt = now,
               m3uSourceUrl = null, // Local file, no URL to refresh from
-              isM3uPlaylist = true
+              isM3uPlaylist = true,
+              sourceType = PlaylistEntity.SOURCE_TYPE_M3U,
             )
           )
           
@@ -344,22 +395,39 @@ class PlaylistRepository(private val playlistDao: PlaylistDao) {
       
       when (parseResult) {
         is M3UParseResult.Success -> {
+          val existingItems = playlistDao.getPlaylistItems(playlistId)
+          val offlineItems = existingItems.filterNot { it.isRemoteItem }
+          val previousHistoryByUrl = existingItems
+            .filter { it.isRemoteItem }
+            .associateBy { it.filePath }
+
           // Clear existing items
           playlistDao.deleteAllItemsFromPlaylist(playlistId)
           
-          // Add refreshed items
+          // Add refreshed remote items, followed by any user-added offline items untouched
           val now = System.currentTimeMillis()
-          val items = parseResult.items.mapIndexed { index, m3uItem ->
+          val refreshedRemote = parseResult.items.mapIndexed { index, m3uItem ->
+            val prev = previousHistoryByUrl[m3uItem.url]
             PlaylistItemEntity(
               playlistId = playlistId,
               filePath = m3uItem.url,
               fileName = m3uItem.title ?: "Item ${index + 1}",
               position = index,
-              addedAt = now
+              addedAt = prev?.addedAt ?: now,
+              lastPlayedAt = prev?.lastPlayedAt ?: 0L,
+              playCount = prev?.playCount ?: 0,
+              lastPosition = prev?.lastPosition ?: 0L,
+            )
+          }
+          val preservedOffline = offlineItems.mapIndexed { offset, offlineItem ->
+            offlineItem.copy(
+              id = 0,
+              playlistId = playlistId,
+              position = refreshedRemote.size + offset,
             )
           }
           
-          playlistDao.insertPlaylistItems(items)
+          playlistDao.insertPlaylistItems(refreshedRemote + preservedOffline)
           updatePlaylist(playlist)
           
           Result.success(Unit)
@@ -372,4 +440,199 @@ class PlaylistRepository(private val playlistDao: PlaylistDao) {
       Result.failure(e)
     }
   }
+
+  // YouTube (yt-dlp web) Playlist operations
+
+  companion object {
+    /** Caps fetched entries per import/sync — keeps the AIDL result Bundle far below the ~1 MB Binder limit. */
+    internal const val YT_IMPORT_ENTRY_LIMIT = 1000
+  }
+
+  /** True when [url] is a valid http(s) YouTube playlist/collection URL. */
+  fun isYoutubePlaylistUrl(url: String): Boolean = YouTubeUtils.isYoutubePlaylistUrl(url)
+
+  /**
+   * Imports a YouTube playlist through the REX Ytdlp add-on and stores it as a
+   * "web" playlist whose items are the playable watch URLs.
+   *
+   * When [customName] is blank the remote playlist title is used, then "Playlist".
+   */
+  suspend fun createYoutubePlaylist(
+    url: String,
+    customName: String? = null,
+  ): Result<YoutubePlaylistImportStats> {
+    if (!isYoutubePlaylistUrl(url)) {
+      return Result.failure(IllegalArgumentException("Not a valid YouTube playlist URL"))
+    }
+    return webPlaylistUpsert(
+      sourceUrl = url.trim(),
+      existing = null,
+      customName = customName,
+    )
+  }
+
+  /**
+   * Re-fetches a "web" playlist from its stored source URL and replaces all items.
+   * The playlist keeps its current name (user renames survive a sync), any
+   * user-set custom thumbnail, and per-item playback history for surviving URLs.
+   */
+  suspend fun syncYoutubePlaylist(playlistId: Int): Result<YoutubePlaylistImportStats> {
+    val playlist = getPlaylistById(playlistId)
+      ?: return Result.failure(Exception("Playlist not found"))
+    if (!playlist.isWebPlaylist || playlist.m3uSourceUrl.isNullOrBlank()) {
+      return Result.failure(Exception("Not a YouTube playlist or no source URL available"))
+    }
+    // Keep the user-visible name unchanged on sync
+    return webPlaylistUpsert(
+      sourceUrl = playlist.m3uSourceUrl,
+      existing = playlist,
+      customName = playlist.name,
+    )
+  }
+
+  private suspend fun webPlaylistUpsert(
+    sourceUrl: String,
+    existing: PlaylistEntity?,
+    customName: String?,
+  ): Result<YoutubePlaylistImportStats> {
+    return try {
+      val resolved = extractPlaylist(sourceUrl, YT_IMPORT_ENTRY_LIMIT)
+
+      when {
+        !resolved.isSuccess ->
+          Result.failure(Exception(resolved.errorMessage ?: "Playlist extraction failed"))
+        resolved.entries.isEmpty() ->
+          Result.failure(Exception("No playlist items found"))
+        else -> {
+          val now = System.currentTimeMillis()
+          val name = customName?.trim()?.takeIf { it.isNotBlank() }
+            ?: resolved.title?.takeIf { it.isNotBlank() }
+            ?: "Playlist"
+
+          val existingItems = if (existing != null) {
+            playlistDao.getPlaylistItems(existing.id)
+          } else {
+            emptyList()
+          }
+          val offlineItems = existingItems.filterNot { it.isRemoteItem }
+          val previousHistoryByUrl: Map<String, PlaylistItemEntity> =
+            existingItems
+              .filter { it.isRemoteItem }
+              .associateBy { it.filePath }
+
+          val playlistId: Long =
+            if (existing != null) {
+              playlistDao.updatePlaylist(existing.copy(name = name, updatedAt = now))
+              existing.id.toLong()
+            } else {
+              playlistDao.insertPlaylist(
+                PlaylistEntity(
+                  name = name,
+                  createdAt = now,
+                  updatedAt = now,
+                  m3uSourceUrl = sourceUrl, // shared source-url column: M3U and web playlists both use it
+                  sourceType = PlaylistEntity.SOURCE_TYPE_WEB,
+                ),
+              )
+            }
+
+          if (existing != null) {
+            playlistDao.deleteAllItemsFromPlaylist(existing.id)
+          }
+
+          val refreshedRemoteItems = resolved.entries.mapIndexed { index, entry ->
+            val prev = previousHistoryByUrl[entry.url]
+            PlaylistItemEntity(
+              playlistId = playlistId.toInt(),
+              filePath = entry.url,
+              fileName = entry.title.ifBlank { "Video ${index + 1}" },
+              position = index,
+              addedAt = prev?.addedAt ?: now,
+              lastPlayedAt = prev?.lastPlayedAt ?: 0L,
+              playCount = prev?.playCount ?: 0,
+              lastPosition = prev?.lastPosition ?: 0L,
+              videoDurationSeconds = entry.durationSeconds.takeIf { it > 0 },
+            )
+          }
+
+          // Preserve any offline/local videos the user manually added to this YouTube playlist
+          val preservedOfflineItems = offlineItems.mapIndexed { offset, offlineItem ->
+            offlineItem.copy(
+              id = 0,
+              playlistId = playlistId.toInt(),
+              position = refreshedRemoteItems.size + offset,
+            )
+          }
+
+          playlistDao.insertPlaylistItems(refreshedRemoteItems + preservedOfflineItems)
+
+          val firstEntry = resolved.entries.firstOrNull()
+          updatePlaylistCover(
+            playlistId = playlistId,
+            firstVideoUrl = firstEntry?.url,
+            thumbnailUrl = firstEntry?.thumbnailUrl,
+            existing = existing,
+          )
+
+          val available = resolved.totalCount.takeIf { it > resolved.entries.size }
+            ?: resolved.entries.size
+          Result.success(
+            YoutubePlaylistImportStats(
+              playlistId = playlistId,
+              importedEntries = resolved.entries.size,
+              availableEntries = available,
+            ),
+          )
+        }
+      }
+    } catch (e: Exception) {
+      Result.failure(e)
+    }
+  }
+
+  /**
+   * Downloads the first entry's artwork as the playlist cover (best-effort).
+   * On sync, only replaces the file we generated ourselves — a user-picked
+   * thumbnail is never overwritten.
+   */
+  private suspend fun updatePlaylistCover(
+    playlistId: Long,
+    firstVideoUrl: String?,
+    thumbnailUrl: String?,
+    existing: PlaylistEntity?,
+  ) {
+    if (firstVideoUrl.isNullOrBlank() && thumbnailUrl.isNullOrBlank()) return
+    withContext(Dispatchers.IO) {
+      runCatching {
+        val coverFile = coverFileFor(playlistId)
+        val userSetCover = existing?.customThumbnailPath
+          ?.let { userPath -> userPath != coverFile.absolutePath }
+          ?: false
+        if (existing != null && userSetCover) return@runCatching
+
+        val videoId = firstVideoUrl?.let(YouTubeUtils::videoIdFromUrl)
+          ?: thumbnailUrl?.let(YouTubeUtils::videoIdFromUrl)
+        val candidates = buildList {
+          if (videoId != null) {
+            addAll(YouTubeUtils.thumbnailUrlCandidates(videoId, preferHighRes = true))
+          }
+          thumbnailUrl?.takeIf { it.isNotBlank() }?.let(::add)
+        }.distinct()
+        val bytes = fetchImageBytes(candidates) ?: return@runCatching
+
+        coverFile.parentFile?.mkdirs()
+        FileOutputStream(coverFile).use { out ->
+          out.write(bytes)
+          out.flush()
+        }
+        setPlaylistCustomThumbnail(playlistId.toInt(), coverFile.absolutePath)
+      }.onFailure {
+        // Cover is decorative — never fail the import because of it
+        android.util.Log.w("PlaylistRepository", "Playlist cover download failed", it)
+      }
+    }
+  }
+
+  private fun coverFileFor(playlistId: Long): File =
+    File(coversDirProvider(), "playlist_$playlistId.jpg")
 }

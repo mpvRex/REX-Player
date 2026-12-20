@@ -1070,6 +1070,24 @@
     <string name="add_m3u_playlist_from_url">Add M3U Playlist from URL</string>
     <string name="import_playlist_url_desc">Import a playlist from a web URL</string>
 
+    <!-- YouTube playlist import -->
+    <string name="import_youtube_playlist">Import YouTube Playlist</string>
+    <string name="import_youtube_playlist_desc">Import a YouTube playlist via REX Ytdlp</string>
+    <string name="youtube_playlist">YouTube Playlist</string>
+    <string name="youtube_playlist_url_hint">playlist?list=… or any video from it</string>
+    <string name="playlist_name_optional">Playlist name (optional)</string>
+    <string name="import_action">Import</string>
+    <string name="importing_youtube_playlist">Fetching playlist from YouTube…</string>
+    <string name="youtube_playlist_imported">YouTube playlist added successfully</string>
+    <string name="youtube_playlist_imported_truncated">Imported %1$d of %2$d videos (playlist truncated)</string>
+    <string name="failed_import_youtube_playlist">Failed to import YouTube playlist</string>
+    <string name="youtube_playlist_url_invalid">Not a valid YouTube playlist URL</string>
+    <string name="youtube_playlist_synced">Playlist synced from YouTube</string>
+    <string name="failed_sync_youtube_playlist">Failed to sync playlist</string>
+    <string name="sync_playlist">Sync playlist</string>
+    <string name="install_ytdlp_hint">REX Ytdlp companion is required to play and import YouTube content</string>
+    <string name="open_ytdlp_settings">Open REX Ytdlp settings</string>
+
     <!-- Component Strings -->
     <string name="more_options">More options</string>
     <string name="move">Move</string>

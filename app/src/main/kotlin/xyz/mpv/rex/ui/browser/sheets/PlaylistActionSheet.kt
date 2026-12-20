@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.PlaylistAdd
+import androidx.compose.material.icons.filled.SmartDisplay
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -47,6 +48,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
+import xyz.mpv.rex.domain.ytdl.YtDlClient
+import xyz.mpv.rex.ui.preferences.YtdlSettingsScreen
+import xyz.mpv.rex.ui.utils.LocalBackStack
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,6 +64,7 @@ fun PlaylistActionSheet(
 ) {
   var showCreateDialog by remember { mutableStateOf(false) }
   var showM3UDialog by remember { mutableStateOf(false) }
+  var showYoutubeDialog by remember { mutableStateOf(false) }
 
   if (!isOpen) return
 
@@ -168,6 +174,45 @@ fun PlaylistActionSheet(
             )
             Text(
               text = stringResource(R.string.import_playlist_url_desc),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        }
+      }
+
+      // Import YouTube playlist card
+      Card(
+        onClick = {
+          showYoutubeDialog = true
+        },
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+          containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        ),
+        shape = MaterialTheme.shapes.extraLarge,
+      ) {
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+          horizontalArrangement = Arrangement.spacedBy(16.dp),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Icon(
+            imageVector = Icons.Filled.SmartDisplay,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(24.dp),
+          )
+          Column(modifier = Modifier.weight(1f)) {
+            Text(
+              text = stringResource(R.string.import_youtube_playlist),
+              style = MaterialTheme.typography.bodyLarge,
+              fontWeight = FontWeight.Medium,
+            )
+            Text(
+              text = stringResource(R.string.import_youtube_playlist_desc),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -398,6 +443,192 @@ fun PlaylistActionSheet(
               shape = MaterialTheme.shapes.extraLarge,
             ) {
               Text(stringResource(R.string.add_from_url))
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // YouTube Playlist Import Dialog
+  if (showYoutubeDialog) {
+    var playlistUrl by remember { mutableStateOf("") }
+    var playlistName by remember { mutableStateOf("") }
+    var isUrlInvalid by remember { mutableStateOf(false) }
+    var importError by remember { mutableStateOf<String?>(null) }
+    var isLoading by remember { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
+
+    val ytDlClient = koinInject<YtDlClient>()
+    val backStack = LocalBackStack.current
+    val addonInstalled = remember { ytDlClient.isAddonInstalled() }
+
+    Dialog(onDismissRequest = if (isLoading) { {} } else { { showYoutubeDialog = false } }) {
+      Card(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(16.dp),
+        shape = MaterialTheme.shapes.extraLarge,
+      ) {
+        Column(
+          modifier = Modifier.padding(24.dp),
+          verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+          Text(
+            text = stringResource(R.string.import_youtube_playlist),
+            style = MaterialTheme.typography.headlineSmall,
+          )
+
+          Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+              value = playlistUrl,
+              onValueChange = {
+                playlistUrl = it
+                isUrlInvalid = false
+                importError = null
+              },
+              label = { Text(stringResource(R.string.playlist_url)) },
+              placeholder = { Text(stringResource(R.string.youtube_playlist_url_hint)) },
+              singleLine = true,
+              modifier = Modifier.fillMaxWidth(),
+              enabled = !isLoading,
+              isError = isUrlInvalid || importError != null,
+              supportingText = when {
+                isUrlInvalid -> {
+                  { Text(stringResource(R.string.youtube_playlist_url_invalid)) }
+                }
+                importError != null -> {
+                  { Text(importError!!) }
+                }
+                else -> null
+              },
+            )
+
+            OutlinedTextField(
+              value = playlistName,
+              onValueChange = { playlistName = it },
+              label = { Text(stringResource(R.string.playlist_name_optional)) },
+              singleLine = true,
+              modifier = Modifier.fillMaxWidth(),
+              enabled = !isLoading,
+            )
+
+            // Companion add-on missing → guide the user to the settings screen
+            if (!addonInstalled) {
+              Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                  containerColor = MaterialTheme.colorScheme.errorContainer,
+                ),
+              ) {
+                Row(
+                  modifier = Modifier.fillMaxWidth().padding(12.dp),
+                  horizontalArrangement = Arrangement.spacedBy(12.dp),
+                  verticalAlignment = Alignment.CenterVertically,
+                ) {
+                  Icon(
+                    imageVector = Icons.Filled.SmartDisplay,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.size(20.dp),
+                  )
+                  Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                      text = stringResource(R.string.install_ytdlp_hint),
+                      style = MaterialTheme.typography.bodySmall,
+                      color = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                    TextButton(onClick = {
+                      showYoutubeDialog = false
+                      onDismiss()
+                      backStack.add(YtdlSettingsScreen)
+                    }) {
+                      Text(stringResource(R.string.open_ytdlp_settings))
+                    }
+                  }
+                }
+              }
+            }
+
+            if (isLoading) {
+              Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+              ) {
+                androidx.compose.material3.CircularProgressIndicator(
+                  modifier = Modifier.size(20.dp)
+                )
+                Text(
+                  text = stringResource(R.string.importing_youtube_playlist),
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
+            }
+          }
+
+          val ytSuccessMsg = stringResource(R.string.youtube_playlist_imported)
+          val ytTruncatedMsg = stringResource(R.string.youtube_playlist_imported_truncated)
+          val ytFailMsg = stringResource(R.string.failed_import_youtube_playlist)
+
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+          ) {
+            TextButton(
+              onClick = { showYoutubeDialog = false },
+              enabled = !isLoading,
+              shape = MaterialTheme.shapes.extraLarge,
+            ) {
+              Text(stringResource(R.string.generic_cancel))
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(
+              onClick = {
+                val trimmedUrl = playlistUrl.trim()
+                if (trimmedUrl.isBlank()) return@Button
+                if (!repository.isYoutubePlaylistUrl(trimmedUrl)) {
+                  isUrlInvalid = true
+                  return@Button
+                }
+                isLoading = true
+                importError = null
+                coroutineScope.launch {
+                  val result = repository.createYoutubePlaylist(
+                    url = trimmedUrl,
+                    customName = playlistName.trim().takeIf { it.isNotBlank() },
+                  )
+                  result.onSuccess { stats ->
+                    val message = if (stats.availableEntries > stats.importedEntries) {
+                      ytTruncatedMsg.format(stats.importedEntries, stats.availableEntries)
+                    } else {
+                      ytSuccessMsg
+                    }
+                    android.widget.Toast.makeText(
+                      context,
+                      message,
+                      android.widget.Toast.LENGTH_LONG
+                    ).show()
+                    isLoading = false
+                    showYoutubeDialog = false
+                    onDismiss()
+                  }.onFailure { error ->
+                    val detail = error.message?.takeIf { it.isNotBlank() } ?: ytFailMsg
+                    importError = detail
+                    android.widget.Toast.makeText(
+                      context,
+                      "$ytFailMsg: $detail",
+                      android.widget.Toast.LENGTH_LONG
+                    ).show()
+                    isLoading = false
+                  }
+                }
+              },
+              enabled = addonInstalled && playlistUrl.isNotBlank() && !isLoading,
+              shape = MaterialTheme.shapes.extraLarge,
+            ) {
+              Text(stringResource(R.string.import_action))
             }
           }
         }

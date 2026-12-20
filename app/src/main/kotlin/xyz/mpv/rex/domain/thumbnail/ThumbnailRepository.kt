@@ -38,6 +38,7 @@ import kotlin.math.max
 class ThumbnailRepository(
   private val context: Context,
   customMemoryCache: LruCache<String, Bitmap>? = null,
+  private val youtubeArtworkCache: YouTubeArtworkCache? = null,
 ) {
   private val appearancePreferences by lazy { 
     org.koin.java.KoinJavaComponent.get<xyz.mpv.rex.preferences.AppearancePreferences>(
@@ -128,7 +129,7 @@ class ThumbnailRepository(
     withContext(Dispatchers.IO) {
       val key = thumbnailKey(video, widthPx, heightPx, forceFirstFrame)
 
-      if (isNetworkUrl(video.path) && !appearancePreferences.showNetworkThumbnails.get()) {
+      if (isNetworkThumbnailBlocked(video.path)) {
         return@withContext null
       }
 
@@ -148,7 +149,7 @@ class ThumbnailRepository(
               return@async thumbnail
             }
 
-            if (isNetworkUrl(video.path) && !appearancePreferences.showNetworkThumbnails.get()) {
+            if (isNetworkThumbnailBlocked(video.path)) {
               return@async null
             }
 
@@ -162,13 +163,28 @@ class ThumbnailRepository(
             } else if (isNetworkUrl(video.path)) {
               
               // ---- Network path ------------------------------------------------
-              // Android's native MediaStore cannot handle network URLs properly,
-              // MediaMetadataRetriever -> FastThumbnails
-              // Once both fail record it to avoid re-trying on every scroll.
-              if (isNetworkThumbnailFailed(videoKey)) {
+              // YouTube webpage URLs carry a video id but cannot be decoded by
+              // video frame extractors — fetch static i.ytimg.com artwork instead.
+              val youTubeId = youtubeArtworkCache?.videoIdFromUrl(video.path)
+              if (youTubeId != null) {
+                if (isNetworkThumbnailFailed(videoKey)) {
+                  android.util.Log.d("ThumbnailRepository", "Skipping YouTube artwork (previously failed): ${video.displayName}")
+                  null
+                } else {
+                  youtubeArtworkCache.fetch(video, diskCacheDimension).also { result ->
+                    if (result == null) {
+                      android.util.Log.w("ThumbnailRepository", "YouTube artwork fetch failed: ${video.displayName}")
+                      markNetworkThumbnailFailed(videoKey)
+                    }
+                  }
+                }
+              } else if (isNetworkThumbnailFailed(videoKey)) {
                 android.util.Log.d("ThumbnailRepository", "Skipping network thumbnail (previously failed): ${video.displayName}")
                 null
               } else {
+                // Android's native MediaStore cannot handle network URLs properly,
+                // MediaMetadataRetriever -> FastThumbnails
+                // Once both fail record it to avoid re-trying on every scroll.
                 // Priority 1: MediaMetadataRetriever (10s, 15s with solid check)
                 val retrieverResult = generateWithMediaMetadataRetriever(video, diskCacheDimension)
                 if (retrieverResult != null) {
@@ -276,7 +292,7 @@ class ThumbnailRepository(
     forceFirstFrame: Boolean = false,
   ): Bitmap? =
     withContext(Dispatchers.IO) {
-      if (isNetworkUrl(video.path) && !appearancePreferences.showNetworkThumbnails.get()) {
+      if (isNetworkThumbnailBlocked(video.path)) {
         return@withContext null
       }
       
@@ -298,7 +314,7 @@ class ThumbnailRepository(
     heightPx: Int,
     forceFirstFrame: Boolean = false,
   ): Bitmap? {
-    if (isNetworkUrl(video.path) && !appearancePreferences.showNetworkThumbnails.get()) {
+    if (isNetworkThumbnailBlocked(video.path)) {
       return null
     }
     
@@ -470,7 +486,7 @@ class ThumbnailRepository(
     val filteredVideos = if (appearancePreferences.showNetworkThumbnails.get()) {
       videos
     } else {
-      videos.filterNot { v -> isNetworkUrl(v.path) }
+      videos.filterNot { v -> isNetworkThumbnailBlocked(v.path) }
     }
     
     if (filteredVideos.isEmpty()) return
@@ -1082,6 +1098,11 @@ class ThumbnailRepository(
     }
   }
   
+  private fun isNetworkThumbnailBlocked(path: String): Boolean =
+    isNetworkUrl(path) &&
+      youtubeArtworkCache?.videoIdFromUrl(path) == null &&
+      !appearancePreferences.showNetworkThumbnails.get()
+
   private fun isNetworkUrl(path: String): Boolean {
     return path.startsWith("http://", ignoreCase = true) ||
       path.startsWith("https://", ignoreCase = true) ||

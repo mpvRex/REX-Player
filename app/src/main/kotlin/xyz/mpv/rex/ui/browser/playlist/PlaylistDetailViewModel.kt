@@ -10,9 +10,11 @@ import xyz.mpv.rex.database.entities.PlaylistEntity
 import xyz.mpv.rex.database.entities.PlaylistItemEntity
 import xyz.mpv.rex.database.repository.MediaPlayCountRepository
 import xyz.mpv.rex.database.repository.PlaylistRepository
+import xyz.mpv.rex.database.repository.YoutubePlaylistImportStats
 import xyz.mpv.rex.domain.media.model.Video
 import xyz.mpv.rex.repository.MediaFileRepository
 import xyz.mpv.rex.ui.browser.base.BaseBrowserViewModel
+import xyz.mpv.rex.utils.media.MediaFormatter
 import xyz.mpv.rex.utils.storage.VideoScanUtils
 import xyz.mpv.rex.utils.media.PlaybackStateIndex
 import kotlinx.coroutines.Dispatchers
@@ -151,65 +153,72 @@ class PlaylistDetailViewModel(
           _items.value = emptyList()
         } else {
           val playlist = _playlist.value
-          val isM3uPlaylist = playlist?.isM3uPlaylist == true
+            ?: playlistRepository.getPlaylistById(playlistId)?.also { _playlist.value = it }
 
-          if (isM3uPlaylist) {
-            val videoItemsList = itemsList.mapNotNull { item ->
+          // Resolve local/offline items via MediaFileRepository even inside YouTube/M3U
+          // playlists so offline videos keep their real resolution, size, duration, and thumbnail.
+          val localItems = itemsList.filterNot { it.isRemoteItem }
+          val localVideosByPath: Map<String, Video> = if (localItems.isNotEmpty()) {
+            val bucketIds = localItems.mapNotNull { item -> File(item.filePath).parent }.toSet()
+            MediaFileRepository.getVideosForBuckets(getApplication(), bucketIds)
+              .associateBy { it.path }
+          } else {
+            emptyMap()
+          }
+
+          val videoItemsList = itemsList.mapNotNull { item ->
+            if (item.isRemoteItem) {
               try {
+                val durationMs = (item.videoDurationSeconds?.takeIf { it > 0 } ?: 0).toLong() * 1000L
                 var video = Video(
                   id = item.id.toLong(),
                   title = item.fileName,
                   displayName = item.fileName,
                   path = item.filePath,
-                  uri = if (item.filePath.startsWith("/") || item.filePath.startsWith("file://")) {
-                    val path = if (item.filePath.startsWith("file://")) item.filePath.removePrefix("file://") else item.filePath
-                    android.net.Uri.fromFile(java.io.File(path))
+                  uri = android.net.Uri.parse(item.filePath),
+                  duration = durationMs,
+                  durationFormatted = if (durationMs > 0L) {
+                    MediaFormatter.formatDuration(durationMs)
                   } else {
-                    android.net.Uri.parse(item.filePath)
+                    "00:00"
                   },
-                  duration = 0L,
-                  durationFormatted = "00:00",
                   size = 0L,
                   sizeFormatted = "0 B",
-                  dateModified = item.addedAt,
+                  dateModified = 0L,
                   dateAdded = item.addedAt,
                   mimeType = "video/*",
-                  bucketId = "m3u_playlist_$playlistId",
-                  bucketDisplayName = playlist.name,
+                  bucketId = if (playlist?.isWebPlaylist == true) "web_playlist_$playlistId" else "m3u_playlist_$playlistId",
+                  bucketDisplayName = playlist?.name ?: "Playlist",
                   width = 0,
                   height = 0,
                   fps = 0f,
-                  resolution = "Unknown"
+                  resolution = "--",
                 )
-                
-                // Map saved orientation
+
                 val state = playbackIndex.forVideoPathOrName(item.filePath, video.displayName)
                 if (state?.savedOrientation != null) {
                   video = video.copy(savedOrientation = state.savedOrientation)
                 }
-                
+
                 PlaylistVideoItem(item, video)
               } catch (e: Exception) {
                 null
               }
-            }
-            _items.value = videoItemsList
-          } else {
-            val bucketIds = itemsList.map { item -> File(item.filePath).parent ?: "" }.toSet()
-            val allVideos = MediaFileRepository.getVideosForBuckets(getApplication(), bucketIds)
-            val videoItemsList = itemsList.mapNotNull { item ->
-              var matchedVideo = allVideos.find { video -> video.path == item.filePath }
+            } else {
+              var matchedVideo = localVideosByPath[item.filePath]
+                ?: VideoScanUtils.getVideoByPath(getApplication(), item.filePath)
               if (matchedVideo != null) {
-                // Map saved orientation
                 val state = playbackIndex.forVideoPathOrName(matchedVideo.path, matchedVideo.displayName)
                 if (state?.savedOrientation != null) {
                   matchedVideo = matchedVideo.copy(savedOrientation = state.savedOrientation)
                 }
                 PlaylistVideoItem(item, matchedVideo)
-              } else null
+              } else {
+                null
+              }
             }
-            _items.value = videoItemsList
           }
+          _items.value = videoItemsList
         }
       } finally {
         _isLoading.value = false
@@ -268,6 +277,16 @@ class PlaylistDetailViewModel(
     return try {
       _isLoading.value = true
       playlistRepository.refreshM3UPlaylist(playlistId)
+    } finally {
+      _isLoading.value = false
+    }
+  }
+
+  suspend fun syncYoutubePlaylist(): Result<YoutubePlaylistImportStats> {
+    if (playlistId < 0) return Result.success(YoutubePlaylistImportStats(0, 0, 0))
+    return try {
+      _isLoading.value = true
+      playlistRepository.syncYoutubePlaylist(playlistId)
     } finally {
       _isLoading.value = false
     }

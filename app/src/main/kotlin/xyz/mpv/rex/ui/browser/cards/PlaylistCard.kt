@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
+import androidx.compose.material.icons.filled.SmartDisplay
 import androidx.compose.material.icons.filled.Stream
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -202,7 +203,11 @@ fun PlaylistCard(
         contentAlignment = Alignment.Center,
       ) {
         Icon(
-          imageVector = if (playlist.isM3uPlaylist) Icons.Filled.Stream else Icons.AutoMirrored.Filled.PlaylistPlay,
+          imageVector = when {
+            playlist.isWebPlaylist -> Icons.Filled.SmartDisplay
+            playlist.isM3uPlaylist -> Icons.Filled.Stream
+            else -> Icons.AutoMirrored.Filled.PlaylistPlay
+          },
           contentDescription = null,
           modifier = Modifier.size(if (isGridMode) 44.dp else 38.dp),
           tint = fallbackIconColor.copy(alpha = 0.85f),
@@ -222,7 +227,11 @@ fun PlaylistCard(
     overlayContent = {
       // Center Playlist Icon over the video thumbnail (exact same size as fallback, no circular shape)
       if (thumbnail != null) {
-        val iconVector = if (playlist.isM3uPlaylist) Icons.Filled.Stream else Icons.AutoMirrored.Filled.PlaylistPlay
+        val iconVector = when {
+          playlist.isWebPlaylist -> Icons.Filled.SmartDisplay
+          playlist.isM3uPlaylist -> Icons.Filled.Stream
+          else -> Icons.AutoMirrored.Filled.PlaylistPlay
+        }
         val iconSize = if (isGridMode) 44.dp else 38.dp
 
         // Subtle drop shadow for crisp contrast against any video frame
@@ -276,9 +285,16 @@ fun PlaylistCard(
       }
     },
     chipsContent = if (isGridMode) null else ({
-      val chipText = if (playlist.id < 0) "Auto" else if (playlist.isM3uPlaylist) "Network" else "Local"
+      val chipText = when {
+        playlist.id < 0 -> "Auto"
+        playlist.isWebPlaylist -> "YouTube"
+        playlist.isM3uPlaylist -> "Network"
+        else -> "Local"
+      }
       val (chipColor, chipBgColor) = if (playlist.id < 0) {
         MaterialTheme.colorScheme.secondary to MaterialTheme.colorScheme.secondaryContainer
+      } else if (playlist.isWebPlaylist) {
+        MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.secondaryContainer
       } else if (playlist.isM3uPlaylist) {
         MaterialTheme.colorScheme.tertiary to MaterialTheme.colorScheme.tertiaryContainer
       } else {

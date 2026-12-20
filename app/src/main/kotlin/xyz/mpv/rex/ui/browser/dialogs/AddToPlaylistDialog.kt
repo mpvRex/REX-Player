@@ -23,6 +23,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.SmartDisplay
+import androidx.compose.material.icons.filled.Stream
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -61,6 +63,7 @@ import xyz.mpv.rex.database.entities.PlaylistEntity
 import xyz.mpv.rex.database.repository.PlaylistDuplicateCheck
 import xyz.mpv.rex.database.repository.PlaylistRepository
 import xyz.mpv.rex.domain.media.model.Video
+import xyz.mpv.rex.ui.browser.cards.MediaMetadataChip
 import xyz.mpv.rex.ui.browser.states.EmptyState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -312,6 +315,24 @@ private fun PlaylistItemCard(
   onClick: () -> Unit,
 ) {
   val itemCount by repository.observePlaylistItemCount(playlist.id).collectAsState(initial = 0)
+  val iconVector = when {
+    playlist.isWebPlaylist -> Icons.Filled.SmartDisplay
+    playlist.isM3uPlaylist -> Icons.Filled.Stream
+    else -> Icons.AutoMirrored.Filled.PlaylistPlay
+  }
+  val typeLabel = when {
+    playlist.isWebPlaylist -> "YouTube"
+    playlist.isM3uPlaylist -> "Network"
+    else -> "Local"
+  }
+  val (chipColor, chipBgColor) = when {
+    playlist.isWebPlaylist ->
+      MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.secondaryContainer
+    playlist.isM3uPlaylist ->
+      MaterialTheme.colorScheme.tertiary to MaterialTheme.colorScheme.tertiaryContainer
+    else ->
+      MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.primaryContainer
+  }
 
   Card(
     modifier = Modifier
@@ -329,22 +350,34 @@ private fun PlaylistItemCard(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Icon(
-        imageVector = Icons.AutoMirrored.Filled.PlaylistPlay,
+        imageVector = iconVector,
         contentDescription = null,
-        modifier = Modifier.size(40.dp),
-        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(36.dp),
+        tint = chipColor,
       )
       Spacer(modifier = Modifier.width(12.dp))
       Column(
         modifier = Modifier.weight(1f),
       ) {
-        Text(
-          text = playlist.name,
-          style = MaterialTheme.typography.titleMedium,
-          fontWeight = FontWeight.Bold,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Text(
+            text = playlist.name,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+          )
+          MediaMetadataChip(
+            text = typeLabel,
+            color = chipBgColor,
+            contentColor = chipColor,
+          )
+        }
         Spacer(modifier = Modifier.height(4.dp))
         Text(
           text = stringResource(R.string.playlist_videos_count, itemCount, formatDate(playlist.updatedAt)),

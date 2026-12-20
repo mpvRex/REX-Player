@@ -233,7 +233,7 @@ class PlayerPlaylistLoader(
     val cachedDurationMs = activity.viewModel.playlistManager.getDurationAt(index)
     val fastDurationMs = if (cachedDurationMs > 0L) cachedDurationMs else getFastDurationMsForUri(uri)
     val fastDurationSec = if (fastDurationMs > 0L) fastDurationMs / 1000f else null
-    val isNetwork = HttpUtils.isNetworkStream(uri)
+    val isNetwork = HttpUtils.isNetworkStream(uri) || activity.ytDlClient.requiresYtdl(playableUri)
     activity.viewModel.prepareForFileLoad(fastDurationSec, isNetwork = isNetwork)
     val loadedTitle = activity.fileName
 
@@ -300,10 +300,14 @@ class PlayerPlaylistLoader(
       activity.safeSetPropertyString("vid", "no")
     }
     runCatching { MPVLib.setPropertyBoolean("pause", true) }
-    // Prepare the resume position and cached playback state before MPV opens the item.
-    activity.lifecycleScope.launch {
-      activity.loadMediaWithPlaybackState(playableUri, loadGeneration)
-    }
+    // Route through loadMediaOrResolveWebStream so web/YouTube playlist items
+    // (next/previous/jump) resolve via REX Ytdlp just like the initial launch,
+    // while local/direct items clear stale web-stream state and load directly.
+    activity.loadMediaOrResolveWebStream(
+      playableUri = playableUri,
+      generation = loadGeneration,
+      sourceUri = uri,
+    )
 
     // Update media title (this will trigger UI update)
     // Don't force media-title for standalone m3u/m3u8 streams - let MPV provide it

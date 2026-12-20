@@ -45,6 +45,10 @@ object YtdlIpcConverter {
     // Playlist Result Keys
     private const val KEY_SOURCE_URL = "source_url"
     private const val KEY_ENTRIES_JSON = "entries_json"
+    private const val KEY_TOTAL_COUNT = "total_count"
+
+    // Options Keys (playlist import)
+    private const val KEY_OPT_PLAYLIST_LIMIT = "opt_playlist_limit"
 
     fun toOptionsBundle(options: StreamExtractionOptions): Bundle = Bundle().apply {
         options.format?.let { putString(KEY_OPT_FORMAT, it) }
@@ -54,6 +58,7 @@ object YtdlIpcConverter {
         options.cookiesFilePath?.let { putString(KEY_OPT_COOKIES_PATH, it) }
         options.extractorArgs?.let { putString(KEY_OPT_EXTRACTOR_ARGS, it) }
         putBoolean(KEY_OPT_GEO_BYPASS, options.geoBypass)
+        options.playlistLimit?.let { putInt(KEY_OPT_PLAYLIST_LIMIT, it) }
     }
 
     fun parseStatus(bundle: Bundle?): YtdlpStatus {
@@ -184,6 +189,7 @@ object YtdlIpcConverter {
             title = title,
             entries = entries,
             errorMessage = errorMsg,
+            totalCount = bundle.getInt(KEY_TOTAL_COUNT, 0),
         )
     }
 }

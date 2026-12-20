@@ -43,6 +43,7 @@ import org.koin.core.component.inject
  * bypassing MediaUtils.
  */
 object MediaUtils : KoinComponent {
+  private const val MAX_INTENT_PLAYLIST_ITEMS = 200
   private val metadataCache: VideoMetadataCacheRepository by inject()
   private val playbackStateRepository: PlaybackStateRepository by inject()
   private val playerPreferences: PlayerPreferences by inject()
@@ -254,10 +255,14 @@ object MediaUtils : KoinComponent {
     intent.putExtra("rotation", firstVideo.rotation)
     firstVideo.savedOrientation?.let { intent.putExtra("saved_orientation", it) }
     
-    // Pass playlist data (titles carry e.g. EXTINF titles for M3U items)
-    intent.putParcelableArrayListExtra("playlist", ArrayList(videos.map { it.uri }))
+    // Pass playlist data (titles carry e.g. EXTINF / YouTube titles).
+    // For large DB-backed playlists, omit the Intent arrays to stay safely below
+    // Android's ~1 MB Binder limit; PlayerActivity loads all items by playlist_id.
+    if (playlistId == null || videos.size <= MAX_INTENT_PLAYLIST_ITEMS) {
+      intent.putParcelableArrayListExtra("playlist", ArrayList(videos.map { it.uri }))
+      intent.putStringArrayListExtra("playlist_titles", ArrayList(videos.map { it.displayName }))
+    }
     intent.putExtra("playlist_index", startIndex)
-    intent.putStringArrayListExtra("playlist_titles", ArrayList(videos.map { it.displayName }))
     intent.putExtra("is_m3u_playlist", isM3uPlaylist)
     launchSource?.let { intent.putExtra("launch_source", it) }
     playlistId?.let { intent.putExtra("playlist_id", it) }

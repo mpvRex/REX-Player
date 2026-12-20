@@ -789,6 +789,7 @@ class PlayerActivity :
             }
           }
           val titles = playlistItems.map { it.fileName }
+          val durations = playlistItems.map { (it.videoDurationSeconds?.takeIf { s -> s > 0 } ?: 0).toLong() * 1000L }
           val totalCount = items.size
 
           withContext(Dispatchers.Main) {
@@ -798,7 +799,8 @@ class PlayerActivity :
               id = pid,
               totalCount = totalCount,
               isM3u = isM3u,
-              titles = titles
+              titles = titles,
+              durations = durations,
             )
             Log.d(TAG, "Loaded all $totalCount items from playlist $pid (isM3U: $isM3u)")
             updateMiniPlayerPlaylistState()
@@ -1082,26 +1084,37 @@ class PlayerActivity :
     }
   }
 
-  internal fun loadMediaOrResolveWebStream(playableUri: String) {
-    val generation = beginPlaybackLoadRequest()
+  internal fun loadMediaOrResolveWebStream(
+    playableUri: String,
+    generation: Long = beginPlaybackLoadRequest(),
+    sourceUri: Uri? = null,
+  ) {
     val isNetwork = HttpUtils.isNetworkStream(runCatching { Uri.parse(playableUri) }.getOrNull()) || ytDlClient.requiresYtdl(playableUri)
     viewModel.onFileStartLoading(isNetwork = isNetwork)
     if (ytDlClient.requiresYtdl(playableUri)) {
-      resolveWebStream(playableUri, generation)
+      resolveWebStream(playableUri, generation, sourceUri)
       return
     }
 
     val uri = runCatching { Uri.parse(playableUri) }.getOrNull()
+    val scheme = uri?.scheme?.lowercase()
+    val host = uri?.host?.lowercase().orEmpty()
+    val isRemoteHttp =
+      (scheme == "http" || scheme == "https") &&
+        host != "localhost" &&
+        host != "127.0.0.1" &&
+        !host.startsWith("192.168.") &&
+        !host.startsWith("10.")
     val isDirectMedia = uri != null && HttpUtils.isDirectMediaUrl(uri)
 
-    // For unknown URLs when addon is installed: probe Content-Type if auto-detection is enabled
-    if (!isDirectMedia && ytDlClient.isAddonInstalled() && ytdlPreferences.autoDetectWebPages.get()) {
+    // For unknown remote HTTP(S) URLs when addon is installed: probe Content-Type if auto-detection is enabled
+    if (isRemoteHttp && !isDirectMedia && ytDlClient.isAddonInstalled() && ytdlPreferences.autoDetectWebPages.get()) {
       lifecycleScope.launch {
         val isWebPage = HttpUtils.probeIsHtmlWebPage(playableUri)
         if (!isPlaybackLoadRequestCurrent(generation)) return@launch
         if (isWebPage) {
           Log.d(TAG, "Auto-detected HTML web page for unknown URL: $playableUri. Resolving via yt-dlp.")
-          resolveWebStream(playableUri, generation)
+          resolveWebStream(playableUri, generation, sourceUri)
         } else {
           Log.d(TAG, "Probed URL is direct media/stream: $playableUri. Playing directly via MPV.")
           playDirectMedia(playableUri, generation)
@@ -1113,7 +1126,11 @@ class PlayerActivity :
     playDirectMedia(playableUri, generation)
   }
 
-  private fun resolveWebStream(playableUri: String, generation: Long) {
+  private fun resolveWebStream(
+    playableUri: String,
+    generation: Long,
+    sourceUri: Uri? = null,
+  ) {
     if (!ytDlClient.isAddonInstalled()) {
       Log.w(TAG, "Web stream URL requires REX Ytdlp, but addon is not installed: $playableUri")
       android.widget.Toast.makeText(
@@ -1164,10 +1181,16 @@ class PlayerActivity :
         // Set custom title for OSD and MediaSession
         val mediaTitle = resolved.title ?: fileName.ifBlank { "Web Stream" }
         fileName = mediaTitle
-        mediaIdentifier = getMediaIdentifier(intent, fileName)
+        mediaIdentifier = if (sourceUri != null) {
+          getMediaIdentifierFromUri(sourceUri, fileName)
+        } else {
+          getMediaIdentifier(intent, fileName)
+        }
         viewModel.setMediaTitle(fileName)
         viewModel.setMediaIdentifier(mediaIdentifier)
-        intent.putExtra("title", mediaTitle)
+        if (sourceUri == null) {
+          intent.putExtra("title", mediaTitle)
+        }
         runCatching { MPVLib.setPropertyString("force-media-title", mediaTitle) }
 
         // Construct playback stream URL: use MPV EDL for DASH multi-stream
@@ -2361,7 +2384,10 @@ class PlayerActivity :
       viewModel.setMediaTitle(fileName)
     }
 
-    val isWebStream = ytDlClient.requiresYtdl(parsePathFromIntent(intent) ?: "")
+    val isWebStream = currentResolvedStream != null ||
+      ytDlClient.requiresYtdl(
+        viewModel.playlistManager.getCurrentUri()?.toString() ?: parsePathFromIntent(intent) ?: "",
+      )
     if (subtitlesPreferences.autoloadMatchingSubtitles.get() && !isWebStream) {
       lifecycleScope.launch {
         // For network files played via proxy (SMB/WebDAV/FTP), use the original network file path

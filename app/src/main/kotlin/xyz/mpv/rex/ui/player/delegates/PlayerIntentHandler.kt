@@ -507,6 +507,7 @@ class PlayerIntentHandler(
             }
           }
           val titles = playlistItems.map { it.fileName }
+          val durations = playlistItems.map { (it.videoDurationSeconds?.takeIf { s -> s > 0 } ?: 0).toLong() * 1000L }
           val totalCount = items.size
           withContext(Dispatchers.Main) {
             activity.viewModel.playlistManager.setPlaylist(
@@ -515,7 +516,8 @@ class PlayerIntentHandler(
               id = pid,
               totalCount = totalCount,
               isM3u = isM3u,
-              titles = titles
+              titles = titles,
+              durations = durations,
             )
             Log.d(TAG, "onNewIntent: Loaded ${items.size} items from playlist $pid")
             activity.updateMiniPlayerPlaylistState()

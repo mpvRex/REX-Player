@@ -14,6 +14,7 @@ import xyz.mpv.rex.domain.playbackstate.repository.PlaybackStateRepository
 import xyz.mpv.rex.domain.bookmark.repository.BookmarkRepository
 import xyz.mpv.rex.domain.recentlyplayed.repository.RecentlyPlayedRepository
 import xyz.mpv.rex.domain.thumbnail.ThumbnailRepository
+import xyz.mpv.rex.domain.thumbnail.YouTubeArtworkCache
 import xyz.mpv.rex.utils.storage.FolderAggregateRepository
 import xyz.mpv.rex.utils.storage.FolderAggregateSource
 import xyz.mpv.rex.utils.storage.MediaTreeStore
@@ -630,6 +631,23 @@ val MIGRATION_19_20 = object : Migration(19, 20) {
   }
 }
 
+/**
+ * Migration from version 20 to version 21
+ *
+ * Changes:
+ * - Adds `sourceType` column to PlaylistEntity for playlist origin tracking
+ *   (null = local, 'm3u' = M3U network playlist, 'web' = yt-dlp imported playlist)
+ * - Adds `videoDurationSeconds` column to PlaylistItemEntity for remote item durations (YouTube import)
+ */
+val MIGRATION_20_21 = object : Migration(20, 21) {
+  override fun migrate(db: SupportSQLiteDatabase) {
+    db.execSQL("ALTER TABLE `PlaylistEntity` ADD COLUMN `sourceType` TEXT DEFAULT NULL")
+    db.execSQL("ALTER TABLE `PlaylistItemEntity` ADD COLUMN `videoDurationSeconds` INTEGER DEFAULT NULL")
+    // Backfill: pre-existing M3U playlists keep their exact behavior under the new column
+    db.execSQL("UPDATE `PlaylistEntity` SET `sourceType` = 'm3u' WHERE `isM3uPlaylist` = 1")
+  }
+}
+
 val DatabaseModule =
   module {
     single<Json> {
@@ -644,7 +662,7 @@ val DatabaseModule =
       Room
         .databaseBuilder(context, MpvExDatabase::class.java, "mpvex.db")
         .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
-        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20)
+        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21)
         .fallbackToDestructiveMigration(false) // This is now safe
         .build()
     }
@@ -662,7 +680,7 @@ val DatabaseModule =
       RecentlyPlayedRepositoryImpl(get<MpvExDatabase>().recentlyPlayedDao())
     }
 
-    single { ThumbnailRepository(androidContext()) }
+    single { ThumbnailRepository(androidContext(), youtubeArtworkCache = YouTubeArtworkCache()) }
 
     single {
       xyz.mpv.rex.database.repository.VideoMetadataCacheRepository(
@@ -700,6 +718,9 @@ val DatabaseModule =
     single {
       PlaylistRepository(
         playlistDao = get<MpvExDatabase>().playlistDao(),
+        ytDlClient = get(),
+        ytdlPreferences = get(),
+        appContext = androidContext(),
       )
     }
 
