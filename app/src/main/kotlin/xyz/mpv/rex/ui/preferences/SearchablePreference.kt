@@ -1334,6 +1334,14 @@ object SearchablePreferences {
                 screen = AdvancedPreferencesScreen,
                 targetIndex = 11,
             ))
+            add(SearchablePreference(
+                titleRes = R.string.stats_title,
+                summaryRes = R.string.stats_pref_summary,
+                keywords = listOf("statistics", "stats", "time", "saved", "skip silence", "usage"),
+                category = "Advanced",
+                screen = UserStatisticsScreen,
+                targetIndex = 0,
+            ))
 
             // RexShorts preferences
             add(SearchablePreference(

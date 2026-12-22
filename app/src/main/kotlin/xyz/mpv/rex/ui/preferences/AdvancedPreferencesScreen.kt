@@ -661,6 +661,34 @@ object AdvancedPreferencesScreen : Screen {
             }
           }
           
+          // Statistics Section
+          item {
+            PreferenceSectionHeader(title = stringResource(R.string.stats_title))
+          }
+
+          item {
+            GroupedListColumn {
+              GroupedPreferenceCard(
+                color = cardColor, tonalElevation = 0.dp,
+                position = GroupPosition.ONLY,
+                highlightKey = R.string.stats_title,
+              ) {
+                Preference(
+                  title = { Text(text = stringResource(R.string.stats_title)) },
+                  summary = {
+                    Text(
+                      text = stringResource(R.string.stats_pref_summary),
+                      color = MaterialTheme.colorScheme.outline,
+                    )
+                  },
+                  onClick = {
+                    backStack.add(UserStatisticsScreen)
+                  },
+                )
+              }
+            }
+          }
+
           // Logging Section
           item {
             PreferenceSectionHeader(title = stringResource(R.string.pref_advanced_section_logging))

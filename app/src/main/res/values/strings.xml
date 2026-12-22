@@ -1768,4 +1768,27 @@
     </plurals>
     <string name="pref_show_hidden_files_title">Show hidden folders and files</string>
     <string name="pref_show_hidden_files_summary">Include media in folders and files whose names start with a dot. The .nomedia setting applies separately.</string>
+
+    <!-- Statistics -->
+    <string name="stats_title">Statistics</string>
+    <string name="stats_pref_summary">Playback statistics and time saved</string>
+    <string name="stats_range_today">Today</string>
+    <string name="stats_range_week">Week</string>
+    <string name="stats_range_all_time">All-Time</string>
+    <string name="stats_total">Total</string>
+    <string name="stats_week_previous">Previous week</string>
+    <string name="stats_week_next">Next week</string>
+    <string name="stats_week_chart_title">Daily total</string>
+    <string name="stats_week_chart_empty">No activity this week</string>
+    <string name="stats_section_metrics">Metrics</string>
+    <string name="stats_skip_silence_total_skips">Total skips</string>
+    <plurals name="stats_skips">
+        <item quantity="one">%1$d skip</item>
+        <item quantity="other">%1$d skips</item>
+    </plurals>
+    <string name="stats_empty_title">No statistics yet</string>
+    <string name="stats_empty_summary">Play media to start collecting statistics.</string>
+    <string name="stats_reset_action">Reset statistics</string>
+    <string name="stats_reset_confirm_title">Reset all statistics?</string>
+    <string name="stats_reset_confirm_message">This permanently deletes all recorded statistics.</string>
 </resources>

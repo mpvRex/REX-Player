@@ -113,6 +113,8 @@ class SearchablePreferenceTest {
         // Advanced & About
         R.string.pref_advanced to "Advanced",
         R.string.pref_about_title to "About",
+        R.string.stats_title to "Statistics",
+        R.string.stats_pref_summary to "Playback statistics and time saved",
     )
 
     private val stringResolver: (Int) -> String = { resId ->
