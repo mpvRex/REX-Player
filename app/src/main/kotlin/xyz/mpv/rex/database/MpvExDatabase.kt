@@ -22,7 +22,9 @@ import xyz.mpv.rex.database.entities.PlaylistEntity
 import xyz.mpv.rex.database.entities.PlaylistItemEntity
 import xyz.mpv.rex.database.entities.RecentlyPlayedEntity
 import xyz.mpv.rex.database.dao.MediaPlayCountDao
+import xyz.mpv.rex.database.dao.UserStatisticsDao
 import xyz.mpv.rex.database.entities.MediaPlayCountEntity
+import xyz.mpv.rex.database.entities.UserStatisticsEntity
 import xyz.mpv.rex.database.entities.ShortsMediaEntity
 import xyz.mpv.rex.database.entities.VideoMetadataEntity
 import xyz.mpv.rex.domain.network.NetworkConnection
@@ -41,8 +43,9 @@ import xyz.mpv.rex.domain.network.NetworkConnection
     MediaPlayCountEntity::class,
     BookmarkEntity::class,
     FolderAggregateEntity::class,
+    UserStatisticsEntity::class,
   ],
-  version = 22,
+  version = 23,
   exportSchema = true,
 )
 @TypeConverters(NetworkProtocolConverter::class)
@@ -66,4 +69,6 @@ abstract class MpvExDatabase : RoomDatabase() {
   abstract fun bookmarkDao(): BookmarkDao
 
   abstract fun folderAggregateDao(): FolderAggregateDao
+
+  abstract fun userStatisticsDao(): UserStatisticsDao
 }

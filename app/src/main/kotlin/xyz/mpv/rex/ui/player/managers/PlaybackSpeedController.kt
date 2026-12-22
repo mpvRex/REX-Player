@@ -40,7 +40,22 @@ class PlaybackSpeedController(
   private val setMpvSpeed: (Float) -> Unit = { speed ->
     MPVLib.setPropertyFloat("speed", speed)
   },
+  private val onSpeedStateChanged: (
+    (
+      isSkippingSilence: Boolean,
+      baseSpeed: Float,
+      effectiveSpeed: Float,
+      isGestureOverridden: Boolean,
+    ) -> Unit
+  )? = null,
 ) {
+  private data class SpeedStateSnapshot(
+    val isSkippingSilence: Boolean,
+    val baseSpeed: Float,
+    val effectiveSpeed: Float,
+    val isGestureOverridden: Boolean,
+  )
+
   private val lock = Any()
 
   private val sanitizedInitial = sanitizeSpeed(initialBaseSpeed)
@@ -66,6 +81,7 @@ class PlaybackSpeedController(
   val effectiveSpeed: StateFlow<Float> = _effectiveSpeed.asStateFlow()
 
   private var lastAppliedSpeed: Float? = null
+  private var lastEmittedSnapshot: SpeedStateSnapshot? = null
   private val pendingEchoes = ArrayDeque<Float>()
 
   /**
@@ -73,7 +89,7 @@ class PlaybackSpeedController(
    * Does not write back to MPV since MPV already holds the session's initial speed.
    */
   fun syncSessionStart(currentMpvSpeed: Float?, defaultSpeed: Float) {
-    synchronized(lock) {
+    val snapshot = synchronized(lock) {
       val resolved = sanitizeSpeed(currentMpvSpeed ?: defaultSpeed)
       pendingEchoes.clear()
       _gestureOverrideSpeed.value = null
@@ -84,7 +100,14 @@ class PlaybackSpeedController(
       _isSkippingSilence.value = false
       _effectiveSpeed.value = resolved
       lastAppliedSpeed = currentMpvSpeed?.let(::sanitizeSpeed) ?: resolved
+      SpeedStateSnapshot(
+        isSkippingSilence = false,
+        baseSpeed = resolved,
+        effectiveSpeed = resolved,
+        isGestureOverridden = false,
+      ).also { lastEmittedSnapshot = it }
     }
+    emitSpeedState(snapshot)
   }
 
   /**
@@ -92,12 +115,13 @@ class PlaybackSpeedController(
    * Clears any locked gesture override so explicit user selections take effect immediately.
    */
   fun setBaseSpeed(speed: Float) {
-    synchronized(lock) {
+    val snapshot = synchronized(lock) {
       _isSpeedLocked.value = false
       _gestureOverrideSpeed.value = null
       _baseSpeed.value = sanitizeSpeed(speed)
       recomputeAndApplyLocked()
     }
+    snapshot?.let(::emitSpeedState)
   }
 
   /**
@@ -108,17 +132,19 @@ class PlaybackSpeedController(
   }
 
   fun startGestureSpeed(speed: Float) {
-    synchronized(lock) {
+    val snapshot = synchronized(lock) {
       _gestureOverrideSpeed.value = sanitizeSpeed(speed)
       recomputeAndApplyLocked()
     }
+    snapshot?.let(::emitSpeedState)
   }
 
   fun updateGestureSpeed(speed: Float) {
-    synchronized(lock) {
+    val snapshot = synchronized(lock) {
       _gestureOverrideSpeed.value = sanitizeSpeed(speed)
       recomputeAndApplyLocked()
     }
+    snapshot?.let(::emitSpeedState)
   }
 
   fun setSpeedLocked(locked: Boolean) {
@@ -131,27 +157,32 @@ class PlaybackSpeedController(
   }
 
   fun endGestureSpeed() {
-    synchronized(lock) {
+    val snapshot = synchronized(lock) {
       if (!_isSpeedLocked.value) {
         _gestureOverrideSpeed.value = null
         recomputeAndApplyLocked()
+      } else {
+        null
       }
     }
+    snapshot?.let(::emitSpeedState)
   }
 
   fun unlockSpeed() {
-    synchronized(lock) {
+    val snapshot = synchronized(lock) {
       _isSpeedLocked.value = false
       _gestureOverrideSpeed.value = null
       recomputeAndApplyLocked()
     }
+    snapshot?.let(::emitSpeedState)
   }
 
   fun setSilenceBoostSpeed(speed: Float?) {
-    synchronized(lock) {
+    val snapshot = synchronized(lock) {
       _silenceBoostSpeed.value = speed?.let(::sanitizeSpeed)
       recomputeAndApplyLocked()
     }
+    snapshot?.let(::emitSpeedState)
   }
 
   /**
@@ -161,24 +192,24 @@ class PlaybackSpeedController(
    */
   fun onMpvSpeedObserved(observedSpeed: Float) {
     val observed = sanitizeSpeed(observedSpeed)
-    synchronized(lock) {
+    val snapshot = synchronized(lock) {
       // Match against pending writes (popping any coalesced earlier writes up to the match).
       val matchIndex = pendingEchoes.indexOfFirst { abs(it - observed) <= ECHO_EPSILON }
       if (matchIndex >= 0) {
         repeat(matchIndex + 1) { pendingEchoes.removeFirst() }
-        return
+        return@synchronized null
       }
 
       // Ignore echoes matching our current applied effective speed.
       val currentApplied = lastAppliedSpeed
       if (currentApplied != null && abs(currentApplied - observed) <= ECHO_EPSILON) {
-        return
+        return@synchronized null
       }
 
       // While a gesture override or silence boost is active, never let transient mpv events
       // overwrite the user's base speed.
       if (_gestureOverrideSpeed.value != null || _silenceBoostSpeed.value != null) {
-        return
+        return@synchronized null
       }
 
       // Genuine external speed change (e.g. Lua script or hardware keyboard '[' / ']' / BS).
@@ -188,7 +219,14 @@ class PlaybackSpeedController(
       _effectiveSpeed.value = observed
       _isSkippingSilence.value = false
       lastAppliedSpeed = observed
+      recordSnapshotLocked(
+        isSkippingSilence = false,
+        baseSpeed = observed,
+        effectiveSpeed = observed,
+        isGestureOverridden = false,
+      )
     }
+    snapshot?.let(::emitSpeedState)
   }
 
   /**
@@ -196,15 +234,16 @@ class PlaybackSpeedController(
    * never inherits a temporary silence boost or gesture override.
    */
   fun restoreBaseSpeedForExit() {
-    synchronized(lock) {
+    val snapshot = synchronized(lock) {
       _silenceBoostSpeed.value = null
       _gestureOverrideSpeed.value = null
       _isSpeedLocked.value = false
       recomputeAndApplyLocked()
     }
+    snapshot?.let(::emitSpeedState)
   }
 
-  private fun recomputeAndApplyLocked() {
+  private fun recomputeAndApplyLocked(): SpeedStateSnapshot? {
     val base = _baseSpeed.value
     val gesture = _gestureOverrideSpeed.value
     val boost = _silenceBoostSpeed.value
@@ -213,13 +252,20 @@ class PlaybackSpeedController(
       gestureOverrideSpeed = gesture,
       silenceBoostSpeed = boost,
     )
+    val isSkipping = gesture == null && boost != null && boost > base + SPEED_EPSILON
 
     _userSpeed.value = gesture ?: base
     _effectiveSpeed.value = effective
-    _isSkippingSilence.value =
-      gesture == null && boost != null && boost > base + SPEED_EPSILON
+    _isSkippingSilence.value = isSkipping
 
-    if (!canAccessMpv()) return
+    val snapshot = recordSnapshotLocked(
+      isSkippingSilence = isSkipping,
+      baseSpeed = base,
+      effectiveSpeed = effective,
+      isGestureOverridden = gesture != null,
+    )
+
+    if (!canAccessMpv()) return snapshot
     val previous = lastAppliedSpeed
     if (previous == null || abs(effective - previous) > SPEED_EPSILON) {
       lastAppliedSpeed = effective
@@ -229,6 +275,33 @@ class PlaybackSpeedController(
       pendingEchoes.addLast(effective)
       runCatching { setMpvSpeed(effective) }
     }
+    return snapshot
+  }
+
+  private fun recordSnapshotLocked(
+    isSkippingSilence: Boolean,
+    baseSpeed: Float,
+    effectiveSpeed: Float,
+    isGestureOverridden: Boolean,
+  ): SpeedStateSnapshot? {
+    val next = SpeedStateSnapshot(
+      isSkippingSilence = isSkippingSilence,
+      baseSpeed = baseSpeed,
+      effectiveSpeed = effectiveSpeed,
+      isGestureOverridden = isGestureOverridden,
+    )
+    if (next == lastEmittedSnapshot) return null
+    lastEmittedSnapshot = next
+    return next
+  }
+
+  private fun emitSpeedState(snapshot: SpeedStateSnapshot) {
+    onSpeedStateChanged?.invoke(
+      snapshot.isSkippingSilence,
+      snapshot.baseSpeed,
+      snapshot.effectiveSpeed,
+      snapshot.isGestureOverridden,
+    )
   }
 
   companion object {

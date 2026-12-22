@@ -99,6 +99,8 @@ class SkipSilenceManager(
   private val postSeekSettleMs: Long = DEFAULT_POST_SEEK_SETTLE_MS,
   private val trimVideoMinSkipMs: Long = TRIM_VIDEO_MIN_SKIP_MS,
   private val trimAudioMinSkipMs: Long = TRIM_AUDIO_MIN_SKIP_MS,
+  private val onTrimSeekConfirmed: (Long) -> Unit = {},
+  private val onFlushStats: () -> Unit = {},
 ) {
   private val lock = Any()
 
@@ -119,6 +121,8 @@ class SkipSilenceManager(
   private var audioDelaySec: Double = 0.0
   private var lastTimePosSec: Double? = null
   private var lastTrimTargetSec: Double? = null
+  private var pendingTrimTargetSec: Double? = null
+  private var pendingTrimSkippedMs: Long? = null
 
   // Playback suspension guards
   private var isPaused = false
@@ -269,6 +273,8 @@ class SkipSilenceManager(
       this.envelope = null
       this.cachedWindows = emptyList()
       this.lastTrimTargetSec = null
+      this.pendingTrimTargetSec = null
+      this.pendingTrimSkippedMs = null
       this.lastLevelDb = null
 
       shouldClearBoost = cancelBoostAndTimersLocked()
@@ -359,9 +365,21 @@ class SkipSilenceManager(
     var boostToEmit: Float? = null
     var shouldEmitBoost = false
     var trimSeekTarget: Double? = null
+    var confirmedTrimSkippedMs: Long? = null
 
     synchronized(lock) {
       lastTimePosSec = timePosSec
+
+      // Confirm or discard a pending Trim seek once mpv reports a post-seek playhead.
+      val pTarget = pendingTrimTargetSec
+      val pSkipped = pendingTrimSkippedMs
+      if (pTarget != null && pSkipped != null && !isSeeking && !isLoadingFile) {
+        pendingTrimTargetSec = null
+        pendingTrimSkippedMs = null
+        if (timePosSec >= pTarget - 1.0 && timePosSec <= pTarget + 2.0) {
+          confirmedTrimSkippedMs = pSkipped
+        }
+      }
 
       // Clear anti-seek-loop guard only once the playhead moves outside [prevTarget - 1.0, prevTarget + 0.5].
       val prevTarget = lastTrimTargetSec
@@ -369,8 +387,8 @@ class SkipSilenceManager(
         lastTrimTargetSec = null
       }
 
-      if (!config.enabled || _activeEngine.value != SkipSilenceEngine.PRESCAN) return
-      if (isSuspendedLocked() || isSettling) return
+      if (!config.enabled || _activeEngine.value != SkipSilenceEngine.PRESCAN) return@synchronized
+      if (isSuspendedLocked() || isSettling) return@synchronized
 
       val audioTime = timePosSec - audioDelaySec
       val window = cachedWindows.findActiveWindow(audioTime, endToleranceSec = WINDOW_END_TOLERANCE_SEC)
@@ -411,6 +429,8 @@ class SkipSilenceManager(
             shouldEmitBoost = true
           }
           lastTrimTargetSec = windowTargetSec
+          pendingTrimTargetSec = windowTargetSec
+          pendingTrimSkippedMs = remainingMs
           lastTimePosSec = null
           isSeeking = true
           cancelTimersLocked()
@@ -433,6 +453,7 @@ class SkipSilenceManager(
     if (shouldEmitBoost) {
       onSilenceBoostChanged(boostToEmit)
     }
+    confirmedTrimSkippedMs?.let { onTrimSeekConfirmed(it) }
     trimSeekTarget?.let { onTrimSeekRequested(it) }
   }
 
@@ -482,6 +503,7 @@ class SkipSilenceManager(
       }
     }
     if (shouldClearBoost) onSilenceBoostChanged(null)
+    if (paused) onFlushStats()
   }
 
   fun onPausedForCacheChanged(buffering: Boolean) {
@@ -510,6 +532,7 @@ class SkipSilenceManager(
       }
     }
     if (shouldClearBoost) onSilenceBoostChanged(null)
+    if (eof) onFlushStats()
   }
 
   fun onSeekStarted() {
@@ -565,6 +588,8 @@ class SkipSilenceManager(
       lastLevelDb = null
       lastTimePosSec = null
       lastTrimTargetSec = null
+      pendingTrimTargetSec = null
+      pendingTrimSkippedMs = null
       currentAid = null
       envelope = null
       cachedWindows = emptyList()
@@ -609,6 +634,8 @@ class SkipSilenceManager(
         cachedWindows = emptyList()
         preScanFailed = false
         lastTrimTargetSec = null
+        pendingTrimTargetSec = null
+        pendingTrimSkippedMs = null
       }
 
       shouldClearBoost = cancelBoostAndTimersLocked()
@@ -649,6 +676,8 @@ class SkipSilenceManager(
       lastLevelDb = null
       lastTimePosSec = null
       lastTrimTargetSec = null
+      pendingTrimTargetSec = null
+      pendingTrimSkippedMs = null
       envelope = null
       cachedWindows = emptyList()
       preScanFailed = false

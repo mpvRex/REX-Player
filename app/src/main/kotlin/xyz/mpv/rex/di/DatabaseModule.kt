@@ -7,6 +7,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import xyz.mpv.rex.database.MpvExDatabase
 import xyz.mpv.rex.database.repository.BookmarkRepositoryImpl
 import xyz.mpv.rex.database.repository.MediaPlayCountRepository
+import xyz.mpv.rex.database.repository.UserStatisticsRepository
 import xyz.mpv.rex.database.repository.PlaybackStateRepositoryImpl
 import xyz.mpv.rex.database.repository.PlaylistRepository
 import xyz.mpv.rex.database.repository.RecentlyPlayedRepositoryImpl
@@ -663,6 +664,30 @@ val MIGRATION_21_22 = object : Migration(21, 22) {
   }
 }
 
+/**
+ * Migration from version 22 to version 23:
+ * - Adds `user_statistics` table for extensible daily user statistics logging
+ */
+val MIGRATION_22_23 = object : Migration(22, 23) {
+  override fun migrate(db: SupportSQLiteDatabase) {
+    db.execSQL(
+      """
+      CREATE TABLE IF NOT EXISTS `user_statistics` (
+        `date` TEXT NOT NULL,
+        `metricKey` TEXT NOT NULL,
+        `value` INTEGER NOT NULL,
+        `count` INTEGER NOT NULL,
+        `updatedAt` INTEGER NOT NULL,
+        PRIMARY KEY(`date`, `metricKey`)
+      )
+      """.trimIndent(),
+    )
+    db.execSQL(
+      "CREATE INDEX IF NOT EXISTS `index_user_statistics_metricKey_date` ON `user_statistics` (`metricKey`, `date`)",
+    )
+  }
+}
+
 val DatabaseModule =
   module {
     single<Json> {
@@ -677,7 +702,7 @@ val DatabaseModule =
       Room
         .databaseBuilder(context, MpvExDatabase::class.java, "mpvex.db")
         .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
-        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22)
+        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23)
         .fallbackToDestructiveMigration(false) // This is now safe
         .build()
     }
@@ -744,4 +769,10 @@ val DatabaseModule =
     }
 
     singleOf(::MediaPlayCountRepository)
+
+    single {
+      get<MpvExDatabase>().userStatisticsDao()
+    }
+
+    singleOf(::UserStatisticsRepository)
   }

@@ -33,6 +33,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.Flow
@@ -75,7 +76,9 @@ import xyz.mpv.rex.ui.player.managers.PlaylistManager
 import xyz.mpv.rex.ui.player.managers.ScanTarget
 import xyz.mpv.rex.ui.player.managers.SkipSilenceConfig
 import xyz.mpv.rex.ui.player.managers.SkipSilenceManager
+import xyz.mpv.rex.database.repository.UserStatisticsRepository
 import xyz.mpv.rex.ui.player.managers.SkipSilenceMode
+import xyz.mpv.rex.ui.player.managers.SkipSilenceTimeTracker
 import xyz.mpv.rex.ui.player.managers.isLocallyScannableUri
 import xyz.mpv.rex.ui.player.managers.SubtitleManager
 import xyz.mpv.rex.ui.player.managers.TrackManager
@@ -122,6 +125,7 @@ class PlayerViewModel(
   private val playbackStateRepository: xyz.mpv.rex.domain.playbackstate.repository.PlaybackStateRepository by inject()
   private val recentlyPlayedRepository: xyz.mpv.rex.domain.recentlyplayed.repository.RecentlyPlayedRepository by inject()
   private val wyzieRepository: WyzieSearchRepository by inject()
+  private val userStatisticsRepository: UserStatisticsRepository by inject()
 
   private val browserPreferences: xyz.mpv.rex.preferences.BrowserPreferences by inject()
   private val miniPlayerStateManager: MiniPlayerStateManager by inject()
@@ -547,8 +551,35 @@ class PlayerViewModel(
 
   val audioFilterManager = AudioFilterManager()
 
+  private val userStatisticsScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+  private val skipSilenceTimeTracker = SkipSilenceTimeTracker(
+    onPersist = { trimSavedMs, trimSkipCount, fastForwardSavedMs, fastForwardSkipCount ->
+      userStatisticsScope.launch {
+        runCatching {
+          userStatisticsRepository.recordSkipSilenceSavings(
+            trimSavedMs = trimSavedMs,
+            trimSkipCount = trimSkipCount,
+            fastForwardSavedMs = fastForwardSavedMs,
+            fastForwardSkipCount = fastForwardSkipCount,
+          )
+        }.onFailure { e ->
+          Log.w(TAG, "Failed to persist skip silence user statistics", e)
+        }
+      }
+    },
+  )
+
   private val playbackSpeedController = PlaybackSpeedController(
     initialBaseSpeed = playerPreferences.defaultSpeed.get(),
+    onSpeedStateChanged = { isSkippingSilence, baseSpeed, effectiveSpeed, isGestureOverridden ->
+      skipSilenceTimeTracker.onPlaybackSpeedStateChanged(
+        isSkippingSilence = isSkippingSilence,
+        baseSpeed = baseSpeed,
+        effectiveSpeed = effectiveSpeed,
+        isGestureOverridden = isGestureOverridden,
+      )
+    },
   )
 
   val baseSpeed: StateFlow<Float> = playbackSpeedController.baseSpeed
@@ -581,6 +612,15 @@ class PlayerViewModel(
     },
     onPreScanRequested = { active ->
       handleSkipSilencePreScanRequest(active)
+    },
+    onTrimSeekConfirmed = { skippedMediaMs ->
+      skipSilenceTimeTracker.onTrimSeek(
+        skippedMediaMs = skippedMediaMs,
+        currentBaseSpeed = playbackSpeedController.baseSpeed.value,
+      )
+    },
+    onFlushStats = {
+      skipSilenceTimeTracker.flush(force = true)
     },
   )
 
@@ -1030,6 +1070,7 @@ class PlayerViewModel(
     currentSkipSilenceUri = null
     audioEnvelopeScanner.stop()
     skipSilenceManager.onStartFile()
+    skipSilenceTimeTracker.flush(force = true)
   }
 
   fun onSkipSilenceMediaReady(
@@ -1140,6 +1181,7 @@ class PlayerViewModel(
     audioEnvelopeScanner.stop()
     skipSilenceManager.teardown()
     playbackSpeedController.restoreBaseSpeedForExit()
+    skipSilenceTimeTracker.flush(force = true)
   }
 
   // ==================== Custom Buttons ====================
@@ -2677,6 +2719,7 @@ class PlayerViewModel(
     super.onCleared()
     audioEnvelopeScanner.stop()
     skipSilenceManager.teardown()
+    skipSilenceTimeTracker.flush(force = true)
     _playbackManager.cancelPendingJobs()
     _bookmarkManager.cancel()
     optimisticStopJob?.cancel()
