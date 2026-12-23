@@ -7,6 +7,38 @@
     "source_hash": "29887a5ff9846ccc23327565a07e17fa6dcaea6211f1898ae825f84ae38f4223",
     "translated_value": "分享"
   },
+  "open_with_mini_player": {
+    "source_hash": "84f3c6b3e068e3286640c7d03ac3fd9e8dee4083cc43a70dc74d9c75d534cf23",
+    "translated_value": "在迷你播放器中打开"
+  },
+  "open_full_player": {
+    "source_hash": "43ca77a6a05b925b8437a74088bd4e40744d04bbaa27b3eff16718d0a2359d78",
+    "translated_value": "打开完整播放器"
+  },
+  "pause": {
+    "source_hash": "858e4ba7a29fd38b630ed73a79e2738333b3fc6778fafa90252f5556c1262fdc",
+    "translated_value": "暂停"
+  },
+  "mini_player_collapse": {
+    "source_hash": "3602b673668bf7816752df4e501332442d1b306d6262845e4b30641efc8742a2",
+    "translated_value": "返回迷你播放器"
+  },
+  "mini_player_shuffle": {
+    "source_hash": "317cb3a7efadd989cf93430f492995c8a33f10a31ea74699f2c0152bb6c3b9fb",
+    "translated_value": "随机播放"
+  },
+  "mini_player_previous": {
+    "source_hash": "c50a886d0dc565560ca32fcb1fb5375f79c810759da27aa10ff1c1ebdef42c1a",
+    "translated_value": "上一曲"
+  },
+  "mini_player_next": {
+    "source_hash": "f930a5df6b5115f4940bde86be6322a8f3ad56c882a87dd7d59ef0caf4362604",
+    "translated_value": "下一曲"
+  },
+  "mini_player_repeat": {
+    "source_hash": "b6b7a0065808a62e7d5781b356c5ddba4e000433c34b5d561d200158a4443eb1",
+    "translated_value": "循环播放"
+  },
   "generic_confirm": {
     "source_hash": "eebdd24a77d9ad32222660c07777163bf5f6732df2b172351f3f8d5783e4f529",
     "translated_value": "确认"
@@ -27,6 +59,14 @@
     "source_hash": "75081b593d15cf6e631971bc6768723f593b88b172477e40ae7d363e4829816d",
     "translated_value": "已禁用"
   },
+  "ui_loading": {
+    "source_hash": "ba3bbbe10d8bef66441c88536ce7b8e724e2829b59a3da658654f4961cd61ae5",
+    "translated_value": "正在加载…"
+  },
+  "ui_loading_percent": {
+    "source_hash": "2956bcfd1e3a3d76b430beb1a2bb522293fba763b74b4030eec1ae9a12d9d096",
+    "translated_value": "正在加载 %d%%"
+  },
   "pref_preferences": {
     "source_hash": "66962f72a08883733c35df6f82a049b929f9579f19c4bc083ac99bead602eab3",
     "translated_value": "设置"
@@ -37,7 +77,7 @@
   },
   "pref_appearance_category_bottom_nav": {
     "source_hash": "f758d9702cc1fe3ea35f14b36f28bd38e6a6bdaa82935911c5a88b8dbefc7d1b",
-    "translated_value": "底部导航标签"
+    "translated_value": "底部导航标签页"
   },
   "pref_appearance_tab_home_title": {
     "source_hash": "97a757a60f928e4cbc92ca517f8c7187b3b02105b1271335ca110051519a5a67",
@@ -54,6 +94,14 @@
   "pref_appearance_tab_shorts_summary": {
     "source_hash": "9d4d8335dad31905a305f046be458d5fd7124ab79096f2bf159e40450ce87fe1",
     "translated_value": "开启竖屏短视频信息流"
+  },
+  "pref_appearance_tab_you_title": {
+    "source_hash": "d8f00539cc5193a53108920147d2882842b1751860d6439693835d543c953703",
+    "translated_value": "“我的”标签页"
+  },
+  "pref_appearance_tab_you_summary": {
+    "source_hash": "8f3301b863e59e058f79d2e1d2fd69eb64e1c4e2e7b2bbc956910e798f3114c1",
+    "translated_value": "将“最近播放”和“播放列表”合并到同一个标签页"
   },
   "pref_appearance_tab_recents_title": {
     "source_hash": "2344da54d85827011b4bed41ad88c675bc47f5b94cf858e57c1bef4ef40f38fe",
@@ -73,7 +121,7 @@
   },
   "pref_appearance_tab_network_title": {
     "source_hash": "bd90f92d7ad80a83cb63a8d1e6bf04615b4e05e8d895accca8085e9a90d809b1",
-    "translated_value": "网络串流"
+    "translated_value": "网络播放"
   },
   "pref_appearance_tab_network_summary": {
     "source_hash": "0e33aee8da0e186af6e9dcd794ef20d8f956bd1f3eb4b2eeae5aa5ab70034bee",
@@ -81,7 +129,7 @@
   },
   "pref_appearance_summary": {
     "source_hash": "896487a28234df1659dd2247433266ba9aa3fd2d73e8fdf9f9feebe14ab94286",
-    "translated_value": "深色模式、Material You 动态色彩"
+    "translated_value": "深色模式、Material You 动态配色"
   },
   "pref_appearance_category_theme": {
     "source_hash": "efb52e7172b77731d996ff4f51cd7b3dcfd55fc6f07392994619418d58d170dd",
@@ -107,18 +155,6 @@
     "source_hash": "8dc2686fa3ab060a0bfec24ac2bce389ed4b8068581897a8d7b4bf8277dc2eb8",
     "translated_value": "深色主题使用纯黑色背景"
   },
-  "pref_appearance_material_you_title": {
-    "source_hash": "bd97877831ade32782cc6806a10fd93776816db3b156bd609bb2f8681ef4d30e",
-    "translated_value": "Material You 动态色彩"
-  },
-  "pref_appearance_material_you_summary": {
-    "source_hash": "05c3d632e8fd1883ae525b7196c3be74b048388f96777cf4f6e6f0c5a82fa1fb",
-    "translated_value": "启用系统取色动态配色"
-  },
-  "pref_appearance_material_you_summary_disabled": {
-    "source_hash": "0384d81a8b98cf96ad8116d55a91437c67b3360eac38e90e5392562819ce4a0c",
-    "translated_value": "仅支持 Android 12 及以上系统"
-  },
   "pref_appearance_unlimited_name_lines_title": {
     "source_hash": "3b701a8d4b5ac3169206c9c2cc584668907de9b945d7938fb88d9b11bdb29bca",
     "translated_value": "显示完整名称"
@@ -142,6 +178,14 @@
   "pref_appearance_hide_player_buttons_background_summary": {
     "source_hash": "ce81c980d285d8a85743954e55b7a3029f648010e1bd4c2a37b42b55a1486246",
     "translated_value": "移除所有播放器控制按钮的背景底色"
+  },
+  "pref_appearance_show_next_previous_buttons_title": {
+    "source_hash": "38ca0e738d72e40e148dc948d9d1b3bc2fc594894699a5fd7c537bcf3d2f55ca",
+    "translated_value": "显示上一个/下一个按钮"
+  },
+  "pref_appearance_show_next_previous_buttons_summary": {
+    "source_hash": "a86423b7655ae3f91c713e5a1b9cc29ceb2c553faf705e80187a0138a577a24c",
+    "translated_value": "在播放器控制栏中显示上一个和下一个跳转按钮"
   },
   "pref_appearance_enable_glass_player_controls_title": {
     "source_hash": "0bd4a6552b82ba469a14b6b764a541bd1d2fe7ba84701a02aa629ab5667d01c8",
@@ -175,33 +219,29 @@
     "source_hash": "453b59d5907aa641e2e3b7b33a54e4e8e67adef0d7be1f0f0e572d42fbd55189",
     "translated_value": "不受应用主题影响，播放器控件永久使用深色样式"
   },
+  "pref_appearance_player_always_dark_mode_disabled_toast": {
+    "source_hash": "4ee4b5d0bac9c18e718114e180c97338a89662975d6e7d41cf1b5104b36440aa",
+    "translated_value": "启用毛玻璃播放器控件时，必须同时启用播放器始终使用深色模式"
+  },
   "pref_appearance_use_system_font_title": {
     "source_hash": "700d0173edbd3b221d15526e9e8bac2ddcc373cf19332f58d87ae6da531b21cd",
     "translated_value": "使用系统字体"
   },
   "pref_appearance_use_system_font_summary": {
-    "source_hash": "039c91bf67d912b099139a44598cd4cd3e8affea7bae2ab940d08e117ea6df93",
+    "source_hash": "38a8c955e04d42fcc2afd265ad46f5650e531e0ec29d436aa095066c95f77eb8",
     "translated_value": "使用设备默认字体，替代应用内置字体"
   },
   "pref_appearance_category_file_browser": {
     "source_hash": "33b8a7901c02ac2e461656d43c5834489431ecf374b0b4972443ab3410a9a658",
     "translated_value": "文件浏览器"
   },
-  "pref_appearance_show_hidden_files_title": {
-    "source_hash": "415951a5dbe937a1f17084be3f7dd61c7f632c877c0c2209e0dc66564eefa300",
-    "translated_value": "显示隐藏文件"
-  },
-  "pref_appearance_show_hidden_files_summary": {
-    "source_hash": "d9b0f1ff6bfa81d483c789c7747f3c5120ddfd1991938b6821801856befd52b7",
-    "translated_value": "显示以点(.)开头的隐藏目录，包括 android、data、system 文件夹与 .nomedia 文件"
-  },
   "pref_appearance_show_unplayed_old_video_label_title": {
     "source_hash": "5e164b84327d2d7b9c13eca9ef0304ca0abf41ba11412354a85f3cd4d4028174",
     "translated_value": "新视频标识"
   },
   "pref_appearance_show_unplayed_old_video_label_summary": {
-    "source_hash": "1d64c17ba86113997480bb072daf2d661b6965a7eb34343bfbc8896ff99e9ee9",
-    "translated_value": "对指定天数内新增、从未播放的视频展示“新的”标签"
+    "source_hash": "2df76970ceb3392ad8355ef2b38bd7c73f21a475adf0a3f2425197c0d2b15236",
+    "translated_value": "对指定天数内添加、从未播放的视频展示“新的”标签"
   },
   "pref_appearance_unplayed_old_video_days_title": {
     "source_hash": "50397a9a687a81b9c962bf90a87cbc762a61e56ffa57416f217b97c212a51446",
@@ -217,47 +257,11 @@
   },
   "pref_appearance_show_network_thumbnails_title": {
     "source_hash": "73fcd5f5f00d99653cf82e177ffedff026d2307341dcae4c842f1c519d6e2453",
-    "translated_value": "加载网络缩略图（实验功能）"
+    "translated_value": "显示网络缩略图（实验性功能）"
   },
   "pref_appearance_show_network_thumbnails_summary": {
     "source_hash": "bfb4ac9dc8fe071d0b961562e454dff41c3130662396e1689d5b4bef949972b1",
-    "translated_value": "为网络视频生成缩略图（移动网络下可能增加流量消耗）"
-  },
-  "pref_appearance_thumbnail_strategy_title": {
-    "source_hash": "f026ce5013d3d9ff873218eb1c3db92ac2ef250737275b3630113f9c992d0390",
-    "translated_value": "缩略图生成方式"
-  },
-  "pref_appearance_thumbnail_strategy_summary": {
-    "source_hash": "6a6f5a2df86b6d999d16d67e542a6216007616022b23a20fde097b906cfad6f3",
-    "translated_value": "选择从视频中提取缩略图的方案"
-  },
-  "pref_appearance_thumbnail_strategy_first_frame_title": {
-    "source_hash": "c5cf3d9e4a2cada9dc4339474ed77106e358ad62fda84024e7f6cc1754dc295e",
-    "translated_value": "首帧截取"
-  },
-  "pref_appearance_thumbnail_strategy_first_frame_summary": {
-    "source_hash": "0c90883236ce7c24dc3e387dc7783da5a81789925616c2e91b42f8104ab31dd8",
-    "translated_value": "速度最快，截取视频第10秒画面"
-  },
-  "pref_appearance_thumbnail_strategy_position_title": {
-    "source_hash": "4df2af099a556867eee3ae14c63d0c22d96fc0d4825c0e3dc12facb617ed7323",
-    "translated_value": "指定位置帧"
-  },
-  "pref_appearance_thumbnail_strategy_position_summary": {
-    "source_hash": "903c876f586a9db86fd055cb97203738a1246caf177c99e11419ef58a21a7005",
-    "translated_value": "需要更多运算，截取视频靠后画面，避免空白片头"
-  },
-  "pref_appearance_thumbnail_position_title": {
-    "source_hash": "b6458903bdcb2a8a9497de08bfc368bb06be6f1bf691684d1e7f7d6d8e227993",
-    "translated_value": "缩略图截取位置"
-  },
-  "pref_appearance_thumbnail_position_summary": {
-    "source_hash": "40fb3db407cffe23628502c503fe4a431686235bda027a088a25a08444e40378",
-    "translated_value": "在视频时长 %d%% 位置截取缩略图"
-  },
-  "pref_appearance_thumbnail_position_reset": {
-    "source_hash": "3a498d6b9099c8648b6cc6ec408bb164373a44e5462d2cf5d35be16d1818d576",
-    "translated_value": "将缩略图位置恢复默认"
+    "translated_value": "为网络媒体生成缩略图（使用移动网络时可能增加流量消耗）"
   },
   "pref_appearance_theme_picker_label": {
     "source_hash": "31618ef34d6255c1a6d9a1c88cb083bc28aea4b837f612ccd6ebd277de946c90",
@@ -407,6 +411,146 @@
     "source_hash": "327f2b1ebe932fd0b65736b1825b91c75e37fd2d835eb0e7faa0f278788e75d6",
     "translated_value": "Rosé Pine"
   },
+  "theme_preset_warm": {
+    "source_hash": "316f24288be59c8327d0406f2938c59b2eda60426c0f1d2b741b8549fa131e74",
+    "translated_value": "暖色"
+  },
+  "theme_preset_warm_desc": {
+    "source_hash": "1851520340efb78eeaba10bd84db280b231a651bd2e21d92cfe8e52971573e97",
+    "translated_value": "充满活力的落日橘色"
+  },
+  "theme_preset_cool": {
+    "source_hash": "0b0fd31e2478cff0d3c5bf526a0f8f1c780abfb435eec0a8f2c9beed0eaa6bc4",
+    "translated_value": "冷色"
+  },
+  "theme_preset_cool_desc": {
+    "source_hash": "6cccd5eb928abf7f6d6c1e73ad30a0c325831a081795d58e7304a10a3df4ba88",
+    "translated_value": "清爽纯净的深天蓝色"
+  },
+  "theme_preset_forest": {
+    "source_hash": "eed88b3afe90b755e6c7524ea01c2b5a3e75235801054adb2a3a04bb6feaaab7",
+    "translated_value": "森林"
+  },
+  "theme_preset_forest_desc": {
+    "source_hash": "3a46f9f32d90caed36dbf0bde97c06094465ef9895a2eb2cb1a71238ce7d483e",
+    "translated_value": "自然的常青绿与大地色调"
+  },
+  "theme_preset_rose": {
+    "source_hash": "e10d850954a8e6113899eda0b14aa4706caaa04a73a804a693360816f6360c8d",
+    "translated_value": "玫瑰"
+  },
+  "theme_preset_rose_desc": {
+    "source_hash": "596d37a738412282711c40a7e51c9bd054700ac463b4e464fc1a10e69734a8bc",
+    "translated_value": "鲜亮的覆盆子红与洋红色"
+  },
+  "theme_preset_monochrome": {
+    "source_hash": "30cc92d87a1e767febfdd38cb7d9ec97c7516c9cfe721fd80dd065e88331947c",
+    "translated_value": "单色"
+  },
+  "theme_preset_monochrome_desc": {
+    "source_hash": "a5f193a700c9d6a9127a643d9a4d6bf337e5c25c6a015cf267f34b0eddb3662c",
+    "translated_value": "简约的灰度配色"
+  },
+  "theme_preset_lavender": {
+    "source_hash": "60707cfeb40e2a665b352fd1618c7c84685856fdc4b7f5ebffc7987ade98df2f",
+    "translated_value": "薰衣草"
+  },
+  "theme_preset_lavender_desc": {
+    "source_hash": "ebd185602aa956f5af01a92b099aec941bdb203b0a500b6a946a378c946296c7",
+    "translated_value": "充满未来感的电光紫色"
+  },
+  "theme_preset_ocean": {
+    "source_hash": "fed12611d2d8c162e34719e368f2b823bd4051762b171196a55fd975745d726f",
+    "translated_value": "海洋"
+  },
+  "theme_preset_ocean_desc": {
+    "source_hash": "b3063ed75c086f05b9ec61cd0be85fe8d6121fe7ca1cfa8a93e2e183c729a5b4",
+    "translated_value": "深海蓝、青色与蓝绿色调"
+  },
+  "theme_preset_aurora": {
+    "source_hash": "e9de098c7733b1b9a6c985aaf3555f7cd10877a0fae0f1ecaab71fefc05d0b3a",
+    "translated_value": "极光"
+  },
+  "theme_preset_aurora_desc": {
+    "source_hash": "87477bab1d64af36e4030977cbdec00f35ccd8bd02522586ea5bbebbb376adf2",
+    "translated_value": "明亮的霓虹薄荷绿与祖母绿色"
+  },
+  "theme_preset_amber": {
+    "source_hash": "a5cccbcead7dcd65375ec6ea6ec28e3cd59af94417bbbee3276764c5d60ae5e9",
+    "translated_value": "琥珀"
+  },
+  "theme_preset_amber_desc": {
+    "source_hash": "5c71983ad05e5b172ac5bb4145a4aa69d376063eb151fe62371c07475849cb20",
+    "translated_value": "浓郁的蜂蜜琥珀色与金色"
+  },
+  "theme_preset_crimson": {
+    "source_hash": "133f94844291880fffae2ac52cc43e8c725c24997ab8b43a07aad8894290bd84",
+    "translated_value": "深红"
+  },
+  "theme_preset_crimson_desc": {
+    "source_hash": "3dfa81b8592d33b108599d75de742fac13ae4093bd1b0a8bfdca43ec13c61c8a",
+    "translated_value": "深绯红与红宝石色"
+  },
+  "theme_preset_emerald": {
+    "source_hash": "af1ccb31304d74a7940a2f62ec8ffef5eca8e82c211399d2d1b1f6e26db89da2",
+    "translated_value": "祖母绿"
+  },
+  "theme_preset_emerald_desc": {
+    "source_hash": "6e75e37d54a1315039d556dc7753f74e711f2294be3b8fa8ea1127571c8fb557",
+    "translated_value": "玉石绿与薄荷绿的宝石色调"
+  },
+  "theme_preset_mint": {
+    "source_hash": "ced97cc4a377b5b4386d9c67bc4f4e14febb561903a27409ce7a2886368b75bb",
+    "translated_value": "薄荷绿"
+  },
+  "theme_preset_mint_desc": {
+    "source_hash": "d6dad750044368d1c632646e3242fdf62d48af976bfdc81d9270259eff30d295",
+    "translated_value": "清新的海洋绿松石色"
+  },
+  "pref_appearance_theme_preset_title": {
+    "source_hash": "acebded09bbf4b00be0c74f57230169af12dc1173eb2358819e010b5601b000e",
+    "translated_value": "主题预设"
+  },
+  "pref_appearance_theme_preset_summary": {
+    "source_hash": "5ae22449ae1684331d57b3b53f8bb7b2148e04abf9c3267e4f5d591a132dfc5a",
+    "translated_value": "选择富有表现力的动态配色方案"
+  },
+  "pref_appearance_settings_badge_shape_title": {
+    "source_hash": "06b17b30bd490d0ebb24d4065abc3f1addf587e072bc5583e674784872e6930d",
+    "translated_value": "设置徽标形状"
+  },
+  "pref_appearance_settings_badge_shape_summary": {
+    "source_hash": "9831ea32a3e2141ae752e3a94ff79720f9425bd9be4e9e3b12260c9286c1f131",
+    "translated_value": "选择设置页面中徽标的超椭圆形或圆形样式"
+  },
+  "pref_appearance_category_motion": {
+    "source_hash": "26a4d874998c191ea3ff8ad70d8a72cfb194c2978120ef3d128c74bf930fd392",
+    "translated_value": "导航动画"
+  },
+  "pref_appearance_motion_preset_title": {
+    "source_hash": "aa32c83c635e23a8249db4e60d1ec6094fee12013b788110f7945c097bb34eff",
+    "translated_value": "页面切换效果"
+  },
+  "pref_appearance_motion_preset_summary": {
+    "source_hash": "bca30035318c52b694793198b90be640655c705eaecd0f9e39e504fc8c72f0c4",
+    "translated_value": "选择页面之间切换时使用的动画效果"
+  },
+  "motion_preset_expressive_parallax": {
+    "source_hash": "d5af375bda9a7beec7f15384b5829fe591c7bf0f2c3488de30e6bb839055a58f",
+    "translated_value": "动态视差"
+  },
+  "motion_preset_shared_z": {
+    "source_hash": "a17d52f25612f7b446ff5778858c6a6b8d97e8e5e3da4b27260401de5085cabe",
+    "translated_value": "纵深缩放"
+  },
+  "motion_preset_classic_slide": {
+    "source_hash": "9a16a93726589bc392a19ae7b5616883c07af4ca6cd4084da1bc8f17921feeff",
+    "translated_value": "经典滑动"
+  },
+  "motion_preset_default": {
+    "source_hash": "21b111cbfe6e8fca2d181c43f53ad548b22e38aca955b9824706a504b0a07a2d",
+    "translated_value": "默认"
+  },
   "settings_search_hint": {
     "source_hash": "57054c5a04beafff6108aaaf6f6bc2602d9828d1061ed5dda9f1dcb07cc733cf",
     "translated_value": "搜索设置…"
@@ -420,20 +564,20 @@
     "translated_value": "搜索"
   },
   "pref_autoplay_title": {
-    "source_hash": "289414abd1599be93f3056a98eb2164ab269585c00c4cf97526281a6f87ac34c",
-    "translated_value": "启用上一个/下一个切换按钮"
+    "source_hash": "eb139bb5327c966eea150fd1517645795589d2092b275c2ad2d9edb8109f5a71",
+    "translated_value": "自动将文件夹内的视频加入播放队列"
   },
   "pref_autoplay_summary": {
-    "source_hash": "57d7558a208d8aa82292439f82259757131b542b462e451f470ca091b35d2907",
-    "translated_value": "为文件夹内所有视频显示上一个、下一个切换按钮"
+    "source_hash": "70b6e7c45facac641f50f538877c4b6b723d342c26e591a9e5a103526a90f92e",
+    "translated_value": "自动将当前文件夹中的所有视频加入播放列表"
   },
-  "pref_autoplay_next_video_title": {
-    "source_hash": "a4bebacb05a300f3585be5244a9ae76a079f9f0c0be653b69a4666d7fefc81fe",
-    "translated_value": "自动播放下一个视频"
+  "pref_autoplay_on_open_title": {
+    "source_hash": "15ea89726de133c1c039d13cc62d23bad3c449dcaf4f208c793e75d78ef0eb06",
+    "translated_value": "打开媒体时自动播放"
   },
-  "pref_autoplay_next_video_summary": {
-    "source_hash": "e9b7a17547ef4ee9a5722bc71da146d1fa0cf76f37ed5686ae4885f3b497a723",
-    "translated_value": "当前视频播放结束后自动播放下一个"
+  "pref_autoplay_on_open_summary": {
+    "source_hash": "3b42f84a032a0e5c71f4a500b02b152a61edce09aea03dbc30aea65aca7d1136",
+    "translated_value": "打开媒体文件后自动开始播放"
   },
   "pref_auto_pip_title": {
     "source_hash": "d1ce348cdd5b22df9bc9f5965d24ffefa61a13a39c3d2a23fbf507ffb6fcdf5c",
@@ -442,18 +586,6 @@
   "pref_auto_pip_summary": {
     "source_hash": "5ad6b5dc4df87526ab0468d2430463132737f39be0a796d4c392ee2ef473301c",
     "translated_value": "按下主页键或返回键时自动进入画中画模式"
-  },
-  "pref_player_resume_on_unlock_title": {
-    "source_hash": "210163fc8cecda1c770f7f070c75fba11c0a558b465577478c97a22946c01bd9",
-    "translated_value": "解锁后继续播放"
-  },
-  "pref_player_resume_on_unlock_summary_on": {
-    "source_hash": "fecefb0fea5be672d9ebd0cd139b82aadf55e816fcfb2f61c72388fda41afaf8",
-    "translated_value": "锁屏前正在播放，解锁后自动恢复播放"
-  },
-  "pref_player_resume_on_unlock_summary_off": {
-    "source_hash": "6af3a4c9ded0e000d20fc320668258dc2507f80e3644def0509cde9e3c570f65",
-    "translated_value": "屏幕解锁后保持暂停状态"
   },
   "pref_dynamic_speed_overlay_title": {
     "source_hash": "0833cc3858eda92366c0b49c6c5df8f79456393203981703797adf09f8ea1b39",
@@ -531,10 +663,6 @@
     "source_hash": "3a8456d91daf1a739e2bac013b00cc93752d7d8f9d74f69baee9ff5110154f84",
     "translated_value": "自定义播放器按钮布局"
   },
-  "pref_layout_reset_default": {
-    "source_hash": "bc5b45ae7b60692ade0bb26ebe5b6830f150d97134153e3c3091882eb72e7c25",
-    "translated_value": "恢复默认"
-  },
   "pref_layout_top_right_controls": {
     "source_hash": "d0a178479e8ec50f61c1abd2000d19f2709253536c1f054c77eb122ad5a3cb5c",
     "translated_value": "右上角控件"
@@ -551,25 +679,13 @@
     "source_hash": "58b1df4b2a121d25435d4fd7fc8003a2e660ca5b3868ad36fe51460e616330fc",
     "translated_value": "竖屏底部控件"
   },
-  "pref_layout_preview": {
-    "source_hash": "324b134f57c70c729ae3dc4d298bb451656717d70523e942c1ce667b8024ea07",
-    "translated_value": "预览"
-  },
-  "pref_layout_reset_title": {
-    "source_hash": "42c62cab9d4d188a2074ff4cc79556b228a9f1cc6008a1faf785934aa8a4ac18",
-    "translated_value": "重置布局？"
-  },
-  "pref_layout_reset_summary": {
-    "source_hash": "e482517696b9b117ac0ad45322a93defae273ffa6d32299cc68194c9fe39b107",
-    "translated_value": "所有自定义播放器控件布局将恢复默认位置"
-  },
   "pref_player": {
     "source_hash": "64aee8c6cbd026d9ea9221661f7632351d9a741198cd01ca017450b56f78a206",
     "translated_value": "播放器"
   },
   "pref_player_summary": {
-    "source_hash": "83dff0ed3b2441b2954dffd28959f2e9f26be827d4d85d0e54135ea77107e7e1",
-    "translated_value": "屏幕方向、手势与控制选项"
+    "source_hash": "0ee27746ec32b9200eaeb13342a9024567e5b727552fd486819335a4601d9d0a",
+    "translated_value": "屏幕方向、播放与画面显示设置"
   },
   "pref_player_orientation": {
     "source_hash": "e3d11242200fe8f2f21c2e5334ba0e0a7aa4dcd2a4533f92f4ec921fa9ff16a4",
@@ -589,7 +705,7 @@
   },
   "pref_player_orientation_smart_summary": {
     "source_hash": "b4674112e44062ac474abd1e79a6e9d6f561b1a7bf113a231e77324ff30d7c63",
-    "translated_value": "跟随视频方向，手动修改后保持当前状态"
+    "translated_value": "自动跟随视频方向，手动更改方向后则保持当前方向"
   },
   "pref_player_orientation_portrait": {
     "source_hash": "f71094c30160d155c9b29fd67e3b6f86ad254003a163da4c24d1f0061b0ed0ad",
@@ -601,7 +717,7 @@
   },
   "pref_player_orientation_sensor_portrait": {
     "source_hash": "af7d54ed2dafe98303fb7ab706efcd31e19d23a6710db2902015f0fc1916bf0b",
-    "translated_value": "传感器竖屏"
+    "translated_value": "传感器控制竖屏方向"
   },
   "pref_player_orientation_landscape": {
     "source_hash": "e658d3ae034a3dcf77eafffab7e7f78f5734e83eca41c698ed6e5fcc7e146a59",
@@ -613,11 +729,99 @@
   },
   "pref_player_orientation_sensor_landscape": {
     "source_hash": "43731e1f8b69184046ce9f579557525dc5ef8e1343962af46238a4a06e7b5f08",
-    "translated_value": "传感器横屏"
+    "translated_value": "传感器控制横屏方向"
   },
-  "pref_player_save_position_on_quit": {
-    "source_hash": "ae56be0413255a180b0cf4cd330e9a9f372ca5c186fc0e1c865c439f5735faa4",
-    "translated_value": "退出时保存播放位置"
+  "pref_player_resume_playback_title": {
+    "source_hash": "b19825c20fabcd3c8789b24591e91b76fc2e1a2b9d947a806dd06e8581fe7531",
+    "translated_value": "续播设置"
+  },
+  "pref_player_resume_playback_summary": {
+    "source_hash": "5b9d41b1b46feafa4f6cd1125f8716f5b56999768e29f1da71d64d77f3d7f0ed",
+    "translated_value": "设置如何打开之前播放过的视频"
+  },
+  "pref_player_resume_mode_always": {
+    "source_hash": "2f1fc268a4f35b1de0ff76acfafab95e99d5ba949c315dcb9087e0ee6a21e764",
+    "translated_value": "始终续播"
+  },
+  "pref_player_resume_mode_always_summary": {
+    "source_hash": "1ef17835e31af5c7a1ddce78ed0ece619f27ebd9334f543cc45f585e3c2e1291",
+    "translated_value": "自动从上次保存的播放位置继续播放"
+  },
+  "pref_player_resume_mode_ask": {
+    "source_hash": "91da6bc629e0a3283107d5d84072d03044ec6818d41c65cb2726e3a89f67da17",
+    "translated_value": "每次询问"
+  },
+  "pref_player_resume_mode_ask_summary": {
+    "source_hash": "15b6fc8713a23c9dc79d4d5798924ca96ea9e9be01a618e9085cc281ce7a9d83",
+    "translated_value": "每次询问是继续播放还是从头开始"
+  },
+  "pref_player_resume_mode_never": {
+    "source_hash": "dfd6ac91c0301255351c05449f7dbc8e156287cca8b342a2326b06f51ff66e75",
+    "translated_value": "始终从头播放"
+  },
+  "pref_player_resume_mode_never_summary": {
+    "source_hash": "77a3b3dc38a06be1572d27ae161e660fa1ca6f6844d94b77a16e0394d1f1ecce",
+    "translated_value": "始终从 00:00 开始播放"
+  },
+  "player_resume_prompt_title": {
+    "source_hash": "c8cdf903a7d7903dd79938a343c55bf3906a5cb1a7ac9dd443d7ea431b5c94ad",
+    "translated_value": "继续播放？"
+  },
+  "player_resume_prompt_message": {
+    "source_hash": "3d99cb250872c088272d9d537f5667c4c4dac79ca813986e6165214ca254abab",
+    "translated_value": "上次播放到 %1$s。"
+  },
+  "player_resume_prompt_message_with_duration": {
+    "source_hash": "972fc0f899a90e352f726d18b66bd4dbdc068ca1a8b8c4886384f2e0386efc49",
+    "translated_value": "上次播放到 %1$s / %2$s。"
+  },
+  "player_resume_action_resume": {
+    "source_hash": "d640c7421da066618a39daf4266da5f61f66a9b1afcd626481b831a17064965d",
+    "translated_value": "继续播放"
+  },
+  "player_resume_action_start_over": {
+    "source_hash": "b0045b84fe47c0bb4e403bebd0e11af5e895b6799e462440f5c73588fefd418b",
+    "translated_value": "从头播放"
+  },
+  "player_resumed_from_pill": {
+    "source_hash": "859eaa481fe757edaf1ef45133fd8c9c9a3b95b299647c62f839c31483de7e8e",
+    "translated_value": "从 %1$s 处继续播放"
+  },
+  "player_restart_action": {
+    "source_hash": "6b983a81e5e8099e4e23a368e72636e31f029f2e691e5be714106b8cf59d70a7",
+    "translated_value": "重新开始"
+  },
+  "pref_player_auto_resume_on_ask_title": {
+    "source_hash": "d4732e4846b080167df38b33fcc396df8c7484f3b9001a09924294a109beb66f",
+    "translated_value": "自动续播"
+  },
+  "pref_player_auto_resume_on_ask_summary_on": {
+    "source_hash": "73f7f920886a9d67ba3047e9ef7570a668deefcf98c797bbb652981c777ba900",
+    "translated_value": "自动从上次位置继续播放，并提供从头播放的选项"
+  },
+  "pref_player_auto_resume_on_ask_summary_off": {
+    "source_hash": "875da2b90027c2cda88932cb1d1d579377fd55038547085d01ddf00b28ec42f7",
+    "translated_value": "从头开始播放，并提供继续上次播放的选项"
+  },
+  "player_prompt_resume_pill": {
+    "source_hash": "c08336cb0aa324476161d98ce43b880787d92ecdcf05dfde32d067df251047b8",
+    "translated_value": "已播放至 %1$s"
+  },
+  "pref_player_section_mini_player": {
+    "source_hash": "2113289ad08a45a1abb862209124013539ec3be064da742b091486a0883f5ff6",
+    "translated_value": "迷你播放器"
+  },
+  "pref_player_play_in_mini_player": {
+    "source_hash": "d61f08d5fd33f074485c77a0cdc3b4055bf5ccedc8440bd85aad56ae0c5ae629",
+    "translated_value": "在迷你播放器中播放音频"
+  },
+  "pref_player_play_in_mini_player_summary_on": {
+    "source_hash": "04659693cbab529635701a72cff2331ddd3f27f41f627d91c16890be2624324e",
+    "translated_value": "点按音频文件后，直接在底部迷你播放器栏中播放"
+  },
+  "pref_player_play_in_mini_player_summary_off": {
+    "source_hash": "005a5e05767ac3b40fe16ba60a5b089cad3615f3b230ee11faa1ec02a45b111f",
+    "translated_value": "点按音频文件后，打开全屏播放器"
   },
   "pref_player_double_tap_seek_duration": {
     "source_hash": "29e36a906f759c96b65a15ff2734201e3c328fac26f5da8d1311a1fe7896ecb3",
@@ -629,11 +833,11 @@
   },
   "pref_player_custom_skip_duration_summary": {
     "source_hash": "6e07f455b44134fe27a4adaf0178252766f25aac6328ac3a7c952c43d3e915d5",
-    "translated_value": "自定义快进按钮的跳转秒数"
+    "translated_value": "设置自定义跳转按钮每次向前跳转的时长"
   },
   "pref_player_seeking_title": {
     "source_hash": "d60b8785cdcd0bad8f2b5f9b1fbd6d72b83492f5885eacc2e72022aabb18e708",
-    "translated_value": "拖动跳转"
+    "translated_value": "进度跳转"
   },
   "pref_player_close_after_eof": {
     "source_hash": "34fc649aa3cbbd64f06fc15d59d183f6c048984d090a3a7a41429081f674f022",
@@ -641,7 +845,19 @@
   },
   "pref_player_remember_brightness": {
     "source_hash": "350e8be82362477ad11be763892d04fdce51f32edd62b536aaba3fb3234e223a",
-    "translated_value": "记住屏幕亮度"
+    "translated_value": "记住屏幕亮度设置"
+  },
+  "pref_player_default_aspect_ratio": {
+    "source_hash": "e6a2a15fef200b5885e21c8391af0a024b6514ebf835b6f3dda4c68da2514d23",
+    "translated_value": "默认画面比例"
+  },
+  "pref_player_remember_aspect_ratio": {
+    "source_hash": "135e7d192c29a9948ec4fa930757c9e0e6766dae2e431188fbe3543458f38ddf",
+    "translated_value": "记住各视频的画面比例"
+  },
+  "pref_player_remember_aspect_ratio_summary": {
+    "source_hash": "d8428d48f856a9b5d565452b28716a54d1f5518c873e1eec24e47f7e155cabcd",
+    "translated_value": "保存当前视频使用的画面比例，并应用于后续播放的视频"
   },
   "pref_player_gestures": {
     "source_hash": "19f425135f78d2b1d6874131c4f7e2a73fd064057c651e08d388449ebf18c606",
@@ -657,7 +873,7 @@
   },
   "pref_player_gestures_pinch_to_zoom": {
     "source_hash": "423044040c1049a6eb794769ac4f77e0e6e978b5d6424ac458446336b59243b9",
-    "translated_value": "双指缩放"
+    "translated_value": "双指捏合缩放"
   },
   "pref_player_gestures_pan_and_zoom": {
     "source_hash": "2b53072f18e04d959ce05bbf1d5e26fe0c28b12f6a223369987f88ca2173ecf7",
@@ -665,7 +881,7 @@
   },
   "pref_player_gestures_pan_and_zoom_summary": {
     "source_hash": "bbe393dd0a8ebfa7fe8a4513b1a7442ed9b8de6e04acfb32daa21f49ba366e9f",
-    "translated_value": "缩放视频的同时允许拖动画面平移"
+    "translated_value": "缩放视频画面的同时，允许拖动（平移）画面"
   },
   "pref_player_gestures_horizontal_swipe_to_seek": {
     "source_hash": "10160e92a3225f9fefd9b6214d0ba5d2bf72aab56ebea83cd87c9f8c69433792",
@@ -673,15 +889,15 @@
   },
   "pref_player_gestures_horizontal_swipe_to_seek_summary": {
     "source_hash": "de603bb37fdd27b1ddd96e56f9028234adedeea32980800c196d7703db5ddb53",
-    "translated_value": "在屏幕左右滑动进行快进、快退"
+    "translated_value": "在屏幕上向左或向右滑动，以快退或快进"
   },
   "pref_player_gestures_swipe_to_subtitle_seek_title": {
     "source_hash": "6e058d0a721743731b9544168233ab64a254fd0ba28e6791322f837f1ad6c8cd",
-    "translated_value": "滑动定位字幕"
+    "translated_value": "滑动调整字幕时间"
   },
   "pref_player_gestures_swipe_to_subtitle_seek_summary": {
     "source_hash": "c04702d3f216c1ea2c1e750520c2b7ff18875a85d6df6c5c24344394162232b5",
-    "translated_value": "在屏幕顶部或底部左右滑动切换字幕"
+    "translated_value": "在屏幕顶部或底部左右滑动，以调整字幕的时间同步"
   },
   "pref_player_gestures_move_subtitle_by_dragging_title": {
     "source_hash": "8a5c4439ebbc239b4434b0208df05b279c2ca396ac919af00060c96f676b0694",
@@ -691,21 +907,49 @@
     "source_hash": "292e6fe6d0da62fdf9a048196c0f3dd3faa217bc77c9358d5eac50eb345492f8",
     "translated_value": "按住字幕上下拖动移位；其余区域仍可调节亮度、音量"
   },
+  "pref_player_gestures_pinch_to_resize_subtitle_title": {
+    "source_hash": "8aa6ef4821199a948f6d4d2856abbd21984f6b2326fcc12535e1b67bb5c52637",
+    "translated_value": "双指捏合调整字幕大小"
+  },
+  "pref_player_gestures_pinch_to_resize_subtitle_summary": {
+    "source_hash": "67ab02f77b796d8d4f6fb9848093f2464e00b30904144bd0f5f26eae31ab72ff",
+    "translated_value": "在字幕上使用双指捏合即可调整字号；在其他位置捏合则缩放视频画面"
+  },
   "pref_player_gestures_horizontal_swipe_sensitivity": {
     "source_hash": "d920d2fdc687ca830c261ac557e4f848c2be1b4b3843159b1295cfe1a039e4c7",
     "translated_value": "横向滑动灵敏度"
   },
   "pref_player_gestures_horizontal_swipe_sensitivity_summary": {
     "source_hash": "84264468fab6fe13b481c13add3d3f2f2d067014788a4b756f60e8e6c1a786e8",
-    "translated_value": "调整滑动距离对应的进度跳转幅度"
+    "translated_value": "调整每次滑动所对应的进度跳转距离"
   },
   "pref_player_gestures_hold_for_multiple_speed": {
     "source_hash": "435f64e6f123fac18d343bbe5178b0229d3ab5465784e02e011fdaf9f6ec0da9",
-    "translated_value": "长按倍速播放"
+    "translated_value": "长按临时倍速播放"
+  },
+  "pref_player_remember_long_press_speed_title": {
+    "source_hash": "85272ee685dbbf73aeacd10cab9f58fbfcdb5951364af1bb10719a6706710f6e",
+    "translated_value": "记住调整后的播放速度"
+  },
+  "pref_player_remember_long_press_speed_summary": {
+    "source_hash": "6d161fe6c0f48d9b1233cdf1b4754078dd4bb130c2a3fc814843004eb0a96687",
+    "translated_value": "设置后续长按操作如何沿用已调整的播放速度"
+  },
+  "pref_player_remember_long_press_speed_reset": {
+    "source_hash": "bc5b45ae7b60692ade0bb26ebe5b6830f150d97134153e3c3091882eb72e7c25",
+    "translated_value": "恢复默认值"
+  },
+  "pref_player_remember_long_press_speed_global": {
+    "source_hash": "d2df76f5d99a09aea520658cee2f6e4ed18db3a63860cc4e4b2c215f5c5ad287",
+    "translated_value": "全局记住"
+  },
+  "pref_player_remember_long_press_speed_per_video": {
+    "source_hash": "792533a32d1c937e5f31dea7af870ed3163f8fb3636c2b06de1c7b20436771cf",
+    "translated_value": "按视频分别记住"
   },
   "pref_player_controls": {
     "source_hash": "799c269135742a36ae48dddf3a69c47c7d2a428a34e351f6da93ae6490101b47",
-    "translated_value": "播放控件"
+    "translated_value": "播放控制"
   },
   "pref_player_controls_disable_media_buttons_title": {
     "source_hash": "6480b19e4b11eeefea1f287ad159a7be5b7a4951e4a39e8e489827edc63792c5",
@@ -713,43 +957,47 @@
   },
   "pref_player_controls_disable_media_buttons_summary": {
     "source_hash": "b55f6bc89b52912ea8f168382823644b227161854ea2e6bf28a0c789c34782bb",
-    "translated_value": "忽略耳机、蓝牙设备发送的播放控制指令"
+    "translated_value": "忽略耳机、蓝牙设备等发送的播放控制指令"
   },
   "pref_player_controls_allow_gestures_in_panels": {
     "source_hash": "d8d2dbb67338a142f8fc9ef0c2d5e245651716db98351e2d10e3710cecfcf590",
-    "translated_value": "控制面板内允许手势操作"
+    "translated_value": "允许在控制面板内使用手势"
   },
   "pref_player_controls_display_volume_as_percentage": {
     "source_hash": "5755cc7e9b707af4bad1583a2c94ea4463ec7be54ad623312ffcfb36da959005",
-    "translated_value": "音量以百分比显示"
+    "translated_value": "以百分比显示音量"
   },
   "pref_player_controls_show_loading_circle": {
     "source_hash": "7dd25a1098ea6b9447e3ef7740a7e71ad7b4faff24e81bc3d12a50a8316a5305",
-    "translated_value": "显示加载圆圈"
+    "translated_value": "显示缓冲加载指示器"
   },
   "pref_player_display_show_status_bar": {
     "source_hash": "9ead891f0c88156d779b2715219ecacdab988e8cb432dc86fa9fc94dfd4759bf",
-    "translated_value": "显示系统状态栏与控件"
+    "translated_value": "显示系统状态栏和播放器控件"
   },
   "pref_player_display": {
     "source_hash": "34e108c0896d0158ca4f2797d4f12a143943803be2151aa5d2136ea1bcd9a468",
-    "translated_value": "画面显示"
+    "translated_value": "显示"
   },
   "pref_player_display_panel_opacity": {
     "source_hash": "6d8e2f52b8c911428cda5964e6d924552ecbb90a7a1ab141fb29d79b579022cc",
-    "translated_value": "控制面板透明度"
+    "translated_value": "控制面板不透明度"
   },
   "pref_gesture": {
     "source_hash": "19f425135f78d2b1d6874131c4f7e2a73fd064057c651e08d388449ebf18c606",
     "translated_value": "手势"
   },
   "pref_gesture_summary": {
-    "source_hash": "db47d1a0268a6228a7208cf2fd781f333a2a0e0549397aa51905c08868b6e632",
-    "translated_value": "双击操作、媒体控制"
+    "source_hash": "510e247b3a2f3dee57b0a2575bbc10605f037bac212814d08324c25d777ab5a5",
+    "translated_value": "屏幕手势、双击操作和媒体控制"
   },
   "pref_gesture_double_tap_title": {
     "source_hash": "b7f18903d7ca55dde65f4cd88cf7ee05ab86ce74e1fa4872bf6da4f569791574",
-    "translated_value": "双击动作"
+    "translated_value": "双击手势"
+  },
+  "pref_gesture_screen_gestures_title": {
+    "source_hash": "8dd85a34935c3610aa28bdb8d7f4f91c111b7c20a5347a56eea632440c7f9689",
+    "translated_value": "屏幕手势"
   },
   "pref_gesture_double_tap_none": {
     "source_hash": "dc937b59892604f5a86ac96936cd7ff09e25f18ae6b758e8014a24c7fa039e91",
@@ -761,7 +1009,7 @@
   },
   "pref_gesture_double_tap_subseek": {
     "source_hash": "25a9b8a5e670c3cdd033e1138b6cc3ae5f50b30db3ec98da63c8bf47c91fa0a1",
-    "translated_value": "字幕跳转"
+    "translated_value": "字幕同步调整"
   },
   "pref_gesture_reverse_double_tap_title": {
     "source_hash": "b6f240906292dd03b97e876d23a37270d6ddc65783fc7a03b4f671fbc69f9d4f",
@@ -769,7 +1017,15 @@
   },
   "pref_gesture_reverse_double_tap_summary": {
     "source_hash": "d16010ddb652d7af9edfa1f6b8d92ddc736fa8a7c97ca2d883a7a08c2312be99",
-    "translated_value": "交换左右区域单击/双击功能"
+    "translated_value": "交换屏幕左右两侧的单击/双击手势功能"
+  },
+  "pref_gesture_double_tap_chapter_skip_title": {
+    "source_hash": "3bda3aec1bdc69b38a166a6fdd8612f849182421cc927a539400d8afe9da8d88",
+    "translated_value": "双击章节按钮跳转"
+  },
+  "pref_gesture_double_tap_chapter_skip_summary": {
+    "source_hash": "2345e871cfbf5b284bd0ad0c565e428e647a332e7ce27e1c17cd53c69ab80554",
+    "translated_value": "双击章节按钮可跳转到下一章节"
   },
   "pref_gesture_double_tap_play": {
     "source_hash": "c9c7c7ecde581775f10bdb3f5d18aaa57685b3efa6902203a1508fe663385f3a",
@@ -819,6 +1075,18 @@
     "source_hash": "9f47c0539c065385e4b24351f2557d5376a11875374d8762dd267ebbcfbd287f",
     "translated_value": "画面左右区域使用单击执行操作，不再使用双击"
   },
+  "pref_gesture_instant_controls_toggle_title": {
+    "source_hash": "bfec87939379c69e0dcaddd558a57c447de129aae18d7d203952e187af7ce9dc",
+    "translated_value": "立即显示控制栏"
+  },
+  "pref_gesture_instant_controls_toggle_on_summary": {
+    "source_hash": "fa0812ec16171a44d5b820f1fdc42d86f4c3aaa9293264ccf9e322efbf5b47f9",
+    "translated_value": "点按屏幕后立即显示控制栏。双击跳转时，控制栏可能会短暂闪现。"
+  },
+  "pref_gesture_instant_controls_toggle_off_summary": {
+    "source_hash": "7f3e38a6d9122bfef93ed55e53062971082a5ff1caeb1b14a15d654769e58800",
+    "translated_value": "等待双击判定时间结束后再显示控制栏，因此跳转时不会短暂闪现。"
+  },
   "pref_gesture_prevent_seekbar_tap_title": {
     "source_hash": "ad019c20a0bc58139ad1a54e870c1768dca7b1773a4df03c32d6cc14933435d7",
     "translated_value": "防止进度条误触跳转"
@@ -827,17 +1095,45 @@
     "source_hash": "a81fd83a182096ad33478f9a5d8a7ba5e53a61fe2abd781086b08c5e785fa023",
     "translated_value": "仅支持拖动进度条跳转，点击进度条无效"
   },
+  "pref_gesture_four_finger_tap_title": {
+    "source_hash": "5cc384e3a7b12b7fda3af2c30e6b8bc3d29f57acd863918079460811f46cc088",
+    "translated_value": "四指点按打开“更多”菜单"
+  },
+  "pref_gesture_four_finger_tap_summary": {
+    "source_hash": "701ab6c983a4152dd0e3c15effd4edd5a31be64cce5c60dfb0cecc6e1bc974ee",
+    "translated_value": "用四根手指同时点按播放器画面，即可打开“更多”菜单。"
+  },
   "pref_gesture_use_relative_seeking_title": {
     "source_hash": "bc489d88e861fef41d5389c5fd0d322e4e8136bf43e94cd22fa83b58e04315c3",
     "translated_value": "相对进度拖动"
   },
   "pref_gesture_use_relative_seeking_summary": {
     "source_hash": "cea7dd2292705b803c600239775cea9aea439f1d1420b63d5f15bfbc99f4be62",
-    "translated_value": "以拖动起始位置计算偏移，而非直接跳转到手指坐标"
+    "translated_value": "根据拖动起点计算相对偏移量，而不是直接跳转到手指所在位置"
+  },
+  "pref_gesture_enable_release_to_cancel_title": {
+    "source_hash": "94dfb635a44cbfc0215a55dc1d0bca9bb082153abf7f802922ed77eec6bc9c52",
+    "translated_value": "启用“松手取消”"
+  },
+  "pref_gesture_enable_release_to_cancel_summary": {
+    "source_hash": "39ac175ec36cae663366cde0948a7e512c8aa0b60c28b4b3440b1bb244df9966",
+    "translated_value": "在接近拖动起点的位置松手时，恢复跳转前的播放位置"
   },
   "pref_gesture_double_tap_custom_info": {
-    "source_hash": "ae38018a716be660ae4cb8fad8c13950957f31d68659e95be1db86cf3aa7fc24",
-    "translated_value": "你可以在 input.conf 中使用下列按键代码绑定自定义动作：\n\n左侧: MBTN_LEFT_DBL\n中间: MBTN_MID_DBL\n右侧: MBTN_RIGHT_DBL"
+    "source_hash": "5235624166409edeaa69e9c101c392873ea37869d1bdd9dcc0d3c1076a76de98",
+    "translated_value": "你可以在 input.conf 中使用下列按键代码绑定自定义动作："
+  },
+  "pref_gesture_double_tap_left": {
+    "source_hash": "58eb9032e3bb83f0e39d644ebc87ca254117b95bf458483bec7379bea0b419d0",
+    "translated_value": "左侧"
+  },
+  "pref_gesture_double_tap_center": {
+    "source_hash": "d946067427e930a14aed20312fbd850cff72428d4d602ed04a2ed164ba7d63f4",
+    "translated_value": "中间"
+  },
+  "pref_gesture_double_tap_right": {
+    "source_hash": "883361d5d682a1574410961ce51450b6e036a779c9f098dec71e28aec832bfa6",
+    "translated_value": "右侧"
   },
   "pref_gesture_media_title": {
     "source_hash": "d07deb8344922b975cd38c7159ac14e708774db894e8233c7022217e43cebd40",
@@ -856,8 +1152,8 @@
     "translated_value": "下一个"
   },
   "pref_gesture_media_custom_info": {
-    "source_hash": "548e830844d75abb5e46b7cfc19b5a42a2a72185eb7907371aa3f07c990dd0c5",
-    "translated_value": "你可以在 input.conf 中使用下列按键代码绑定媒体控制自定义动作：\n\n上一个: PREV\n播放/暂停: PLAYPAUSE\n下一个: NEXT"
+    "source_hash": "1930fd98ef113ba8c37d1a841b52ae03349dd2cbc202d8f849b2b6c443e1981a",
+    "translated_value": "你可以在 input.conf 中使用下列按键代码绑定媒体控制自定义动作："
   },
   "pref_gesture_view_title": {
     "source_hash": "dcc839a4015c4b7dd9db959a8f757833b8adb92462a751b973386e453c6d58a3",
@@ -865,11 +1161,11 @@
   },
   "pref_gesture_tap_thumbnail_to_select_title": {
     "source_hash": "2334f282f0ce806716d451141d756af7e2b8db2857741a82368b59e8d204d119",
-    "translated_value": "点击缩略图进入多选模式"
+    "translated_value": "点按缩略图进入选择模式"
   },
   "pref_gesture_tap_thumbnail_to_select_summary": {
     "source_hash": "0b006037e12a1c3095bc9faf5566499f8bb6e6c825450ff6de155124c9bf3fa8",
-    "translated_value": "开启后，点击缩略图进入选择模式；关闭则直接播放视频。网格视图下不生效。"
+    "translated_value": "启用后，点按缩略图会进入选择模式；关闭后，点按缩略图会直接播放视频。此设置在网格视图中无效。"
   },
   "pref_decoder": {
     "source_hash": "36883f070fe0e9946c42420d7c6be5ad3d94b79e70bfcdcbb7091d1d8b0d775d",
@@ -877,7 +1173,7 @@
   },
   "pref_decoder_summary": {
     "source_hash": "567c466029b5c20dd9d5066779f475d0fb64f8a24087e35bc0e2e9375e095826",
-    "translated_value": "硬件解码、像素格式、色带消除"
+    "translated_value": "硬件解码、像素格式与去色带"
   },
   "pref_decoder_profile_title": {
     "source_hash": "480f5bb36a053e17775882119f41ae1b5797abdb95c5e5e30a4f02fe18762734",
@@ -915,13 +1211,49 @@
     "source_hash": "3d3b0d9a564a85ce10e10c8f6aa2d7b082d910a94bd0b9954b7ff518e27273d9",
     "translated_value": "消除色带"
   },
+  "pref_decoder_advanced_rendering_title": {
+    "source_hash": "66eac5a10cf5ea6a6c4eadd8af90b8d83aa249c8097fe3ad410799e4e51dc561",
+    "translated_value": "高级渲染"
+  },
+  "pref_decoder_advanced_rendering_summary": {
+    "source_hash": "d63cf38cc962964004e1a0c018437bb43a0c97ecc5db2f7d6624dbc036317efa",
+    "translated_value": "用于故障排查的实验性选项，可能增加设备发热和耗电"
+  },
+  "pref_decoder_advanced_rendering_warning": {
+    "source_hash": "fae291b1079eaa9a51f2ffd851b2b0d5d64bc1ec61a370a0b0cd18f9da125919",
+    "translated_value": "这些设置会改变设备上的视频渲染方式，主要供故障排查或了解其性能代价的用户使用。实验性选项会在播放期间增加 GPU 运算负载，从而导致设备更热、耗电更快。如果画面显示异常，请向下滚动并重置设置。"
+  },
+  "pref_decoder_advanced_rendering_renderer_section": {
+    "source_hash": "9deb780b4331c60e997ac3b4855911f7e0fc8c432d7607992e566cb0087e7ca2",
+    "translated_value": "渲染器"
+  },
+  "pref_decoder_advanced_rendering_effects_section": {
+    "source_hash": "460a8a5c4ed883ead3c458bc1a82ab135333ccefe9fa534faab09a3da2dafaca",
+    "translated_value": "升频与色调映射"
+  },
+  "pref_decoder_advanced_rendering_gpu_load_hint": {
+    "source_hash": "1d6b362f28c2e33a444a3fc4492fde2608a87159ed53239f3b4881e4862962d1",
+    "translated_value": "GPU 负载较高，设备会更热，电量消耗也会更快。"
+  },
+  "pref_decoder_advanced_rendering_reset_section": {
+    "source_hash": "c3af076f92c5ed8dcb0d0b0d36dd120bc31b68264efea96cf8019ca19f1c13a3",
+    "translated_value": "故障排查"
+  },
+  "pref_decoder_advanced_rendering_reset_title": {
+    "source_hash": "a1d980816d9c55a116698e552e76eb0c90104b2912ecced2ee0bfea1a82251fc",
+    "translated_value": "重置高级设置"
+  },
+  "pref_decoder_advanced_rendering_reset_summary": {
+    "source_hash": "044364029378f706e1b4c04f784010fe9395c5c204a869b5d173e74fb2003036",
+    "translated_value": "将此页面中的所有选项恢复为默认值，包括可能导致画面异常的设置。更改将在下次打开视频时生效。"
+  },
   "pref_decoder_yuv420p_title": {
     "source_hash": "1506bd18500f7210189c7bd4dbebc408fb71a564dfdb448daeac30ae114c2f8f",
     "translated_value": "使用 YUV420P 像素格式"
   },
   "pref_decoder_yuv420p_summary": {
     "source_hash": "0a1511f0d85860339244723640b69c1bc3e95d3d53a110d3210bea0aff83c970",
-    "translated_value": "可修复部分编码黑屏问题，会牺牲画质换取性能"
+    "translated_value": "可修复部分视频编码导致的黑屏问题，也可能提升性能，但会牺牲画质"
   },
   "pref_decoder_vulkan_title": {
     "source_hash": "d66c9d90442049d52cc7314b5d179ec9c17179f141947ac445519b8ab80522f0",
@@ -933,7 +1265,7 @@
   },
   "pref_decoder_vulkan_not_supported": {
     "source_hash": "b69511d363ea021ab0297ee53aa44ec3a009ecc653eced7ef26132c3fa6412e6",
-    "translated_value": "不支持（需要 Android 13+ 且支持 Vulkan 1.3）"
+    "translated_value": "不支持（需要 Android 13 或更高版本及 Vulkan 1.3）"
   },
   "pref_subtitles": {
     "source_hash": "0ee695bdeb26a296117c515156ac6785099fa25450755144ccdb5fbb9b2c1841",
@@ -941,7 +1273,7 @@
   },
   "pref_subtitles_summary": {
     "source_hash": "a3864e3bdc947d815297f87b864a75a89f36855af7abc40cd79d112ccd0e6ee8",
-    "translated_value": "首选语言、字体与字幕搜索"
+    "translated_value": "首选语言、字体和字幕搜索"
   },
   "pref_subtitle_search_title": {
     "source_hash": "d9d7d17024990e5da3f886c3958313b4f5ccb31439a51650dfabb73eab9c5db4",
@@ -949,7 +1281,7 @@
   },
   "pref_subtitle_search_summary": {
     "source_hash": "050d5a6d0673e5f0f83adb813818628b9f767a4e726ecd47c5008fb21544ee31",
-    "translated_value": "从在线源搜索并下载字幕"
+    "translated_value": "从在线字幕源搜索并下载字幕"
   },
   "pref_custom_lua_title": {
     "source_hash": "66fac376cce1f1313f76916d143732cce3d95c2339d1b31d8195714844879222",
@@ -957,7 +1289,7 @@
   },
   "pref_custom_lua_summary": {
     "source_hash": "e71a1cce2f1575b08cb0ba4924c59bf5bd1414717d5c40622cc9218f3d9ca4c8",
-    "translated_value": "使用Lua代码管理自定义播放器按钮"
+    "translated_value": "使用 Lua 脚本管理自定义播放器按钮"
   },
   "pref_preferred_languages": {
     "source_hash": "22af382e8b7c2909e229adcade833632e4cc76d668a3d5a21d13c6a47e79999d",
@@ -973,7 +1305,7 @@
   },
   "pref_subtitles_disable_by_default_summary": {
     "source_hash": "727f175fc623730fff894503db0e23c71197cba5835865e344e2e43af49d38cc",
-    "translated_value": "播放时不会自动显示字幕，需要手动开启。"
+    "translated_value": "播放视频时不会自动显示字幕，必须手动开启。"
   },
   "pref_subtitles_autoload_title": {
     "source_hash": "ee909620ea6d0d7f0a48c861eaf6292890525a2f23c11720e6c85877fffd370d",
@@ -981,7 +1313,23 @@
   },
   "pref_subtitles_autoload_summary": {
     "source_hash": "70d233257c4a27f9f780477523b3255abe2f341fe19f4a10a168e64b480bbcec",
-    "translated_value": "自动加载与视频同名的外挂字幕文件。"
+    "translated_value": "自动加载与视频文件同名的外部字幕。"
+  },
+  "pref_subtitles_force_ltr_title": {
+    "source_hash": "fb45f337d881507d8dc130fd6ed0fbe54629f0b90cbab8e0b4219a049a7ae09b",
+    "translated_value": "强制从左向右显示"
+  },
+  "pref_subtitles_force_ltr_summary": {
+    "source_hash": "fe329c788bfa244d3662b2364554f5e8112b3f1babccad2dd1eab7d3ab0644a1",
+    "translated_value": "强制将从右向左书写的字幕按从左向右的方向显示"
+  },
+  "pref_subtitles_encoding_title": {
+    "source_hash": "f1633cd16ad9fb5b136ebd723afb3d1bda659c96d177fc6b06bd710ba9379bb3",
+    "translated_value": "字幕编码"
+  },
+  "pref_subtitles_encoding_summary": {
+    "source_hash": "bd92050f1da6b02345316cf579ed79d326033f50a5d7d64a8f2dea8cc558daab",
+    "translated_value": "外部字幕文件使用的字符编码"
   },
   "pref_subtitles_open_at_video_location_title": {
     "source_hash": "4f3acc792287b5d143f4e14bbe7c042ec3281bdf1b19b61b2699296e6b6176f2",
@@ -989,7 +1337,7 @@
   },
   "pref_subtitles_open_at_video_location_summary": {
     "source_hash": "05dff787a52713039a7c59ee9a37d95d4bb4f5fb7ca5c4c9a7b5ea8789fa23ca",
-    "translated_value": "打开文件选择器时定位至当前视频所在文件夹"
+    "translated_value": "打开文件选择器时，自动定位到当前视频所在的文件夹"
   },
   "pref_subtitles_custom_picker_folder_title": {
     "source_hash": "d109427a1231a64a82e647b0c7e179237d7bfe09f46879546744e02c02d3a2f8",
@@ -1005,7 +1353,7 @@
   },
   "pref_subtitles_search_online": {
     "source_hash": "c21e63c0af648f8bf0d3f93cfe09e86a9f46c9d6ad992236720c9365efee828f",
-    "translated_value": "在线字幕搜索…"
+    "translated_value": "在线搜索字幕…"
   },
   "pref_subtitles_subdl_languages": {
     "source_hash": "7fa2f5139a49d4b9c727d12141baa97d621eb4f1682c4a6401104c8f9ea89b63",
@@ -1013,7 +1361,7 @@
   },
   "all_languages": {
     "source_hash": "cf0875d166bd1925428edbf4691b3146d97a7bfb2841843d1cad481336feb4c4",
-    "translated_value": "全部（筛选可用语言）"
+    "translated_value": "全部（按所选语言筛选）"
   },
   "pref_subtitles_clear_downloads": {
     "source_hash": "0a9366481fa890ea8571547cb04bad5756561b594e0927c2698d18c0fce985d6",
@@ -1021,7 +1369,7 @@
   },
   "pref_subtitles_clear_downloads_summary": {
     "source_hash": "50f48ff0d88715ddf9cf2e3fc99372ab40dbec05dfa396f8a17cfb0b37d9c0bc",
-    "translated_value": "删除保存目录下所有字幕文件"
+    "translated_value": "删除当前字幕保存目录中的所有文件"
   },
   "pref_subtitles_clear_downloads_confirmation": {
     "source_hash": "e62df060226554e15c3d259692714fbbfc1bb2e02d9a16398053fd27fe42d7ee",
@@ -1063,13 +1411,49 @@
     "source_hash": "08454764e08a8819690b4bdd1b32f8c3474e39893d4fcd0d5311a14fee94584b",
     "translated_value": "••••••••••••••••••••••"
   },
+  "subtitle_search_retry": {
+    "source_hash": "942087cc2d41e01304b7195558d093d10c72af8e838c7556d6a02d471ee71852",
+    "translated_value": "重试"
+  },
+  "subtitle_search_api_key_required_title": {
+    "source_hash": "3b855d546e918ef6af1a98c3fb1524f1614e182442aff02379da02787e1335c5",
+    "translated_value": "需要 API 密钥"
+  },
+  "subtitle_search_api_key_required_summary": {
+    "source_hash": "33a8275fc55f8fd7dfc15bb03554ca0cf6f95fed42aee35fccd47be9e6082ed3",
+    "translated_value": "搜索字幕需要免费的 Wyzie API 密钥。请前往“设置 › 字幕 › 在线字幕搜索”添加密钥。"
+  },
+  "subtitle_search_rate_limited_title": {
+    "source_hash": "f5006e8afc6dd735c9ac824033f1e356530c37e67ec80f8208bac51d460563f6",
+    "translated_value": "搜索次数过多"
+  },
+  "subtitle_search_rate_limited_summary": {
+    "source_hash": "80488668049c26bb4f03949bba0cc658b806b968d7fca3eed6121748f8640ab8",
+    "translated_value": "字幕服务器限制了请求频率，请稍等一分钟后重试。"
+  },
+  "subtitle_search_network_error_title": {
+    "source_hash": "299950ddfbc398e5f02c9b73c4efc6176b598a89e5bdc1cf8457177bbbed192f",
+    "translated_value": "无法连接字幕服务器"
+  },
+  "subtitle_search_network_error_summary": {
+    "source_hash": "176afd02072f8b0fe647ff9931fd76bae960430fe6aca8c64f7e7effda579c35",
+    "translated_value": "请检查网络连接后重试。"
+  },
+  "subtitle_search_failed_title": {
+    "source_hash": "e4a4f98d51899071545c126bb56db41f55249125e764e394c6b99282d4740616",
+    "translated_value": "未找到字幕"
+  },
+  "subtitle_search_failed_summary": {
+    "source_hash": "7708e161eb82d5b2a84af4a1cc1dc43c748bc3b66643a8042cecde10709a126c",
+    "translated_value": "请尝试输入完整的影视作品名称，或从建议结果中选择正确的条目。"
+  },
   "pref_audio": {
     "source_hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
     "translated_value": "音频"
   },
   "pref_audio_summary": {
     "source_hash": "659a8dd1872996cfb8130d22d2277f00c7333ee58f271551d553978b2dbb8890",
-    "translated_value": "首选语言、音频声道、音调校正"
+    "translated_value": "首选语言、音频声道和音调校正"
   },
   "pref_audio_pitch_correction_title": {
     "source_hash": "d6c3bcf71f98022ec55bbbdc4cb2892172eadad14b5fd37403445d9813efcf91",
@@ -1077,11 +1461,11 @@
   },
   "pref_audio_pitch_correction_summary": {
     "source_hash": "4385439cbe98a1db1254517f5556b7bbefaf0d1c92c1c292fc8d38c65b256e87",
-    "translated_value": "变速播放时防止音频音调变尖（倍速）或低沉（慢放）"
+    "translated_value": "避免加速播放时音调升高、减速播放时音调降低"
   },
   "pref_audio_volume_normalization_title": {
     "source_hash": "856d1e2dbfb2ad6f0ec194693b2566c698a1588e8626a1672e2578930c61f78e",
-    "translated_value": "音量均衡"
+    "translated_value": "响度标准化"
   },
   "pref_audio_volume_normalization_summary": {
     "source_hash": "86de7a58c2ec9c98f6ae2ca14ab88905d9fe50ba8b8944de3a8559ea7e9ed8bd",
@@ -1097,7 +1481,7 @@
   },
   "pref_audio_channels_auto_safe": {
     "source_hash": "7419824e1d7bb3ff1efd84fc8aaee9966f75f9f8d0ac8ae3421d12ff3ee5b4e6",
-    "translated_value": "安全自动"
+    "translated_value": "自动（安全模式）"
   },
   "pref_audio_channels_mono": {
     "source_hash": "6f00156cec078cc0c6c207117b68104f4e0e06cf67a3eebc6398b2c7f5248f45",
@@ -1113,11 +1497,67 @@
   },
   "pref_audio_preferred_language": {
     "source_hash": "6599d2668b1835fd0c63be220ac1a0d5e22369fcbdeaa0c72e51f228e13e1671",
-    "translated_value": "视频包含多条音轨时默认选中的音频语言，支持两位/三位语言代码。多个语言使用英文逗号分隔。"
+    "translated_value": "视频包含多条音轨时，默认选择指定语言的音轨。支持两位或三位语言代码，多个代码可用英文逗号分隔。"
   },
   "pref_audio_volume_boost_cap": {
     "source_hash": "f922e3c31676e5321b845a4d819ce4cd81b90f34a3ecf213c0b92cc166a7e27f",
     "translated_value": "音量增强上限"
+  },
+  "pref_audio_skip_silence_always_on_title": {
+    "source_hash": "0318ec339ca47f4acb1539d52d58374cea2b3e24047d2fc4078fa79a48e5a0c6",
+    "translated_value": "默认跳过静音片段"
+  },
+  "pref_audio_skip_silence_always_on_summary": {
+    "source_hash": "9a35cc9b6aa6e005a0db63cfbf244992fa43a530fe45f96adc37e4e325a88d53",
+    "translated_value": "每次打开视频时自动启用“跳过静音”"
+  },
+  "pref_audio_skip_silence_title": {
+    "source_hash": "cf24c6cc4f808e139dadceecade32a2df0df2d49760c75bd38753843240df4e2",
+    "translated_value": "跳过静音"
+  },
+  "pref_audio_skip_silence_summary": {
+    "source_hash": "15eb11cd0ad4a20bed2b4fc26c2aa427f452db6d07978ccf734a336a5b7553c6",
+    "translated_value": "自动跳过静音片段，或在静音期间加速播放"
+  },
+  "pref_audio_skip_silence_inline_summary": {
+    "source_hash": "2f6a6333ee8a9450546f344f4e315b991c390c101c59450341ab17d77a3b312d",
+    "translated_value": "快进（%1$.2f 倍速，%2$d dB）"
+  },
+  "pref_audio_skip_silence_inline_summary_trim": {
+    "source_hash": "f4ed31886d55ca73c2f79a0fac0f074f1748659e35485a22fa4d07d6fc195cd7",
+    "translated_value": "裁剪静音（≥ %1$.1f 秒，%2$d dB）"
+  },
+  "pref_audio_skip_silence_mode_title": {
+    "source_hash": "c51c413ad1ce79329936082b47892a9397bb64c24715c45c7b8edce2a8dfdfe1",
+    "translated_value": "跳过方式"
+  },
+  "pref_audio_skip_silence_mode_fast_forward": {
+    "source_hash": "b3a1c60c6855b0b64de2da78d0a2069decf5463e593e12d102fe847d18b50d73",
+    "translated_value": "快进"
+  },
+  "pref_audio_skip_silence_mode_trim": {
+    "source_hash": "aaa5478b266f283fcab0c3616cdf2ddecde6f4a66b918356d53e05db16b7975a",
+    "translated_value": "裁剪"
+  },
+  "pref_audio_skip_silence_trim_local_only": {
+    "source_hash": "7463d76a3b066e97260ba27c5bda3df19567f07c75ba7c05c0c6c7baf800a368",
+    "translated_value": "仅本地文件支持裁剪模式"
+  },
+  "pref_audio_skip_silence_trim_short_gap_note": {
+    "source_hash": "58c7b44814ffc5bbe197765cd86e6fa8207e50fb00cebf7a491968fbe3080613",
+    "translated_value": "视频中的短暂静音仍会以平滑快进的方式跳过"
+  },
+  "pref_audio_skip_silence_speed_title": {
+    "source_hash": "ba3392e79df96fbe389928f410f2aa07675231b598b6ef01a9afd59069f10c28",
+    "translated_value": "静音跳过速度"
+  },
+  "pref_audio_skip_silence_threshold_title": {
+    "source_hash": "994505fb80246440f854cc870fae873faa6637909082df86a362021916e022dc",
+    "translated_value": "噪声阈值"
+  },
+  "pref_audio_skip_silence_min_duration_title": {
+    "source_hash": "bf217693b62b17953fce7c7efb96175f7c58e30b906012b872f9c2abb924f247",
+    "translated_value": "最短静音时长"
   },
   "pref_advanced": {
     "source_hash": "9f088dbebd6c3c70a5ddbc2c943b11e4ca9acea5757b0b4f2b32479f0dbb747e",
@@ -1125,7 +1565,7 @@
   },
   "pref_advanced_summary": {
     "source_hash": "c64e3a6dd3ce282a518f8b3ab80277903e0404c9a24c57be852d53225f9d59b7",
-    "translated_value": "配置文件路径、mpv.conf 配置"
+    "translated_value": "配置文件位置与 mpv.conf"
   },
   "pref_advanced_mpv_conf_storage_location": {
     "source_hash": "c9bf8cf447715535e9300c097c376fa45dccde0110faee79923b3e53e81856d2",
@@ -1165,7 +1605,7 @@
   },
   "pref_advanced_verbose_logging_summary": {
     "source_hash": "436c8f968cf2b11fbe494af2a4ef826b2a1bce562728737e86140b0c705009d5",
-    "translated_value": "便于调试，但可能影响播放性能"
+    "translated_value": "有助于排查问题，但可能降低性能"
   },
   "pref_advanced_clear_playback_history": {
     "source_hash": "47937012d27f072e449ca850447eb0667057c9b49bab1c63a67545b4c4520369",
@@ -1176,8 +1616,8 @@
     "translated_value": "确定清除播放历史？"
   },
   "pref_advanced_clear_playback_history_confirm_subtitle": {
-    "source_hash": "6abed82686465681a189d39797fc0a65bdc643bf88e36b0c4befd6fb817162da",
-    "translated_value": "将会清除所有媒体的播放进度、选中的音轨与字幕，以及对应的延迟、倍速设置"
+    "source_hash": "fd301f48f707afc3b11bb1575d4fba59fd9a6879c056164b87735948af908a1e",
+    "translated_value": "此操作将清除所有媒体的播放进度、已选字幕和音轨，以及对应的延迟和播放速度设置。"
   },
   "pref_advanced_cleared_playback_history": {
     "source_hash": "a5373025a0569ef7cc98466fa84e0ae674c62dc0b735d7d3c024db4e7f740f99",
@@ -1191,13 +1631,33 @@
     "source_hash": "e61ea2aef07f6bb308f65f032c93b85e2a0d51dd39b7186aa89f84a944b2b533",
     "translated_value": "字体缓存已清除"
   },
+  "pref_advanced_clear_fonts_failed": {
+    "source_hash": "48299cdbbeecd1bfd76771b1f0e74691f09ce7e0c87e8f55225e43bdac094f11",
+    "translated_value": "清除缓存字体失败"
+  },
   "pref_advanced_enable_recently_played_title": {
     "source_hash": "2344da54d85827011b4bed41ad88c675bc47f5b94cf858e57c1bef4ef40f38fe",
     "translated_value": "最近播放"
   },
   "pref_advanced_enable_recently_played_summary": {
     "source_hash": "eef1749ae0036eb91aa3cdf423b3be60d1e420c0e851c6b9290e59c18a2785ae",
-    "translated_value": "记录并展示最近播放的视频与播放列表"
+    "translated_value": "记录并显示最近播放过的视频和播放列表"
+  },
+  "pref_advanced_history_auto_remove_deleted_title": {
+    "source_hash": "fbf27355b8337fb9cc69f924f491623abaa216ca5d2b875eaa09320d50f5376c",
+    "translated_value": "自动移除已删除文件"
+  },
+  "pref_advanced_history_auto_remove_deleted_summary": {
+    "source_hash": "c058f83a000047e96f9468966ce10e7dd219c77489847f7c761ef543fecf59f0",
+    "translated_value": "自动从“最近播放”中移除已删除的媒体文件，并清理相关记录"
+  },
+  "pref_advanced_history_exclude_external_title": {
+    "source_hash": "26993a8e4c67bdd749a78c0526f3ce99616412e47415983fa617dd808c7af4d3",
+    "translated_value": "排除外部及共享媒体"
+  },
+  "pref_advanced_history_exclude_external_summary": {
+    "source_hash": "fccb53666c18c8b9e9f6df17c24e7cf454d9a7e3f8692411246dd3d64c8b7079",
+    "translated_value": "从其他应用或通过系统分享面板打开媒体时，不将其加入“最近播放”"
   },
   "pref_advanced_features_tooltip": {
     "source_hash": "483e7bfa0ae9496f3afa5d52744b5f78bab069f681a73ad5a6f203addd6a68a7",
@@ -1216,7 +1676,7 @@
     "translated_value": "Anime4K 兼容性提示"
   },
   "pref_anime4k_gpu_next_error": {
-    "source_hash": "35fa64bc90ac1a0fae1fdf5b8a4c0291899f2abdc5b08be1b66b80bdeb5c3424",
+    "source_hash": "99e48eae845836842899b41dcbc95c0ef8fda45ab76b2bac0309d868c8814d53",
     "translated_value": "gpu-next 与 Anime4K 着色器不兼容。开启 Anime4K 后，程序将自动切换至传统「gpu」渲染后端以保证着色器正常工作。"
   },
   "pref_anime4k_cannot_use_with_gpu_next": {
@@ -1285,11 +1745,11 @@
   },
   "pref_about_summary": {
     "source_hash": "45bd51ea2060ccfe17fd7576bbdc46b9301679c26a6868f8625d77b4ae6ca0dc",
-    "translated_value": "致谢、开源许可"
+    "translated_value": "致谢与开源许可证"
   },
   "pref_about_oss_libraries": {
     "source_hash": "62ef6fd92ee145d9f000697f85abd4c680d9754e96c988ec7fe2b1072240df92",
-    "translated_value": "依赖库"
+    "translated_value": "开源库"
   },
   "pref_about_device_info": {
     "source_hash": "a823347bb54faee1bdfbbd2e56dae0772d74f850ff8aa8d37a4bc8d8ebf58a69",
@@ -1297,7 +1757,7 @@
   },
   "pref_about_donate_title": {
     "source_hash": "c91ee0f2799df915efcc117ba063d95e0cbf0d5e8e6eca5373333bb9b06c5f13",
-    "translated_value": "赞助"
+    "translated_value": "捐赠支持"
   },
   "pref_about_donate_kofi": {
     "source_hash": "76c38e42cf40e957992b9c703923af7198922f5f21a9fcb8f143389aa45443d4",
@@ -1305,7 +1765,7 @@
   },
   "pref_about_donate_kofi_summary": {
     "source_hash": "d145ad590142724e5a04aaba0b07d2fcdc0126cda28f835ee049909e7ac27430",
-    "translated_value": "在 Ko-fi 支持开发者"
+    "translated_value": "前往 Ko-fi 支持开发者"
   },
   "pref_about_donate_paypal": {
     "source_hash": "ab8a4f6bb84d161b3622afe130be97ddfa367e1b8707e49e5437a0b87ba1ae55",
@@ -1313,7 +1773,7 @@
   },
   "pref_about_donate_paypal_summary": {
     "source_hash": "018b795d0b4ec22f535c9d6433e355f9e168e57be0822c3b188399ffc5deaac8",
-    "translated_value": "在 PayPal 支持开发者"
+    "translated_value": "通过 PayPal 支持开发者"
   },
   "pref_about_donate_upi": {
     "source_hash": "7b06e0160857f939dc67543aa6b732b08a7df5426d18a5bda423c10c17d91258",
@@ -1329,31 +1789,23 @@
   },
   "pref_about_telegram_channel_summary": {
     "source_hash": "030e21f2e3a202063115c3ba7ddab4170044da1f4036042635eb0e0e8f6c7afd",
-    "translated_value": "加入频道获取更新资讯"
+    "translated_value": "加入我们的 Telegram 频道，获取更新和最新消息"
   },
   "pref_about_telegram_group": {
     "source_hash": "475c139925e37b96cd08daf0f688e376dc6264101d7493b5cbf59270ade9ba27",
-    "translated_value": "Telegram 交流群"
+    "translated_value": "Telegram 群组"
   },
   "pref_about_telegram_group_summary": {
     "source_hash": "a3d28a1aeba4e955c2ff2f6b5f5fd9576a0910a08d023b04bfdd30ce15a08cae",
-    "translated_value": "与社区成员交流讨论"
-  },
-  "pref_about_show_community_icon_title": {
-    "source_hash": "17e92b2e17aabb0caf014acdc98aa53a11daa095cc39a15b25b8be381ba0f06b",
-    "translated_value": "社区快捷入口"
-  },
-  "pref_about_show_community_icon_summary": {
-    "source_hash": "2551d19a23759c9ed381c149bbc87030e70f00ac65819fadb5ba9d3e3247cde7",
-    "translated_value": "在首页顶部显示社区链接快捷图标"
+    "translated_value": "加入 Telegram 群组，与社区成员交流讨论"
   },
   "player_sheets_add_ext_sub": {
     "source_hash": "ce4c8004fdd4008a9c8e0639558134195b40fee1f7a91d8d9330b500be4e42d0",
-    "translated_value": "加载外挂字幕"
+    "translated_value": "加载外部字幕"
   },
   "player_sheets_add_ext_audio": {
     "source_hash": "c126f5e89fd3290bb1ebf34c7a2ac2b65ef37d2e5f6db1c2fde3ea71f2de0454",
-    "translated_value": "加载外挂音轨"
+    "translated_value": "加载外置音轨"
   },
   "player_sheets_tracks_off": {
     "source_hash": "ca7981b46ecf2c1787b6d76d81d9fd7fa0ca95842e2fcc2a452869891a9334d1",
@@ -1365,15 +1817,15 @@
   },
   "player_sheets_subtitles_color_text": {
     "source_hash": "71988c4d8e0803ba4519f0b2864c1331c14a1890bf8694e251379177bfedb5c3",
-    "translated_value": "文字"
+    "translated_value": "文字颜色"
   },
   "player_sheets_subtitles_color_border": {
     "source_hash": "3b4bdff339e94fdc7a3303268454bc6150cf30113c1065f4e9c797414ab271c8",
-    "translated_value": "描边"
+    "translated_value": "描边颜色"
   },
   "player_sheets_subtitles_color_background": {
     "source_hash": "ea2b8a878841df5955c78edc6cae47446483b86e3f5ccb04e1a8d940cf7e59fd",
-    "translated_value": "背景"
+    "translated_value": "背景颜色"
   },
   "player_sheets_subtitles_border_style": {
     "source_hash": "911cb22e73800ddc4b9e7297905a52a2403bb6d950128ad8abbfd023857ee3d4",
@@ -1381,11 +1833,11 @@
   },
   "player_sheets_subtitles_border_style_outline_and_shadow": {
     "source_hash": "f6623a04d785dc221c993722145c211a8261445250b4f6609526108a354f0cd6",
-    "translated_value": "轮廓+阴影"
+    "translated_value": "描边+阴影"
   },
   "player_sheets_subtitles_border_style_opaque_box": {
     "source_hash": "f74a453b601c9ccc6d6fc86f19215f98c28bc5f939b1c1eb74ba1bc531c78ef8",
-    "translated_value": "不透明底色框"
+    "translated_value": "不透明背景框"
   },
   "player_sheets_subtitles_shadow_offset": {
     "source_hash": "ec261c4fece114eeb9e3b479006d0098c3c54d7a42948e9fad0597a9ab493bdc",
@@ -1409,19 +1861,19 @@
   },
   "player_sheets_sub_override_ass": {
     "source_hash": "4d3444cfc77d06e02497c283d291443725825a263c5b601feb61385e31a51506",
-    "translated_value": "强制覆盖 ASS/SSA 字幕"
+    "translated_value": "覆盖 ASS/SSA 字幕样式"
   },
   "player_sheets_sub_override_ass_subtitle": {
     "source_hash": "249d2ce3c92cd20a1f3ac4dc8e3a7ecef8c106c09e369227c90957d71f72700e",
-    "translated_value": "强制覆盖 ASS/SSA 字幕自带样式"
+    "translated_value": "强制覆盖 ASS/SSA 字幕文件中定义的样式"
   },
   "player_sheets_sub_scale_by_window": {
     "source_hash": "18bf9b140597290b36a33d9b0ce3240c7b0ab3f0131c8f6350a1dbe66a06c3c8",
-    "translated_value": "按窗口缩放"
+    "translated_value": "按窗口缩放字幕"
   },
   "player_sheets_sub_scale_by_window_summary": {
     "source_hash": "a8abd42016b47bae87e3c531b8f82f7d6d86fa2f6b26ae9dafc36c2c801ee334",
-    "translated_value": "根据窗口尺寸缩放字幕，并使用视频边距"
+    "translated_value": "根据播放器窗口大小缩放字幕，并使用视频画面边距"
   },
   "player_sheets_sub_scale": {
     "source_hash": "f102986b39effb31080ae442f61febe7ed58df1515c0711ccfadfe0311ccec81",
@@ -1429,7 +1881,19 @@
   },
   "player_sheets_sub_position": {
     "source_hash": "6d031af10da7a25e554bb21247f28f0e6cef77f1471175199e7fcc571964dc3d",
-    "translated_value": "位置"
+    "translated_value": "字幕位置"
+  },
+  "player_sheets_sub_primary_position": {
+    "source_hash": "ac576666b92c92f254560797ed5860419a4df1c17ec840ead51a3912cc8f52ec",
+    "translated_value": "主字幕位置"
+  },
+  "player_sheets_secondary_sub_position": {
+    "source_hash": "40e95b6f530cf95d114927b62840277c15d1e997f6cc8930a27067dce39510cf",
+    "translated_value": "副字幕位置"
+  },
+  "player_sheets_secondary_sub_scale": {
+    "source_hash": "237eed33626952d871df08646c6af8c3059a3074d3d17ee3fee89ea690c0473c",
+    "translated_value": "副字幕缩放比例"
   },
   "player_sheets_sub_typography_card_title": {
     "source_hash": "cab94aba84f97f7f8d3f46516a5f92c25363f39f9492415c4d76be84b2873883",
@@ -1438,6 +1902,34 @@
   "player_sheets_sub_typography_font": {
     "source_hash": "64d0b3adcd2dbe33500fe9b96d2bc048601b19f4dc9db0d30f8648e156b583ad",
     "translated_value": "字体"
+  },
+  "player_sheets_sub_typography_add_font_file": {
+    "source_hash": "22810166f0fd8c7d8809c8543078bf6551dd8364c1c0a7b15b54114ed7d4cac5",
+    "translated_value": "添加字体文件"
+  },
+  "fonts_result_added": {
+    "source_hash": "eecc33a870b5e0382db8247073f483bedd8db25aaaf4fcc89aa88adbfca0f53a",
+    "translated_value": "已添加 %1$d 个字体"
+  },
+  "fonts_result_existing": {
+    "source_hash": "8690ab6faa199ce9f18c286bbee9502c176b3b6916a57d8133c46a9168cdefb4",
+    "translated_value": "已有 %1$d 个字体"
+  },
+  "fonts_result_failed": {
+    "source_hash": "f42f76809d92a63ca364585e69c5f0720c660f3a985e523e5de2f35ea7b07d01",
+    "translated_value": "%1$d 个字体添加失败（字体无效或存储错误）"
+  },
+  "file_picker_import_selected": {
+    "source_hash": "38b53a8ecb1783ef17e9ae8fa1296eff7a3942721530f66992ba66bcc451c082",
+    "translated_value": "导入（%1$d）"
+  },
+  "file_picker_clear_selection": {
+    "source_hash": "83b12c2216efb4fdc924e1deb5182e905e4926ed0c1c324d467107f46d5a26a9",
+    "translated_value": "清除选择"
+  },
+  "fonts_result_limit": {
+    "source_hash": "82ab07cc5e2436bc5e98ceb8b345e41f71c4e9ae444a8b5cb1150082f0b69100",
+    "translated_value": "已跳过 %1$d 个字体（已达到批量处理数量上限）"
   },
   "player_sheets_sub_typography_font_size": {
     "source_hash": "6d784d95c63833e60695476524e3bcf7b9cab90d6e405aa434e7511bf610ad3b",
@@ -1449,19 +1941,19 @@
   },
   "player_sheets_sub_colors_card_title": {
     "source_hash": "88c45d9e526c08dd7f8b9d1d3ab96a72d68205232090be5da57e05251bfea650",
-    "translated_value": "颜色设置"
+    "translated_value": "色彩设置"
   },
   "player_sheets_sub_misc_card_title": {
     "source_hash": "5cb0b42660589925c804543d433ba0764dab859487e5a9ed855481dcbfec1f06",
-    "translated_value": "其他选项"
+    "translated_value": "其他设置"
   },
   "player_sheets_sub_delay_card_title": {
     "source_hash": "82511947764389c68383996b7556593a787e8297eac28aa6127267a6723b60e9",
-    "translated_value": "字幕延迟"
+    "translated_value": "字幕延时"
   },
   "player_sheets_sub_delay_card_delay": {
     "source_hash": "fd9b6df3cdbc3d35b9a3e634d9ecba3765eaadb9abe4bf13c20cf8df089b8a48",
-    "translated_value": "延迟值"
+    "translated_value": "延迟"
   },
   "player_sheets_sub_delay_card_speed": {
     "source_hash": "c372fee9b4566b85a592ae6e98e571f3929c8e262cf2feff7acba63a65a50f14",
@@ -1473,35 +1965,35 @@
   },
   "player_sheets_sub_delay_subtitle_type_secondary": {
     "source_hash": "d7fc02949b7be586997451941a875d8f5aa31206800af0d45b3cd1c404bace89",
-    "translated_value": "次字幕"
+    "translated_value": "副字幕"
   },
   "player_sheets_sub_delay_subtitle_type_primary_and_secondary": {
     "source_hash": "b6c1d862f9f75ec31eb9829b6a5968eb291dc8785e7fb59d4bc6ef00f292d3f7",
-    "translated_value": "全部字幕"
+    "translated_value": "主、副字幕"
   },
   "player_sheets_sub_delay_subtitle_voice_heard": {
     "source_hash": "b20d2090dd9aabdb78da99f7ccddeb80e89785a8013dc66f14583c252850ddd1",
-    "translated_value": "人声响起"
+    "translated_value": "听到人声"
   },
   "player_sheets_sub_delay_subtitle_text_seen": {
     "source_hash": "add35a6b3caff5f110b819b4a90a828a79d58bdc56fe8ca0d7a6660a6552e012",
-    "translated_value": "字幕出现"
+    "translated_value": "看到字幕"
   },
   "player_sheets_delay_set_as_default": {
     "source_hash": "d09b4dd6265a220211fc2e0fc1fbe77a19e78a124bf6e916541a06712221381a",
-    "translated_value": "设为默认"
+    "translated_value": "设为默认值"
   },
   "player_sheets_audio_delay_card_title": {
     "source_hash": "f1f2f51eaa4406fac1f9428344688ab89b45903d98c93d761b80b295a6cfb9a8",
-    "translated_value": "音频延迟"
+    "translated_value": "音频延时"
   },
   "player_sheets_sub_delay_audio_sound_heard": {
     "source_hash": "ab77922055eae501b3fac1b229e5aa18ab12b9851574773f375cc75e63151360",
-    "translated_value": "声音响起"
+    "translated_value": "听到声音"
   },
   "player_sheets_sub_delay_sound_sound_spotted": {
     "source_hash": "79d684fee6002fc88c6d433c71d6f0de932ce49fcc03939f0e2f33b5e45bdd2d",
-    "translated_value": "声音定位点"
+    "translated_value": "音效参考点"
   },
   "player_sheets_video_settings_title": {
     "source_hash": "5c1ee3bd9d6ca10124f99f5fba68137c09b2573d3ff958d198ab68448c932cf4",
@@ -1509,7 +2001,7 @@
   },
   "player_sheets_deband_title": {
     "source_hash": "962649665886d739e76392f646b8cff3d43a597168cf4b1566b08ef9a057a748",
-    "translated_value": "消除色带"
+    "translated_value": "去色带"
   },
   "player_sheets_deband_none": {
     "source_hash": "dc937b59892604f5a86ac96936cd7ff09e25f18ae6b758e8014a24c7fa039e91",
@@ -1517,11 +2009,11 @@
   },
   "player_sheets_deband_cpu": {
     "source_hash": "db9a4c7d4c195ebf80068dd04120accce1cbfbef342bb43a53cbd651eb96e37b",
-    "translated_value": "CPU 运算"
+    "translated_value": "CPU 处理"
   },
   "player_sheets_deband_gpu": {
     "source_hash": "ea49523d744c40bc900b4462c43132d1c8a8de5216fa8436cc0e8b3e89dddbe3",
-    "translated_value": "GPU 运算"
+    "translated_value": "GPU 处理"
   },
   "player_sheets_deband_iterations": {
     "source_hash": "4740b573715316a4698d4dee44ebb90046ed94f5f582ffa67ccab31e68a8a6b5",
@@ -1537,11 +2029,11 @@
   },
   "player_sheets_deband_grain": {
     "source_hash": "540faafbd76707640d78876db815b322bd6792626d521c13d1e80c7f333e788e",
-    "translated_value": "噪点"
+    "translated_value": "颗粒"
   },
   "player_sheets_filters_title": {
     "source_hash": "546ebb8eb993ea561029d9febd84c363bdb09010bb2cb915a8287762b76b9a64",
-    "translated_value": "图像滤镜"
+    "translated_value": "画面滤镜"
   },
   "player_sheets_filters_brightness": {
     "source_hash": "ec811d30a89ce96d1c7555ffaede78b188fedb1d283adf7cdf55a4edae6697a7",
@@ -1553,7 +2045,7 @@
   },
   "player_sheets_filters_gamma": {
     "source_hash": "a8ab3d5805c9214bc66b794f599cbccd5a5958dc5a6a322ee81e3a68344c6db7",
-    "translated_value": "伽马值"
+    "translated_value": "伽马"
   },
   "player_sheets_filters_Saturation": {
     "source_hash": "993f024b650eaf0f1c64118f6033c44b7c98d220539bcb51454ca578f6f2b477",
@@ -1565,7 +2057,7 @@
   },
   "player_sheets_filters_sharpness": {
     "source_hash": "6a4c00af2dbfd09ac502838157e6c7525f61c8bc7ede9e9769f05168b433fa72",
-    "translated_value": "锐度"
+    "translated_value": "锐化"
   },
   "player_sheets_filters_warning": {
     "source_hash": "0c2310e1c32744b298ce89adbef36fb49c2c718c17d10dc0ab67f220499ba1fd",
@@ -1593,11 +2085,11 @@
   },
   "player_sheets_more_title": {
     "source_hash": "d47d7cb0e4f8fd2be5ee07826694c18917d83ca77d0a01698582d05f432db996",
-    "translated_value": "更多选项"
+    "translated_value": "更多"
   },
   "player_sheets_stats_page_title": {
     "source_hash": "f9b401fc0afca5fc55d61a1afbbe1335f1cb3ef6449a950e4d128eb7bdb0ad4e",
-    "translated_value": "默认信息统计页面"
+    "translated_value": "默认统计信息页面"
   },
   "player_sheets_stats_page_chip": {
     "source_hash": "8373d95ec092084d5b98f43b5a412728cd1f5f384804da605afd294bf23dc775",
@@ -1617,7 +2109,7 @@
   },
   "player_sheets_stats_page_3_desc": {
     "source_hash": "27558283e20f2bced9c2928ae44a237b9b646dfcda31ea47972c9863f6ece383",
-    "translated_value": "缓存状态：缓冲区负载、分离器缓存、可跳转区间。"
+    "translated_value": "缓存状态：缓冲区状态、解复用器缓存和可跳转范围。"
   },
   "player_sheets_stats_page_4_desc": {
     "source_hash": "2272f3ff9ead1937dbe606c756c88ae4e091e2c1898f65c0332571f7341402b2",
@@ -1626,6 +2118,51 @@
   "player_sheets_stats_page_5_desc": {
     "source_hash": "b0ea76464ec94073009aa3fb9ae0409c09478a0be37f9a8db971fd652070efe4",
     "translated_value": "轨道信息：视频、音频、字幕轨道详情。"
+  },
+  "player_sheets_stats_page_6_desc": {
+    "source_hash": "18721e35a2991cafd411845aeebab326fae1a58dbcd0fb7828eac75520abc8c1",
+    "translated_value": "系统状态：电池电量、功耗、温度、内存和屏幕信息。"
+  },
+  "diagnostics_playback_decoder_header": {
+    "source_hash": "c055c291b4584dd1625ed5ba13ba0836eeab88eef7aa446fbec5f6b5442e429a",
+    "translated_value": "播放与解码"
+  },
+  "diagnostics_power_thermals_header": {
+    "source_hash": "4e16dc1519219c2acf0b15e26841bc6fad47b3f3903b701d33509f1e004d0650",
+    "translated_value": "功耗与温度"
+  },
+  "diagnostics_session_header": {
+    "source_hash": "cb66ec751f958acf43b6fec80a2002e8312c2b2d458a7e42da526aa7bd647fc9",
+    "translated_value": "会话"
+  },
+  "diagnostics_app_cpu": {
+    "source_hash": "faf249d914da963d836e2a653ea76db6864b610873063cecb3ec22819bae7233",
+    "translated_value": "应用 CPU"
+  },
+  "diagnostics_memory_cache_header": {
+    "source_hash": "85d2b773539168beba2726c6bd5cb18be926905c2214265b9501ddfbf1e2c99e",
+    "translated_value": "内存与缓存"
+  },
+  "diagnostics_process_memory": {
+    "source_hash": "e083bd83e9d3e97e3b3e7dbe6cca0dcac2c1342b57cb7984792ec01beee22c28",
+    "translated_value": "进程"
+  },
+  "diagnostics_process_memory_value": {
+    "source_hash": "dc39ca0bc05a7fc8b9391e2fa1c8ed4b50534c321c3bfee63d060a5b3719e686",
+    "translated_value": "PSS %1$s | Java %2$s/%3$s | Native %4$s"
+  },
+  "diagnostics_playback_cache": {
+    "source_hash": "2db1db07062e4a013e4662a3eab15891bd2dcaffe689d97cf99a605bf6fe5b67",
+    "translated_value": "播放缓存"
+  },
+  "diagnostics_playback_cache_value": {
+    "source_hash": "f7e3ecc958e7f803872d374c89975dfd1012e66601d47a0e47ed805629f1d7c0",
+    "translated_value": "已缓冲 %1$.1f 秒 | 数据包 %2$s | 文件 %3$s"
+  },
+  "playlist_title": {
+    "source_hash": "7af36c508516cf272af6f3f98b4977910b0efd7b2a5ac5976ff2a0fbf9771113",
+    "translated_value": "播放列表",
+    "ignore_warnings": false
   },
   "playlist_now_playing": {
     "source_hash": "8b2ae991573c6bdcb4ccd36e43cc64b752b405234721c5fc3e7b5aa526a5e9a6",
@@ -1657,7 +2194,7 @@
   },
   "player_aspect_fit": {
     "source_hash": "a5af24161bdead870534b558a9db820721b83daa35c5125f8bccde44204c34aa",
-    "translated_value": "适应屏幕"
+    "translated_value": "适应画面"
   },
   "player_aspect_crop": {
     "source_hash": "98caf7c43c6f2c35cbc0376c937d27f67edad50c0d3e98dbc451c272c02ce479",
@@ -1741,7 +2278,7 @@
   },
   "pref_player_show_circular_double_tap_seek_summary": {
     "source_hash": "387cef4690ac5d6521546724c29ad3fb5ac3a9f979a5aa95ea7b8230fbe5f6e8",
-    "translated_value": "显示圆形跳转悬浮层并附带时间"
+    "translated_value": "显示圆形进度跳转提示，并在下方显示时间"
   },
   "show_time_on_double_tap_to_seek": {
     "source_hash": "af8ec2b700fb93467b8e1e7ce0b54ee86be35c9d101c7124373531d444cfc978",
@@ -1781,7 +2318,7 @@
   },
   "player_sheets_aspect_ratio_custom_toggle": {
     "source_hash": "b497c0b77dade0a66cfcd9137b98b57db2bdcf27bf5c83a88b548ce53f579fa2",
-    "translated_value": "自定义…"
+    "translated_value": "自定义……"
   },
   "player_sheets_aspect_ratio_custom_section": {
     "source_hash": "494ca78f7374e46fb2de9ad9f2dbd4aaae89b50b2ca044177a1566a59e06627e",
@@ -1813,7 +2350,7 @@
   },
   "player_sheets_aspect_ratio_add_custom_title": {
     "source_hash": "213202e749c28d1a5d91827f545b54f0e5a362b3218b6343bc58162ab2608816",
-    "translated_value": "添加自定义比例（例如 16:9）"
+    "translated_value": "添加自定义比例（例：16:9）"
   },
   "player_sheets_aspect_ratio_width": {
     "source_hash": "3019947b6daf18b0534a15d8c7ac30ab587e36cc93fb45a6e7b750348006d620",
@@ -1837,39 +2374,39 @@
   },
   "player_sheets_aspect_ratio_advanced_zoom_description": {
     "source_hash": "683259b43318a4f7379814ebfb1eab45b48276c7bed5eccee973b1756a5ebe82",
-    "translated_value": "独立拉伸或裁切水平、垂直方向，适合去除黑边"
+    "translated_value": "可单独拉伸或裁剪横、纵向画面，适合去除黑边"
   },
   "player_sheets_aspect_ratio_horizontal_zoom_value": {
     "source_hash": "0f52563dd98586b437b2cbf9e3ebad559c61a7e87b2463cf088bb571e3857aa1",
-    "translated_value": "水平缩放：%1$.2fx"
+    "translated_value": "横向缩放：%1$.2fx"
   },
   "player_sheets_aspect_ratio_vertical_zoom_value": {
     "source_hash": "30d818871dcff2c41e42bb17a731618b956522dc16d020d30693f8e841219a51",
-    "translated_value": "垂直缩放：%1$.2fx"
+    "translated_value": "纵向缩放：%1$.2fx"
   },
   "player_sheets_aspect_ratio_reset_horizontal_zoom": {
     "source_hash": "22bb3889347193e3d07f2ad531b17a3eed02e4db35d293a0f037e0c3c354d08a",
-    "translated_value": "重置水平缩放"
+    "translated_value": "重置横向缩放"
   },
   "player_sheets_aspect_ratio_reset_vertical_zoom": {
     "source_hash": "49f5f801863414ac7bee54a0bc1b12163b82fe5a4e90e1054a2c76d051ae2e24",
-    "translated_value": "重置垂直缩放"
+    "translated_value": "重置纵向缩放"
   },
   "player_sheets_aspect_ratio_decrease_horizontal_zoom": {
     "source_hash": "ee185a40ae27678296b250ff1d44514a61c6869149d683693eb1919c9a5727bb",
-    "translated_value": "减小水平缩放"
+    "translated_value": "缩小横向画面"
   },
   "player_sheets_aspect_ratio_increase_horizontal_zoom": {
     "source_hash": "50a2a2d09038900ab3009b45bceb6343fa1f05abf8eae3aafa02e4b12cbdb380",
-    "translated_value": "增大水平缩放"
+    "translated_value": "放大横向画面"
   },
   "player_sheets_aspect_ratio_decrease_vertical_zoom": {
     "source_hash": "3802e035b7373ca05cbbf701b84802b39bbac318605fff305aff4a5bfc58dd73",
-    "translated_value": "减小垂直缩放"
+    "translated_value": "缩小纵向画面"
   },
   "player_sheets_aspect_ratio_increase_vertical_zoom": {
     "source_hash": "97bfebf99d6f9229000017742f2e3784d79d5623b27677e08ee74222f9468569",
-    "translated_value": "增大垂直缩放"
+    "translated_value": "放大纵向画面"
   },
   "player_sheets_aspect_ratio_reset_advanced_zoom": {
     "source_hash": "a4a992dbdb1461d26af6f3512b2d17360d609f3b6c5221a79c68d153594cdf7b",
@@ -1881,11 +2418,11 @@
   },
   "player_sheets_frame_navigation_frame_label": {
     "source_hash": "44adebbcb41d143d83792618b953b4b70baf530776ab60475eb8738035029e8c",
-    "translated_value": "帧：\\u0020"
+    "translated_value": "帧： "
   },
   "player_sheets_frame_navigation_timestamp_label": {
     "source_hash": "1f67d401b479a69c3bd565f50777fd6a97ae067050010e50d2e3abe2738d54c8",
-    "translated_value": "时间戳：\\u0020"
+    "translated_value": "时间戳： "
   },
   "player_sheets_frame_navigation_screenshot_create_failed": {
     "source_hash": "32044faa78de37567226e3d73adb11c448b204b97e7b618bc2da19dae611441c",
@@ -1897,7 +2434,7 @@
   },
   "player_sheets_frame_navigation_snapshot_dir_failed": {
     "source_hash": "7322e9a66f206559d826e1965edd39a5361d6c97896bf060a1fb372a0fb68f2b",
-    "translated_value": "无法创建 mpvSnaps 文件夹"
+    "translated_value": "无法创建 mpvSnaps 截图文件夹"
   },
   "player_sheets_frame_navigation_snapshot_save_failed": {
     "source_hash": "57c3d47525a4fbd7ab84e6abf2bb90411bd77499d3902401f7d574740b70e1ef",
@@ -1922,6 +2459,26 @@
   "background_playback_title": {
     "source_hash": "12ed353a85c0bc02f1b499bfadbfd07bebeeb7e57954b80a4384eebad018a5b1",
     "translated_value": "后台播放"
+  },
+  "pref_player_background_playback": {
+    "source_hash": "7f6f095d5b3a3c185b9f80a4a2d5c570910405e64de04b6120935ce6f184668c",
+    "translated_value": "后台播放"
+  },
+  "pref_background_playback_always": {
+    "source_hash": "de9f057a471cdb8d3b082719bdc7ad2031788d042947349723fa83c9d13a517a",
+    "translated_value": "始终"
+  },
+  "pref_background_playback_audio_only": {
+    "source_hash": "e8c9549d90737964947bab79ce2825bd1172fe4aff88e045b43d685333df62b9",
+    "translated_value": "仅音频文件"
+  },
+  "pref_background_playback_video_only": {
+    "source_hash": "320624d2f93d07686b1230b21863f5214a985ba81d95901bfd32359c7f5acd82",
+    "translated_value": "仅视频文件"
+  },
+  "pref_background_playback_never": {
+    "source_hash": "6300ef800bb884295b0b4b35682b75cecd7cc550d202db56d04a0643b8fb873f",
+    "translated_value": "从不"
   },
   "deselect_all": {
     "source_hash": "5cd261bcc680ffdaef07096b65379d9358316948ef7fddce644405f7e518c848",
@@ -2025,15 +2582,15 @@
   },
   "pref_player_use_precise_seeking": {
     "source_hash": "726917dd9ef79831f317d4034212b63386db8c52a45d45b1a06f00ae7b5bcec5",
-    "translated_value": "启用精准跳转"
+    "translated_value": "精准定位跳转"
   },
   "pref_player_show_seekbar_when_seeking_title": {
     "source_hash": "7e802b2f7efb869edc0ad6048c8930ce31960c46271381e1cc8c4c80cb9ca255",
-    "translated_value": "滑动跳转时显示进度条"
+    "translated_value": "拖动进度时显示进度条"
   },
   "pref_player_show_seekbar_when_seeking_summary": {
     "source_hash": "adc2b5da4b14c1b88a1bc13d6ca814160ab7f6f82326911aa558ff9f6a9909f6",
-    "translated_value": "手势拖动跳转时展示视频进度条"
+    "translated_value": "通过手势拖动调整播放进度时，显示视频进度条"
   },
   "pref_player_white_seekbar_title": {
     "source_hash": "0148166e4284100f0deb43848d10338e47786650ddfb9acd24edbeddfd4b0878",
@@ -2041,15 +2598,39 @@
   },
   "pref_player_white_seekbar_summary": {
     "source_hash": "1a044eee6a8fc2c45aa721d10b4a70d19b9d67e8bf82693d6b51c04317f05a52",
-    "translated_value": "播放器内视频进度条使用白色样式"
+    "translated_value": "将播放器中的视频进度条设为白色"
+  },
+  "pref_player_show_seekbar_chapters_title": {
+    "source_hash": "32ee6e0289f92c7b1310188ad74916849ba5ec47a9728bcdf2f0844f84fe9dd8",
+    "translated_value": "显示章节标记"
+  },
+  "pref_player_show_seekbar_chapters_summary": {
+    "source_hash": "e35962ff20317cc30e1255d740748b1dda1a50b79c753b5c52df5121e2ce41f9",
+    "translated_value": "在进度条上显示章节节点"
+  },
+  "pref_player_show_seekbar_read_ahead_title": {
+    "source_hash": "f805fa37d8cbf62f55aee5ae7d9d8fc87e7d57980b486c3db7d6f8ffd88e5a50",
+    "translated_value": "显示缓冲区域"
+  },
+  "pref_player_show_seekbar_read_ahead_summary": {
+    "source_hash": "4f832f27a8631b8e7979c59c23a7f35674c2209924e0c6a7b058a7c470212afd",
+    "translated_value": "在进度条上直观显示已缓冲的视频内容"
+  },
+  "pref_player_speed_adjusted_remaining_title": {
+    "source_hash": "2af8c515527b96e2ea4ac7e4e6671672bf29c93a0b2b9103dd0e7d652483884e",
+    "translated_value": "按播放速度计算剩余时间"
+  },
+  "pref_player_speed_adjusted_remaining_summary": {
+    "source_hash": "41b6330f0472d39f63132d71f5233545c7a710c5acd72c68e20a41d44b87e3c9",
+    "translated_value": "根据播放速度调整剩余时间（例如，2 分钟的视频以 2 倍速播放时，显示剩余 1 分钟）"
   },
   "pref_player_hide_osd_text_title": {
     "source_hash": "7bbaa5f9368cc642aa10721443a8749f83e4680f6dab7835c92a3dc6f04b5e0e",
-    "translated_value": "隐藏播放器 OSD 文字"
+    "translated_value": "隐藏播放器 OSD 提示文字"
   },
   "pref_player_hide_osd_text_summary": {
     "source_hash": "7afebfee36fcbe815caffea865c6b61362529c1898d3fb6c2936f92d9083eefb",
-    "translated_value": "跳转或调整字幕时，隐藏 mpv 默认 OSD 提示文字"
+    "translated_value": "通过手势调整播放进度或字幕时间时，隐藏 mpv 默认的 OSD 文字"
   },
   "pref_player_keep_screen_on_when_paused_title": {
     "source_hash": "19bd5bb0ce8093d6d024d220d4b8af52e4d5fee34094e9054f6c0574d503c7a0",
@@ -2057,11 +2638,7 @@
   },
   "pref_player_keep_screen_on_when_paused_summary": {
     "source_hash": "dbfb02309e73a88930a80b6946f97af4e6e28084787dc297fa30306d8d5d78e1",
-    "translated_value": "暂停播放期间防止屏幕自动休眠"
-  },
-  "pref_player_save_position_on_quit_summary": {
-    "source_hash": "5781d2a0ff72316acf977a0182af06cdd8f2124576a6fa7330e4312314125f7a",
-    "translated_value": "记住播放进度"
+    "translated_value": "视频暂停期间防止屏幕自动熄屏"
   },
   "pref_player_interaction_header": {
     "source_hash": "f56bbd0625bc6f7c224e4e5175bbe4bbb77c03770d7d387f6e03c27744e3c334",
@@ -2255,6 +2832,22 @@
     "source_hash": "5a3fc545e402ceed57367174e3d11ddbb348547f661d62f8f801a4a98960d06b",
     "translated_value": "播放最近播放项或首个视频"
   },
+  "pref_appearance_hide_play_fab_show_in_header_title": {
+    "source_hash": "7c0182761c356111cf45a4eef8145e80be1d3ac958c61b03116d16c7ec044593",
+    "translated_value": "在顶部栏显示播放按钮"
+  },
+  "pref_appearance_hide_play_fab_show_in_header_summary": {
+    "source_hash": "bc1717a8c41c5acd5fdc3a98d6586b9b495cedc10308252a73c25dff450982b0",
+    "translated_value": "隐藏悬浮播放按钮，改为在顶部栏显示播放图标"
+  },
+  "pref_appearance_compact_list_headers_title": {
+    "source_hash": "6bafc6dee5780a01eac6d499f21d497a3b1ea4373f7648dad0e40f2bb82e6e71",
+    "translated_value": "紧凑列表标题栏"
+  },
+  "pref_appearance_compact_list_headers_summary": {
+    "source_hash": "3fd5a56c31499b3c06fef6c9587ad5816a22a062cca895384258a378cbe7c789",
+    "translated_value": "列表使用较小的顶部栏，替代随滚动展开的大标题。"
+  },
   "toggle_menu": {
     "source_hash": "c02651240c87b47d3319c6878d0c2ec16eadc4d6932b9f4f35955326463d4cdb",
     "translated_value": "展开/收起菜单"
@@ -2327,21 +2920,9 @@
     "source_hash": "3de791eaf7163b0e4abd30ea4da1837d294a9d16cdda79af9922377cd1e66aa7",
     "translated_value": "自动画中画"
   },
-  "dynamic_speed_overlay": {
-    "source_hash": "f6d7c743f562f1d15115a0ea9c858cd7ee80971a965c75a6c993b9af1714980e",
-    "translated_value": "动态倍速悬浮显示"
-  },
   "show_navigation_bar_with_controls": {
     "source_hash": "2ddc2e9c0d5db56b47120b334f622a618ee149c8f4483aa9d7410cbc2866d8b7",
     "translated_value": "显示导航栏与控制组件"
-  },
-  "enable_lua_scripts": {
-    "source_hash": "dda30ef464e82082f8a985552c9b5054f1305e86827f6292ca4cc2eeee1c7161",
-    "translated_value": "启用 Lua 脚本"
-  },
-  "manage_lua_scripts": {
-    "source_hash": "f80961791e2c891c0827feecb00a9bb653c9459e1868a802ddf04a09bb6b00c8",
-    "translated_value": "管理 Lua 脚本"
   },
   "rename_playlist": {
     "source_hash": "b89f2c23f32c1ab7c039559877be9d73ec3e191549b77781495050e4dd1b5bdf",
@@ -2353,7 +2934,7 @@
   },
   "add_connection": {
     "source_hash": "685f88ae3db24ee15edd7e342447d933e018a46d99e8878c21ce3065d93c21a9",
-    "translated_value": "新增连接"
+    "translated_value": "添加连接"
   },
   "playlist_name": {
     "source_hash": "159728ef5a6159201c8c17e0429a8dd867e10ce3815b9fd2d21933322e885720",
@@ -2395,6 +2976,10 @@
     "source_hash": "3c784a16cf27568e948bbdffd5d250bb35e98454112f9196c59f7636666699f7",
     "translated_value": "短视频"
   },
+  "you": {
+    "source_hash": "08b041935798fbf6fd6ff51099ffedb140a475889986d14f5559ff8e7fc571dd",
+    "translated_value": "你的"
+  },
   "recents": {
     "source_hash": "41a86988751ad5cbcd9f1a336274976be421b311b8fe80b5a70dc2c08c8eecb3",
     "translated_value": "最近"
@@ -2406,6 +2991,14 @@
   "network": {
     "source_hash": "1744b96470b51bf30935e2748b237a708d226a0430063f92accf90961cd28d86",
     "translated_value": "网络"
+  },
+  "view_all": {
+    "source_hash": "30a64216eaeac5d3a328c11bf5e3269d10a3ca0d50aa7a8b99337ab429b73cb2",
+    "translated_value": "查看全部"
+  },
+  "watched": {
+    "source_hash": "1ca8c1c0de6fce0f4d13389a8e4a4cb646a316516fc7efbc9c734fc6026fcc75",
+    "translated_value": "已观看"
   },
   "unit_seconds": {
     "source_hash": "381a8e9699052f3a958001510611a9634e7cef8aa6a1421cb7e7f6e119f91edc",
@@ -2479,17 +3072,57 @@
     "source_hash": "8703b9e51fbcbeb799f90ba92580bf738400a05cce48c7e10927b18c5b3d9d65",
     "translated_value": "暂无文件夹或支持的文件"
   },
-  "hello_world": {
-    "source_hash": "64ec88ca00b268e5ba1a35678a1b5316d212f4f366b2477232534a8aeca37f3c",
-    "translated_value": "Hello world"
-  },
   "pref_show_audio_files_title": {
     "source_hash": "5cc6f00accdcdab9dd39e0f80e471c4204fd4bf4d2afda1592a0f2b4b740306c",
     "translated_value": "显示音频文件"
   },
   "pref_show_audio_files_summary": {
     "source_hash": "b1933067ad5db30b0af51ad76473535a90b1edf0f5dea190ac6b660b560badbe",
-    "translated_value": "在文件浏览与播放列表中检索并显示音频文件"
+    "translated_value": "在文件浏览器和播放列表中显示并索引音频文件"
+  },
+  "pref_include_no_media_content_title": {
+    "source_hash": "9e21cf77ffa88f31e8f8bf68c5e043f0cda538d5d71bc47e98dfc29f174307bc",
+    "translated_value": "包含 `.nomedia` 文件夹中的内容"
+  },
+  "pref_include_no_media_content_summary": {
+    "source_hash": "f6ac60f5bbb4173424d68559c8eecd898fd1688e40b0e07f4d9b998f2633b4d1",
+    "translated_value": "显示未被 Android 媒体库收录的文件夹中的媒体。扫描这些文件夹可能需要更长时间。"
+  },
+  "pref_add_library_root": {
+    "source_hash": "82b5438745c48d29ecc17cf127d1b7417a37d5d1a9e1129d5b1a1df63812cc88",
+    "translated_value": "添加媒体库扫描文件夹"
+  },
+  "pref_clear_library_roots": {
+    "source_hash": "0a0a92e4e587e34b48262799feff56a5048658befbc0c952608e5549f54294dc",
+    "translated_value": "移除选中的媒体库文件夹"
+  },
+  "pref_library_root_count": {
+    "source_hash": "56037758a5b4aecad14a51d05336621d4a4f578198bfad48a6e2def89845dd2c",
+    "translated_value": "已选中的媒体库文件夹：%1$d"
+  },
+  "pref_library_roots_title": {
+    "source_hash": "b8b8255c88730e62b1dd6572b811079cc6650f1749253c02263486d8ff8e00db",
+    "translated_value": "媒体库扫描目录"
+  },
+  "pref_library_roots_summary": {
+    "source_hash": "511d592cc2c64a5c770fa37c243294d937f3e4634f28263eb746ec93b790bc8c",
+    "translated_value": "用于媒体库索引的自定义文件夹和已授权的 SAF 存储位置"
+  },
+  "pref_library_roots_empty_title": {
+    "source_hash": "80240065dd49cad0556bd390ba0bacbddadadb119d904b34e1ea9e2baa0d500e",
+    "translated_value": "尚未添加媒体库文件夹"
+  },
+  "pref_library_roots_empty_message": {
+    "source_hash": "a1222427300615cc15f2644694dd6ff70930be35a6bf9818c2114a371ec2a8bb",
+    "translated_value": "添加自定义文件夹路径或外部存储目录，以便将其中的媒体编入媒体库。"
+  },
+  "pref_library_roots_clear_all_confirm_title": {
+    "source_hash": "afabb5f19c661db0b7b132a72ae4f18d1d4858b67197ccad6d33ed75cef57b33",
+    "translated_value": "移除所有媒体库文件夹？"
+  },
+  "pref_library_roots_clear_all_confirm_message": {
+    "source_hash": "a06872879fbd8d4198e3a535d54e6914c8797fa398656791c4bd9214f71daa5e",
+    "translated_value": "确定移除所有已添加的媒体库扫描目录吗？移除后将同时释放已持久保存的访问权限。"
   },
   "pref_show_tree_view_path_title": {
     "source_hash": "15faae3572178decf687948b74b7848bf0ba27a73887b9abaddc414864e779d3",
@@ -2497,7 +3130,59 @@
   },
   "pref_show_tree_view_path_summary": {
     "source_hash": "7ec93bb841be7bc68ee603caeef9fb1da4d458e2c09c86927e92bedeaee1e293",
-    "translated_value": "在树形视图顶部显示文件夹路径导航栏"
+    "translated_value": "在树形视图顶部显示文件夹路径导航"
+  },
+  "pref_flatten_folders_title": {
+    "source_hash": "8262022c3108cb0390ebacb8f38499f2b16cff47c23d43b90137353ec9a84e3a",
+    "translated_value": "在树形视图中展平文件夹"
+  },
+  "pref_flatten_folders_summary": {
+    "source_hash": "c6109a9de5b26db859e1727bf4b4ca6cbd6fe379484a8a061dee6bc5567edb0f",
+    "translated_value": "当不含媒体的文件夹仅通向一个媒体文件夹时，隐藏这些中间文件夹"
+  },
+  "pref_media_library_title": {
+    "source_hash": "1beb470bcc494ea941b4512485c2d5f7e43346ae5f64086c63670ca294f78ab4",
+    "translated_value": "媒体与媒体库"
+  },
+  "pref_media_library_summary": {
+    "source_hash": "1b1d170a91e428a094fb3726a3b540a7f6f288c0d766f0115d99d529dd4bd2b5",
+    "translated_value": "管理扫描目录、.nomedia 文件、排除文件夹和媒体索引"
+  },
+  "pref_category_content_discovery": {
+    "source_hash": "2f920c60a70134cb06bdba00bdc9656293268e9266953e468316f90b0957fbbe",
+    "translated_value": "内容与发现"
+  },
+  "pref_category_storage_exclusions": {
+    "source_hash": "1fbe77f3e142f0afcfc10fc6b1eff4b93917ae1563fb5ee3f4131cad1cfa6956",
+    "translated_value": "存储与排除项"
+  },
+  "pref_category_library_maintenance": {
+    "source_hash": "5cbe78f9ee15b1d85033483e65a67a4414390e946d0791d71cb4b5cdc3065257",
+    "translated_value": "媒体库维护"
+  },
+  "pref_rescan_library_title": {
+    "source_hash": "c5ac5b41824488cd5663bf625db6a883713d790e84e6f5844341aa02b151eef0",
+    "translated_value": "强制重新扫描媒体库"
+  },
+  "pref_rescan_library_summary": {
+    "source_hash": "126875d1e1c5bbb8736f1bb321ddfb6ca66cf400e619ff572b0ab0c0a713b41d",
+    "translated_value": "重新索引内部共享存储和自定义目录，以查找媒体文件"
+  },
+  "pref_clear_metadata_cache_title": {
+    "source_hash": "98928bac09661c44a9f739deb8404dc2b4ee20713411e7ff1539b23570f0f547",
+    "translated_value": "清除媒体元数据缓存"
+  },
+  "pref_clear_metadata_cache_summary": {
+    "source_hash": "e341085154d6bc76f047b511f7347759c46cacce3d89d86ccade9db566060882",
+    "translated_value": "删除缓存的视频元数据、画面尺寸信息和缩略图"
+  },
+  "pref_rescan_started_toast": {
+    "source_hash": "5b11c335879a9c2e50362e5a019e2403a0069636022b839ca0a3fdc022655723",
+    "translated_value": "已开始重新扫描媒体库"
+  },
+  "pref_cache_cleared_toast": {
+    "source_hash": "c4c4d13d542efce4b542175770501073714590e3c5b4b780478a7478e2b8f53e",
+    "translated_value": "媒体元数据缓存已清除"
   },
   "copy_path": {
     "source_hash": "720ff4160412b943370afdb8fc1c082ff057d54713d5fb4b4b7a9634bfabf5fe",
@@ -2583,6 +3268,18 @@
     "source_hash": "4d9ba9dd9b332888c1b4fc0c030779d43638417334b0c8ad57919b06c5cbe985",
     "translated_value": "媒体文件"
   },
+  "media_info_folder_path": {
+    "source_hash": "98bca2fab915abe0541e612db447c6cf9ad18d1aaa595f052c5d1bf6a697995b",
+    "translated_value": "文件夹路径"
+  },
+  "media_info_date_added": {
+    "source_hash": "3321b9f6e65c542a423a049278597337af3e485c1badd1a8210c1326024ffb68",
+    "translated_value": "添加日期"
+  },
+  "media_info_date_modified": {
+    "source_hash": "eb5e7a5e3d6890dcf14dc744427076a3dce87b48f7c19dd760a39238f99d708e",
+    "translated_value": "修改日期"
+  },
   "network_connection_protocol_host": {
     "source_hash": "a6e176df5c77cfac078af953c088d7a791042517f9f000ad6e6d8db5ded80d71",
     "translated_value": "%1$s • %2$s:%3$s"
@@ -2626,6 +3323,14 @@
   "network_connection_connect": {
     "source_hash": "1a2303ede07493acc7caaa7c737f3c52bcc9cf04372be19ed1b0af6b9f2c791e",
     "translated_value": "连接"
+  },
+  "network_status_connected": {
+    "source_hash": "22965568d22a14ee17af055d2870b50afcfe9fd94a83eec3196e266932297bb2",
+    "translated_value": "已连接"
+  },
+  "network_status_offline": {
+    "source_hash": "a1794783aab72d205dc532b1170d1be63ebdce8816b57c21acb451c15dab969a",
+    "translated_value": "离线"
   },
   "no_playlists_found": {
     "source_hash": "180a0a8637ad95ea8b1b7832df79c5d8ee56f6e3671b5f426b0d98b0d2994586",
@@ -2684,8 +3389,8 @@
     "translated_value": "确定删除 %1$d 个 %2$s？"
   },
   "delete_files_msg": {
-    "source_hash": "00704d23e9788079426c453cfdbf647c619d52effcf5073dfd00eb8c570d6599",
-    "translated_value": "此操作将从设备存储中永久删除原始视频文件。\n\n删除后无法恢复。"
+    "source_hash": "b4b9b0032fe4aee7b984c03ab8617d549470a7107d3069ac577812f68bcae78d",
+    "translated_value": "此操作将从设备存储中永久删除原始视频文件。\\n\\n删除后无法恢复。"
   },
   "also_delete_files": {
     "source_hash": "6676034090bedb42dea4298f021811b288018297ff6d2df10ad0a1b49e094dd0",
@@ -2700,7 +3405,7 @@
     "translated_value": "向设备存入视频后，文件夹将显示在此处"
   },
   "search_in_all_storage_volumes": {
-    "source_hash": "338363568aa6e0f9fef16b0ba5eea8e2edf705d0296426dd284ad3b6a13942a7",
+    "source_hash": "0a0bc8dfde3d2a544222b2e5a764ad79045551864238924f8438e97f10ba3d25",
     "translated_value": "在全部存储分区搜索…"
   },
   "search_in_folder_placeholder": {
@@ -2812,8 +3517,8 @@
     "translated_value": "已移至私密空间"
   },
   "moved_to_private_space_desc": {
-    "source_hash": "cf551b5ed7479a969213a15d6addaaa38986a5ccac91fab28457543a4c8e8d5a",
-    "translated_value": "成功将 %1$d 个视频移入私密空间。\n\n访问私密空间：在主页顶部长按应用名称。"
+    "source_hash": "8adb9bb8f8dd1436c3119925bd049876146ec66d76b6dbd057a62e9ded00af62",
+    "translated_value": "成功将 %1$d 个视频移入私密空间。\\n\\n访问私密空间：在主页顶部长按应用名称。"
   },
   "save": {
     "source_hash": "1509f561f2416598629b886ad7d3c05a7e221e4e0675c84bbff4ee6d9e03913d",
@@ -2821,7 +3526,7 @@
   },
   "add_network_connection": {
     "source_hash": "1348e5532abac5ff0ff24b21e6732165b8aba8ce4033b832e2117d1b979982eb",
-    "translated_value": "新增网络连接"
+    "translated_value": "添加网络连接"
   },
   "edit_network_connection": {
     "source_hash": "fe24b231dfb656c2eece0daa857cc7dda6acdd722605dcc849451fecfa150d94",
@@ -2848,11 +3553,11 @@
     "translated_value": "已有播放列表"
   },
   "video_added_to": {
-    "source_hash": "4b860bd51ca8524fdae5fd0bc51da522b9497761d90ce804621dc3c482d6ada7",
+    "source_hash": "b8a8ad09d51b61ca92d8df42f4e8070cf9c4a425f1cdaeb8aa3637931d016cc1",
     "translated_value": "视频已添加至「%1$s」"
   },
   "n_videos_added_to": {
-    "source_hash": "b7f1f512f11f37e1abb45561f385a28ad6c3a0fecb4b9454e04c46df63630a97",
+    "source_hash": "20f3961be057ede6f21cc4803052d23c38f7a450f6f1ba57f1fe87fe5bfbcad0",
     "translated_value": "%1$d 个视频已添加至「%2$s」"
   },
   "playlist_videos_count": {
@@ -2862,6 +3567,42 @@
   "create_first_playlist_above": {
     "source_hash": "b47a56876f8566e0e19298fb8e7b7ec0b8e57af501f6e6f3b45c2789d41df61f",
     "translated_value": "在上方创建你的第一个播放列表"
+  },
+  "playlist_duplicate_title": {
+    "source_hash": "298dc7e1ff5cebd01426f6276caaf7d8e82ceee04b36e041ba09b1d082abb644",
+    "translated_value": "已在播放列表中"
+  },
+  "playlist_duplicate_single_message": {
+    "source_hash": "dd206ed655f202e051b485e01e2ea467c7f6143f16d8a8c8ff536596820b935e",
+    "translated_value": "“%1$s”已存在于“%2$s”中。"
+  },
+  "playlist_duplicate_all_message": {
+    "source_hash": "e6dfe9de9de5d2b41d72d12383afcbed68f84d59f32762546fe700155f7ddef2",
+    "translated_value": "选中的 %1$d 个视频均已存在于“%2$s”中："
+  },
+  "playlist_duplicate_partial_message": {
+    "source_hash": "f6063fd4440dd133a922d98ea7f8468244e756bdad2eacad970b59ee92a36b1c",
+    "translated_value": "选中的 %2$d 个视频中，有 %1$d 个已存在于“%3$s”中："
+  },
+  "playlist_duplicate_skip": {
+    "source_hash": "17347ab4f0b45669d79cd1a3f700f5bc40039053bbccf0d5f5bea9bee2cdf47d",
+    "translated_value": "跳过重复项"
+  },
+  "playlist_duplicate_add_anyway": {
+    "source_hash": "d0652ad307845171b188b8724052778e6d04158498d2810c7d95fcd8db7626c1",
+    "translated_value": "仍然添加"
+  },
+  "playlist_duplicate_add_all": {
+    "source_hash": "f0a1581b60978b57a0bf885fd2c69b853253c7b50c474f08066c3a1a0401e879",
+    "translated_value": "全部添加"
+  },
+  "playlist_added_skipped_one_duplicate": {
+    "source_hash": "53069fdfd0022eb100cfa169e3672738d69a8ba97d8815dbb493382ade440090",
+    "translated_value": "已将 %1$d 个项目添加到“%2$s”，跳过 1 个重复项"
+  },
+  "playlist_added_skipped_duplicates": {
+    "source_hash": "2b08f07df74d50b84e45e87fd82091af1397c75207328e125c06acb7987f3c33",
+    "translated_value": "已将 %1$d 个项目添加到“%2$s”，跳过 %3$d 个重复项"
   },
   "copying_files": {
     "source_hash": "9d6283289b4a6bd3c0be0d73ea874c49f12e83bbf640d793888802af4c762cc4",
@@ -2948,8 +3689,8 @@
     "translated_value": "名称不能为空"
   },
   "name_cannot_contain_invalid_chars": {
-    "source_hash": "7e963c2e2ead27fc0e0f7afbcea5561b9e8053f28667ca6eba0fd51a146f0b8a",
-    "translated_value": "名称不能包含 / 或 \\"
+    "source_hash": "815bc1f3fe07d620316586cdced88c3e79aff23a0841bac7ef1d67bef993a080",
+    "translated_value": "名称不能包含 / 或 \\\\"
   },
   "play_link": {
     "source_hash": "d672561a819ccf1c3b628a20ee02758fa60d927a75bb6af48a6fb46c25df0328",
@@ -3011,6 +3752,106 @@
     "source_hash": "0bd31fcdda0771d99a985558bdfceb2eb0130bb97df2c9e39152d78ee5e89c48",
     "translated_value": "从网络地址导入播放列表"
   },
+  "import_youtube_playlist": {
+    "source_hash": "0755dcf59ce1fc763567dce6ee9e934fef73e4c2bb65c325a111e899cc39350f",
+    "translated_value": "导入 YouTube 播放列表"
+  },
+  "import_youtube_playlist_desc": {
+    "source_hash": "15528da2479dc3f6567a29ebb0d7deee231d394ccaba2bd8f86194b018586596",
+    "translated_value": "通过 REX Ytdlp 导入 YouTube 播放列表"
+  },
+  "youtube_playlist": {
+    "source_hash": "d40e69787ca87ccb058adad1493d2927b7a42c738ef111b00af26978f6d16b27",
+    "translated_value": "YouTube 播放列表"
+  },
+  "youtube_playlist_url_hint": {
+    "source_hash": "46ca3c441fa9515551dc6fd1f3a9fcde0781da632524cea394a9005833a9a478",
+    "translated_value": "输入 playlist?list=… 链接，或该播放列表中的任意视频链接"
+  },
+  "playlist_name_optional": {
+    "source_hash": "94b4f723990307864758a496de6dd22cd751e5e4ad2cbf1636eed726e10d1cb6",
+    "translated_value": "播放列表名称（可选）"
+  },
+  "import_action": {
+    "source_hash": "2cff9baabf56ca002610e113bc94deb6ededddfc3c130365b6e88ed5195bf774",
+    "translated_value": "导入"
+  },
+  "importing_youtube_playlist": {
+    "source_hash": "2a3ceb8b1280f876b939cff718f4af02518e7b2df9e8675a70a4b8c339d354a4",
+    "translated_value": "正在从 YouTube 获取播放列表…"
+  },
+  "youtube_playlist_imported": {
+    "source_hash": "8eb5104635b5b8155fcc8348fd0b63c1f8aece12167aa952266f662838dfb355",
+    "translated_value": "YouTube 播放列表已成功添加"
+  },
+  "youtube_playlist_imported_truncated": {
+    "source_hash": "267a834f1444099b368a9a8f3f8ddb4429cf115527554a16f812757cca99bc37",
+    "translated_value": "已导入 %1$d / %2$d 个视频（播放列表内容过多，已截取部分）"
+  },
+  "failed_import_youtube_playlist": {
+    "source_hash": "3ae3972871194708e756341f2c04b694dc5962d4e2adfe11940ddb93ccdaa425",
+    "translated_value": "导入 YouTube 播放列表失败"
+  },
+  "youtube_playlist_url_invalid": {
+    "source_hash": "2e890cc01d918e255af607fab7d780ccfeb347eec72e6e42e16e64aaaac27c3c",
+    "translated_value": "无效的 YouTube 播放列表链接"
+  },
+  "youtube_playlist_synced": {
+    "source_hash": "8c4a763792b08356f0b1a62f8d266c1c4a871bd31125665a300733c70dfef81c",
+    "translated_value": "已从 YouTube 同步播放列表"
+  },
+  "failed_sync_youtube_playlist": {
+    "source_hash": "953d2be596bb62ace2b3ea13125c9c85f6cd404a4c44ff532389db6a9b9a9024",
+    "translated_value": "同步播放列表失败"
+  },
+  "sync_playlist": {
+    "source_hash": "07cf6e3c9c9688b6001b1d81ce77a518c367752bc90e5c489286dad99a6ca7a8",
+    "translated_value": "同步播放列表"
+  },
+  "install_ytdlp_hint": {
+    "source_hash": "4c2797080f2dde3a8480f0e1dce68acc647e557083a033cf3fb93e80cdaf5b1e",
+    "translated_value": "播放和导入 YouTube 内容需要安装 REX Ytdlp 配套应用"
+  },
+  "open_ytdlp_settings": {
+    "source_hash": "93862af8b7ddd1be632a65cfa08cbccd77381dc35b55a8421c4f55690f9918cb",
+    "translated_value": "打开 REX Ytdlp 设置"
+  },
+  "playlist_auto_sync": {
+    "source_hash": "032ced74774ee76726a2b71e193ed9af09bc8752b3b736da2bffe1e52cb8351f",
+    "translated_value": "自动同步"
+  },
+  "playlist_auto_sync_desc": {
+    "source_hash": "06816c39eb3f1042157b8f5416656dc2b2a87935ae830682e95f38127a863235",
+    "translated_value": "每次打开播放列表时自动重新同步"
+  },
+  "playlist_auto_sync_period": {
+    "source_hash": "9ec6272f91e59fb1355fd0c576a8430364c0fa655424c3e87650b44b9863f13a",
+    "translated_value": "自动同步周期"
+  },
+  "playlist_auto_sync_every_time": {
+    "source_hash": "b5fefa23ca0b7cf211c3fe6cd827c487f5004eb49bb3434a1b7f3fe9844360bc",
+    "translated_value": "每次打开时"
+  },
+  "playlist_auto_sync_daily": {
+    "source_hash": "b36c2611dcdfa190ede846948d9aba8f39581de0177cbd98586506019f979b75",
+    "translated_value": "每天"
+  },
+  "playlist_auto_sync_3_days": {
+    "source_hash": "360719440e92c92438956f79912d4a1a26178fb6bc4deb8538a82ad629e795ed",
+    "translated_value": "每 3 天"
+  },
+  "playlist_auto_sync_weekly": {
+    "source_hash": "2975132481a7a6957cfa95055d04e706f21f1a613f448d0a17463f2eacca4636",
+    "translated_value": "每周"
+  },
+  "edit": {
+    "source_hash": "464c4ffd019e1e9691dcf0537c797353ef2b1c1d4833d3d463e5b74ae4547344",
+    "translated_value": "编辑"
+  },
+  "edit_youtube_playlist": {
+    "source_hash": "15c10387ce23baadf64d93e83175b9cb992e200b4a534393a428dd731f3dc183",
+    "translated_value": "编辑 YouTube 播放列表"
+  },
   "more_options": {
     "source_hash": "bc79cdffbaa8df096f0ea0dbdf03575b6d4fa3f90f783d3795d01aa9a7a1c926",
     "translated_value": "更多选项"
@@ -3063,6 +3904,26 @@
     "source_hash": "ed6d84f446cca9a61c2e6b705dba2048dc1d570f73a31ddb08752694eec933bf",
     "translated_value": "媒体（%1$d）"
   },
+  "pin_to_top": {
+    "source_hash": "e961fa7ba88517f8d1c747778c046179ff6972e4ce3bfbaad617b88f09bab5ea",
+    "translated_value": "置顶"
+  },
+  "unpin_from_top": {
+    "source_hash": "ee3c716130546a45492c899f7486b67f880e5631a2b8b8065bb16be9956d0b43",
+    "translated_value": "取消置顶"
+  },
+  "pinned_badge": {
+    "source_hash": "f20c879465551f0d1457a13d4390d0f1ece456b115d75463169c5d55341b9b1e",
+    "translated_value": "已置顶"
+  },
+  "pref_pins_isolate_title": {
+    "source_hash": "864a132f74091241d95abb80f34ca64ee824ac7f935b0f77e8e3dd08f1ebd4f0",
+    "translated_value": "按视图分别保存置顶项"
+  },
+  "pref_pins_isolate_summary": {
+    "source_hash": "ab9b48bcbea36ea7693e7cc77422b187200b45da1d18e1fc2275c0c84a9a0046",
+    "translated_value": "为树形视图和文件夹视图分别保存置顶的文件夹与文件。关闭后，两种视图共用同一组置顶项。"
+  },
   "drag_to_reorder": {
     "source_hash": "ef86a0ed928794a4be6a964201fac2fb1d57e1836b14e307e6376ba36ad7a29a",
     "translated_value": "拖动调整顺序"
@@ -3078,6 +3939,22 @@
   "connect_social_media": {
     "source_hash": "9d239de7b0ed7de60244a5961db1d76c7491179ddb1d623a48f639b6bd0c70b8",
     "translated_value": "前往社交平台关注我们"
+  },
+  "community_already_joined": {
+    "source_hash": "8fdecf3bd747f49d5f20a7375cf9dcc48ce0dd3b625b4d0e4c04022b190e72e7",
+    "translated_value": "已经加入"
+  },
+  "community_never_show_again": {
+    "source_hash": "f2d1044281dce5ac4a57ae691fced59a896549a616b006a56744d9cf90fcedd1",
+    "translated_value": "不再显示"
+  },
+  "community_not_now": {
+    "source_hash": "a0e63d7c7125d29af84d6919af5550529be77c327324940c98c4b2cb13a99c8c",
+    "translated_value": "暂不"
+  },
+  "community_already_joined_message": {
+    "source_hash": "731c09e3ba3ea9e345670f8d57d0831eac5ea216d9b0e0ac5a7a81de9bcf21c9",
+    "translated_value": "你也可以在“设置 → 关于”中找到这些社区链接。"
   },
   "sort_and_view_options": {
     "source_hash": "4b3f780068d25f6e7a5c408cb1592655605c244fed58105a87493caf0d71ebf0",
@@ -3113,7 +3990,7 @@
   },
   "pref_category_rexshorts_settings_desc": {
     "source_hash": "9d9c806a716f2fa5dad79b42b5b52c259d0179a4a2c990e6e349a11e2cc483ce",
-    "translated_value": "开关功能、随机播放与黑名单内容管理"
+    "translated_value": "管理功能开关、随机播放和已屏蔽内容"
   },
   "pref_category_advanced_about": {
     "source_hash": "d23893de6b1f3820a9bfda6997cd37c1afe24368b3e0d345183e3a38340faccf",
@@ -3125,7 +4002,7 @@
   },
   "pref_enable_rexshorts_summary": {
     "source_hash": "aa3f2dc69c6b3a08e4470580eb05b32ed1ba3dfc41d5627e55548e77f0d1e234",
-    "translated_value": "在底部导航栏显示短视频标签页"
+    "translated_value": "在底部导航栏中显示 RexShorts 标签页"
   },
   "pref_auto_swipe_shorts": {
     "source_hash": "8ccfaaee3df18bf412d6ff740e5a889a4a612711621899e6ddd4a8623bf8816c",
@@ -3137,11 +4014,11 @@
   },
   "pref_enable_glass_shorts_controls": {
     "source_hash": "d6efc502444fe2fdb335902330df34e9610e1ef839ebf2531cdf6d8a734e6b81",
-    "translated_value": "磨砂玻璃短视频控制栏"
+    "translated_value": "毛玻璃短视频控件"
   },
   "pref_enable_glass_shorts_controls_summary": {
     "source_hash": "f2a9d90064da2118bf97971aeb12330c4d31a91efd578fbeca6afc5ad4c167e9",
-    "translated_value": "为短视频操作按钮启用毛玻璃拟态样式"
+    "translated_value": "为短视频操作按钮应用毛玻璃效果"
   },
   "pref_category_discovery": {
     "source_hash": "80fc402133201fbe0e4e9962a9570e741856aa8b0c033f1a20a9bcb06c68e809",
@@ -3149,39 +4026,39 @@
   },
   "pref_include_short_horizontal_videos": {
     "source_hash": "6abca2323fd949c5a4e6ae933cb07b17404aeabf6e5da8fa48b940b7e55253da",
-    "translated_value": "纳入横向短视频"
+    "translated_value": "包含横屏短视频"
   },
   "pref_include_short_horizontal_videos_summary": {
     "source_hash": "255d07ffe47f91ef9f7a2f9ce27f212677eb3470e5405d8a7418709213dfd79d",
-    "translated_value": "短视频信息流中展示时长较短的横版视频"
+    "translated_value": "在短视频信息流中显示时长较短的横屏视频"
   },
   "pref_max_horizontal_video_duration": {
     "source_hash": "2117a0c81cc13661ef3c725538ddb771c06df6af21e3cc88b825b79641b6ebcf",
-    "translated_value": "横版视频最大时长"
+    "translated_value": "横屏视频时长上限"
   },
   "pref_max_horizontal_video_duration_desc#plural#one": {
     "source_hash": "ff48e59a7adb621ea08e3a92d3de9a166ad34807342c59cbd846204d41ae728c",
-    "translated_value": "横版视频时长上限：%d 分钟"
+    "translated_value": "横屏视频时长上限：%d 分钟"
   },
   "pref_max_horizontal_video_duration_desc#plural#other": {
     "source_hash": "fe81f18d76e6c51d4dfc763e1be1056b5d71236dfd77d6bd780241c008e792e2",
-    "translated_value": "横版视频时长上限：%d 分钟"
+    "translated_value": "横屏视频时长上限：%d 分钟"
   },
   "pref_sourced_folders": {
     "source_hash": "094a77098e9a9cefd71c346916e2cb612c3b0a3a7b3480f01d090923b6f17824",
-    "translated_value": "素材来源文件夹"
+    "translated_value": "内容来源文件夹"
   },
   "pref_sourced_folders_all": {
     "source_hash": "be4d20359075311ba9d5084c7b32b95f7b8749cd5c7a919cf72ce6f47f98a296",
-    "translated_value": "素材取自全部扫描目录"
+    "translated_value": "内容来自所有已扫描目录"
   },
   "pref_sourced_folders_count": {
     "source_hash": "ae06c60cb39db585113009538b9cb7228781349d4ac366340e049fc8073282ac",
-    "translated_value": "素材取自 %1$d 个文件夹"
+    "translated_value": "内容来源：%1$d 个文件夹"
   },
   "pref_sourced_folders_list": {
     "source_hash": "5a9ed12c5f51149a240cd4d76a378d0b11b1879bd422c2136f80c81a66ea22f3",
-    "translated_value": "来源目录：%1$s"
+    "translated_value": "内容来源：%1$s"
   },
   "pref_category_content_management": {
     "source_hash": "cc0bd7b0a47c5dd99cb714edfb8c8dbfc0b9762933f250439b7364429c80fc90",
@@ -3193,7 +4070,7 @@
   },
   "pref_blocked_videos_summary": {
     "source_hash": "2e27c3ab2ecd8c8f69818a27b80cd9f7be8a875fc53c11ac6ffe82a939bfd33e",
-    "translated_value": "查看与管理屏蔽的短视频"
+    "translated_value": "查看和管理已屏蔽的短视频"
   },
   "pref_select_sourced_folders": {
     "source_hash": "d6255cd240f95d580c875e2f5e13c54a8e3629de632f121fc4fb5a25277eb12a",
@@ -3225,7 +4102,7 @@
   },
   "pref_about_check_updates_summary": {
     "source_hash": "58357306b95b34ef7a3918e70c4e3a8baac0948dc7c100c3dc102e3e1e7e7fc8",
-    "translated_value": "手动前往 GitHub 检测新版本"
+    "translated_value": "手动检查 GitHub 上是否有新版本"
   },
   "pref_about_up_to_date": {
     "source_hash": "8443b0360f47f342a1aea636623e49cf10803c243da083a598b91db7f9cac975",
@@ -3263,6 +4140,14 @@
     "source_hash": "bd4702c187a9a655880be010957d7688c186852ddb6252d52bda2e299649cb9d",
     "translated_value": "更新日志"
   },
+  "update_whats_changed": {
+    "source_hash": "6a96a0221b411f2200cb9b71d1adf2d15eb3a94a45f2c893915435ed6b62e80f",
+    "translated_value": "更新内容"
+  },
+  "update_more_commits": {
+    "source_hash": "f885a6a21e475d7e0997d057102691012cc73f0549ad681b3578c6e8260e2f18",
+    "translated_value": "…以及另外 %1$d 次提交（仅显示最近 20 次）"
+  },
   "update_downloading": {
     "source_hash": "a778d3492af219c3649f527b1219da0eedabb6b0f01190824331d293bd6dea24",
     "translated_value": "正在下载…"
@@ -3285,7 +4170,7 @@
   },
   "btn_label_back": {
     "source_hash": "93ad724a301da82da3b948863a348d790953a2dd2fd52d64d32b4b30835f9cf2",
-    "translated_value": "返回箭头"
+    "translated_value": "返回"
   },
   "btn_label_title": {
     "source_hash": "dccf87e0d50546c545763ea0bdb74b64875273de2dee01e9e000184037909f4b",
@@ -3373,15 +4258,263 @@
   },
   "btn_label_ambient_mode": {
     "source_hash": "d84c3e862dd4e5cc6821b96ceb672203b1c4a55961c937c1927cc7bd9dc3c663",
-    "translated_value": "环境模式"
+    "translated_value": "氛围模式"
   },
   "btn_label_sleep_timer": {
     "source_hash": "b0924eb31382abfe22ebe6bb357876704e1d80b057ea132195cb410a2758bb00",
     "translated_value": "睡眠定时"
   },
+  "btn_label_filters": {
+    "source_hash": "546ebb8eb993ea561029d9febd84c363bdb09010bb2cb915a8287762b76b9a64",
+    "translated_value": "筛选"
+  },
+  "btn_label_quality": {
+    "source_hash": "255da5c20861b5ef51d5ffe2a15c97d76ff1bdf8c608fcad3291e31b73677749",
+    "translated_value": "画质"
+  },
+  "btn_label_previous": {
+    "source_hash": "a57b08a480b822a0a572b993391c292ede593bf8000b406675b180bbb16260fa",
+    "translated_value": "上一个"
+  },
+  "btn_label_play_pause": {
+    "source_hash": "6f97fb8c14198336fcac3a8d3fedc4020fb31222f60bf023674f5ad754907287",
+    "translated_value": "播放/暂停"
+  },
+  "btn_label_next": {
+    "source_hash": "1ff57a29d7c9d11bdf61c1b80f2b289b44c1ea844824d4b94a0d52b6ba5fc858",
+    "translated_value": "下一个"
+  },
   "btn_label_none": {
     "source_hash": "dc937b59892604f5a86ac96936cd7ff09e25f18ae6b758e8014a24c7fa039e91",
     "translated_value": "无"
+  },
+  "player_layout_editor_open": {
+    "source_hash": "e73b0adc4bae0acd035f6c6010c4d45d889bb95e353081dc19e96693066f1321",
+    "translated_value": "编辑布局"
+  },
+  "player_layout_share_include_style": {
+    "source_hash": "bb8e55ecb17535769a8a0683b611e96c3ff9e1924dec39e29d2d478d0efb6a96",
+    "translated_value": "同时包含样式"
+  },
+  "player_layout_share_copy": {
+    "source_hash": "46294b60fe00c65b0fe32d76a750deb63921740781cea56426581f399732125d",
+    "translated_value": "复制布局"
+  },
+  "player_layout_share_paste": {
+    "source_hash": "3357e064be7378e74209801560f1e8abab1a5392dcd00208881f6b0fc79eac7e",
+    "translated_value": "粘贴布局"
+  },
+  "player_layout_profile_title": {
+    "source_hash": "f2ee5857d03e38c439207a9ce9d5057387c24c34641033f17f11cf0b2e64dc43",
+    "translated_value": "布局配置"
+  },
+  "player_layout_profile_chip": {
+    "source_hash": "3219e1947ca7b137cd2bb37c12e16878e960ca613ad1f08cc84869218db9b65a",
+    "translated_value": "配置 %1$d"
+  },
+  "player_layout_share_copied": {
+    "source_hash": "5e9033153e0322fa9da0f30e932ed387188c24eb7ae2690c99dc4b717f1d8367",
+    "translated_value": "布局已复制"
+  },
+  "player_layout_share_invalid": {
+    "source_hash": "234a9c6348034ae0d6f500f68d65f4d26d48ce9de0dab54aea162c3bad5f2c63",
+    "translated_value": "无效的布局数据"
+  },
+  "player_layout_share_nothing_to_paste": {
+    "source_hash": "0d50f046634b25bcfc3ffb0a9feff8ab43e662c8872df933cb15b68050a5bb8c",
+    "translated_value": "剪贴板为空"
+  },
+  "player_layout_share_apply_title": {
+    "source_hash": "51e20130f31fa25142964ac9d8995df85527c9b60775d9c0d1ad2bc1882e35a2",
+    "translated_value": "应用到"
+  },
+  "player_layout_share_apply_landscape": {
+    "source_hash": "0abba441f16eff90782e7a820fd5abb05a1749cca37bff515e4cc968238a2d26",
+    "translated_value": "横屏"
+  },
+  "player_layout_share_apply_portrait": {
+    "source_hash": "727cd3a64d792ad410e3cb6036da3eb54dbac258e87c554e3b6081c1a5efc0e6",
+    "translated_value": "竖屏"
+  },
+  "player_layout_share_apply_both": {
+    "source_hash": "b6c1d862f9f75ec31eb9829b6a5968eb291dc8785e7fb59d4bc6ef00f292d3f7",
+    "translated_value": "横屏和竖屏"
+  },
+  "player_layout_editor_no_more_button_body": {
+    "source_hash": "81c2e9119de3f1b820dc22257fd550b068042bbe3c9ba4456f496bb1eb1d7552",
+    "translated_value": "你已移除三点菜单按钮。移除后，可用四指点按播放器画面打开“更多”菜单。"
+  },
+  "player_layout_editor_title": {
+    "source_hash": "4aa32bac85048a1bdcfc8aaa78effd8a1013162c3fedfceb8a6716607325c03f",
+    "translated_value": "编辑播放器控件"
+  },
+  "player_layout_editor_cancel": {
+    "source_hash": "19766ed6ccb2f4a32778eed80d1928d2c87a18d7c275ccb163ec6709d3eb2e27",
+    "translated_value": "取消"
+  },
+  "player_layout_editor_done": {
+    "source_hash": "11a6767d5674c7e45f7e00dc525762275b3a48491ad6045427d2609cc496c516",
+    "translated_value": "完成"
+  },
+  "player_layout_editor_save": {
+    "source_hash": "1509f561f2416598629b886ad7d3c05a7e221e4e0675c84bbff4ee6d9e03913d",
+    "translated_value": "保存"
+  },
+  "player_layout_editor_tab_layout": {
+    "source_hash": "a511909161e1b84fb81b52028fc2ce79525a96b40ccda823caa4a66ee64772b5",
+    "translated_value": "布局"
+  },
+  "player_layout_editor_tab_style": {
+    "source_hash": "7e744141b40ea5501412e42c8b40fd0b05f1608aa2e4073944ccccbd82f24ee8",
+    "translated_value": "样式"
+  },
+  "player_layout_editor_close": {
+    "source_hash": "7d9eb7acb13e24625c404401d8e88b2350e32162455885f18276cf802f7701ed",
+    "translated_value": "关闭"
+  },
+  "player_layout_editor_region": {
+    "source_hash": "d3a008ef1335692d9d045175ba9ea1dcd39ae48da9e2043a9baabad6c3818c28",
+    "translated_value": "区域"
+  },
+  "player_layout_editor_region_top_left": {
+    "source_hash": "a0eda50fb155e51cf19f1a9fde37bd823773e0f0a25147c5646e055b53e12f70",
+    "translated_value": "左上"
+  },
+  "player_layout_editor_region_top_right": {
+    "source_hash": "d83cbef9db1bcfc0866ea9f41e68a737b212f6580916b618ffa324757031aef9",
+    "translated_value": "右上"
+  },
+  "player_layout_editor_region_center": {
+    "source_hash": "d946067427e930a14aed20312fbd850cff72428d4d602ed04a2ed164ba7d63f4",
+    "translated_value": "中央"
+  },
+  "player_layout_editor_region_bottom_left": {
+    "source_hash": "f5a57b969150df60b78a28e3a9bb676bae19e163611a45a9d036d863a7f7c26b",
+    "translated_value": "左下"
+  },
+  "player_layout_editor_region_bottom_right": {
+    "source_hash": "b4b7cb63bc9bae12fc18eca06599c886e18b27e28e024c4925be6d581285c54c",
+    "translated_value": "右下"
+  },
+  "player_layout_editor_region_portrait_bottom": {
+    "source_hash": "5da991ce534ea02980a8c7771ca0f506fc2e8f5292b2562e853a9a82cb495678",
+    "translated_value": "竖屏底部"
+  },
+  "player_layout_editor_empty_region": {
+    "source_hash": "9a2145b0374cef296e98aedcf1953f1afd93808328a244ca815d4792d29a2d0d",
+    "translated_value": "此区域为空。"
+  },
+  "player_layout_editor_hint": {
+    "source_hash": "59c146978e5248c1831612e63b18f82b0252cf6d41e027a5510491ccbecef05d",
+    "translated_value": "点按按钮或按钮组以选中。"
+  },
+  "player_layout_editor_add_group": {
+    "source_hash": "94901258ed029f18ce677a3c52420fe70eca28882cba45d1db18e7690b60d0ee",
+    "translated_value": "添加按钮组"
+  },
+  "player_layout_editor_add_button_to": {
+    "source_hash": "c0f290f352610a38e9f19ecaafb19e357f8ec84cfea8d36e28eb17bd8a16c393",
+    "translated_value": "添加按钮"
+  },
+  "player_layout_editor_move_left": {
+    "source_hash": "6c94221edd26ec06f40865e683ec09046fc1963a73cd0ca635023c188775f76b",
+    "translated_value": "左移"
+  },
+  "player_layout_editor_move_right": {
+    "source_hash": "8d60decd44f3c39ea1f52494eb1f203cb3c961fffdd12641b5897cbab3841651",
+    "translated_value": "右移"
+  },
+  "player_layout_editor_remove": {
+    "source_hash": "c3812fc4acb861d5182fc2b8155f327f736fbe5e5eb86a7bd7afcb6dc5497282",
+    "translated_value": "移除"
+  },
+  "player_layout_editor_remove_group": {
+    "source_hash": "a4c0a38caee81f596a62a60d44a1ff293e5c35aebf89cf9ac3f5b60a4e5d1a8e",
+    "translated_value": "移除按钮组"
+  },
+  "player_layout_editor_group": {
+    "source_hash": "34ca0e76608842ff3e7d924a455a396a82f471052c15e3f2ed7f090ac702e5c1",
+    "translated_value": "按钮组"
+  },
+  "player_layout_editor_ungroup": {
+    "source_hash": "b57ef478f9bacbf96e9d241450365f69c098ce210695987e8c84251a38ee9254",
+    "translated_value": "取消分组"
+  },
+  "player_layout_editor_move_into_group": {
+    "source_hash": "bd60f53fa1c0861463f95df88d77f4c668c47fbce50dc03cd0f1bba494ffd53b",
+    "translated_value": "移入按钮组"
+  },
+  "player_layout_editor_group_label": {
+    "source_hash": "e79c6d41dfe6db47ae6ba0d4b4f83408b5518f4318bbb12d74e15b77e29680d9",
+    "translated_value": "按钮组 %1$d"
+  },
+  "player_layout_editor_group_summary": {
+    "source_hash": "f3e1782c89ca942956217868468322ceabb0a8bbf32e8192124b30360808646a",
+    "translated_value": "按钮组（%1$d 个按钮）"
+  },
+  "player_layout_editor_button_label": {
+    "source_hash": "2ad80fcf6d2525ee2b316d3fac287fa7fc56f558a9e4df3237342337b7865711",
+    "translated_value": "按钮：%1$s"
+  },
+  "player_layout_editor_buttons_in_group": {
+    "source_hash": "46e2a5435b6c06fb00e3da08f271641e784f2ec5de299aa75fda6f92d79eb34a",
+    "translated_value": "组内按钮："
+  },
+  "player_layout_editor_add_button_to_group": {
+    "source_hash": "c514573ac9d47ac6a2c81180dd4853ecfb64c58c2b6f55da7dd7e3422d66da06",
+    "translated_value": "向此按钮组添加按钮："
+  },
+  "player_layout_editor_corner_radius": {
+    "source_hash": "972ee98fe41df81c3ebaa68ac8ad0a94027206e29b6b7badaed9b08cab566749",
+    "translated_value": "圆角半径：%1$d dp"
+  },
+  "player_layout_editor_show_background": {
+    "source_hash": "44ee257acfe94a66d8283b88e417aaa23bb2e709eaeb7bca96059c95604d4d92",
+    "translated_value": "显示背景"
+  },
+  "player_layout_editor_background_opacity": {
+    "source_hash": "88d4014d5b9893f7d9dd416eb62a309d0df2883d5a090b38bb72748d168875e0",
+    "translated_value": "背景不透明度：%1$d%%"
+  },
+  "player_layout_editor_show_border": {
+    "source_hash": "0407913898c78b7d4e7a1c2c92d70472a58ac83f01c5ce4bb5849ed532bb2310",
+    "translated_value": "显示边框"
+  },
+  "player_layout_editor_border_opacity": {
+    "source_hash": "f2cb25b2db3c559ae21e1d28cac8d74c9c95da750e2607ea0cee02ac814a7ab9",
+    "translated_value": "边框不透明度：%1$d%%"
+  },
+  "player_layout_editor_reset_style": {
+    "source_hash": "f9f4e4956b1b58bfdb8321b97f72b6c90cf9440f5ef77e4b063cf31d26370181",
+    "translated_value": "重置样式"
+  },
+  "player_layout_editor_selection_gone": {
+    "source_hash": "563f5025689b0377f5e0a2e95a8808553706d64c47f4b1448068b117e677eb7f",
+    "translated_value": "所选项目已不存在。"
+  },
+  "video_quality": {
+    "source_hash": "255da5c20861b5ef51d5ffe2a15c97d76ff1bdf8c608fcad3291e31b73677749",
+    "translated_value": "视频画质"
+  },
+  "video_quality_auto": {
+    "source_hash": "0286249762f7c94349cdc0ba3bb2255baf9a80036e2193ead1d77696f888582f",
+    "translated_value": "自动"
+  },
+  "video_quality_not_available": {
+    "source_hash": "6097f5ef6ccd5195dd56666c442491ffa4d6fb7e12d323b3efb193eaa9daf3d3",
+    "translated_value": "此媒体没有可用的视频流画质选项"
+  },
+  "video_quality_addon_outdated": {
+    "source_hash": "3f06b56db903377fd75dcd82181bf0f8de3ecea1391be6fb58c9ebf90d444ba5",
+    "translated_value": "请更新 REX Ytdlp 配套应用，以启用画质切换功能"
+  },
+  "video_quality_set_as_default": {
+    "source_hash": "e48d3c9186209ec2c1fb6cbf1720082f0af88d128ff3e4e09f114bdcc15e9481",
+    "translated_value": "将“%1$s”设为默认画质"
+  },
+  "video_quality_default_saved": {
+    "source_hash": "726a779f8d716babbfaffa4a6155da8b880d902be2c4811049838d31d1005531",
+    "translated_value": "默认画质已设为 %1$s"
   },
   "timer_start": {
     "source_hash": "471c8546bc05a9ed078390d71bf69a8ab941311aac7c7c57ffd7e524c5bddae4",
@@ -3402,6 +4535,10 @@
   "player_sheets_tab_gestures": {
     "source_hash": "19f425135f78d2b1d6874131c4f7e2a73fd064057c651e08d388449ebf18c606",
     "translated_value": "手势"
+  },
+  "player_sheets_tab_stats": {
+    "source_hash": "b4a7365740ef880b7e19c7ddba99950365af73b2346a235ba7cd6f1bf5f2c281",
+    "translated_value": "统计信息"
   },
   "player_sheets_tab_interaction": {
     "source_hash": "b7d2863247e0230fc402347740098d2e3f799aae27be97da0936e97aca77e16c",
@@ -3433,55 +4570,59 @@
   },
   "permission_explanation_playstore_intro": {
     "source_hash": "7c58da3afdee9176c232d32f8820dad935e3491384934dfd4f8d1f87a0967a8c",
-    "translated_value": "mpvRex 需要访问视频文件，以此实现媒体播放器核心功能。"
+    "translated_value": "REX Player 需要访问你的视频文件，才能提供媒体播放器的核心功能。"
   },
   "permission_used_exclusively_for": {
     "source_hash": "6ed4e23643e43257622b531cb481838c21b6569b17ffce10bd869b2e28d5503f",
     "translated_value": "该权限仅用于："
   },
   "permission_usage_bullet_list": {
-    "source_hash": "ec91c3ef29ebadd915171056eafb01ea09f93eb2da432c8034eb9adefe559836",
-    "translated_value": "• 检索并展示本地视频文件\n• 播放媒体内容\n• 加载字幕文件"
+    "source_hash": "dd044d0e054bfa8904040544d6e18236ad21ac7aa0ba7af5a0a3608b779d1b6b",
+    "translated_value": "• 检索并展示本地视频文件\\n• 播放媒体内容\\n• 加载字幕文件"
   },
   "permission_explanation_standard_intro": {
-    "source_hash": "b3984644043ddf9ee0874be53633a2deba9894802268407b9d62a664de32f86e",
-    "translated_value": "mpvRex 一直需要存储权限，以便检索设备内所有媒体与字幕文件，包含系统无法识别的格式。"
+    "source_hash": "2be0080bbde8001619bb19c1032c25d0ef0e007536d7af2074ebba31dfe019ff",
+    "translated_value": "REX Player 一直需要存储访问权限，以便查找设备上的所有媒体和字幕文件，包括系统本身无法识别的文件格式。"
   },
   "permission_security_policy_change": {
     "source_hash": "e75ddded5ead1b18d34976c5d562bf8a049bb1655140974b64fcdc9df7d7a7a8",
-    "translated_value": "受系统安全策略变更影响，面向 Android 11 及以上编译的应用，需要额外权限才能正常读取文件。"
+    "translated_value": "由于安全策略发生变化，面向 Android 11 及以上版本的应用现在需要额外权限，才能继续访问这些文件。"
   },
   "permission_privacy_assurance_standard": {
     "source_hash": "edb480f9030ebe50f01e6b89db0fc7923b2d796fa7e085f7b47ae60bc9c5f0e4",
-    "translated_value": "该权限仅用于自动扫描媒体与字幕文件，不会读取其他应用的私有数据。"
+    "translated_value": "请放心，此权限仅用于自动发现设备上的媒体和字幕文件，不会以任何方式访问其他应用存储的私有数据文件。"
   },
   "opensource_github_notice": {
     "source_hash": "33b54a5eb9477bcf424e306dab1ef42970b4ce83bc38c015b71e233466ebb507",
-    "translated_value": "mpvRex 是开源项目，你可以前往 GitHub 仓库查看源代码，验证权限调用逻辑："
+    "translated_value": "REX Player 是一个开源项目。你可以访问我们的 GitHub 仓库查看源代码，了解并核实应用如何使用这些权限："
   },
   "privacy_assurance_final": {
     "source_hash": "6526f0743b4a35b0f23d3ecc9cadf55eaa290512bbd8dfa0c4dbecf11bba6035",
-    "translated_value": "我们高度重视你的隐私。应用不会将你的文件用于其他用途，不上传、不存储文件至服务器，所有文件仅保存在本机。"
+    "translated_value": "我们高度重视你的隐私。应用不会将你的文件用于其他用途，也不会将文件传输或存储到我们的服务器。你的文件始终安全地保存在设备本地。"
   },
   "permission_required_photos_videos": {
-    "source_hash": "c52cca55c3667c09dcdf418ebc3f73c550080308f87ebc5eedbb3a487a92726a",
-    "translated_value": "mpvRex 需要「照片和视频」权限，用于访问并播放设备内的视频文件。"
+    "source_hash": "3890301f14931aa80aa7b99a199fabc75b0a716506dea7941d08aefc8897808c",
+    "translated_value": "REX Player 需要“照片和视频”权限，才能访问并播放设备中存储的视频文件。"
   },
   "permission_required_storage": {
-    "source_hash": "f48d86a17eb8f3a7affd9a70d8b2bce3e1c2c03a4b28425056af07bf2482d4e5",
-    "translated_value": "mpvRex 需要「存储」权限，用于访问并播放设备内的媒体文件。"
+    "source_hash": "b4931935d60df247d1f6ccc85dfbb79ac344aaf6a78e66c476c8d2ccb698fc91",
+    "translated_value": "REX Player 需要“存储”权限，才能访问并播放设备中存储的媒体文件。"
   },
   "permission_required_all_files": {
-    "source_hash": "c7db9d1146c903832fa41d25fb5c979133cd7c69a1a76f43456e73ff67e41080",
-    "translated_value": "Android 11 及以上系统策略变更，mpvRex 需要「所有文件访问权限」以扫描媒体与字幕文件。"
+    "source_hash": "72cb4ac9864d55ca33984ccbcd1fd98fd5bf216aa225989af73a410ac9aa3988",
+    "translated_value": "由于 Android 11 及更高版本的安全策略发生变化，REX Player 需要“所有文件访问权限”才能扫描设备中的媒体和字幕文件。"
+  },
+  "permission_settings_unavailable": {
+    "source_hash": "edcd3fe0b0f68ef0e667d0e57d1039fb57bf4c12ddef232378f8cec12670770b",
+    "translated_value": "无法在此设备上打开系统设置。请前往“设置 → 应用”手动为 REX Player 授予“所有文件访问权限”。"
   },
   "permission_explanation_tiramisu_plus": {
-    "source_hash": "8937114a7104cdac78132189939889a6f577d61e72df50eff7a528c70437ff7b",
-    "translated_value": "Android 13及以上，该权限允许应用读取下载、影片、DCIM 等目录下的视频文件。"
+    "source_hash": "c3dec48c3c7b5aae5e1a8ce54c5155379c706b047638ce441f39f7f66b2660c3",
+    "translated_value": "在 Android 13 及更高版本中，此权限允许应用读取设备存储中的视频文件，包括 Download、Movies 和 DCIM 文件夹。"
   },
   "permission_explanation_pre_tiramisu": {
-    "source_hash": "0e3508593f87b9e10e5dd1549d3d3af6f0d435acb701338093463476dd5d15bd",
-    "translated_value": "该权限允许读取设备媒体文件，用于播放音视频。"
+    "source_hash": "4e43c7eaff43624307db22de291c2e765150d1d6b81ef40a597430abe3933e32",
+    "translated_value": "此权限允许应用读取设备存储中的媒体文件，以便播放视频和音频。"
   },
   "playlist_separator": {
     "source_hash": "ddc12498cffd2fd384a9c529b913e276311b738fe263f504b9a41539b7fb4294",
@@ -3490,6 +4631,50 @@
   "chapters": {
     "source_hash": "9831375bc65196d8c923455ec07c27aefa5761edfe4162dde1c7b36eec25a3ad",
     "translated_value": "章节"
+  },
+  "bookmarks": {
+    "source_hash": "96316f0f6404dbe1655965995c00874f695fc1a4332bb8edf77c9821db111b0b",
+    "translated_value": "书签"
+  },
+  "bookmark_add": {
+    "source_hash": "3c42bd1211c20630abcff438718190ff0efb116dd535c61a1818ba48b9e4fd0f",
+    "translated_value": "在此处添加书签"
+  },
+  "bookmark_added": {
+    "source_hash": "fad969240dc21472ecd69b221975d5847d35f0e4ca4e1076506272c288f08a7c",
+    "translated_value": "已添加书签"
+  },
+  "bookmark_exists": {
+    "source_hash": "04e14b4e82cec10f820f45850c90b86aa6caa0dfd4ed03ce4a2c365709f54564",
+    "translated_value": "此处已存在书签"
+  },
+  "bookmark_default_title": {
+    "source_hash": "67f5f3978dbb2a19e7263573113fd9cafcb91f85e828f73ab25d461089cde4b9",
+    "translated_value": "位于 %1$s 的书签"
+  },
+  "bookmark_rename": {
+    "source_hash": "3064d79a295cefe4b384b8fe5cb29fd6b06d7eb1ad94b8895f4148039d06b330",
+    "translated_value": "重命名"
+  },
+  "bookmark_delete": {
+    "source_hash": "e2d0a54968ead24efc0dffa6ac78fc606dceec34a0f586177a74a54cc2272cf8",
+    "translated_value": "删除"
+  },
+  "bookmark_rename_title": {
+    "source_hash": "fc90d783f9d28502de63f9f269e84d9cbc67f352a02da59c650ebb6e3fdc0751",
+    "translated_value": "书签名称"
+  },
+  "bookmark_deleted": {
+    "source_hash": "8a82bb0e5a57d083fcfd71b998084db04906b80d2bcf9cb7bce1b14df7e65cff",
+    "translated_value": "书签已删除"
+  },
+  "bookmark_saved": {
+    "source_hash": "8b4ef0387314f4695f59eb0776809a602df03a92c07559c694b1838082ffba8b",
+    "translated_value": "书签名称已更新"
+  },
+  "bookmark_needs_media": {
+    "source_hash": "16c9ee210898ba5317ffaf8788839114b92b2f1a5708378d8a1ff9156c8f7c59",
+    "translated_value": "请先加载视频，再添加书签"
   },
   "skip_seconds": {
     "source_hash": "7a4d38c987857c325a3c89416b3580084400861f9382e9f780ee939d7990614d",
@@ -3579,17 +4764,77 @@
     "source_hash": "f2f6a01889951edcdb1dc93a152a36d1b40e778f2bc6ff90cd5a83ebaed79201",
     "translated_value": "循环"
   },
+  "ab_loop_cut_clip": {
+    "source_hash": "6749ab247ac10e1e83574ba612ce5b4f1a5df98280b3bde3d57dd14a82f511c9",
+    "translated_value": "截取片段"
+  },
+  "ab_loop_set_both_points": {
+    "source_hash": "21666b87c143e0f6879973ed8719a5a6fbbda4c9c7a5e32b488b749571ef43c6",
+    "translated_value": "请先设置 A 点和 B 点，再截取片段"
+  },
+  "ab_loop_exporting_clip": {
+    "source_hash": "bd08dcb7f5ab4db326883773c28f9e4438a2e9f84983c28cfa5b6b7485018655",
+    "translated_value": "正在导出片段…"
+  },
+  "ab_loop_clip_saved": {
+    "source_hash": "0dec1a5d99b84e83742cca60d69f0da4ca74d4e5a64021d267877f030932b0aa",
+    "translated_value": "片段已保存至 %s"
+  },
+  "ab_loop_clip_error": {
+    "source_hash": "7a5098d79155c0b3e859579c52adeedc41fab7b59956c80c0cc51dc61b278d0e",
+    "translated_value": "导出片段失败：%s"
+  },
+  "clip_export_title": {
+    "source_hash": "e451241a796d1a078628d746383417d8994dd62b8db95f781eae26a0712259a5",
+    "translated_value": "导出片段"
+  },
+  "clip_export_fast_title": {
+    "source_hash": "d64456a493972b23f66ea664509da8d82391b0e0c5c710038d44fee4c9101f4a",
+    "translated_value": "快速导出（无损复制）"
+  },
+  "clip_export_fast_desc": {
+    "source_hash": "6df31d35ac20fd08ab985332c7aecd55af5b06782ba1299ec1e5ef88b90d3149",
+    "translated_value": "直接复制媒体流，瞬间完成且保持 100% 原始画质；导出起点将对齐到最近的关键帧。"
+  },
+  "clip_export_exact_title": {
+    "source_hash": "ee4be3bb77a547c44fc3462fa5f8bdfd3701c95adc57c0d8f4cee7a819b63551",
+    "translated_value": "精确到帧（转码）"
+  },
+  "clip_export_exact_desc": {
+    "source_hash": "672b110e36461b9f71a9df32d85b370af415721c056177e20953a666d33fbeda",
+    "translated_value": "从指定时间戳开始导出，精确到目标帧。"
+  },
+  "clip_export_fast_tag": {
+    "source_hash": "4b86dab6fdeaa7641e7c467cf43325ac8fa44b3711734816da763b0c9ea1a31d",
+    "translated_value": "无损"
+  },
+  "clip_export_exact_tag": {
+    "source_hash": "388bf409083301d34513ba75e3ff9a952c66643d1e2e76d9296e78f52b194a89",
+    "translated_value": "帧精确"
+  },
+  "clip_export_duration": {
+    "source_hash": "270fd8d2cd2c082852e29a6da892ce04087fcae52b38a06c4579ddc3eaa53ac7",
+    "translated_value": "时长：%s"
+  },
   "background_playback": {
     "source_hash": "ea2b8a878841df5955c78edc6cae47446483b86e3f5ccb04e1a8d940cf7e59fd",
     "translated_value": "后台"
   },
   "ambient": {
     "source_hash": "44bb0e5fb3702293c83edb7bdaefd20b9521497b1648f0db735696698e8950de",
-    "translated_value": "环境"
+    "translated_value": "氛围"
   },
   "ambience_mode": {
     "source_hash": "d84c3e862dd4e5cc6821b96ceb672203b1c4a55961c937c1927cc7bd9dc3c663",
-    "translated_value": "环境模式"
+    "translated_value": "氛围模式"
+  },
+  "ambient_mode_on": {
+    "source_hash": "94d2d7b8f801affe71a9a0cdf328ed05e86220f5995e3d7ac63f70fa6ae66770",
+    "translated_value": "氛围模式：开启"
+  },
+  "ambient_mode_off": {
+    "source_hash": "35e8a2753f65d0b14c9b76d4c7401df435f835eecd2328bfc779630e66f8713a",
+    "translated_value": "氛围模式：关闭"
   },
   "sleep_timer": {
     "source_hash": "b0924eb31382abfe22ebe6bb357876704e1d80b057ea132195cb410a2758bb00",
@@ -3623,6 +4868,26 @@
     "source_hash": "3907fa7f80722a6fc58cd8c1bd30abf7638095d6774f183b6e831b7093957d1b",
     "translated_value": "外观"
   },
+  "pref_playback_controls_position_title": {
+    "source_hash": "861f91d7e073fe4bfb186c3e398c1eae7b673f0ad2bd4ece72944c8d9584c48b",
+    "translated_value": "播放控件位置"
+  },
+  "pref_playback_controls_position_summary": {
+    "source_hash": "0fcde7b0ada1ffd3dd8dab1ba9f7152ce9c75c4be2fed42950bacaa183bc7558",
+    "translated_value": "将播放控件放置在屏幕中央或底部控制栏"
+  },
+  "pref_playback_controls_position_center": {
+    "source_hash": "b08c49dc4893a5c63e7240a078bcdc51d11265f7e2a635267388d14984e8bfee",
+    "translated_value": "屏幕中央"
+  },
+  "pref_playback_controls_position_bottom": {
+    "source_hash": "4da0e3b1fe6a86a6b8889eb9aff151ab1112c937fd3d4b2e1209bddd5c732010",
+    "translated_value": "底部控制栏"
+  },
+  "pref_playback_controls_position_hide": {
+    "source_hash": "7e6fefff0f0aeb6ca93086d3855d0406bdd0ee53b56771f8c794cf07af6598b7",
+    "translated_value": "隐藏"
+  },
   "pref_controls_layout_below_seekbar_title": {
     "source_hash": "254c216794b2687869307cd8ee0ef6b4cbb138a0642738a36cebb7765296b6a9",
     "translated_value": "控制按钮置于进度条下方"
@@ -3653,7 +4918,7 @@
   },
   "pref_player_display_custom_hide_time_dialog_message": {
     "source_hash": "0a7dd22fd01494f95b95e4054834b923a08887031fe7ac9a03c599b4560b12e3",
-    "translated_value": "输入自定义隐藏时长（单位：毫秒）"
+    "translated_value": "输入自定义控制栏隐藏时间（毫秒）"
   },
   "pref_player_display_time_ms_format": {
     "source_hash": "75af193daf4978cdec2eef1d9bea483318636ea430715f28bba6a09f048503d6",
@@ -3662,6 +4927,10 @@
   "pref_player_display_custom_time_summary": {
     "source_hash": "32652a58260ef6c5df5bffdff893f7951d7b37443f8e0a5d6770961c3c21b741",
     "translated_value": "自定义（%1$d 毫秒）"
+  },
+  "generic_off": {
+    "source_hash": "ca7981b46ecf2c1787b6d76d81d9fd7fa0ca95842e2fcc2a452869891a9334d1",
+    "translated_value": "关闭"
   },
   "generic_none": {
     "source_hash": "dc937b59892604f5a86ac96936cd7ff09e25f18ae6b758e8014a24c7fa039e91",
@@ -3679,9 +4948,21 @@
     "source_hash": "1ca6d43b54b38af9c69409d84452ce6931d30ce4e4aca552221d91059c4d242e",
     "translated_value": "最近链接"
   },
+  "network_clear_all_links": {
+    "source_hash": "29a390f9237e3c84e5641785eca25199620e53f7b6f4b9d843b23dcb5c12904f",
+    "translated_value": "清除全部"
+  },
+  "network_stream_link_hint": {
+    "source_hash": "a237bf5e34c2624c73c6020ab46622c059092d5d76e2361a0e678c0bde825d25",
+    "translated_value": "输入或粘贴 URL"
+  },
   "network_local_network": {
     "source_hash": "3a2a10b4bb269adc740fb99a8b1228777b45e21efd0d23ba4a574a7eb902dee8",
     "translated_value": "局域网"
+  },
+  "network_share_unreachable": {
+    "source_hash": "a24e74c46879b465364cb091415b0ce64a795e5c2e4656f6300045a17dbf887b",
+    "translated_value": "无法访问网络共享位置。"
   },
   "network_empty_title": {
     "source_hash": "9ccab344d68e1f3087557bb02bf0af82fbc0b74f076bb53859f47d5a00e3f7e3",
@@ -3689,7 +4970,7 @@
   },
   "network_empty_description": {
     "source_hash": "072c80280103396a8f957607367efa45fe23dc2909cb9560ea0c3da45278e989",
-    "translated_value": "添加 SMB、FTP 或 WebDAV 连接以浏览网络文件"
+    "translated_value": "添加 SMB、FTP 或 WebDAV 连接，以浏览网络存储中的文件"
   },
   "network_remove_link_action": {
     "source_hash": "e3e0591b816f37fcfc06386476c1db296ecafd460b0a515069e2c09f0c8192f5",
@@ -3701,27 +4982,7 @@
   },
   "pref_appearance_network_thumbnails_dialog_message": {
     "source_hash": "45e93f0599bafca1969aee33e2c03a0db174629e020313a01a82278567def356",
-    "translated_value": "为流媒体（M3U/HTTP）生成缩略图会大幅增加流量消耗与加载时间，是否继续？"
-  },
-  "pref_appearance_thumbnail_strategy_dialog_title": {
-    "source_hash": "f65d3ca03cd131677027aed4e1fac3d17447c7e6c1bb677a9d2b9058d8142e2c",
-    "translated_value": "更改缩略图生成策略？"
-  },
-  "pref_appearance_thumbnail_strategy_dialog_message": {
-    "source_hash": "fd46ecbf6ae7ddc0c92ad81524c008c4b3b431c0b361fd4a574f75978ea86d06",
-    "translated_value": "切换提取策略将清空现有缩略图缓存，浏览时自动重新生成缩略图。"
-  },
-  "pref_appearance_thumbnail_position_dialog_title": {
-    "source_hash": "0edf7c79e051eff1fff5b2116b3f264ea7db67f8400aff7bd7463f5ee54a8096",
-    "translated_value": "修改缩略图截取位置？"
-  },
-  "pref_appearance_thumbnail_position_reset_confirm": {
-    "source_hash": "423417bad7abd443d35a57da713055f4120b764061d25328f210d4c77a5b98f6",
-    "translated_value": "将缩略图截取位置重置至视频 %1$d%% 处。"
-  },
-  "pref_appearance_thumbnail_position_dialog_message": {
-    "source_hash": "e58407666d6891e59dac60c9aacb69dff84390bebf4da5eb229084e375e14d37",
-    "translated_value": "修改截取位置将清空现有缩略图缓存，浏览时自动重新生成缩略图。"
+    "translated_value": "为网络媒体流（M3U/HTTP）生成缩略图可能显著增加后台流量消耗和加载时间。是否继续？"
   },
   "control_layout_edit_title_top_right": {
     "source_hash": "f5018f8718ac16521d7ca359b0d141452cd37d055f53e7f9ca54343b4427c933",
@@ -3760,16 +5021,16 @@
     "translated_value": "确定将该区域恢复为默认布局吗？"
   },
   "control_layout_reorder_hint": {
-    "source_hash": "695d8662ea4742018bae86173360694b1b5caef036d0ada55ed479546c757cc7",
-    "translated_value": "长按拖动调整顺序，点击「-」移除按钮。"
+    "source_hash": "4c918a74a4a949ab6211d7b06680090b281b1018541bc9cf8c69db729f8b2232",
+    "translated_value": "长按项目可调整顺序，点按“-”图标可将其移除。"
   },
   "control_layout_drop_zone_empty": {
     "source_hash": "8e9f7aa2fcaee292259548b9c2d29d26a4be3dc2846461ca2c0438f50182f432",
     "translated_value": "放置区域为空"
   },
   "control_layout_drop_zone_hint": {
-    "source_hash": "ab90f1bfe7c60318ee7cc66a0614ad5117827968129e97557c087699b975d5a0",
-    "translated_value": "从下方「可用按钮区」点击添加按钮"
+    "source_hash": "04f85806a8645eaa4bbf3e119949d0fcd5189c6ca86d41f3df49731e140f918e",
+    "translated_value": "点按下方“可用按钮”区域中的按钮以添加"
   },
   "control_layout_all_buttons_in_use": {
     "source_hash": "d9948d39c1dfc9a0884120e97bb469afcf5a626c4f30c15ffdd0d9817daca5f5",
@@ -3827,25 +5088,29 @@
     "source_hash": "c910d474dcd724bff83ddedeb06bf1eceaf9fb3af7c76bb282be057f36e6dffa",
     "translated_value": "常规"
   },
-  "pref_player_autoplay_next_video": {
-    "source_hash": "a4bebacb05a300f3585be5244a9ae76a079f9f0c0be653b69a4666d7fefc81fe",
-    "translated_value": "自动播放下一个视频"
+  "pref_player_autoplay_on_open": {
+    "source_hash": "15ea89726de133c1c039d13cc62d23bad3c449dcaf4f208c793e75d78ef0eb06",
+    "translated_value": "打开时自动播放"
   },
-  "pref_player_autoplay_next_video_summary_on": {
-    "source_hash": "e9b7a17547ef4ee9a5722bc71da146d1fa0cf76f37ed5686ae4885f3b497a723",
-    "translated_value": "当前视频播放结束后自动播放下一个"
+  "pref_player_autoplay_on_open_summary": {
+    "source_hash": "3b42f84a032a0e5c71f4a500b02b152a61edce09aea03dbc30aea65aca7d1136",
+    "translated_value": "打开媒体文件后自动开始播放"
   },
-  "pref_player_autoplay_next_video_summary_off": {
-    "source_hash": "f416c7b9f996d94c3600f1ab2e34c08d435b7b77f6803cc2978a3165f2f8c380",
-    "translated_value": "视频播放结束后停留在当前画面"
+  "pref_player_autoplay_on_open_summary_on": {
+    "source_hash": "3b42f84a032a0e5c71f4a500b02b152a61edce09aea03dbc30aea65aca7d1136",
+    "translated_value": "打开媒体文件后自动开始播放"
+  },
+  "pref_player_autoplay_on_open_summary_off": {
+    "source_hash": "c31265ce635049e54ff10cd7117490aaaa4ac3511cd33e08950922f5ed5d1471",
+    "translated_value": "打开媒体文件后保持暂停状态"
   },
   "pref_player_playlist_mode_summary_on": {
-    "source_hash": "57d7558a208d8aa82292439f82259757131b542b462e451f470ca091b35d2907",
-    "translated_value": "为本文件夹所有视频显示上/下一曲按钮"
+    "source_hash": "70b6e7c45facac641f50f538877c4b6b723d342c26e591a9e5a103526a90f92e",
+    "translated_value": "自动将当前文件夹中的所有视频加入播放队列"
   },
   "pref_player_playlist_mode_summary_off": {
-    "source_hash": "4bcc67a0a26893cc27b2aab27743e2312bc359aab9b07037d841584fd3f91f57",
-    "translated_value": "独立播放视频（多选文件可创建临时播放列表）"
+    "source_hash": "4eed9d6407793068440273d2b727fb5634145e80acaa73532a0ad764fd1a2f7c",
+    "translated_value": "逐个播放视频（选择多个视频即可将其作为播放列表播放）"
   },
   "pref_player_keep_screen_on_when_paused_summary_on": {
     "source_hash": "f2412ba37ae77d99eb6734bc44638fb84875f1442e967b640cf669bf48ad3290",
@@ -3860,20 +5125,80 @@
     "translated_value": "自动画中画"
   },
   "pref_player_auto_pip_summary": {
-    "source_hash": "5ad6b5dc4df87526ab0468d2430463132737f39be0a796d4c392ee2ef473301c",
-    "translated_value": "按下主页键或返回键时自动进入画中画模式"
+    "source_hash": "918c6de06657726f9bce2f23593280db6a9d310b4030a623a263b1385c7d035d",
+    "translated_value": "按下返回键或主页键时自动进入画中画模式"
+  },
+  "pref_player_pip_on_home": {
+    "source_hash": "40547b268a847ecb4916508ddc4ce08666f5b1487a8c0611734e6ab89190273f",
+    "translated_value": "按主页键时进入画中画"
+  },
+  "pref_player_pip_on_home_summary": {
+    "source_hash": "ded73da4366d0fce44a174f4351addd8c4c6415a127b845fc4ac5526f28fd70b",
+    "translated_value": "仅在按下主页键时进入画中画；按返回键则关闭播放器"
   },
   "pref_player_dynamic_speed_overlay": {
     "source_hash": "0833cc3858eda92366c0b49c6c5df8f79456393203981703797adf09f8ea1b39",
-    "translated_value": "动态倍速悬浮窗"
+    "translated_value": "动态倍速控制面板"
   },
   "pref_player_dynamic_speed_overlay_summary": {
     "source_hash": "32c1cfa91bb943bb9ee0998bd00b90cdbf7f127424a3a366c165e8aca6fd9433",
-    "translated_value": "长按、滑动调节倍速时展示进阶悬浮控件"
+    "translated_value": "长按或滑动调节播放速度时，显示进阶控制面板"
+  },
+  "pref_player_show_speed_indicator_overlay": {
+    "source_hash": "2c2333d5f9be28ea1c08080a02f41e212d1137c6f9c0f031a4e2f39ee5a2dc04",
+    "translated_value": "显示倍速指示器"
+  },
+  "pref_player_show_speed_indicator_overlay_summary": {
+    "source_hash": "fd00bfd06f2db75a34d57e9965eb027b66a9fc287e294c01b1bb409e277b8eb7",
+    "translated_value": "长按启用快速播放时，显示倍速指示标签"
   },
   "pref_player_display_show_navigation_bar": {
     "source_hash": "2ddc2e9c0d5db56b47120b334f622a618ee149c8f4483aa9d7410cbc2866d8b7",
-    "translated_value": "随控制栏一并显示导航栏"
+    "translated_value": "随播放器控制栏一同显示系统导航栏"
+  },
+  "pref_decoder_codec_info_title": {
+    "source_hash": "109f5539f30637a7bec3e5ba557e9780058ee412cc0dee6360459fb2385111d2",
+    "translated_value": "设备编解码器支持情况"
+  },
+  "pref_decoder_codec_info_summary": {
+    "source_hash": "a6a272bba79356a91b359c2058aece55cbf183f651086831948f5bfab9a4c480",
+    "translated_value": "查看视频和音频格式的硬件加速及软件解码能力"
+  },
+  "codec_info_hw_badge": {
+    "source_hash": "94ba9cd5ffa703b9bec6723daf6fb003db5e1e99bf051f26562a74b9f6271482",
+    "translated_value": "硬件加速"
+  },
+  "codec_info_sw_badge": {
+    "source_hash": "5ceb788fe7d5ed45af6fbb654075b70d7c27d544942b82cd340c4b0c96b51367",
+    "translated_value": "软件解码（CPU）"
+  },
+  "codec_info_filter_all": {
+    "source_hash": "a52ace420f2175d08b1577a1bea5445e36801229c074ef9ed6c55a73401fd9c2",
+    "translated_value": "全部"
+  },
+  "codec_info_filter_video": {
+    "source_hash": "d534be829e32196b4d1e53b67103cf1e376b1d60071857572598c196abfefbc6",
+    "translated_value": "视频"
+  },
+  "codec_info_filter_audio": {
+    "source_hash": "bc1b88907d3b748af99cb9d4ffc07a0118dad5dab21a9dbdcc5a17a09641364a",
+    "translated_value": "音频"
+  },
+  "codec_info_filter_hw_only": {
+    "source_hash": "e7f72a9180f7e6b2b712157d4623a7e0a986f1a344aae0c0092ebe5460c29f95",
+    "translated_value": "仅硬件解码"
+  },
+  "codec_info_stats_title": {
+    "source_hash": "5c21be9f4ab65b6f2e3f28d73a64d2e9a7c2d174e0f7a1675f977882a9f7393d",
+    "translated_value": "系统编解码器概览"
+  },
+  "codec_info_stats_summary": {
+    "source_hash": "7024bf7d7a4ee90757362f550022bc04332f5c175c072bc86a6b3a2919a95bfd",
+    "translated_value": "%1$d 个解码器（硬件 %2$d 个，软件 %3$d 个）"
+  },
+  "codec_info_max_res": {
+    "source_hash": "e958f655480bc1d27d6206524f03d5ae9414d9770ae2a82f47988ce5a47ea0ab",
+    "translated_value": "最高：%s"
   },
   "item_type_video_plural#plural#one": {
     "source_hash": "0cab1c9617404faf2b24e221e189ca5945813e14d3f766345b09ca13bbe28ffc",
@@ -3921,11 +5246,11 @@
   },
   "delete_items_warning#plural#one": {
     "source_hash": "d81acf87bed65a9c158c3d391a01add7d9f72d0635159558ac5776b52155bfba",
-    "translated_value": "此操作无法撤销，选中项目将被永久删除。"
+    "translated_value": "此操作无法撤销，所选项目将被永久删除。"
   },
   "delete_items_warning#plural#other": {
     "source_hash": "7d0dac7b48b8fd7fac7ea5d405e0fc354bafd930b9443f6e80a83f654385cf01",
-    "translated_value": "此操作无法撤销，选中项目将被永久删除。"
+    "translated_value": "此操作无法撤销，所选项目将被永久删除。"
   },
   "export_failed": {
     "source_hash": "c30979e1aced66cdf27a503702dc3dfc4b4ec80e2fbc53325a4523c65e5f9146",
@@ -3940,12 +5265,12 @@
     "translated_value": "清除失败：%1$s"
   },
   "export_complete_details": {
-    "source_hash": "17158181b437c679f23e833e8fdaae229a6b2b311ef5250cd7f0e6e197740fa9",
-    "translated_value": "成功导出 %1$d 项内容！\n\n"
+    "source_hash": "dd96910f5ba37932c632120ab38e265c834156812e3a78539eb6a9fbcc942d8a",
+    "translated_value": "成功导出 %1$d 项内容！\\n\\n"
   },
   "import_complete_details": {
-    "source_hash": "bd76881cbbec0f86cf85f61428dca0badecba1ab790f759017e99e87484b6a1d",
-    "translated_value": "导入成功：%1$d 项\n导入失败：%2$d 项\n配置版本：%3$s\n\n请重启应用使全部更改生效。"
+    "source_hash": "00e37906fe56ca0907bc1e831c0dfda4cd40b97aec0f495d1f00f454a9da4691",
+    "translated_value": "导入成功：%1$d 项\\n导入失败：%2$d 项\\n配置版本：%3$s\\n\\n请重启应用使全部更改生效。"
   },
   "pref_advanced_section_backup_restore": {
     "source_hash": "a8efaee30dab9afd825444b0432ca20c4ee724c5288cc3edd1188d62ef5ddbda",
@@ -3987,6 +5312,10 @@
     "source_hash": "49e58a2df1f88909b03c0bc316fadd078878957fac32016740f5c9fe01dea47c",
     "translated_value": "请先设置存储路径并启用 Lua 脚本"
   },
+  "pref_custom_lua_disabled_toast": {
+    "source_hash": "70e01f7be872a8e059f0a79050881728c5a0be4a8012e2d591dc290a0f81ab25",
+    "translated_value": "请先在“高级设置”中启用 Lua 脚本"
+  },
   "pref_advanced_no_scripts_enabled": {
     "source_hash": "bcdb0ca18b57dc403566a86fea1312b7694eef4f1ed1bd0f266889ac0be24146",
     "translated_value": "暂无启用的脚本"
@@ -4024,7 +5353,7 @@
     "translated_value": "启用媒体信息页面"
   },
   "pref_advanced_enable_media_info_summary": {
-    "source_hash": "78544605197c09bfa4d5cc8355537e82bbc432986ad07d9427ee798b4ebe4837",
+    "source_hash": "8425c15efaa2e4fcef5068a1fa3ac17db76b7c4344bf7a46b384bb0134995346",
     "translated_value": "在系统「打开方式」菜单中显示「媒体信息」选项"
   },
   "blocked_shorts_empty_state": {
@@ -4047,37 +5376,13 @@
     "source_hash": "51d925cbb59d7305477d6036a9bfc6a324f10bcef12bfb552f5484a17f6e6b56",
     "translated_value": "总时长"
   },
-  "pref_player_show_seekbar_chapters_title": {
-    "source_hash": "32ee6e0289f92c7b1310188ad74916849ba5ec47a9728bcdf2f0844f84fe9dd8",
-    "translated_value": "显示章节标记"
-  },
-  "pref_player_show_seekbar_chapters_summary": {
-    "source_hash": "e35962ff20317cc30e1255d740748b1dda1a50b79c753b5c52df5121e2ce41f9",
-    "translated_value": "在进度条上显示章节节点"
-  },
-  "pref_player_show_seekbar_read_ahead_title": {
-    "source_hash": "f805fa37d8cbf62f55aee5ae7d9d8fc87e7d57980b486c3db7d6f8ffd88e5a50",
-    "translated_value": "显示缓冲区域"
-  },
-  "pref_player_show_seekbar_read_ahead_summary": {
-    "source_hash": "4f832f27a8631b8e7979c59c23a7f35674c2209924e0c6a7b058a7c470212afd",
-    "translated_value": "进度条可视化展示已缓冲的视频片段"
-  },
-  "ambient_mode_on": {
-    "source_hash": "94d2d7b8f801affe71a9a0cdf328ed05e86220f5995e3d7ac63f70fa6ae66770",
-    "translated_value": "环境模式：开启"
-  },
-  "ambient_mode_off": {
-    "source_hash": "35e8a2753f65d0b14c9b76d4c7401df435f835eecd2328bfc779630e66f8713a",
-    "translated_value": "环境模式：关闭"
-  },
   "shorts_action_love": {
     "source_hash": "9f4024faec10ef6d29aa32d7935d94b1a816fd4fe0359fbf12d49d44b5ff33b8",
-    "translated_value": "点赞"
+    "translated_value": "喜欢"
   },
   "shorts_action_loved": {
     "source_hash": "0bed945e401542d1de21d0050befa2366979ea8fe3f6b3a30c8d2a4b680cc6fa",
-    "translated_value": "已点赞"
+    "translated_value": "已喜欢"
   },
   "shorts_action_block": {
     "source_hash": "211d0bb8cf4f5b5202c2a9b7996e483898644aa24714b1e10edd80a54ba4b560",
@@ -4089,11 +5394,7 @@
   },
   "shorts_action_free": {
     "source_hash": "f411a1fb62758b4c54690d0a702b4955b54dd22115416fa7b1ce51b4a084818d",
-    "translated_value": "解除"
-  },
-  "shorts_action_back": {
-    "source_hash": "76900f1bfd16c8d4dd3d25e6f46638d7165aee23883ccea6bfe071c514421769",
-    "translated_value": "返回"
+    "translated_value": "取消屏蔽"
   },
   "shorts_action_more": {
     "source_hash": "d47d7cb0e4f8fd2be5ee07826694c18917d83ca77d0a01698582d05f432db996",
@@ -4109,11 +5410,19 @@
   },
   "shorts_all_finished_title": {
     "source_hash": "9231b62d703d9677f6c4597a2a711496b45cb8ec8e3e35391ba7d74644b55df9",
-    "translated_value": "全部视频已看完"
+    "translated_value": "所有视频均已播放完毕"
   },
   "shorts_all_finished_message": {
-    "source_hash": "df78a3244c4f327117fb7c7874279853a86d644f9907ab18eec233d586ba0b29",
-    "translated_value": "当前所有竖版视频您都已浏览完毕。"
+    "source_hash": "8cc4798fbd3db815ee8df04681714a198615fc2a2857e5cca3206c3be4d5cc9f",
+    "translated_value": "你暂时看完了所有竖屏视频。"
+  },
+  "shorts_restart_from_beginning": {
+    "source_hash": "928a13ee4db186788f9f65a29f3e3805659088d647137cc332da0adee6a88546",
+    "translated_value": "从头播放"
+  },
+  "shorts_reshuffle_feed": {
+    "source_hash": "b7e3878a92d39faf585b61e1fee84bf33b70ade12f8b04d58bc113ba92b2c823",
+    "translated_value": "重新随机排列信息流"
   },
   "shorts_video_info_title": {
     "source_hash": "014cb05e1cdaf03d29f5d5354a375d4554ebae54d9e83ae595bf776d949f6d1c",
@@ -4121,7 +5430,7 @@
   },
   "shorts_video_info_resolution": {
     "source_hash": "ec85ef7cb5945f5ba9c21cc7dcd67b2da8aa3667a04c2f001a266b41ff2b7822",
-    "translated_value": "分辨率：%1$d×%2$d"
+    "translated_value": "分辨率：%1$d × %2$d"
   },
   "player_sheets_zoom_decrease": {
     "source_hash": "a4199cb6b97c2fb256a6fe0800fc78fc7b9e447b172288fc6cd0bde8ed1a6256",
@@ -4137,7 +5446,7 @@
   },
   "custom_buttons_subtitle": {
     "source_hash": "21c6eeb4f7bd306b5260c4beebab7e7ee6ff920e2787023f628f91020a2a6d5d",
-    "translated_value": "拖动调整顺序 · 点击空位展开编辑"
+    "translated_value": "拖动可调整顺序 · 点按任意位置可展开并编辑"
   },
   "custom_buttons_export_success": {
     "source_hash": "88d8889d6d1f0b325319085792ce030261d59b43004daa436d3a47f3387d3156",
@@ -4236,16 +5545,16 @@
     "translated_value": "文件读取失败：%1$s"
   },
   "custom_button_field_label_with_slot": {
-    "source_hash": "fed2d9b8a028df44297fdbb3d9f0f25bdef72753019d56fb65f47943e26c7a2e",
+    "source_hash": "f7950ffbd471281bd26b7dc4ba671a2e27dcd55d095151279f113876d8bce1e1",
     "translated_value": "%1$s · %2$s"
   },
   "custom_buttons_imported_count#plural#one": {
     "source_hash": "b2e18b06ad27cc447cd221f54335914547c1adaedf6c3bc9b6271452d35c0df6",
-    "translated_value": "成功导入 %1$d 个按钮"
+    "translated_value": "已导入 %1$d 个按钮"
   },
   "custom_buttons_imported_count#plural#other": {
     "source_hash": "bfdff01366a6f26e5daae2dac53478a4cca945faa42b9fa5e04c0f99e8a49a40",
-    "translated_value": "成功导入 %1$d 个按钮"
+    "translated_value": "已导入 %1$d 个按钮"
   },
   "video_settings_filter_presets_title": {
     "source_hash": "8b15e931722543793c8f6d22e6281868094a3aed8836979b71bde7d78db381cb",
@@ -4285,7 +5594,7 @@
   },
   "filter_preset_soft_pastel": {
     "source_hash": "7f8b96504e854b6d8cca44ab4dd8c48f75672cae42357213b9ecaf68d81c1d80",
-    "translated_value": "柔和马卡龙"
+    "translated_value": "柔和粉彩"
   },
   "filter_preset_soft_pastel_desc": {
     "source_hash": "b8a926f9be283174bae21d932ff205c0755747910299e6e1f6baab85f4515b72",
@@ -4347,21 +5656,436 @@
     "source_hash": "dbac9195f155e6e2e319e6ce93148a1db93926ce48cb546eb99f2cfca33fd24e",
     "translated_value": "加深黑色画面，适配 OLED 屏幕"
   },
-  "pref_gesture_double_tap_left": {
-    "source_hash": "58eb9032e3bb83f0e39d644ebc87ca254117b95bf458483bec7379bea0b419d0",
-    "translated_value": "左侧"
+  "system_default": {
+    "source_hash": "d8081c667c73359f755864913dd9e6be70e785e8b864d7715b5c41c2b143245b",
+    "translated_value": "系统默认"
   },
-  "pref_gesture_double_tap_center": {
-    "source_hash": "d946067427e930a14aed20312fbd850cff72428d4d602ed04a2ed164ba7d63f4",
-    "translated_value": "中间"
+  "pref_appearance_language_title": {
+    "source_hash": "f5b8f8e081be7cc907a6b2060283050df6763bcd194460a45ae5ef701cc073f3",
+    "translated_value": "应用语言"
   },
-  "pref_gesture_double_tap_right": {
-    "source_hash": "883361d5d682a1574410961ce51450b6e036a779c9f098dec71e28aec832bfa6",
-    "translated_value": "右侧"
+  "pref_appearance_language_summary": {
+    "source_hash": "804612730cf2f722e87ebf6949f7b64140ac66bd5b2e177ce1985f7d8f80ce22",
+    "translated_value": "更改应用的显示语言"
   },
-  "playlist_title": {
-    "source_hash": "7af36c508516cf272af6f3f98b4977910b0efd7b2a5ac5976ff2a0fbf9771113",
-    "translated_value": "播放列表",
-    "ignore_warnings": false
+  "welcome_title": {
+    "source_hash": "aa2d6198377acdf724084a9772d1d17fe5da03abe2714bfb3fad052614d08f7c",
+    "translated_value": "欢迎使用 REX Player"
+  },
+  "welcome_subtitle": {
+    "source_hash": "b7adf909929fb5db446486aaecb29969f0ceca395533d186b8c53a97be550df0",
+    "translated_value": "现代、强大且可自定义的媒体播放器。"
+  },
+  "welcome_language_section_title": {
+    "source_hash": "864313e9304389938163bc3b37d8b1b267c5ef0f412ec8db3b17d1665a08db43",
+    "translated_value": "首选语言"
+  },
+  "welcome_language_section_desc": {
+    "source_hash": "fdc934aa646226cde15e2462b5ebf2057092bf5a2518fb36c4590f0a61194b1b",
+    "translated_value": "选择应用的显示语言"
+  },
+  "storage_access_granted": {
+    "source_hash": "27a6b7c15d87472b3e1755008ee50823a96cacb5a8dd4e9a8ffb0c79d8e2b647",
+    "translated_value": "已获得存储访问权限"
+  },
+  "storage_access_granted_desc": {
+    "source_hash": "f79315de73e666ea34e15ece13a6cf5997c6cb1e2085db1630e1a499aa97f288",
+    "translated_value": "权限已授予，REX Player 现在可以扫描并播放你的媒体文件。"
+  },
+  "welcome_grant_permission": {
+    "source_hash": "e402e05f0e4cfb26b583ac50c9243d5d88093d421adec9836650227633605ff9",
+    "translated_value": "授予权限"
+  },
+  "welcome_get_started": {
+    "source_hash": "983f311018642b0ae60c71253b5735579906d43d260ea926ebe5e815b1c97abb",
+    "translated_value": "开始使用"
+  },
+  "welcome_skip_permission": {
+    "source_hash": "cd2e4e1e58dfa64ce37a7c6c59efaaa1436842ec9b8da53137d56e34e463ebfd",
+    "translated_value": "暂不授予存储访问权限"
+  },
+  "preview_chapter_chip": {
+    "source_hash": "ac6d63d52707fda1023a28c015d0a39a920fd9b252c0b9533b9d8127e600c2a5",
+    "translated_value": "1:06 • 第 1 章"
+  },
+  "sort_by": {
+    "source_hash": "c9129025bd3ff6522a7eeebc1abf1481f36e4ac9d74524a473ac1c3be1c6fc2f",
+    "translated_value": "排序依据"
+  },
+  "cd_toggle_sort_order": {
+    "source_hash": "609855b3bfc1b3cfb6dafb6c339cfbee056303e766bcf06017ea81446da89410",
+    "translated_value": "切换排序顺序"
+  },
+  "cd_expand": {
+    "source_hash": "07548c2c6511d4d1780564de8a237a1966cf9c99a97cf5c8a185e6c2aeacff09",
+    "translated_value": "展开"
+  },
+  "cd_collapse": {
+    "source_hash": "be6eb1fc3b05bf9dceebad2eac7841d1b2f40bda9aa2da34df8ca22af02bc3ed",
+    "translated_value": "收起"
+  },
+  "sort_type_title": {
+    "source_hash": "7e8cd2056da73a7fefb6cd91f4e5d199d08d9058c517b9a2476b1b520324d674",
+    "translated_value": "名称"
+  },
+  "sort_type_duration": {
+    "source_hash": "4fc52a3c4c558b517c463b22d86d0e3b9cfd4255c98fe3510f9075b37ab419c9",
+    "translated_value": "时长"
+  },
+  "sort_type_date": {
+    "source_hash": "99c40ab405926cb5ad1def9cff4d7ce624f8f8abfff4e85f655347fcb949d08e",
+    "translated_value": "日期"
+  },
+  "sort_type_size": {
+    "source_hash": "1af851907331c0ed99e7c63b4e55df808bc5fc4c990a1cf80ca8c0f76daf1f3b",
+    "translated_value": "大小"
+  },
+  "sort_type_count": {
+    "source_hash": "37bac4952becf21ac5838d3c9ba82811bc421c857571e89634dcbe346681d54c",
+    "translated_value": "数量"
+  },
+  "sort_order_ascending": {
+    "source_hash": "77184595bde3befc7f5a20efc97caea43f4858e4c97cd2ee406af2c61db3266c",
+    "translated_value": "升序"
+  },
+  "sort_order_descending": {
+    "source_hash": "79479a6c76d8416ab7839952a2f8222e350862464f4d02db13d8d8f9551dbf8e",
+    "translated_value": "降序"
+  },
+  "sort_order_az": {
+    "source_hash": "11508a93417cb949377fabc7e0e72ba19fdde6716457dac9b70fe0c6b0cb520f",
+    "translated_value": "A 到 Z"
+  },
+  "sort_order_za": {
+    "source_hash": "e0d9d32bdacb12761e37f67bec3e7bbf518d81135fda97f82d31c3dac6d0e42f",
+    "translated_value": "Z 到 A"
+  },
+  "sort_order_shortest": {
+    "source_hash": "3be807632d673d43c530cad23427dfd19fa1edbca5f148738a1e8ac943f126ef",
+    "translated_value": "最短优先"
+  },
+  "sort_order_longest": {
+    "source_hash": "802803c7888480fc3a394d9c3060e509a76ff29c9e223246060a734b88a80f41",
+    "translated_value": "最长优先"
+  },
+  "sort_order_oldest": {
+    "source_hash": "505dc450753e546ecbef6830acea257dc35d0d5303d8e76d0d605a7997a10a42",
+    "translated_value": "最早优先"
+  },
+  "sort_order_newest": {
+    "source_hash": "d15efa178cf65ae16596a270671aa320bc9d2a5f18d78ecc5d479f73b3ffd51e",
+    "translated_value": "最新优先"
+  },
+  "sort_order_smallest": {
+    "source_hash": "b2443d1a486e89394d77d9823d55af518353744d29b727f2fcaeaff48198d574",
+    "translated_value": "最小优先"
+  },
+  "sort_order_largest": {
+    "source_hash": "5511a4b7d571662097f8c45c5d65b463eb6d6b872a0ddf4284ee7af8df086e5b",
+    "translated_value": "最大优先"
+  },
+  "sort_order_asc_abbrev": {
+    "source_hash": "cddeba5cfc9a05ad4415f0d25b1c9be2d44103e5b12352a2a811f0c7ebffffe7",
+    "translated_value": "升序"
+  },
+  "sort_order_desc_abbrev": {
+    "source_hash": "5c4419a6999d2a7a29e0e1d00876b4c5992d56d1dbc9a03ecc515eaa554b7f04",
+    "translated_value": "降序"
+  },
+  "view_mode": {
+    "source_hash": "955303856d4b689fdec870fb9ea0a00cf472ca1d4a050ad5a2e85d152c4f81fa",
+    "translated_value": "视图模式"
+  },
+  "view_mode_folder": {
+    "source_hash": "74ccd43303847f2655300641a934959cdb11689ce171aa0f00faa92917fbd340",
+    "translated_value": "文件夹视图"
+  },
+  "view_mode_tree": {
+    "source_hash": "b85f5fabf97d3b18eab12b1746fcff04590986982ae5f205a171880c5c21202b",
+    "translated_value": "树形视图"
+  },
+  "view_mode_library": {
+    "source_hash": "dc20b3d5d2cddf82fad332821ca5e9a4efdcede4a273aa193d2b495bdcc92825",
+    "translated_value": "媒体库视图"
+  },
+  "layout": {
+    "source_hash": "a511909161e1b84fb81b52028fc2ce79525a96b40ccda823caa4a66ee64772b5",
+    "translated_value": "布局"
+  },
+  "layout_mode_list": {
+    "source_hash": "6f202f54a7b2d8fe42aa804eabe48ef900cdf73a74c570a47fd1b1a4920a051d",
+    "translated_value": "列表"
+  },
+  "layout_mode_grid": {
+    "source_hash": "0d7d12ac624c66e687f98a68ce621c8a44531d5da1db7d0005aa215e2f1d964f",
+    "translated_value": "网格"
+  },
+  "grid_columns": {
+    "source_hash": "d2e509b3176a52f703f699c97a3f25f7bc2de6db9cd8590b7fdee8d3958c061d",
+    "translated_value": "网格列数"
+  },
+  "folder_grid": {
+    "source_hash": "88c304ca406eeb9d2a75efb307f16465071311eea8523a9e3c4906474a482d9f",
+    "translated_value": "文件夹网格"
+  },
+  "video_grid": {
+    "source_hash": "e700d109000f62d2b96c700024f58ae40f51c92757b5b9be212c0ed72ba7c126",
+    "translated_value": "视频网格"
+  },
+  "num_columns#plural#one": {
+    "source_hash": "c2d607d7696f7c1f765d969a911d921bb3d85bc85db560fed5f63be2bd1cfe07",
+    "translated_value": "%1$d 列"
+  },
+  "num_columns#plural#other": {
+    "source_hash": "73fceb47cefbf498e5274660328de323f6ddbda37f1c34697672bea6fe73f05e",
+    "translated_value": "%1$d 列"
+  },
+  "filters": {
+    "source_hash": "546ebb8eb993ea561029d9febd84c363bdb09010bb2cb915a8287762b76b9a64",
+    "translated_value": "筛选条件"
+  },
+  "filter_audio_files": {
+    "source_hash": "85b791f3241caa0d91a2d7fecc8d32d231ead7285972e3f6be4296c2793d07c8",
+    "translated_value": "音频文件"
+  },
+  "filter_show_nomedia_folders": {
+    "source_hash": "dbf90ed1a8adb11ff46f6c219bfd248aa2dca3b77cb70d10d3c41d8693b20052",
+    "translated_value": "显示 .nomedia 文件夹"
+  },
+  "fields": {
+    "source_hash": "616f48c1db195b6f23031e5064d19920ab9f1c394100bbad51800d1020f7702d",
+    "translated_value": "显示字段"
+  },
+  "field_video_thumbnails": {
+    "source_hash": "2a15ae206631e0b2b6b96698ece5930c08fae3992c58d3a6001f0c419424c771",
+    "translated_value": "视频缩略图"
+  },
+  "field_full_name": {
+    "source_hash": "8e00cdf71fa7cc76882846b180305bb5bc1d658057630d4f87bb12c07754c30b",
+    "translated_value": "完整名称"
+  },
+  "field_file_extension": {
+    "source_hash": "2c10abe777d88039b2d78b7af37cd3acb0fa6832cf14abd2021d142e03d86c69",
+    "translated_value": "文件扩展名"
+  },
+  "field_total_videos": {
+    "source_hash": "8664dff1bd2f5245692b20ee8909c375e8a63951a428c62b29f20325ffca9c12",
+    "translated_value": "视频总数"
+  },
+  "field_total_duration": {
+    "source_hash": "a1a08a77edd86ec9c1919534c45d98986e5fa4f4c4de8ce7bf29703efc9edd8f",
+    "translated_value": "总时长"
+  },
+  "field_folder_size": {
+    "source_hash": "b2fd0cd87713f82d13dc4fbbac25cb5a43a45e09f542f31d85d424f4a05dbb55",
+    "translated_value": "文件夹大小"
+  },
+  "field_file_size": {
+    "source_hash": "cf18d7d7b624cfde1a2b3163d142488d158a0044925017b8a5a2fe8ede14be34",
+    "translated_value": "文件大小"
+  },
+  "field_resolution": {
+    "source_hash": "d4055fafa3794fa88b1e89e70c167d5a9575067a1442a6d94e9520d65a575378",
+    "translated_value": "分辨率"
+  },
+  "field_framerate": {
+    "source_hash": "76c739796a87afe53448db44c204e0fc5d3577fdf2dbf36c76eda731adc39456",
+    "translated_value": "帧率"
+  },
+  "field_progress_bar": {
+    "source_hash": "a4616f1ea376a701915a487a093b4972f2b2c7234f588a0228300b9fa40abe7b",
+    "translated_value": "播放进度条"
+  },
+  "field_subtitle_indicator": {
+    "source_hash": "5ce5506960e14df7bbd2430efc8cfb8767737bafe1c1a707d025932596fc4f71",
+    "translated_value": "字幕标记"
+  },
+  "auto_playlists": {
+    "source_hash": "d4871dff77b173771ee2b0ca143a60d4761cd984c4fcfb2999d6192dbd98d579",
+    "translated_value": "自动生成的播放列表"
+  },
+  "auto_playlists_desc": {
+    "source_hash": "190164d1f07f49f1611f73c0b46335c7d66b3e9094f475df75ebf2af46882e8c",
+    "translated_value": "配置由系统自动生成的动态播放列表"
+  },
+  "playlist_recently_added": {
+    "source_hash": "76ad8e11d3ba073a5c8210c0dd61c481bfaf34a6c766d3a71de719fc7f9a7c2f",
+    "translated_value": "最近添加"
+  },
+  "playlist_recently_added_desc": {
+    "source_hash": "c6fcf95a7faf4a29e92b36ab9cc14848e98175dbfd909f78a29bfffd1bfd9e4f",
+    "translated_value": "自动汇集最近添加媒体的动态播放列表"
+  },
+  "playlist_most_played": {
+    "source_hash": "68a80e80b8d5ad7f23cd3c45ab63ce52d917170d224113a0eec3f7802754d245",
+    "translated_value": "播放最多"
+  },
+  "playlist_most_played_desc": {
+    "source_hash": "a2a07b42c6d2567992571b784af3006dfd911079b4fe3c49ee6c3afaef62da47",
+    "translated_value": "自动汇集播放次数最多媒体的动态播放列表"
+  },
+  "auto_playlist_badge": {
+    "source_hash": "0286249762f7c94349cdc0ba3bb2255baf9a80036e2193ead1d77696f888582f",
+    "translated_value": "自动"
+  },
+  "web_share_title": {
+    "source_hash": "1d3db2a3b63ca400ffcad493983986689644494c7e79c439128c4212fe76810d",
+    "translated_value": "网页共享"
+  },
+  "web_share_file": {
+    "source_hash": "3b9c358f36f0a31b6ad3e14f309c7cf198ac9246e8316f9ce543d5b19ac02b80",
+    "translated_value": "个文件"
+  },
+  "web_share_files": {
+    "source_hash": "3d7db37d08f9140fd09f12b9621cd0954b6d56a9d2f357fb2c7f5d62636d2fd1",
+    "translated_value": "个文件"
+  },
+  "web_share_qr_desc": {
+    "source_hash": "0aa0128597cbc9d57afb861dfd11ff6148f8112f4f4e571c759d116d8cd1de0f",
+    "translated_value": "扫描二维码"
+  },
+  "web_share_enable_notifications_title": {
+    "source_hash": "87b9876704ed8c31d24cf89069a3cac5066193ccaebdf684706d0a475e080a8d",
+    "translated_value": "启用通知"
+  },
+  "web_share_enable_notifications_desc": {
+    "source_hash": "57a3318fbc7e2cf08e85dfc70b1a8febe8b4169e1e3fa70412f84df3431edd16",
+    "translated_value": "允许在后台继续共享，并可随时重新打开共享页面"
+  },
+  "web_share_allow": {
+    "source_hash": "e213c161d5cefa520c8dd4155c9569076d9a40406111465136a6f1b207045761",
+    "translated_value": "允许"
+  },
+  "web_share_require_token_title": {
+    "source_hash": "d5a2e4e40c75d000c81926b6aa9e479af706ba03c684337c6eabead87db72b97",
+    "translated_value": "需要安全令牌"
+  },
+  "web_share_require_token_enabled_desc": {
+    "source_hash": "d59de3607f2421a99d4e5feb4023c6b9e969bc72a551b926c0c1d1e26448c4aa",
+    "translated_value": "访问文件时必须提供 ?t= 令牌"
+  },
+  "web_share_require_token_disabled_desc": {
+    "source_hash": "08f8850db473fabc348fb31c1d61fc9d99c6188c164bc696d0014ddc51ebb976",
+    "translated_value": "允许任何人直接访问（快捷方便）"
+  },
+  "web_share_received_title": {
+    "source_hash": "8efe95d648fb153ceaef35e0d67ecb3841a1a5b5bd21c268e5928142b3560f0e",
+    "translated_value": "已接收（%1$d）"
+  },
+  "web_share_received_path": {
+    "source_hash": "ffa2e382b065631657a74aa3dc3d8c790a083ceec808f4008a034af8561edd89",
+    "translated_value": "下载/REX Player"
+  },
+  "web_share_copy_link": {
+    "source_hash": "724e78a3254c899d16ef6324a7abc9a8f5240ffce8bff74976df397c68ce9d78",
+    "translated_value": "复制链接"
+  },
+  "web_share_link_copied": {
+    "source_hash": "e2a627b4134a5455218d4018fec6393c005ed0097d63e533d50ea350a1eab6c2",
+    "translated_value": "链接已复制到剪贴板"
+  },
+  "web_share_no_network": {
+    "source_hash": "1dd7eb726fa8ae8ba6573eaebb50fca694a8e2b3a893ab06aa703b61e526b14d",
+    "translated_value": "请开启个人热点或连接 Wi-Fi 后再共享"
+  },
+  "web_share_step_1": {
+    "source_hash": "658bf8c02c5654fe6a6d608eb4c6a8d69754645efc82dc8119e71536df3c57de",
+    "translated_value": "让接收设备连接到此热点或同一 Wi-Fi 网络"
+  },
+  "web_share_step_2": {
+    "source_hash": "9dcad5b2c927540558d71fbc0f77749468e3d321d9e0f59b6a561a34679a71e0",
+    "translated_value": "扫描二维码，或在任意浏览器中输入网址"
+  },
+  "web_share_stop_sharing": {
+    "source_hash": "042afa22248968fdcaed8522959441cf87fb4ec09f8fcdf1359c1ba481a03b71",
+    "translated_value": "停止共享"
+  },
+  "pref_folders_browse_system": {
+    "source_hash": "41df20cbd7499c8bcfaf9e1ace965520def6dbd7246444e8863a0011da0861b4",
+    "translated_value": "选择文件夹…"
+  },
+  "pref_folders_internal_storage": {
+    "source_hash": "8701c297a21e9cb7a3f8bf0d62e2b8b0c656b8533979b5e9f9f99678839ae7c5",
+    "translated_value": "内部存储"
+  },
+  "pref_exclusion_screen_title": {
+    "source_hash": "7ec409b22a88275a7f9a32a638f72afbaea999c5d0ded5bc7aca8f8b15f13a6d",
+    "translated_value": "排除的文件夹"
+  },
+  "pref_exclusion_screen_summary": {
+    "source_hash": "70e8e478f28497fe196c23efa84c3fd8f4718c0e36a1ce741285d8a9f4538f18",
+    "translated_value": "从媒体库中隐藏所选文件夹及其所有内容。"
+  },
+  "pref_exclusion_empty_title": {
+    "source_hash": "3f0c3a9be44ef501322803042de1e8bd42d139d776f2042fe1c3a239a1a949f3",
+    "translated_value": "尚未排除任何文件夹"
+  },
+  "pref_exclusion_empty_summary": {
+    "source_hash": "9204d78a750dae977d0a09cd7c1b910591343ea09dbfd9ba1503733c3235dd28",
+    "translated_value": "选择一个上级文件夹，即可将其及所有子文件夹隐藏。"
+  },
+  "pref_exclusion_choose_folders": {
+    "source_hash": "be14f3b45120f0d9b2e7a49e3f827bd5b2f811fd45b1a0893ef4150ccfbeddad",
+    "translated_value": "选择文件夹"
+  },
+  "pref_exclusion_picker_title": {
+    "source_hash": "b4ef0c3d32e30246905604fec033c913f512780f470a8130714279739eb1d091",
+    "translated_value": "排除文件夹"
+  },
+  "pref_exclusion_picker_hint": {
+    "source_hash": "2ef29131a23762ff6ae59700ec5d47795db8d304b9c4bdbab19160ecb023216b",
+    "translated_value": "选择某个文件夹时，也会同时排除其所有子文件夹。"
+  },
+  "pref_exclusion_included": {
+    "source_hash": "ba829a98b799408899294035fa50f73daa14b204e672049da9697d5b3e8d5757",
+    "translated_value": "已包含"
+  },
+  "pref_exclusion_picker_none_selected": {
+    "source_hash": "56f201cdaa7df81cacd98dc0d57ffd7156083a33d9ea87611acfa59a6dbf8e02",
+    "translated_value": "子文件夹将自动包含"
+  },
+  "pref_exclusion_storage_volume": {
+    "source_hash": "2c773ccceea84d8e3b96d20a942681f5403563fddc5d5d32235aef1df88362a0",
+    "translated_value": "存储空间 · %1$s"
+  },
+  "pref_exclusion_included_by": {
+    "source_hash": "c8325a6a54d85ee666055acd90f8f794ee4570136c4249db8128bbee724463b9",
+    "translated_value": "由 %1$s 一并包含"
+  },
+  "pref_exclusion_choose_subfolder": {
+    "source_hash": "01264bebea094d2b81acf3a189d20ddfeafe66a437fa7a9e7c3dfd5182b7024c",
+    "translated_value": "请选择此存储空间中的一个文件夹。"
+  },
+  "pref_exclusion_selected_count#plural#one": {
+    "source_hash": "92d30f00e88a38b8970ba579d02209e8f070abf42b314bb5aa1837e641ce5630",
+    "translated_value": "已选择 %d 个文件夹"
+  },
+  "pref_exclusion_selected_count#plural#other": {
+    "source_hash": "9a7bdb4d5a20574cd14f83a9a386b5ad5c2ba0ad269a4dc2549b75cfaf89c3fc",
+    "translated_value": "已选择 %d 个文件夹"
+  },
+  "pref_exclusion_action_count#plural#one": {
+    "source_hash": "c91617d5821f7241683f391efc98ac498f17ca58079002d61e5ec9e84796b10a",
+    "translated_value": "排除 %d 个文件夹"
+  },
+  "pref_exclusion_action_count#plural#other": {
+    "source_hash": "c695ad79c912922905546ab75210abf2f220b65469418f25896f0a06cec6dc8d",
+    "translated_value": "排除 %d 个文件夹"
+  },
+  "pref_exclusion_selected_inside#plural#one": {
+    "source_hash": "34bf1dfd13e16420cc36b8e2a088427a7be13484c803e67266d81dd2e6968695",
+    "translated_value": "此文件夹内已选择 %d 项"
+  },
+  "pref_exclusion_selected_inside#plural#other": {
+    "source_hash": "34bf1dfd13e16420cc36b8e2a088427a7be13484c803e67266d81dd2e6968695",
+    "translated_value": "此文件夹内已选择 %d 项"
+  },
+  "pref_show_hidden_files_title": {
+    "source_hash": "ca75e94301b7de006c5e408e8900437468399547d561e7d37d10d3bcf5ad24b3",
+    "translated_value": "显示隐藏文件和文件夹"
+  },
+  "pref_show_hidden_files_summary": {
+    "source_hash": "ec2d45ea699f285ea9d5a32568491f1a3c93b691de99a894427e81c6d3e62853",
+    "translated_value": "显示名称以点号开头的文件和文件夹中的媒体内容。.nomedia 设置单独生效。"
   }
 }
