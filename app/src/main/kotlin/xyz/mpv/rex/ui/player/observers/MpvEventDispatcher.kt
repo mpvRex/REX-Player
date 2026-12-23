@@ -22,6 +22,10 @@ class MpvEventDispatcher(
     fun onSeekingChanged(isSeeking: Boolean)
     fun onEofReached(isEof: Boolean)
     fun onAudioTrackChanged(aid: String)
+    fun onSubtitleTrackChanged(sid: String)
+    fun onSubtitleTextChanged(text: String)
+    fun onSubtitleVisibilityChanged(visible: Boolean)
+    fun onTrackListChanged()
     fun onSkipSilenceLevelChanged(levelDb: String)
     fun onLuaInvocation(property: String, value: String)
     fun onStartFile()
@@ -31,7 +35,10 @@ class MpvEventDispatcher(
   }
 
   fun dispatchProperty(property: String) {
-    // Currently no properties use this signature
+    when (property) {
+      "sid" -> listener.onSubtitleTrackChanged("no")
+      "sub-text" -> listener.onSubtitleTextChanged("")
+    }
   }
 
   fun dispatchProperty(property: String, value: Long) {
@@ -47,12 +54,15 @@ class MpvEventDispatcher(
       "paused-for-cache" -> listener.onPausedForCacheChanged(value)
       "seeking" -> listener.onSeekingChanged(value)
       "eof-reached" -> listener.onEofReached(value)
+      "sub-visibility" -> listener.onSubtitleVisibilityChanged(value)
     }
   }
 
   fun dispatchProperty(property: String, value: String) {
     when {
       property == "aid" -> listener.onAudioTrackChanged(value)
+      property == "sid" -> listener.onSubtitleTrackChanged(value)
+      property == "sub-text" -> listener.onSubtitleTextChanged(value)
       property == AudioFilterLabels.SKIP_SILENCE_METADATA_PROPERTY ->
         listener.onSkipSilenceLevelChanged(value)
       property.substringBeforeLast("/") == "user-data/mpvex" ->
@@ -71,7 +81,9 @@ class MpvEventDispatcher(
 
   @Suppress("UnusedParameter")
   fun dispatchProperty(property: String, value: MPVNode) {
-    // Currently no MPVNode properties are handled
+    if (property == "track-list") {
+      listener.onTrackListChanged()
+    }
   }
 
   fun dispatchEvent(eventId: Int) {

@@ -3,8 +3,8 @@ package xyz.mpv.rex.ui.player.managers
 import android.os.SystemClock
 
 /**
- * Accumulates wall-clock time saved by Skip Silence across both Trim seeks and
- * Fast-Forward boosts, and flushes deltas to persistent storage in batches.
+ * Accumulates wall-clock time saved by Skip Silence across Trim seeks, audio Fast-Forward
+ * boosts, and subtitle-gap Fast-Forward boosts, and flushes deltas to persistent storage in batches.
  *
  * All calculations are relative to the user's intended [baseSpeed]:
  *  - Trim seek: `skippedMediaMs / baseSpeed`
@@ -16,6 +16,8 @@ class SkipSilenceTimeTracker(
     trimSkipCount: Long,
     fastForwardSavedMs: Long,
     fastForwardSkipCount: Long,
+    subtitleFfSavedMs: Long,
+    subtitleFfSkipCount: Long,
   ) -> Unit,
   private val elapsedRealtimeMs: () -> Long = { SystemClock.elapsedRealtime() },
   private val flushThresholdMs: Long = DEFAULT_FLUSH_THRESHOLD_MS,
@@ -25,6 +27,8 @@ class SkipSilenceTimeTracker(
     val trimSkipCount: Long,
     val fastForwardSavedMs: Long,
     val fastForwardSkipCount: Long,
+    val subtitleFfSavedMs: Long,
+    val subtitleFfSkipCount: Long,
   )
 
   private val lock = Any()
@@ -32,6 +36,7 @@ class SkipSilenceTimeTracker(
   private var isBoosting = false
   private var isSuspended = false
   private var isGestureOverridden = false
+  private var activeBoostSource = SkipSilenceBoostSource.AUDIO_FF
   private var baseSpeed = PlaybackSpeedController.DEFAULT_SPEED
   private var effectiveSpeed = PlaybackSpeedController.DEFAULT_SPEED
   private var boostStartElapsedMs: Long? = null
@@ -40,6 +45,20 @@ class SkipSilenceTimeTracker(
   private var pendingTrimSkipCount = 0L
   private var pendingFastForwardSavedMs = 0L
   private var pendingFastForwardSkipCount = 0L
+  private var pendingSubtitleFfSavedMs = 0L
+  private var pendingSubtitleFfSkipCount = 0L
+
+  fun onBoostSourceChanged(source: SkipSilenceBoostSource) {
+    val batch = synchronized(lock) {
+      if (activeBoostSource == source) return
+      val now = elapsedRealtimeMs()
+      settleActiveBoostLocked(now)
+      activeBoostSource = source
+      boostStartElapsedMs = if (canAccrueBoostLocked()) now else null
+      drainIfNeededLocked(force = false)
+    }
+    batch?.let(::emitBatch)
+  }
 
   fun onTrimSeek(skippedMediaMs: Long, currentBaseSpeed: Float) {
     if (skippedMediaMs <= 0L || currentBaseSpeed <= 0f) return
@@ -51,7 +70,7 @@ class SkipSilenceTimeTracker(
       pendingTrimSkipCount += 1L
       drainIfNeededLocked(force = false)
     }
-    batch?.let { onPersist(it.trimSavedMs, it.trimSkipCount, it.fastForwardSavedMs, it.fastForwardSkipCount) }
+    batch?.let(::emitBatch)
   }
 
   fun onPlaybackSpeedStateChanged(
@@ -71,13 +90,16 @@ class SkipSilenceTimeTracker(
       this.isGestureOverridden = isGestureOverridden
 
       if (!wasBoosting && isSkippingSilence && !isGestureOverridden && effectiveSpeed > baseSpeed) {
-        pendingFastForwardSkipCount += 1L
+        when (activeBoostSource) {
+          SkipSilenceBoostSource.AUDIO_FF -> pendingFastForwardSkipCount += 1L
+          SkipSilenceBoostSource.SUBTITLE_FF -> pendingSubtitleFfSkipCount += 1L
+        }
       }
 
       boostStartElapsedMs = if (canAccrueBoostLocked()) now else null
       drainIfNeededLocked(force = false)
     }
-    batch?.let { onPersist(it.trimSavedMs, it.trimSkipCount, it.fastForwardSavedMs, it.fastForwardSkipCount) }
+    batch?.let(::emitBatch)
   }
 
   fun onSuspendedChanged(suspended: Boolean) {
@@ -89,7 +111,7 @@ class SkipSilenceTimeTracker(
       boostStartElapsedMs = if (canAccrueBoostLocked()) now else null
       drainIfNeededLocked(force = suspended)
     }
-    batch?.let { onPersist(it.trimSavedMs, it.trimSkipCount, it.fastForwardSavedMs, it.fastForwardSkipCount) }
+    batch?.let(::emitBatch)
   }
 
   fun flush(force: Boolean = true) {
@@ -99,7 +121,18 @@ class SkipSilenceTimeTracker(
       boostStartElapsedMs = if (canAccrueBoostLocked()) now else null
       drainIfNeededLocked(force = force)
     }
-    batch?.let { onPersist(it.trimSavedMs, it.trimSkipCount, it.fastForwardSavedMs, it.fastForwardSkipCount) }
+    batch?.let(::emitBatch)
+  }
+
+  private fun emitBatch(batch: PendingBatch) {
+    onPersist(
+      batch.trimSavedMs,
+      batch.trimSkipCount,
+      batch.fastForwardSavedMs,
+      batch.fastForwardSkipCount,
+      batch.subtitleFfSavedMs,
+      batch.subtitleFfSkipCount,
+    )
   }
 
   private fun canAccrueBoostLocked(): Boolean =
@@ -114,13 +147,16 @@ class SkipSilenceTimeTracker(
     if (ratio <= 0.0) return
     val savedMs = (elapsedWallMs * ratio).toLong()
     if (savedMs > 0L) {
-      pendingFastForwardSavedMs += savedMs
+      when (activeBoostSource) {
+        SkipSilenceBoostSource.AUDIO_FF -> pendingFastForwardSavedMs += savedMs
+        SkipSilenceBoostSource.SUBTITLE_FF -> pendingSubtitleFfSavedMs += savedMs
+      }
     }
   }
 
   private fun drainIfNeededLocked(force: Boolean): PendingBatch? {
-    val totalSaved = pendingTrimSavedMs + pendingFastForwardSavedMs
-    val totalCount = pendingTrimSkipCount + pendingFastForwardSkipCount
+    val totalSaved = pendingTrimSavedMs + pendingFastForwardSavedMs + pendingSubtitleFfSavedMs
+    val totalCount = pendingTrimSkipCount + pendingFastForwardSkipCount + pendingSubtitleFfSkipCount
     if (totalSaved <= 0L && totalCount <= 0L) return null
     if (!force && totalSaved < flushThresholdMs) return null
     val batch = PendingBatch(
@@ -128,11 +164,15 @@ class SkipSilenceTimeTracker(
       trimSkipCount = pendingTrimSkipCount,
       fastForwardSavedMs = pendingFastForwardSavedMs,
       fastForwardSkipCount = pendingFastForwardSkipCount,
+      subtitleFfSavedMs = pendingSubtitleFfSavedMs,
+      subtitleFfSkipCount = pendingSubtitleFfSkipCount,
     )
     pendingTrimSavedMs = 0L
     pendingTrimSkipCount = 0L
     pendingFastForwardSavedMs = 0L
     pendingFastForwardSkipCount = 0L
+    pendingSubtitleFfSavedMs = 0L
+    pendingSubtitleFfSkipCount = 0L
     return batch
   }
 

@@ -425,6 +425,15 @@
     <string name="pref_audio_skip_silence_speed_title">Silence skip speed</string>
     <string name="pref_audio_skip_silence_threshold_title">Noise threshold</string>
     <string name="pref_audio_skip_silence_min_duration_title">Minimum silence length</string>
+    <string name="pref_audio_skip_silence_inline_summary_sub">Subtitle gaps (%1$.2fx, %2$.1f s)</string>
+    <string name="pref_audio_skip_silence_source_title">Detection</string>
+    <string name="pref_audio_skip_silence_source_subtitles">Subtitle gaps</string>
+    <string name="pref_audio_skip_silence_sub_delay_title">Gap delay</string>
+    <string name="pref_audio_skip_silence_ignore_sdh_title">Ignore non-speech cues</string>
+    <string name="pref_audio_skip_silence_sub_status_no_track">Select a text subtitle track</string>
+    <string name="pref_audio_skip_silence_sub_status_forced">Forced subtitles are not supported</string>
+    <string name="pref_audio_skip_silence_sub_status_hidden">Paused while subtitles are hidden</string>
+    <string name="pref_audio_skip_silence_sub_status_unsupported">Only text subtitles are supported</string>
 
     <string name="pref_advanced">Advanced</string>
     <string name="pref_advanced_summary">Configuration location, mpv.conf</string>

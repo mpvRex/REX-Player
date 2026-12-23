@@ -61,6 +61,8 @@ class UserStatisticsRepository(
     trimSkipCount: Long,
     fastForwardSavedMs: Long,
     fastForwardSkipCount: Long,
+    subtitleFfSavedMs: Long = 0L,
+    subtitleFfSkipCount: Long = 0L,
     nowMillis: Long = System.currentTimeMillis(),
   ) {
     recordMetrics(
@@ -74,6 +76,11 @@ class UserStatisticsRepository(
           metricKey = UserStatMetrics.SKIP_SILENCE_FF_SAVED_MS,
           valueDelta = fastForwardSavedMs,
           countDelta = fastForwardSkipCount,
+        ),
+        UserStatDelta(
+          metricKey = UserStatMetrics.SKIP_SILENCE_SUB_FF_SAVED_MS,
+          valueDelta = subtitleFfSavedMs,
+          countDelta = subtitleFfSkipCount,
         ),
       ),
       nowMillis = nowMillis,

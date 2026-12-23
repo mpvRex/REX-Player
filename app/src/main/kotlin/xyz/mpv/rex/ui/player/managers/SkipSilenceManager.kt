@@ -23,19 +23,24 @@ enum class SkipSilenceEngine {
   NONE,
   PRESCAN,
   LIVE_ASTATS,
+  SUBTITLE_GAPS,
 }
 
 data class SkipSilenceConfig(
   val enabled: Boolean = false,
+  val source: SkipSilenceSource = SkipSilenceSource.AUDIO,
   val mode: SkipSilenceMode = SkipSilenceMode.FAST_FORWARD,
   val boostSpeed: Float = DEFAULT_BOOST_SPEED,
   val thresholdDb: Int = DEFAULT_THRESHOLD_DB,
   val minDurationMs: Int = DEFAULT_MIN_DURATION_MS,
+  val subGapDelayMs: Int = DEFAULT_SUB_GAP_DELAY_MS,
+  val ignoreSdh: Boolean = true,
 ) {
   fun sanitized(): SkipSilenceConfig = copy(
     boostSpeed = boostSpeed.coerceIn(MIN_BOOST_SPEED, MAX_BOOST_SPEED),
     thresholdDb = thresholdDb.coerceIn(MIN_THRESHOLD_DB, MAX_THRESHOLD_DB),
     minDurationMs = minDurationMs.coerceIn(MIN_DURATION_MS, MAX_DURATION_MS),
+    subGapDelayMs = subGapDelayMs.coerceIn(MIN_SUB_GAP_DELAY_MS, MAX_SUB_GAP_DELAY_MS),
   )
 
   companion object {
@@ -53,6 +58,11 @@ data class SkipSilenceConfig(
     const val MIN_DURATION_MS = 500
     const val MAX_DURATION_MS = 4000
     const val MIN_DURATION_STEP_MS = 100
+
+    const val DEFAULT_SUB_GAP_DELAY_MS = 1000
+    const val MIN_SUB_GAP_DELAY_MS = 300
+    const val MAX_SUB_GAP_DELAY_MS = 3000
+    const val SUB_GAP_DELAY_STEP_MS = 100
   }
 }
 
@@ -96,10 +106,16 @@ class SkipSilenceManager(
       MPVLib.getPropertyString(AudioFilterLabels.SKIP_SILENCE_METADATA_PROPERTY)
     }.getOrNull()
   },
+  private val readCurrentSubText: () -> String? = {
+    runCatching {
+      MPVLib.getPropertyString("sub-text")
+    }.getOrNull()
+  },
   private val postSeekSettleMs: Long = DEFAULT_POST_SEEK_SETTLE_MS,
   private val trimVideoMinSkipMs: Long = TRIM_VIDEO_MIN_SKIP_MS,
   private val trimAudioMinSkipMs: Long = TRIM_AUDIO_MIN_SKIP_MS,
   private val onTrimSeekConfirmed: (Long) -> Unit = {},
+  private val onBoostSourceChanged: (SkipSilenceBoostSource) -> Unit = {},
   private val onFlushStats: () -> Unit = {},
 ) {
   private val lock = Any()
@@ -110,6 +126,9 @@ class SkipSilenceManager(
 
   private val _activeEngine = MutableStateFlow(SkipSilenceEngine.NONE)
   val activeEngine: StateFlow<SkipSilenceEngine> = _activeEngine.asStateFlow()
+
+  private val _subtitleTrackStatus = MutableStateFlow(SubtitleTrackStatus.NO_TRACK)
+  val subtitleTrackStatus: StateFlow<SubtitleTrackStatus> = _subtitleTrackStatus.asStateFlow()
 
   // Media context
   private var isNetworkStream = false
@@ -137,6 +156,9 @@ class SkipSilenceManager(
   private var liveFilterAttached = false
   private var preScanRequested = false
   private var lastLevelDb: Double? = null
+  private var lastRawSubText: String? = null
+  private var hasSpokenSubtitleText = false
+  private var lastEmittedBoostSource: SkipSilenceBoostSource? = null
   private var activeEmittedBoost: Float? = null
 
   // Timers
@@ -148,6 +170,7 @@ class SkipSilenceManager(
   private data class EngineSideEffects(
     val liveFilterAction: Boolean? = null,
     val preScanActions: List<Boolean> = emptyList(),
+    val boostSourceAction: SkipSilenceBoostSource? = null,
   )
 
   fun isLiveFilterNeeded(): Boolean = synchronized(lock) {
@@ -160,9 +183,12 @@ class SkipSilenceManager(
     var boostToEmit: Float? = null
     var shouldEmitBoost = false
     var prescanEvalPos: Double? = null
+    var shouldPollSubText = false
+    var shouldPollLive = false
 
     synchronized(lock) {
       val previous = config
+      val previousEngine = _activeEngine.value
       config = sanitized
 
       if (!sanitized.enabled) {
@@ -179,27 +205,38 @@ class SkipSilenceManager(
         _state.value = SkipSilenceState.IDLE
       } else {
         effects = syncEngineLocked()
+        val engineSwitched = previous.enabled && previousEngine != _activeEngine.value
+        if (engineSwitched) {
+          if (cancelBoostAndTimersLocked()) {
+            boostToEmit = null
+            shouldEmitBoost = true
+          }
+          isSettling = false
+        }
+        val freshActivation = !previous.enabled || engineSwitched
+
         when (_activeEngine.value) {
           SkipSilenceEngine.PRESCAN -> {
             val env = envelope
             if (env != null && (
-                !previous.enabled ||
+                freshActivation ||
                 sanitized.thresholdDb != previous.thresholdDb ||
                 sanitized.minDurationMs != previous.minDurationMs
               )
             ) {
               cachedWindows = env.extractSkippableWindows(sanitized.thresholdDb, sanitized.minDurationMs)
             }
-            if (!previous.enabled) {
+            if (freshActivation) {
               isSettling = false
               _state.value = if (isSuspendedLocked()) SkipSilenceState.SUSPENDED else SkipSilenceState.LISTENING
             }
             prescanEvalPos = lastTimePosSec
           }
           SkipSilenceEngine.LIVE_ASTATS -> {
-            if (!previous.enabled) {
+            if (freshActivation) {
               isSettling = false
               _state.value = if (isSuspendedLocked()) SkipSilenceState.SUSPENDED else SkipSilenceState.LISTENING
+              shouldPollLive = !isSuspendedLocked()
             } else {
               val level = lastLevelDb
               when (_state.value) {
@@ -238,6 +275,62 @@ class SkipSilenceManager(
               }
             }
           }
+          SkipSilenceEngine.SUBTITLE_GAPS -> {
+            if (sanitized.ignoreSdh != previous.ignoreSdh) {
+              hasSpokenSubtitleText = SubtitleGapFilter.hasSpokenSubtitleText(lastRawSubText, sanitized.ignoreSdh)
+            }
+            if (freshActivation) {
+              isSettling = false
+              if (isSuspendedLocked()) {
+                _state.value = SkipSilenceState.SUSPENDED
+              } else {
+                _state.value = SkipSilenceState.LISTENING
+                shouldPollSubText = true
+              }
+            } else if (isSuspendedLocked()) {
+              if (cancelBoostAndTimersLocked()) {
+                boostToEmit = null
+                shouldEmitBoost = true
+              }
+              _state.value = SkipSilenceState.SUSPENDED
+            } else {
+              when (_state.value) {
+                SkipSilenceState.BOOSTING -> {
+                  if (hasSpokenSubtitleText) {
+                    cancelSilenceTimerLocked()
+                    _state.value = SkipSilenceState.LISTENING
+                    if (activeEmittedBoost != null) {
+                      activeEmittedBoost = null
+                      boostToEmit = null
+                      shouldEmitBoost = true
+                    }
+                  } else if (abs(sanitized.boostSpeed - previous.boostSpeed) > 0.001f) {
+                    activeEmittedBoost = sanitized.boostSpeed
+                    boostToEmit = sanitized.boostSpeed
+                    shouldEmitBoost = true
+                  }
+                }
+                SkipSilenceState.PENDING_SILENCE -> {
+                  if (hasSpokenSubtitleText) {
+                    cancelSilenceTimerLocked()
+                    _state.value = SkipSilenceState.LISTENING
+                  } else if (sanitized.subGapDelayMs != previous.subGapDelayMs) {
+                    startSilenceTimerLocked()
+                  }
+                }
+                SkipSilenceState.LISTENING -> {
+                  if (!isSettling && !hasSpokenSubtitleText) {
+                    startSilenceTimerLocked()
+                  }
+                }
+                SkipSilenceState.IDLE,
+                SkipSilenceState.SUSPENDED -> {
+                  _state.value = SkipSilenceState.LISTENING
+                  shouldPollSubText = !isSettling
+                }
+              }
+            }
+          }
           SkipSilenceEngine.NONE -> {
             _state.value = SkipSilenceState.IDLE
           }
@@ -250,6 +343,12 @@ class SkipSilenceManager(
       onSilenceBoostChanged(boostToEmit)
     }
     prescanEvalPos?.let { onTimePosChanged(it) }
+    if (shouldPollLive) {
+      readCurrentLevelDb()?.let { onLevelMetadataChanged(it) }
+    }
+    if (shouldPollSubText) {
+      evaluatePolledSubtitleText()
+    }
   }
 
   /**
@@ -276,6 +375,8 @@ class SkipSilenceManager(
       this.pendingTrimTargetSec = null
       this.pendingTrimSkippedMs = null
       this.lastLevelDb = null
+      this.lastRawSubText = null
+      this.hasSpokenSubtitleText = false
 
       shouldClearBoost = cancelBoostAndTimersLocked()
       // Force fresh pre-scan signal for the newly loaded media if pre-scan was already active.
@@ -491,7 +592,63 @@ class SkipSilenceManager(
     }
   }
 
+  fun onSubtitleTrackStatusChanged(status: SubtitleTrackStatus) {
+    var shouldClearBoost = false
+    var shouldPollSubText = false
+    synchronized(lock) {
+      val changed = _subtitleTrackStatus.value != status
+      _subtitleTrackStatus.value = status
+      if (!config.enabled || _activeEngine.value != SkipSilenceEngine.SUBTITLE_GAPS) {
+        return@synchronized
+      }
+      if (status != SubtitleTrackStatus.USABLE) {
+        if (changed) {
+          lastRawSubText = null
+          hasSpokenSubtitleText = false
+        }
+        shouldClearBoost = suspendLocked()
+      } else if (changed || _state.value == SkipSilenceState.SUSPENDED || _state.value == SkipSilenceState.IDLE) {
+        resumeIfReadyLocked(withSettle = true)
+        shouldPollSubText = !isSettling && !isSuspendedLocked()
+      }
+    }
+    if (shouldClearBoost) onSilenceBoostChanged(null)
+    if (shouldPollSubText) evaluatePolledSubtitleText()
+  }
+
+  fun onSubtitleTextChanged(rawText: String?) {
+    var shouldClearBoost = false
+    synchronized(lock) {
+      lastRawSubText = rawText
+      val hasSpeech = SubtitleGapFilter.hasSpokenSubtitleText(rawText, config.ignoreSdh)
+      hasSpokenSubtitleText = hasSpeech
+      if (!config.enabled || _activeEngine.value != SkipSilenceEngine.SUBTITLE_GAPS) return@synchronized
+      if (isSuspendedLocked() || isSettling) return@synchronized
+
+      if (!hasSpeech) {
+        if (_state.value == SkipSilenceState.LISTENING) {
+          startSilenceTimerLocked()
+        }
+      } else {
+        cancelSilenceTimerLocked()
+        if (_state.value == SkipSilenceState.BOOSTING || _state.value == SkipSilenceState.PENDING_SILENCE) {
+          _state.value = SkipSilenceState.LISTENING
+          if (activeEmittedBoost != null) {
+            activeEmittedBoost = null
+            shouldClearBoost = true
+          }
+        }
+      }
+    }
+    if (shouldClearBoost) onSilenceBoostChanged(null)
+  }
+
+  private fun evaluatePolledSubtitleText() {
+    onSubtitleTextChanged(readCurrentSubText())
+  }
+
   fun onPauseChanged(paused: Boolean) {
+    var shouldPollSubText = false
     val shouldClearBoost = synchronized(lock) {
       isPaused = paused
       if (paused) {
@@ -499,14 +656,17 @@ class SkipSilenceManager(
         suspendLocked()
       } else {
         resumeIfReadyLocked(withSettle = false)
+        shouldPollSubText = shouldPollSubtitleAfterResumeLocked()
         false
       }
     }
     if (shouldClearBoost) onSilenceBoostChanged(null)
+    if (shouldPollSubText) evaluatePolledSubtitleText()
     if (paused) onFlushStats()
   }
 
   fun onPausedForCacheChanged(buffering: Boolean) {
+    var shouldPollSubText = false
     val shouldClearBoost = synchronized(lock) {
       isBuffering = buffering
       if (buffering) {
@@ -514,13 +674,16 @@ class SkipSilenceManager(
         suspendLocked()
       } else {
         resumeIfReadyLocked(withSettle = false)
+        shouldPollSubText = shouldPollSubtitleAfterResumeLocked()
         false
       }
     }
     if (shouldClearBoost) onSilenceBoostChanged(null)
+    if (shouldPollSubText) evaluatePolledSubtitleText()
   }
 
   fun onEofChanged(eof: Boolean) {
+    var shouldPollSubText = false
     val shouldClearBoost = synchronized(lock) {
       isEof = eof
       if (eof) {
@@ -528,12 +691,21 @@ class SkipSilenceManager(
         suspendLocked()
       } else {
         resumeIfReadyLocked(withSettle = false)
+        shouldPollSubText = shouldPollSubtitleAfterResumeLocked()
         false
       }
     }
     if (shouldClearBoost) onSilenceBoostChanged(null)
+    if (shouldPollSubText) evaluatePolledSubtitleText()
     if (eof) onFlushStats()
   }
+
+  private fun shouldPollSubtitleAfterResumeLocked(): Boolean =
+    config.enabled &&
+      _activeEngine.value == SkipSilenceEngine.SUBTITLE_GAPS &&
+      !isSuspendedLocked() &&
+      !isSettling &&
+      _state.value == SkipSilenceState.LISTENING
 
   fun onSeekStarted() {
     // Note: Do NOT clear `lastTrimTargetSec` here because MPV_EVENT_SEEK fires for our own Trim seek!
@@ -586,6 +758,9 @@ class SkipSilenceManager(
       isEof = false
       isSeeking = false
       lastLevelDb = null
+      lastRawSubText = null
+      hasSpokenSubtitleText = false
+      _subtitleTrackStatus.value = SubtitleTrackStatus.NO_TRACK
       lastTimePosSec = null
       lastTrimTargetSec = null
       pendingTrimTargetSec = null
@@ -674,6 +849,10 @@ class SkipSilenceManager(
       cancelTimersLocked()
       isSettling = false
       lastLevelDb = null
+      lastRawSubText = null
+      hasSpokenSubtitleText = false
+      _subtitleTrackStatus.value = SubtitleTrackStatus.NO_TRACK
+      lastEmittedBoostSource = null
       lastTimePosSec = null
       lastTrimTargetSec = null
       pendingTrimTargetSec = null
@@ -697,6 +876,7 @@ class SkipSilenceManager(
   private fun syncEngineLocked(): EngineSideEffects {
     val desiredEngine = when {
       !config.enabled -> SkipSilenceEngine.NONE
+      config.source == SkipSilenceSource.SUBTITLE_GAPS -> SkipSilenceEngine.SUBTITLE_GAPS
       !isNetworkStream && !preScanFailed -> SkipSilenceEngine.PRESCAN
       else -> SkipSilenceEngine.LIVE_ASTATS
     }
@@ -704,6 +884,12 @@ class SkipSilenceManager(
 
     val desiredLiveFilter = desiredEngine == SkipSilenceEngine.LIVE_ASTATS
     val desiredPreScan = desiredEngine == SkipSilenceEngine.PRESCAN && !isLoadingFile && hasActiveAudio
+    val desiredBoostSource = when (desiredEngine) {
+      SkipSilenceEngine.SUBTITLE_GAPS -> SkipSilenceBoostSource.SUBTITLE_FF
+      SkipSilenceEngine.PRESCAN,
+      SkipSilenceEngine.LIVE_ASTATS -> SkipSilenceBoostSource.AUDIO_FF
+      SkipSilenceEngine.NONE -> null
+    }
 
     var liveFilterAction: Boolean? = null
     if (desiredLiveFilter != liveFilterAttached) {
@@ -717,26 +903,41 @@ class SkipSilenceManager(
       preScanActions.add(desiredPreScan)
     }
 
-    if (desiredEngine != SkipSilenceEngine.LIVE_ASTATS) {
+    var boostSourceAction: SkipSilenceBoostSource? = null
+    if (desiredBoostSource != null && desiredBoostSource != lastEmittedBoostSource) {
+      lastEmittedBoostSource = desiredBoostSource
+      boostSourceAction = desiredBoostSource
+    }
+
+    if (desiredEngine != SkipSilenceEngine.LIVE_ASTATS && desiredEngine != SkipSilenceEngine.SUBTITLE_GAPS) {
       cancelSilenceTimerLocked()
+    }
+    if (desiredEngine != SkipSilenceEngine.LIVE_ASTATS) {
       lastLevelDb = null
     }
 
     return EngineSideEffects(
       liveFilterAction = liveFilterAction,
       preScanActions = preScanActions,
+      boostSourceAction = boostSourceAction,
     )
   }
 
   private fun applyEngineSideEffects(effects: EngineSideEffects) {
+    effects.boostSourceAction?.let(onBoostSourceChanged)
     effects.liveFilterAction?.let { audioFilterManager.setSkipSilence(it) }
     for (scanActive in effects.preScanActions) {
       onPreScanRequested(scanActive)
     }
   }
 
-  private fun isSuspendedLocked(): Boolean =
-    isPaused || isSeeking || isBuffering || isEof || isLoadingFile || !hasActiveAudio
+  private fun isSuspendedLocked(): Boolean {
+    if (isPaused || isSeeking || isBuffering || isEof || isLoadingFile) return true
+    return when (_activeEngine.value) {
+      SkipSilenceEngine.SUBTITLE_GAPS -> _subtitleTrackStatus.value != SubtitleTrackStatus.USABLE
+      else -> !hasActiveAudio
+    }
+  }
 
   private fun suspendLocked(): Boolean {
     val cleared = cancelBoostAndTimersLocked()
@@ -780,6 +981,7 @@ class SkipSilenceManager(
 
   private fun onSettleComplete(expectedGen: Long) {
     var shouldPollLive = false
+    var shouldPollSubText = false
     var prescanEvalPos: Double? = null
 
     synchronized(lock) {
@@ -795,6 +997,9 @@ class SkipSilenceManager(
         SkipSilenceEngine.LIVE_ASTATS -> {
           shouldPollLive = _state.value == SkipSilenceState.LISTENING
         }
+        SkipSilenceEngine.SUBTITLE_GAPS -> {
+          shouldPollSubText = _state.value == SkipSilenceState.LISTENING
+        }
         SkipSilenceEngine.PRESCAN -> {
           prescanEvalPos = lastTimePosSec
         }
@@ -805,6 +1010,9 @@ class SkipSilenceManager(
     if (shouldPollLive) {
       readCurrentLevelDb()?.let { onLevelMetadataChanged(it) }
     }
+    if (shouldPollSubText) {
+      evaluatePolledSubtitleText()
+    }
     prescanEvalPos?.let { onTimePosChanged(it) }
   }
 
@@ -812,7 +1020,11 @@ class SkipSilenceManager(
     cancelSilenceTimerLocked()
     _state.value = SkipSilenceState.PENDING_SILENCE
     val gen = ++silenceTimerGeneration
-    val delayMs = config.minDurationMs.toLong()
+    val delayMs = if (_activeEngine.value == SkipSilenceEngine.SUBTITLE_GAPS) {
+      config.subGapDelayMs.toLong()
+    } else {
+      config.minDurationMs.toLong()
+    }
     pendingSilenceJob = scope.launch {
       delay(delayMs)
       onSilenceTimerElapsed(gen)
@@ -821,10 +1033,11 @@ class SkipSilenceManager(
 
   private fun onSilenceTimerElapsed(expectedGen: Long) {
     val boostToEmit: Float? = synchronized(lock) {
+      val engine = _activeEngine.value
       if (
         expectedGen != silenceTimerGeneration ||
         !config.enabled ||
-        _activeEngine.value != SkipSilenceEngine.LIVE_ASTATS ||
+        (engine != SkipSilenceEngine.LIVE_ASTATS && engine != SkipSilenceEngine.SUBTITLE_GAPS) ||
         isSuspendedLocked() ||
         isSettling ||
         _state.value != SkipSilenceState.PENDING_SILENCE

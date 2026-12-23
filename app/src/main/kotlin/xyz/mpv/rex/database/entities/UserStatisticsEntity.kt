@@ -29,9 +29,11 @@ data class UserStatisticsEntity(
 object UserStatMetrics {
   const val SKIP_SILENCE_TRIM_SAVED_MS = "skip_silence.trim_saved_ms"
   const val SKIP_SILENCE_FF_SAVED_MS = "skip_silence.ff_saved_ms"
+  const val SKIP_SILENCE_SUB_FF_SAVED_MS = "skip_silence.sub_ff_saved_ms"
 
   val SKIP_SILENCE_SAVED_MS_KEYS = listOf(
     SKIP_SILENCE_TRIM_SAVED_MS,
     SKIP_SILENCE_FF_SAVED_MS,
+    SKIP_SILENCE_SUB_FF_SAVED_MS,
   )
 }

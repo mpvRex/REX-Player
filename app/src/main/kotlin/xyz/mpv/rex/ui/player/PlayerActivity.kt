@@ -345,6 +345,26 @@ class PlayerActivity :
         viewModel.skipSilenceManager.onAudioTrackChanged(aid)
       }
 
+      override fun onSubtitleTrackChanged(sid: String) {
+        if (!mpvInitialized || player.isExiting || isFinishing) return
+        viewModel.refreshSubtitleSkipSilenceContext(sidOverride = sid)
+      }
+
+      override fun onSubtitleTextChanged(text: String) {
+        if (!mpvInitialized || player.isExiting || isFinishing) return
+        viewModel.onSkipSilenceSubtitleTextChanged(text)
+      }
+
+      override fun onSubtitleVisibilityChanged(visible: Boolean) {
+        if (!mpvInitialized || player.isExiting || isFinishing) return
+        viewModel.refreshSubtitleSkipSilenceContext(visibleOverride = visible)
+      }
+
+      override fun onTrackListChanged() {
+        if (!mpvInitialized || player.isExiting || isFinishing) return
+        viewModel.refreshSubtitleSkipSilenceContext()
+      }
+
       override fun onSkipSilenceLevelChanged(levelDb: String) {
         if (!mpvInitialized || player.isExiting || isFinishing) return
         viewModel.skipSilenceManager.onLevelMetadataChanged(levelDb)
@@ -1427,6 +1447,7 @@ class PlayerActivity :
       isNetwork = isNetwork,
       hasVideoTrack = hasVideoTrack,
     )
+    viewModel.refreshSubtitleSkipSilenceContext()
   }
 
   /**

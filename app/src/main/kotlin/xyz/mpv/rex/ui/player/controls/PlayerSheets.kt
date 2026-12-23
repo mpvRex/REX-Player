@@ -302,6 +302,7 @@ fun PlayerSheets(
       val skipSilenceEnabled by viewModel.isSkipSilenceEnabled.composeCollectAsState()
       val isNetworkStream by viewModel.isNetworkStream.composeCollectAsState()
       val isSkipSilenceTrimSupported by viewModel.isSkipSilenceTrimSupported.composeCollectAsState()
+      val subtitleGapTrackStatus by viewModel.subtitleGapTrackStatus.composeCollectAsState()
 
       AudioTracksSheet(
         tracks = audioTracks,
@@ -315,6 +316,7 @@ fun PlayerSheets(
         skipSilenceEnabled = skipSilenceEnabled,
         onSkipSilenceEnabledChange = viewModel::setSkipSilenceEnabled,
         isNetworkStream = isNetworkStream || !isSkipSilenceTrimSupported,
+        subtitleTrackStatus = subtitleGapTrackStatus,
       )
     }
 
