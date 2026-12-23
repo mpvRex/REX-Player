@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -29,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import xyz.mpv.rex.preferences.AppearancePreferences
 import xyz.mpv.rex.preferences.ControlStyle
@@ -45,6 +47,57 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 
 val LocalInControlsDock = staticCompositionLocalOf { false }
+
+/**
+ * Optional shape override supplied by a segmented group so each button inside the group
+ * draws its own connected corners (full outer corners, tighter inner corners).
+ */
+val LocalControlsButtonShape = staticCompositionLocalOf<RoundedCornerShape?> { null }
+
+/** Corner radius applied to facing edges of adjacent buttons inside a segmented group. */
+val SegmentedInnerCornerRadius: Dp = 6.dp
+
+/** Gap between adjacent buttons inside a segmented group. */
+val SegmentedItemGap: Dp = 2.dp
+
+/**
+ * Computes the connected-group corner shape for an item at [index] in a group of [count] items.
+ * Outer edges follow [outerRadius]; edges facing a sibling flatten to [innerRadius].
+ */
+fun segmentedButtonShape(
+  index: Int,
+  count: Int,
+  outerRadius: Dp,
+  innerRadius: Dp = minOf(outerRadius, SegmentedInnerCornerRadius),
+): RoundedCornerShape {
+  val start = if (index == 0) outerRadius else innerRadius
+  val end = if (index == count - 1) outerRadius else innerRadius
+  return RoundedCornerShape(
+    topStart = start,
+    bottomStart = start,
+    topEnd = end,
+    bottomEnd = end,
+  )
+}
+
+/**
+ * Connected button group with no outer container background and no extra padding.
+ * Each child renders its own surface with a position-aware shape via [LocalControlsButtonShape].
+ */
+@Composable
+fun SegmentedControlsGroup(
+  modifier: Modifier = Modifier,
+  content: @Composable RowScope.() -> Unit,
+) {
+  CompositionLocalProvider(LocalInControlsDock provides false) {
+    Row(
+      modifier = modifier.heightIn(min = ControlStyle.CAPSULE_HEIGHT),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(SegmentedItemGap),
+      content = content,
+    )
+  }
+}
 
 @Suppress("ModifierClickableOrder")
 @OptIn(ExperimentalFoundationApi::class)
@@ -71,7 +124,7 @@ fun ControlsButton(
   // Standalone buttons use the same radius as capsules: they are the same 42dp height, so only that
   // makes the "maximum radius" setting render a true pill everywhere. Inset by 4dp they looked
   // visibly less rounded next to a grouped capsule.
-  val buttonShape = style.shape
+  val buttonShape = LocalControlsButtonShape.current ?: style.shape
 
   val colors = style.surfaceColors(inDock = inDock, useGlass = enableGlass, matchTheme = matchTheme)
   val hideBackground = !style.showBackground

@@ -1,6 +1,8 @@
 package xyz.mpv.rex.ui.player.controls
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import xyz.mpv.rex.preferences.PlayerButton
@@ -35,6 +37,36 @@ data class PlayerButtonContext(
   /** Centre transport renders smaller when the playback bar is docked at the bottom. */
   val isPlaybackControlsAtBottom: Boolean = false,
 )
+
+/**
+ * Returns a visibility predicate matching the conditional guards inside [RenderPlayerButton], so
+ * segmented button groups assign outer pill corners to the first and last *actually visible*
+ * buttons instead of hidden/unavailable ones.
+ */
+@Composable
+fun PlayerButtonContext.rememberButtonVisibility(isPortrait: Boolean): (PlayerButton) -> Boolean {
+  val hasPlaylist = viewModel.hasPlaylistSupport()
+  val hasActiveStop =
+    if (!isPortrait) {
+      viewModel.currentStopLineup.collectAsState().value.active != null
+    } else {
+      false
+    }
+  val hasVideoQualities = viewModel.availableVideoQualities.collectAsState().value.size > 1
+  return remember(hasPlaylist, hasActiveStop, hasVideoQualities, isPortrait) {
+    { button: PlayerButton ->
+      when (button) {
+        PlayerButton.NONE -> false
+        PlayerButton.SHUFFLE,
+        PlayerButton.PLAYLIST,
+        -> hasPlaylist
+        PlayerButton.CURRENT_CHAPTER -> !isPortrait && hasActiveStop
+        PlayerButton.VIDEO_QUALITY -> hasVideoQualities
+        else -> true
+      }
+    }
+  }
+}
 
 /** Renders [button] through [RenderPlayerButton] with the region's shared [context]. */
 @Composable

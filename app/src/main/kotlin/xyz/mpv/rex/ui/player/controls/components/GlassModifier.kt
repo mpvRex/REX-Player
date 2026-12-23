@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 // Custom Glass Surface Modifier that renders true directional inner shadows and clipped outer shadows
@@ -45,24 +46,35 @@ fun Modifier.glassSurface(
     val outerShadowBlurPx = with(density) { outerShadowBlur.toPx() }
     val outerShadowOffsetXPx = with(density) { outerShadowOffsetX.toPx() }
     val outerShadowOffsetYPx = with(density) { outerShadowOffsetY.toPx() }
-    
-    val cornerRadiusPx = with(density) { shape.topStart.toPx(size, density) }
+
+    val topStart = shape.topStart.toPx(size, density)
+    val topEnd = shape.topEnd.toPx(size, density)
+    val bottomEnd = shape.bottomEnd.toPx(size, density)
+    val bottomStart = shape.bottomStart.toPx(size, density)
+
+    val isRtl = layoutDirection == LayoutDirection.Rtl
+    val tl = if (isRtl) topEnd else topStart
+    val tr = if (isRtl) topStart else topEnd
+    val br = if (isRtl) bottomStart else bottomEnd
+    val bl = if (isRtl) bottomEnd else bottomStart
+
+    val roundRect = RoundRect(
+        left = 0f,
+        top = 0f,
+        right = size.width,
+        bottom = size.height,
+        topLeftCornerRadius = CornerRadius(tl, tl),
+        topRightCornerRadius = CornerRadius(tr, tr),
+        bottomRightCornerRadius = CornerRadius(br, br),
+        bottomLeftCornerRadius = CornerRadius(bl, bl),
+    )
+    val rectPath = Path().apply { addRoundRect(roundRect) }
+    val cornerRadii = floatArrayOf(tl, tl, tr, tr, br, br, bl, bl)
     
     drawIntoCanvas { canvas ->
         if (outerShadowBlurPx > 0f && outerShadowColor.alpha > 0f) {
-            val path = Path().apply {
-                addRoundRect(
-                    RoundRect(
-                        left = 0f,
-                        top = 0f,
-                        right = size.width,
-                        bottom = size.height,
-                        cornerRadius = CornerRadius(cornerRadiusPx)
-                    )
-                )
-            }
             canvas.save()
-            canvas.clipPath(path, clipOp = ClipOp.Difference)
+            canvas.clipPath(rectPath, clipOp = ClipOp.Difference)
             
             val shadowPaint = android.graphics.Paint().apply {
                 color = android.graphics.Color.TRANSPARENT
@@ -73,18 +85,21 @@ fun Modifier.glassSurface(
                     outerShadowColor.toArgb()
                 )
             }
-            canvas.nativeCanvas.drawRoundRect(
-                0f, 0f, size.width, size.height,
-                cornerRadiusPx, cornerRadiusPx,
-                shadowPaint
-            )
+            val shadowPath = android.graphics.Path().apply {
+                addRoundRect(
+                    android.graphics.RectF(0f, 0f, size.width, size.height),
+                    cornerRadii,
+                    android.graphics.Path.Direction.CW,
+                )
+            }
+            canvas.nativeCanvas.drawPath(shadowPath, shadowPaint)
             canvas.restore()
         }
     }
     
-    drawRoundRect(
+    drawPath(
+        path = rectPath,
         color = backgroundColor,
-        cornerRadius = CornerRadius(cornerRadiusPx)
     )
     
     val innerShadowBlurPx = with(density) { innerShadowBlur.toPx() }
@@ -96,18 +111,6 @@ fun Modifier.glassSurface(
     val innerHighlightOffsetYPx = with(density) { innerHighlightOffsetY.toPx() }
     
     drawIntoCanvas { canvas ->
-        val rectPath = Path().apply {
-            addRoundRect(
-                RoundRect(
-                    left = 0f,
-                    top = 0f,
-                    right = size.width,
-                    bottom = size.height,
-                    cornerRadius = CornerRadius(cornerRadiusPx)
-                )
-            )
-        }
-        
         canvas.save()
         canvas.clipPath(rectPath)
         
@@ -133,7 +136,7 @@ fun Modifier.glassSurface(
                 )
                 val buttonPath = android.graphics.Path().apply {
                     val rectF = android.graphics.RectF(0f, 0f, size.width, size.height)
-                    addRoundRect(rectF, cornerRadiusPx, cornerRadiusPx, android.graphics.Path.Direction.CW)
+                    addRoundRect(rectF, cornerRadii, android.graphics.Path.Direction.CW)
                 }
                 op(buttonPath, android.graphics.Path.Op.DIFFERENCE)
             }
@@ -162,7 +165,7 @@ fun Modifier.glassSurface(
                 )
                 val buttonPath = android.graphics.Path().apply {
                     val rectF = android.graphics.RectF(0f, 0f, size.width, size.height)
-                    addRoundRect(rectF, cornerRadiusPx, cornerRadiusPx, android.graphics.Path.Direction.CW)
+                    addRoundRect(rectF, cornerRadii, android.graphics.Path.Direction.CW)
                 }
                 op(buttonPath, android.graphics.Path.Op.DIFFERENCE)
             }
@@ -176,10 +179,10 @@ fun Modifier.glassSurface(
     
     if (borderWidth > 0.dp && borderColor.alpha > 0f) {
         val borderWidthPx = with(density) { borderWidth.toPx() }
-        drawRoundRect(
+        drawPath(
+            path = rectPath,
             color = borderColor,
-            cornerRadius = CornerRadius(cornerRadiusPx),
-            style = Stroke(width = borderWidthPx)
+            style = Stroke(width = borderWidthPx),
         )
     }
 }

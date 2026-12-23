@@ -29,6 +29,8 @@ data class ControlStyle(
   val showBorder: Boolean = true,
   /** Multiplier applied to the border alpha. */
   val borderOpacity: Float = DEFAULT_BORDER_OPACITY,
+  /** When true, grouped buttons render as connected segmented pills instead of inside a single capsule. */
+  val segmentedGroups: Boolean = false,
 ) {
   /** Corner radius as a Compose shape, recomputed only when the radius changes. */
   val shape: RoundedCornerShape

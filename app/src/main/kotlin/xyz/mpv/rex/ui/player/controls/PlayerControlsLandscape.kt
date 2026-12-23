@@ -140,6 +140,7 @@ fun LandscapeControlsRegion(
     nodes = nodes,
     isPortrait = isPortrait,
     horizontalAlignment = horizontalAlignment,
+    isButtonVisible = context.rememberButtonVisibility(isPortrait),
     renderButton = { button, inDock ->
       context.Render(
         button,

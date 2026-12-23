@@ -2305,6 +2305,10 @@
     <string name="player_layout_editor_show_border">Show border</string>
     <!-- Label above the border opacity slider showing the current value; %1$d is a percentage from 0 to 100, for example 50. -->
     <string name="player_layout_editor_border_opacity">Border opacity: %1$d%%</string>
+    <!-- Switch label for drawing buttons in a group as a segmented control instead of separate buttons. -->
+    <string name="player_layout_editor_segmented_groups">Segmented button groups</string>
+    <!-- Toast shown when segmented groups are tapped while the button background is disabled and must be turned on first. -->
+    <string name="player_layout_editor_segmented_groups_requires_bg">Enable button background to use segmented groups</string>
     <!-- Button that restores the player control button style to its defaults. -->
     <string name="player_layout_editor_reset_style">Reset style</string>
     <string name="player_layout_editor_selection_gone">Selection no longer exists.</string>
