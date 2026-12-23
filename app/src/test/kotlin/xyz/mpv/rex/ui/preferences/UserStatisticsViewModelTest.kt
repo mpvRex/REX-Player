@@ -27,9 +27,8 @@ class UserStatisticsViewModelTest {
   private val repository = mockk<UserStatisticsRepository>(relaxed = true)
   private val dailyFlow = MutableStateFlow<List<UserStatisticsEntity>>(emptyList())
 
-  // Wednesday 2026-12-16 12:00 local time; current week = 2026-12-14..2026-12-20.
+  // Wednesday 2026-12-16 12:00 local time.
   private val now = localMillis(2026, 12, 16, 12, 0)
-  private val currentWeekStartDate = "2026-12-14"
 
   @Before
   fun setUp() {
@@ -46,41 +45,57 @@ class UserStatisticsViewModelTest {
     UserStatisticsViewModel(repository = repository, nowProvider = { now })
 
   @Test
-  fun `initial state is current week and empty when no data`() = runTest {
+  fun `initial state reports zero insights when no data`() = runTest {
     val viewModel = createViewModel()
     testDispatcher.scheduler.advanceUntilIdle()
 
     val state = viewModel.uiState.value
-    assertEquals(StatisticsRange.WEEK, state.selectedRange)
-    assertTrue(state.isCurrentWeek)
     assertFalse(state.isLoading)
     assertFalse(state.hasAnyData)
-    assertEquals(7, state.weekBuckets.size)
-    assertEquals(currentWeekStartDate, state.weekBuckets.first().date)
-    assertEquals("2026-12-20", state.weekBuckets.last().date)
-    assertTrue(state.weekBuckets.all { it.value == 0L })
-    assertEquals(0L, state.heroValue)
+    assertEquals(0L, state.skipSilenceToday.savedMs)
+    assertEquals(0L, state.skipSilenceWeek.savedMs)
+    assertEquals(0L, state.skipSilenceYear.savedMs)
+    assertEquals(0L, state.skipSilenceToday.skips)
+    assertEquals(0L, state.skipSilenceWeek.skips)
+    assertEquals(0L, state.skipSilenceYear.skips)
   }
 
   @Test
-  fun `week buckets and skip silence breakdown are derived from observed rows`() = runTest {
+  fun `insights sum skip silence rows per today, week and year`() = runTest {
     dailyFlow.value = listOf(
+      // Today (Wed)
       UserStatisticsEntity(
-        date = "2026-12-14",
+        date = "2026-12-16",
         metricKey = UserStatMetrics.SKIP_SILENCE_TRIM_SAVED_MS,
-        value = 10_000L,
-        count = 2L,
+        value = 3_000L,
+        count = 1L,
       ),
+      // Earlier this week (Mon)
       UserStatisticsEntity(
         date = "2026-12-14",
         metricKey = UserStatMetrics.SKIP_SILENCE_FF_SAVED_MS,
-        value = 5_000L,
-        count = 3L,
+        value = 7_000L,
+        count = 2L,
       ),
+      // Earlier this year
       UserStatisticsEntity(
-        date = "2026-12-10",
+        date = "2026-03-10",
         metricKey = UserStatMetrics.SKIP_SILENCE_TRIM_SAVED_MS,
-        value = 4_000L,
+        value = 20_000L,
+        count = 4L,
+      ),
+      // Previous year: only counted in hasAnyData, never in today/week/year insights
+      UserStatisticsEntity(
+        date = "2025-12-31",
+        metricKey = UserStatMetrics.SKIP_SILENCE_TRIM_SAVED_MS,
+        value = 50_000L,
+        count = 5L,
+      ),
+      // Other metric family: ignored by the Skip Silence card, but counts as data
+      UserStatisticsEntity(
+        date = "2026-12-16",
+        metricKey = "watch_time.ms",
+        value = 9_000L,
         count = 1L,
       ),
     )
@@ -90,116 +105,13 @@ class UserStatisticsViewModelTest {
 
     val state = viewModel.uiState.value
     assertTrue(state.hasAnyData)
-    assertEquals(15_000L, state.weekBuckets.first().value)
-    assertEquals(15_000L, state.heroValue)
-    assertEquals(10_000L, state.skipSilenceTrimSavedMs)
-    assertEquals(2L, state.skipSilenceTrimSkips)
-    assertEquals(5_000L, state.skipSilenceFastForwardSavedMs)
-    assertEquals(3L, state.skipSilenceFastForwardSkips)
-    assertEquals(15_000L, state.skipSilenceTotalMs)
-    assertEquals(5L, state.skipSilenceTotalSkips)
+    assertEquals(SkipSilenceInsight(savedMs = 3_000L, skips = 1L), state.skipSilenceToday)
+    assertEquals(SkipSilenceInsight(savedMs = 10_000L, skips = 3L), state.skipSilenceWeek)
+    assertEquals(SkipSilenceInsight(savedMs = 30_000L, skips = 7L), state.skipSilenceYear)
   }
 
   @Test
-  fun `range selection updates hero totals for today, week and all time`() = runTest {
-    dailyFlow.value = listOf(
-      // today (Wed)
-      UserStatisticsEntity(
-        date = "2026-12-16",
-        metricKey = UserStatMetrics.SKIP_SILENCE_TRIM_SAVED_MS,
-        value = 3_000L,
-        count = 1L,
-      ),
-      // earlier this week (Mon)
-      UserStatisticsEntity(
-        date = "2026-12-14",
-        metricKey = UserStatMetrics.SKIP_SILENCE_FF_SAVED_MS,
-        value = 7_000L,
-        count = 1L,
-      ),
-      // last week
-      UserStatisticsEntity(
-        date = "2026-12-10",
-        metricKey = UserStatMetrics.SKIP_SILENCE_TRIM_SAVED_MS,
-        value = 20_000L,
-        count = 1L,
-      ),
-    )
-
-    val viewModel = createViewModel()
-    testDispatcher.scheduler.advanceUntilIdle()
-
-    viewModel.selectRange(StatisticsRange.TODAY)
-    assertEquals(3_000L, viewModel.uiState.value.heroValue)
-
-    viewModel.selectRange(StatisticsRange.WEEK)
-    assertEquals(10_000L, viewModel.uiState.value.heroValue)
-
-    viewModel.selectRange(StatisticsRange.ALL_TIME)
-    assertEquals(30_000L, viewModel.uiState.value.heroValue)
-  }
-
-  @Test
-  fun `week navigation steps back and clamps to the current week`() = runTest {
-    val viewModel = createViewModel()
-    testDispatcher.scheduler.advanceUntilIdle()
-
-    assertTrue(viewModel.uiState.value.isCurrentWeek)
-
-    viewModel.previousWeek()
-    val previous = viewModel.uiState.value
-    assertFalse(previous.isCurrentWeek)
-    assertEquals("2026-12-07", previous.weekBuckets.first().date)
-    assertEquals("2026-12-13", previous.weekBuckets.last().date)
-
-    // nextWeek should return to the current week and become disabled.
-    viewModel.nextWeek()
-    val backToCurrent = viewModel.uiState.value
-    assertTrue(backToCurrent.isCurrentWeek)
-    assertEquals(currentWeekStartDate, backToCurrent.weekBuckets.first().date)
-
-    // Calling nextWeek while on the current week is a no-op.
-    viewModel.nextWeek()
-    assertEquals(currentWeekStartDate, viewModel.uiState.value.weekBuckets.first().date)
-  }
-
-  @Test
-  fun `selectWeek in the future is clamped to the current week`() = runTest {
-    val viewModel = createViewModel()
-    testDispatcher.scheduler.advanceUntilIdle()
-
-    val futureAnchor = localMillis(2027, 1, 11, 0, 0)
-    viewModel.selectWeek(futureAnchor)
-
-    val state = viewModel.uiState.value
-    assertTrue(state.isCurrentWeek)
-    assertEquals(currentWeekStartDate, state.weekBuckets.first().date)
-  }
-
-  @Test
-  fun `selected day toggles and exposes its value`() = runTest {
-    dailyFlow.value = listOf(
-      UserStatisticsEntity(
-        date = "2026-12-15",
-        metricKey = UserStatMetrics.SKIP_SILENCE_TRIM_SAVED_MS,
-        value = 4_500L,
-        count = 1L,
-      ),
-    )
-    val viewModel = createViewModel()
-    testDispatcher.scheduler.advanceUntilIdle()
-
-    viewModel.selectDay("2026-12-15")
-    assertEquals("2026-12-15", viewModel.uiState.value.selectedDayDate)
-    assertEquals(4_500L, viewModel.uiState.value.selectedDayValue)
-
-    viewModel.selectDay("2026-12-15")
-    assertEquals(null, viewModel.uiState.value.selectedDayDate)
-    assertEquals(0L, viewModel.uiState.value.selectedDayValue)
-  }
-
-  @Test
-  fun `clearing stats empties the screen via live observation`() = runTest {
+  fun `clearing stats empties insights via live observation`() = runTest {
     dailyFlow.value = listOf(
       UserStatisticsEntity(
         date = "2026-12-16",
@@ -218,9 +130,33 @@ class UserStatisticsViewModelTest {
 
     val state = viewModel.uiState.value
     assertFalse(state.hasAnyData)
-    assertEquals(0L, state.heroValue)
-    assertEquals(0L, state.skipSilenceTotalMs)
-    assertEquals(0L, state.skipSilenceTotalSkips)
+    assertEquals(0L, state.skipSilenceToday.savedMs)
+    assertEquals(0L, state.skipSilenceWeek.savedMs)
+    assertEquals(0L, state.skipSilenceYear.savedMs)
+  }
+
+  @Test
+  fun `refresh recomputes bounds for a new day via nowProvider`() = runTest {
+    var currentNow = now
+    val viewModel = UserStatisticsViewModel(repository = repository, nowProvider = { currentNow })
+    dailyFlow.value = listOf(
+      UserStatisticsEntity(
+        date = "2026-12-16",
+        metricKey = UserStatMetrics.SKIP_SILENCE_TRIM_SAVED_MS,
+        value = 2_000L,
+        count = 1L,
+      ),
+    )
+    testDispatcher.scheduler.advanceUntilIdle()
+    assertEquals(2_000L, viewModel.uiState.value.skipSilenceToday.savedMs)
+
+    // Next day: the same data is no longer "today" but stays in the week/year.
+    currentNow = localMillis(2026, 12, 17, 8, 0)
+    viewModel.refresh()
+    val state = viewModel.uiState.value
+    assertEquals(0L, state.skipSilenceToday.savedMs)
+    assertEquals(2_000L, state.skipSilenceWeek.savedMs)
+    assertEquals(2_000L, state.skipSilenceYear.savedMs)
   }
 
   @Test
