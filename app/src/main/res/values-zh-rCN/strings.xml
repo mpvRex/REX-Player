@@ -1,28 +1,42 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name" translatable="false">REX Player</string>
+    <string name="author_name" translatable="false">Sakhawat</string>
 
     <string name="generic_reset">重置</string>
     <string name="generic_share">分享</string>
+    <string name="open_with_mini_player">在迷你播放器中打开</string>
+    <string name="open_full_player">打开完整播放器</string>
+    <string name="pause">暂停</string>
+    <string name="mini_player_collapse">返回迷你播放器</string>
+    <string name="mini_player_shuffle">随机播放</string>
+    <string name="mini_player_previous">上一曲</string>
+    <string name="mini_player_next">下一曲</string>
+    <string name="mini_player_repeat">循环播放</string>
     <string name="generic_confirm">确认</string>
     <string name="generic_cancel">取消</string>
     <string name="generic_ok">确定</string>
     <string name="generic_unit_ms">毫秒</string>
     <string name="generic_disabled">已禁用</string>
+    <string name="ui_loading">正在加载…</string>
+    <string name="ui_loading_percent">正在加载 %d%%</string>
 
-    <string name="pref_preferences">首选项</string>
+    <string name="pref_preferences">设置</string>
 
     <string name="pref_appearance_title">外观</string>
-    <string name="pref_appearance_category_bottom_nav">底部导航标签</string>
+    <string name="pref_appearance_category_bottom_nav">底部导航标签页</string>
     <string name="pref_appearance_tab_home_title">首页/文件</string>
     <string name="pref_appearance_tab_home_summary">显示本地文件夹与文件浏览器</string>
     <string name="pref_appearance_tab_shorts_title">RexShorts</string>
     <string name="pref_appearance_tab_shorts_summary">开启竖屏短视频信息流</string>
+    <string name="pref_appearance_tab_you_title">“我的”标签页</string>
+    <string name="pref_appearance_tab_you_summary">将“最近播放”和“播放列表”合并到同一个标签页</string>
     <string name="pref_appearance_tab_recents_title">最近播放</string>
     <string name="pref_appearance_tab_recents_summary">快速继续上次播放的视频</string>
     <string name="pref_appearance_tab_playlists_title">播放列表</string>
     <string name="pref_appearance_tab_playlists_summary">显示本地自定义视频播放列表</string>
-    <string name="pref_appearance_tab_network_title">网络串流</string>
+    <string name="pref_appearance_tab_network_title">网络播放</string>
     <string name="pref_appearance_tab_network_summary">访问 SMB、FTP 和 WebDAV 网络存储</string>
-    <string name="pref_appearance_summary">深色模式、Material You 动态色彩</string>
+    <string name="pref_appearance_summary">深色模式、Material You 动态配色</string>
     <string name="pref_appearance_category_theme">主题</string>
     <string name="pref_appearance_darkmode_system">跟随系统</string>
     <string name="pref_appearance_darkmode_light">浅色模式</string>
@@ -35,6 +49,8 @@
     <string name="pref_appearance_enable_bounce_animation_summary">进度条、音量/亮度滑块启用回弹动效</string>
     <string name="pref_appearance_hide_player_buttons_background_title">隐藏播放器按钮背景</string>
     <string name="pref_appearance_hide_player_buttons_background_summary">移除所有播放器控制按钮的背景底色</string>
+    <string name="pref_appearance_show_next_previous_buttons_title">显示上一个/下一个按钮</string>
+    <string name="pref_appearance_show_next_previous_buttons_summary">在播放器控制栏中显示上一个和下一个跳转按钮</string>
     <string name="pref_appearance_enable_glass_player_controls_title">磨砂玻璃播放器控件</string>
     <string name="pref_appearance_enable_glass_player_controls_summary">为播放器控制按钮应用毛玻璃样式</string>
     <string name="pref_appearance_enable_glass_seekbar_title">磨砂玻璃进度条背景</string>
@@ -43,16 +59,17 @@
     <string name="pref_appearance_match_player_controls_to_theme_summary">使用当前主题色彩渲染播放器按钮</string>
     <string name="pref_appearance_player_always_dark_mode_title">播放器始终深色模式</string>
     <string name="pref_appearance_player_always_dark_mode_summary">不受应用主题影响，播放器控件永久使用深色样式</string>
+    <string name="pref_appearance_player_always_dark_mode_disabled_toast">启用毛玻璃播放器控件时，必须同时启用播放器始终使用深色模式</string>
     <string name="pref_appearance_use_system_font_title">使用系统字体</string>
-    <string name="pref_appearance_use_system_font_summary">使用设备默认字体，替代应用内置字体</string>
+    <string name="pref_appearance_use_system_font_summary">使用设备默认字体，替代应用内置字体</string>  
     <string name="pref_appearance_category_file_browser">文件浏览器</string>
     <string name="pref_appearance_show_unplayed_old_video_label_title">新视频标识</string>
     <string name="pref_appearance_show_unplayed_old_video_label_summary">对指定天数内添加、从未播放的视频展示“新的”标签</string>
     <string name="pref_appearance_unplayed_old_video_days_title">新视频标签天数阈值</string>
     <string name="pref_appearance_unplayed_old_video_days_summary">近 %d 天内添加且无播放记录的视频将标记为新视频</string>
     <string name="pref_appearance_category_thumbnails">缩略图</string>
-    <string name="pref_appearance_show_network_thumbnails_title">加载网络缩略图（实验功能）</string>
-    <string name="pref_appearance_show_network_thumbnails_summary">为网络视频生成缩略图（移动网络下可能增加流量消耗）</string>
+    <string name="pref_appearance_show_network_thumbnails_title">显示网络缩略图（实验性功能）</string>
+    <string name="pref_appearance_show_network_thumbnails_summary">为网络媒体生成缩略图（使用移动网络时可能增加流量消耗）</string>
     <string name="pref_appearance_theme_picker_label">应用主题</string>
     <string name="pref_appearance_auto_scroll_title">自动定位到上次播放</string>
     <string name="pref_appearance_auto_scroll_summary">打开视频列表时自动滚动至上次播放视频</string>
@@ -93,14 +110,57 @@
     <string name="theme_kanagawa">神奈川</string>
     <string name="theme_rose_pine">Rosé Pine</string>
 
+    <!-- M3 Expressive Theme Presets -->
+    <string name="theme_preset_warm">暖色</string>
+    <string name="theme_preset_warm_desc">充满活力的落日橘色</string>
+    <string name="theme_preset_cool">冷色</string>
+    <string name="theme_preset_cool_desc">清爽纯净的深天蓝色</string>
+    <string name="theme_preset_forest">森林</string>
+    <string name="theme_preset_forest_desc">自然的常青绿与大地色调</string>
+    <string name="theme_preset_rose">玫瑰</string>
+    <string name="theme_preset_rose_desc">鲜亮的覆盆子红与洋红色</string>
+    <string name="theme_preset_monochrome">单色</string>
+    <string name="theme_preset_monochrome_desc">简约的灰度配色</string>
+    <string name="theme_preset_lavender">薰衣草</string>
+    <string name="theme_preset_lavender_desc">充满未来感的电光紫色</string>
+    <string name="theme_preset_ocean">海洋</string>
+    <string name="theme_preset_ocean_desc">深海蓝、青色与蓝绿色调</string>
+    <string name="theme_preset_aurora">极光</string>
+    <string name="theme_preset_aurora_desc">明亮的霓虹薄荷绿与祖母绿色</string>
+    <string name="theme_preset_amber">琥珀</string>
+    <string name="theme_preset_amber_desc">浓郁的蜂蜜琥珀色与金色</string>
+    <string name="theme_preset_crimson">深红</string>
+    <string name="theme_preset_crimson_desc">深绯红与红宝石色</string>
+    <string name="theme_preset_emerald">祖母绿</string>
+    <string name="theme_preset_emerald_desc">玉石绿与薄荷绿的宝石色调</string>
+    <string name="theme_preset_mint">薄荷绿</string>
+    <string name="theme_preset_mint_desc">清新的海洋绿松石色</string>
+
+    <!-- Appearance Preferences - M3 Expressive -->
+    <string name="pref_appearance_theme_preset_title">主题预设</string>
+    <string name="pref_appearance_theme_preset_summary">选择富有表现力的动态配色方案</string>
+    <string name="pref_appearance_settings_badge_shape_title">设置徽标形状</string>
+    <string name="pref_appearance_settings_badge_shape_summary">选择设置页面中徽标的超椭圆形或圆形样式</string>
+
+    <!-- Navigation Motion -->
+    <string name="pref_appearance_category_motion">导航动画</string>
+    <string name="pref_appearance_motion_preset_title">页面切换效果</string>
+    <string name="pref_appearance_motion_preset_summary">选择页面之间切换时使用的动画效果</string>
+    <string name="motion_preset_expressive_parallax">动态视差</string>
+    <string name="motion_preset_shared_z">纵深缩放</string>
+    <string name="motion_preset_classic_slide">经典滑动</string>
+    <string name="motion_preset_default">默认</string>
+
     <!-- Settings Search -->
     <string name="settings_search_hint">搜索设置…</string>
     <string name="settings_search_no_results">未找到相关设置</string>
     <string name="settings_search_title">搜索</string>
 
     <!-- Player Preferences -->
-    <string name="pref_autoplay_title">启用上一个/下一个切换按钮</string>
-    <string name="pref_autoplay_summary">为文件夹内所有视频显示上一个、下一个切换按钮</string>
+    <string name="pref_autoplay_title">自动将文件夹内的视频加入播放队列</string>
+    <string name="pref_autoplay_summary">自动将当前文件夹中的所有视频加入播放列表</string>
+    <string name="pref_autoplay_on_open_title">打开媒体时自动播放</string>
+    <string name="pref_autoplay_on_open_summary">打开媒体文件后自动开始播放</string>
     <string name="pref_auto_pip_title">自动画中画</string>
     <string name="pref_auto_pip_summary">按下主页键或返回键时自动进入画中画模式</string>
     <string name="pref_dynamic_speed_overlay_title">变速悬浮面板</string>
@@ -134,60 +194,97 @@
     <string name="pref_layout_portrait_bottom_controls">竖屏底部控件</string>
 
     <string name="pref_player">播放器</string>
-    <string name="pref_player_summary">屏幕方向、手势与控制选项</string>
+    <string name="pref_player_summary">屏幕方向、播放与画面显示设置</string>
     <string name="pref_player_orientation">屏幕方向</string>
     <string name="pref_player_orientation_free">自由旋转</string>
     <string name="pref_player_orientation_video">跟随视频</string>
     <string name="pref_player_orientation_smart">智能模式</string>
-    <string name="pref_player_orientation_smart_summary">跟随视频方向，手动修改后保持当前状态</string>
+    <string name="pref_player_orientation_smart_summary">自动跟随视频方向，手动更改方向后则保持当前方向</string>
     <string name="pref_player_orientation_portrait">竖屏</string>
     <string name="pref_player_orientation_reverse_portrait">反向竖屏</string>
-    <string name="pref_player_orientation_sensor_portrait">传感器竖屏</string>
+    <string name="pref_player_orientation_sensor_portrait">传感器控制竖屏方向</string>
     <string name="pref_player_orientation_landscape">横屏</string>
     <string name="pref_player_orientation_reverse_landscape">反向横屏</string>
-    <string name="pref_player_orientation_sensor_landscape">传感器横屏</string>
+    <string name="pref_player_orientation_sensor_landscape">传感器控制横屏方向</string>
+    <string name="pref_player_resume_playback_title">续播设置</string>
+    <string name="pref_player_resume_playback_summary">设置如何打开之前播放过的视频</string>
+    <string name="pref_player_resume_mode_always">始终续播</string>
+    <string name="pref_player_resume_mode_always_summary">自动从上次保存的播放位置继续播放</string>
+    <string name="pref_player_resume_mode_ask">每次询问</string>
+    <string name="pref_player_resume_mode_ask_summary">每次询问是继续播放还是从头开始</string>
+    <string name="pref_player_resume_mode_never">始终从头播放</string>
+    <string name="pref_player_resume_mode_never_summary">始终从 00:00 开始播放</string>
+    <string name="player_resume_prompt_title">继续播放？</string>
+    <string name="player_resume_prompt_message">上次播放到 %1$s。</string>
+    <string name="player_resume_prompt_message_with_duration">上次播放到 %1$s / %2$s。</string>
+    <string name="player_resume_action_resume">继续播放</string>
+    <string name="player_resume_action_start_over">从头播放</string>
+    <string name="player_resumed_from_pill">从 %1$s 处继续播放</string>
+    <string name="player_restart_action">重新开始</string>
+    <string name="pref_player_auto_resume_on_ask_title">自动续播</string>
+    <string name="pref_player_auto_resume_on_ask_summary_on">自动从上次位置继续播放，并提供从头播放的选项</string>
+    <string name="pref_player_auto_resume_on_ask_summary_off">从头开始播放，并提供继续上次播放的选项</string>
+    <string name="player_prompt_resume_pill">已播放至 %1$s</string>
+    <string name="pref_player_section_mini_player">迷你播放器</string>
+    <string name="pref_player_play_in_mini_player">在迷你播放器中播放音频</string>
+    <string name="pref_player_play_in_mini_player_summary_on">点按音频文件后，直接在底部迷你播放器栏中播放</string>
+    <string name="pref_player_play_in_mini_player_summary_off">点按音频文件后，打开全屏播放器</string>
     <string name="pref_player_double_tap_seek_duration">双击跳转时长</string>
     <string name="pref_player_custom_skip_duration_title">自定义跳转时长</string>
-    <string name="pref_player_custom_skip_duration_summary">自定义快进按钮的跳转秒数</string>
-    <string name="pref_player_seeking_title">拖动跳转</string>
+    <string name="pref_player_custom_skip_duration_summary">设置自定义跳转按钮每次向前跳转的时长</string>
+    <string name="pref_player_seeking_title">进度跳转</string>
     <string name="pref_player_close_after_eof">播放结束后关闭播放器</string>
-    <string name="pref_player_remember_brightness">记住屏幕亮度</string>
+    <string name="pref_player_remember_brightness">记住屏幕亮度设置</string>
+    <string name="pref_player_default_aspect_ratio">默认画面比例</string>
+    <string name="pref_player_remember_aspect_ratio">记住各视频的画面比例</string>
+    <string name="pref_player_remember_aspect_ratio_summary">保存当前视频使用的画面比例，并应用于后续播放的视频</string>
 
     <string name="pref_player_gestures">手势操作</string>
     <string name="pref_player_gestures_brightness">亮度调节手势</string>
     <string name="pref_player_gestures_volume">音量调节手势</string>
-    <string name="pref_player_gestures_pinch_to_zoom">双指缩放</string>
+    <string name="pref_player_gestures_pinch_to_zoom">双指捏合缩放</string>
     <string name="pref_player_gestures_pan_and_zoom">平移与缩放</string>
-    <string name="pref_player_gestures_pan_and_zoom_summary">缩放视频的同时允许拖动画面平移</string>
+    <string name="pref_player_gestures_pan_and_zoom_summary">缩放视频画面的同时，允许拖动（平移）画面</string>
     <string name="pref_player_gestures_horizontal_swipe_to_seek">左右滑动跳转进度</string>
-    <string name="pref_player_gestures_horizontal_swipe_to_seek_summary">在屏幕左右滑动进行快进、快退</string>
-    <string name="pref_player_gestures_swipe_to_subtitle_seek_title">滑动定位字幕</string>
-    <string name="pref_player_gestures_swipe_to_subtitle_seek_summary">在屏幕顶部或底部左右滑动切换字幕</string>
+    <string name="pref_player_gestures_horizontal_swipe_to_seek_summary">在屏幕上向左或向右滑动，以快退或快进</string>
+    <string name="pref_player_gestures_swipe_to_subtitle_seek_title">滑动调整字幕时间</string>
+    <string name="pref_player_gestures_swipe_to_subtitle_seek_summary">在屏幕顶部或底部左右滑动，以调整字幕的时间同步</string>
     <string name="pref_player_gestures_move_subtitle_by_dragging_title">拖动调整字幕位置</string>
     <string name="pref_player_gestures_move_subtitle_by_dragging_summary">按住字幕上下拖动移位；其余区域仍可调节亮度、音量</string>
+    <string name="pref_player_gestures_pinch_to_resize_subtitle_title">双指捏合调整字幕大小</string>
+    <string name="pref_player_gestures_pinch_to_resize_subtitle_summary">在字幕上使用双指捏合即可调整字号；在其他位置捏合则缩放视频画面</string>
     <string name="pref_player_gestures_horizontal_swipe_sensitivity">横向滑动灵敏度</string>
-    <string name="pref_player_gestures_horizontal_swipe_sensitivity_summary">调整滑动距离对应的进度跳转幅度</string>
-    <string name="pref_player_gestures_hold_for_multiple_speed">长按倍速播放</string>
+    <string name="pref_player_gestures_horizontal_swipe_sensitivity_summary">调整每次滑动所对应的进度跳转距离</string>
+    <string name="pref_player_gestures_hold_for_multiple_speed">长按临时倍速播放</string>
+    <string name="pref_player_remember_long_press_speed_title">记住调整后的播放速度</string>
+    <string name="pref_player_remember_long_press_speed_summary">设置后续长按操作如何沿用已调整的播放速度</string>
+    <string name="pref_player_remember_long_press_speed_reset">恢复默认值</string>
+    <string name="pref_player_remember_long_press_speed_global">全局记住</string>
+    <string name="pref_player_remember_long_press_speed_per_video">按视频分别记住</string>
 
-    <string name="pref_player_controls">播放控件</string>
+    <string name="pref_player_controls">播放控制</string>
     <string name="pref_player_controls_disable_media_buttons_title">屏蔽媒体按键</string>
-    <string name="pref_player_controls_disable_media_buttons_summary">忽略耳机、蓝牙设备发送的播放控制指令</string>
-    <string name="pref_player_controls_allow_gestures_in_panels">控制面板内允许手势操作</string>
-    <string name="pref_player_controls_display_volume_as_percentage">音量以百分比显示</string>
-    <string name="pref_player_controls_show_loading_circle">显示加载圆圈</string>
-    <string name="pref_player_display_show_status_bar">显示系统状态栏与控件</string>
+    <string name="pref_player_controls_disable_media_buttons_summary">忽略耳机、蓝牙设备等发送的播放控制指令</string>
+    <string name="pref_player_controls_allow_gestures_in_panels">允许在控制面板内使用手势</string>
+    <string name="pref_player_controls_display_volume_as_percentage">以百分比显示音量</string>
+    <string name="pref_player_controls_show_loading_circle">显示缓冲加载指示器</string>
+    <string name="pref_player_display_show_status_bar">显示系统状态栏和播放器控件</string>
 
-    <string name="pref_player_display">画面显示</string>
-    <string name="pref_player_display_panel_opacity">控制面板透明度</string>
+    <string name="pref_player_display">显示</string>
+    <string name="pref_player_display_panel_opacity">控制面板不透明度</string>
+    <string name="pref_player_display_panel_transparency_summary" translatable="false">%d%%</string>
 
     <string name="pref_gesture">手势</string>
-    <string name="pref_gesture_summary">双击操作、媒体控制</string>
-    <string name="pref_gesture_double_tap_title">双击动作</string>
+    <string name="pref_gesture_summary">屏幕手势、双击操作和媒体控制</string>
+    <string name="pref_gesture_double_tap_title">双击手势</string>
+    <string name="pref_gesture_screen_gestures_title">屏幕手势</string>
     <string name="pref_gesture_double_tap_none">无</string>
     <string name="pref_gesture_double_tap_seek">进度跳转</string>
-    <string name="pref_gesture_double_tap_subseek">字幕跳转</string>
+    <string name="pref_gesture_double_tap_subseek">字幕同步调整</string>
     <string name="pref_gesture_reverse_double_tap_title">反转左右手势</string>
-    <string name="pref_gesture_reverse_double_tap_summary">交换左右区域单击/双击功能</string>
+    <string name="pref_gesture_reverse_double_tap_summary">交换屏幕左右两侧的单击/双击手势功能</string>
+    <string name="pref_gesture_double_tap_chapter_skip_title">双击章节按钮跳转</string>
+    <string name="pref_gesture_double_tap_chapter_skip_summary">双击章节按钮可跳转到下一章节</string>
     <string name="pref_gesture_double_tap_play">播放/暂停</string>
     <string name="pref_gesture_double_tap_custom">自定义</string>
     <string name="pref_gesture_double_tap_left_title">双击（左侧）</string>
@@ -200,10 +297,17 @@
     <string name="pref_gesture_use_single_tap_for_center_summary">画面中间使用单击执行操作（如播放暂停），不再使用双击</string>
     <string name="pref_gesture_use_single_tap_for_left_right_title">左右区域使用单击手势</string>
     <string name="pref_gesture_use_single_tap_for_left_right_summary">画面左右区域使用单击执行操作，不再使用双击</string>
+    <string name="pref_gesture_instant_controls_toggle_title">立即显示控制栏</string>
+    <string name="pref_gesture_instant_controls_toggle_on_summary">点按屏幕后立即显示控制栏。双击跳转时，控制栏可能会短暂闪现。</string>
+    <string name="pref_gesture_instant_controls_toggle_off_summary">等待双击判定时间结束后再显示控制栏，因此跳转时不会短暂闪现。</string>
     <string name="pref_gesture_prevent_seekbar_tap_title">防止进度条误触跳转</string>
     <string name="pref_gesture_prevent_seekbar_tap_summary">仅支持拖动进度条跳转，点击进度条无效</string>
+    <string name="pref_gesture_four_finger_tap_title">四指点按打开“更多”菜单</string>
+    <string name="pref_gesture_four_finger_tap_summary">用四根手指同时点按播放器画面，即可打开“更多”菜单。</string>
     <string name="pref_gesture_use_relative_seeking_title">相对进度拖动</string>
-    <string name="pref_gesture_use_relative_seeking_summary">以拖动起始位置计算偏移，而非直接跳转到手指坐标</string>
+    <string name="pref_gesture_use_relative_seeking_summary">根据拖动起点计算相对偏移量，而不是直接跳转到手指所在位置</string>
+    <string name="pref_gesture_enable_release_to_cancel_title">启用“松手取消”</string>
+    <string name="pref_gesture_enable_release_to_cancel_summary">在接近拖动起点的位置松手时，恢复跳转前的播放位置</string>
 
     <string name="pref_gesture_double_tap_custom_info">你可以在 input.conf 中使用下列按键代码绑定自定义动作：</string>
     <string name="pref_gesture_double_tap_left">左侧</string>
@@ -217,11 +321,11 @@
     <string name="pref_gesture_media_custom_info">你可以在 input.conf 中使用下列按键代码绑定媒体控制自定义动作：</string>
 
     <string name="pref_gesture_view_title">浏览视图</string>
-    <string name="pref_gesture_tap_thumbnail_to_select_title">点击缩略图进入多选模式</string>
-    <string name="pref_gesture_tap_thumbnail_to_select_summary">开启后，点击缩略图进入选择模式；关闭则直接播放视频。网格视图下不生效。</string>
+    <string name="pref_gesture_tap_thumbnail_to_select_title">点按缩略图进入选择模式</string>
+    <string name="pref_gesture_tap_thumbnail_to_select_summary">启用后，点按缩略图会进入选择模式；关闭后，点按缩略图会直接播放视频。此设置在网格视图中无效。</string>
 
     <string name="pref_decoder">解码器</string>
-    <string name="pref_decoder_summary">硬件解码、像素格式、色带消除</string>
+    <string name="pref_decoder_summary">硬件解码、像素格式与去色带</string>
     <string name="pref_decoder_profile_title">MPV 配置方案</string>
     <string name="pref_decoder_try_hw_dec_title">尝试启用硬件解码</string>
     <string name="pref_decoder_gpu_next_title">启用 gpu-next</string>
@@ -231,34 +335,46 @@
     <string name="pref_decoder_gpu_next_purple_screen_fix">如遇到紫屏，可在高级设置（mpv.conf）中尝试关闭 opengl-pbo：</string>
     <string name="pref_decoder_gpu_next_enable_anyway">仍然启用</string>
     <string name="pref_decoder_debanding_title">消除色带</string>
-    <string name="pref_decoder_yuv420p_title">使用 YUV420P 像素格式</string>
-    <string name="pref_decoder_yuv420p_summary">可修复部分编码黑屏问题，会牺牲画质换取性能</string>
+    <string name="pref_decoder_advanced_rendering_title">高级渲染</string>
+    <string name="pref_decoder_advanced_rendering_summary">用于故障排查的实验性选项，可能增加设备发热和耗电</string>
+    <string name="pref_decoder_advanced_rendering_warning">这些设置会改变设备上的视频渲染方式，主要供故障排查或了解其性能代价的用户使用。实验性选项会在播放期间增加 GPU 运算负载，从而导致设备更热、耗电更快。如果画面显示异常，请向下滚动并重置设置。</string>
+    <string name="pref_decoder_advanced_rendering_renderer_section">渲染器</string>
+    <string name="pref_decoder_advanced_rendering_effects_section">升频与色调映射</string>
+    <string name="pref_decoder_advanced_rendering_gpu_load_hint">GPU 负载较高，设备会更热，电量消耗也会更快。</string>
+    <string name="pref_decoder_advanced_rendering_reset_section">故障排查</string>
+    <string name="pref_decoder_advanced_rendering_reset_title">重置高级设置</string>
+    <string name="pref_decoder_advanced_rendering_reset_summary">将此页面中的所有选项恢复为默认值，包括可能导致画面异常的设置。更改将在下次打开视频时生效。</string>    <string name="pref_decoder_yuv420p_title">使用 YUV420P 像素格式</string>
+    <string name="pref_decoder_yuv420p_summary">可修复部分视频编码导致的黑屏问题，也可能提升性能，但会牺牲画质</string>
     <string name="pref_decoder_vulkan_title">启用 Vulkan</string>
     <string name="pref_decoder_vulkan_summary">在支持设备上开启 Vulkan 渲染（可能提升性能）</string>
-    <string name="pref_decoder_vulkan_not_supported">不支持（需要 Android 13+ 且支持 Vulkan 1.3）</string>
+    <string name="pref_decoder_vulkan_not_supported">不支持（需要 Android 13 或更高版本及 Vulkan 1.3）</string>
 
     <string name="pref_subtitles">字幕</string>
-    <string name="pref_subtitles_summary">首选语言、字体与字幕搜索</string>
+    <string name="pref_subtitles_summary">首选语言、字体和字幕搜索</string>
     <string name="pref_subtitle_search_title">在线字幕搜索</string>
-    <string name="pref_subtitle_search_summary">从在线源搜索并下载字幕</string>
+    <string name="pref_subtitle_search_summary">从在线字幕源搜索并下载字幕</string>
     <string name="pref_custom_lua_title">自定义 Lua 按钮</string>
-    <string name="pref_custom_lua_summary">使用Lua代码管理自定义播放器按钮</string>
+    <string name="pref_custom_lua_summary">使用 Lua 脚本管理自定义播放器按钮</string>
     <string name="pref_preferred_languages">首选语言</string>
     <string name="pref_subtitles_fonts_dir">字体目录</string>
     <string name="pref_subtitles_disable_by_default_title">默认关闭字幕</string>
-    <string name="pref_subtitles_disable_by_default_summary">播放时不会自动显示字幕，需要手动开启。</string>
+    <string name="pref_subtitles_disable_by_default_summary">播放视频时不会自动显示字幕，必须手动开启。</string>
     <string name="pref_subtitles_autoload_title">自动加载字幕</string>
-    <string name="pref_subtitles_autoload_summary">自动加载与视频同名的外挂字幕文件。</string>
+    <string name="pref_subtitles_autoload_summary">自动加载与视频文件同名的外部字幕。</string>
+    <string name="pref_subtitles_force_ltr_title">强制从左向右显示</string>
+    <string name="pref_subtitles_force_ltr_summary">强制将从右向左书写的字幕按从左向右的方向显示</string>
+    <string name="pref_subtitles_encoding_title">字幕编码</string>
+    <string name="pref_subtitles_encoding_summary">外部字幕文件使用的字符编码</string>
     <string name="pref_subtitles_open_at_video_location_title">在视频所在目录打开</string>
-    <string name="pref_subtitles_open_at_video_location_summary">打开文件选择器时定位至当前视频所在文件夹</string>
+    <string name="pref_subtitles_open_at_video_location_summary">打开文件选择器时，自动定位到当前视频所在的文件夹</string>
     <string name="pref_subtitles_custom_picker_folder_title">默认选择目录</string>
     <string name="pref_subtitles_custom_picker_folder_summary">手动添加字幕时默认打开的文件夹</string>
     <string name="pref_subtitles_save_location">字幕保存路径</string>
-    <string name="pref_subtitles_search_online">在线字幕搜索…</string>
+    <string name="pref_subtitles_search_online">在线搜索字幕…</string>
     <string name="pref_subtitles_subdl_languages">字幕语言</string>
-    <string name="all_languages">全部（筛选可用语言）</string>
+    <string name="all_languages">全部（按所选语言筛选）</string>
     <string name="pref_subtitles_clear_downloads">清除已下载字幕</string>
-    <string name="pref_subtitles_clear_downloads_summary">删除保存目录下所有字幕文件</string>
+    <string name="pref_subtitles_clear_downloads_summary">删除当前字幕保存目录中的所有文件</string>
     <string name="pref_subtitles_clear_downloads_confirmation">确定删除所有已下载字幕？此操作无法撤销。</string>
     <string name="toast_subtitles_cleared">已清除下载的字幕</string>
     <string name="pref_subtitles_searching">正在搜索…</string>
@@ -270,23 +386,48 @@
     <string name="pref_subtitles_wyzie_api_key_not_set">未设置</string>
     <string name="pref_subtitles_wyzie_api_key_masked">••••••••••••••••••••••</string>
 
+    <!-- Online subtitle search: states and failures -->
+    <string name="subtitle_search_retry">重试</string>
+    <string name="subtitle_search_api_key_required_title">需要 API 密钥</string>
+    <string name="subtitle_search_api_key_required_summary">搜索字幕需要免费的 Wyzie API 密钥。请前往“设置 › 字幕 › 在线字幕搜索”添加密钥。</string>
+    <string name="subtitle_search_rate_limited_title">搜索次数过多</string>
+    <string name="subtitle_search_rate_limited_summary">字幕服务器限制了请求频率，请稍等一分钟后重试。</string>
+    <string name="subtitle_search_network_error_title">无法连接字幕服务器</string>
+    <string name="subtitle_search_network_error_summary">请检查网络连接后重试。</string>
+    <string name="subtitle_search_failed_title">未找到字幕</string>
+    <string name="subtitle_search_failed_summary">请尝试输入完整的影视作品名称，或从建议结果中选择正确的条目。</string>
+
     <string name="pref_audio">音频</string>
-    <string name="pref_audio_summary">首选语言、音频声道、音调校正</string>
+    <string name="pref_audio_summary">首选语言、音频声道和音调校正</string>
     <string name="pref_audio_pitch_correction_title">启用音调校正</string>
-    <string name="pref_audio_pitch_correction_summary">变速播放时防止音频音调变尖（倍速）或低沉（慢放）</string>
-    <string name="pref_audio_volume_normalization_title">音量均衡</string>
+    <string name="pref_audio_pitch_correction_summary">避免加速播放时音调升高、减速播放时音调降低</string>
+    <string name="pref_audio_volume_normalization_title">响度标准化</string>
     <string name="pref_audio_volume_normalization_summary">自动调节音量，维持稳定响度</string>
     <string name="pref_audio_channels">音频声道</string>
     <string name="pref_audio_channels_auto">自动</string>
-    <string name="pref_audio_channels_auto_safe">安全自动</string>
+    <string name="pref_audio_channels_auto_safe">自动（安全模式）</string>
     <string name="pref_audio_channels_mono">单声道</string>
     <string name="pref_audio_channels_stereo">立体声</string>
     <string name="pref_audio_channels_stereo_reversed">反向立体声</string>
-    <string name="pref_audio_preferred_language">视频包含多条音轨时默认选中的音频语言，支持两位/三位语言代码。多个语言使用英文逗号分隔。</string>
+    <string name="pref_audio_preferred_language">视频包含多条音轨时，默认选择指定语言的音轨。支持两位或三位语言代码，多个代码可用英文逗号分隔。</string>
     <string name="pref_audio_volume_boost_cap">音量增强上限</string>
+    <string name="pref_audio_skip_silence_always_on_title">默认跳过静音片段</string>
+    <string name="pref_audio_skip_silence_always_on_summary">每次打开视频时自动启用“跳过静音”</string>
+    <string name="pref_audio_skip_silence_title">跳过静音</string>
+    <string name="pref_audio_skip_silence_summary">自动跳过静音片段，或在静音期间加速播放</string>
+    <string name="pref_audio_skip_silence_inline_summary">快进（%1$.2f 倍速，%2$d dB）</string>
+    <string name="pref_audio_skip_silence_inline_summary_trim">裁剪静音（≥ %1$.1f 秒，%2$d dB）</string>
+    <string name="pref_audio_skip_silence_mode_title">跳过方式</string>
+    <string name="pref_audio_skip_silence_mode_fast_forward">快进</string>
+    <string name="pref_audio_skip_silence_mode_trim">裁剪</string>
+    <string name="pref_audio_skip_silence_trim_local_only">仅本地文件支持裁剪模式</string>
+    <string name="pref_audio_skip_silence_trim_short_gap_note">视频中的短暂静音仍会以平滑快进的方式跳过</string>
+    <string name="pref_audio_skip_silence_speed_title">静音跳过速度</string>
+    <string name="pref_audio_skip_silence_threshold_title">噪声阈值</string>
+    <string name="pref_audio_skip_silence_min_duration_title">最短静音时长</string>
 
     <string name="pref_advanced">高级设置</string>
-    <string name="pref_advanced_summary">配置文件路径、mpv.conf 配置</string>
+    <string name="pref_advanced_summary">配置文件位置与 mpv.conf</string>
     <string name="pref_advanced_mpv_conf_storage_location">选择配置文件保存位置</string>
     <string name="config_editor_unsaved_changes">存在未保存的修改</string>
     <string name="config_editor_no_storage_location">未设置存储路径</string>
@@ -296,15 +437,20 @@
     <string name="pref_advanced_dump_logs_title">导出日志</string>
     <string name="pref_advanced_dump_logs_summary">导出并复制日志，方便提交给开发者排查问题</string>
     <string name="pref_advanced_verbose_logging_title">详细日志模式</string>
-    <string name="pref_advanced_verbose_logging_summary">便于调试，但可能影响播放性能</string>
+    <string name="pref_advanced_verbose_logging_summary">有助于排查问题，但可能降低性能</string>
     <string name="pref_advanced_clear_playback_history">清除播放历史</string>
     <string name="pref_advanced_clear_playback_history_confirm_title">确定清除播放历史？</string>
-    <string name="pref_advanced_clear_playback_history_confirm_subtitle">将会清除所有媒体的播放进度、选中的音轨与字幕，以及对应的延迟、倍速设置</string>
+    <string name="pref_advanced_clear_playback_history_confirm_subtitle">此操作将清除所有媒体的播放进度、已选字幕和音轨，以及对应的延迟和播放速度设置。</string>
     <string name="pref_advanced_cleared_playback_history">播放历史已清除</string>
     <string name="pref_advanced_clear_fonts_cache">清除字体缓存</string>
     <string name="pref_advanced_cleared_fonts_cache">字体缓存已清除</string>
+    <string name="pref_advanced_clear_fonts_failed">清除缓存字体失败</string>
     <string name="pref_advanced_enable_recently_played_title">最近播放</string>
-    <string name="pref_advanced_enable_recently_played_summary">记录并展示最近播放的视频与播放列表</string>
+    <string name="pref_advanced_enable_recently_played_summary">记录并显示最近播放过的视频和播放列表</string>
+    <string name="pref_advanced_history_auto_remove_deleted_title">自动移除已删除文件</string>
+    <string name="pref_advanced_history_auto_remove_deleted_summary">自动从“最近播放”中移除已删除的媒体文件，并清理相关记录</string>
+    <string name="pref_advanced_history_exclude_external_title">排除外部及共享媒体</string>
+    <string name="pref_advanced_history_exclude_external_summary">从其他应用或通过系统分享面板打开媒体时，不将其加入“最近播放”</string>
 
     <string name="pref_advanced_features_tooltip">启用实验性/高级功能，例如性能统计面板、Anime4K 超分辨率</string>
     <string name="pref_anime4k_title">Anime4K 超分辨率（实验功能）</string>
@@ -332,94 +478,126 @@
     <string name="anime4k_quality_high">高质量</string>
 
     <string name="pref_about_title">关于</string>
-    <string name="pref_about_summary">致谢、开源许可协议</string>
-    <string name="pref_about_oss_libraries">开源依赖库</string>
+    <string name="pref_about_summary">致谢与开源许可证</string>
+    <string name="pref_about_oss_libraries">开源库</string>
     <string name="pref_about_device_info">设备信息</string>
-    <string name="pref_about_donate_title">赞助开发者</string>
+    <string name="pref_about_donate_title">捐赠支持</string>
     <string name="pref_about_donate_kofi">Ko-fi</string>
     <string name="pref_about_donate_kofi_summary">前往 Ko-fi 支持开发者</string>
+    <string name="pref_about_donate_kofi_url" translatable="false">https://ko-fi.com/adityanarvekar</string>
     <string name="pref_about_donate_paypal">PayPal</string>
     <string name="pref_about_donate_paypal_summary">通过 PayPal 支持开发者</string>
+    <string name="pref_about_donate_paypal_url" translatable="false">https://paypal.me/aadinarvekar</string>
     <string name="pref_about_donate_upi">UPI</string>
+    <string name="pref_about_donate_upi_id" translatable="false">aadiinarvekar@upi</string>
 
-    <string name="pref_about_telegram_title">电报社群</string>
-    <string name="pref_about_telegram_channel">电报通知频道</string>
-    <string name="pref_about_telegram_channel_summary">加入频道获取版本更新与资讯</string>
-    <string name="pref_about_telegram_group">电报交流群</string>
-    <string name="pref_about_telegram_group_summary">和其他用户交流讨论</string>
+    <string name="pref_about_telegram_title">Telegram</string>
+    <string name="pref_about_telegram_channel">Telegram 频道</string>
+    <string name="pref_about_telegram_channel_summary">加入我们的 Telegram 频道，获取更新和最新消息</string>
+    <string name="pref_about_telegram_group">Telegram 群组</string>
+    <string name="pref_about_telegram_group_summary">加入 Telegram 群组，与社区成员交流讨论</string>
+    <string name="pref_about_telegram_url" translatable="false">https://t.me/mpvRex</string>
+    <string name="pref_about_telegram_chat_url" translatable="false">https://t.me/mpvRex_chat</string>
 
     <string name="player_sheets_add_ext_sub">加载外部字幕</string>
     <string name="player_sheets_add_ext_audio">加载外置音轨</string>
     <string name="player_sheets_tracks_off">关闭</string>
+    <string name="player_sheets_track_title_w_lang" translatable="false">#%d: %s (%s)</string>
+    <string name="player_sheets_track_title_wo_lang" translatable="false">#%d: %s</string>
+    <string name="player_sheets_track_lang_wo_title" translatable="false">#%d: %s</string>
+    <string name="player_sheets_chapter_title_substitute_subtitle" translatable="false">Subtitle #%d</string>
+    <string name="player_sheets_chapter_title_substitute_audio" translatable="false">Audio #%d</string>
     <string name="player_sheets_subtitles_settings_title">字幕设置</string>
     <string name="player_sheets_subtitles_color_text">文字颜色</string>
     <string name="player_sheets_subtitles_color_border">描边颜色</string>
     <string name="player_sheets_subtitles_color_background">背景颜色</string>
     <string name="player_sheets_subtitles_border_style">描边样式</string>
     <string name="player_sheets_subtitles_border_style_outline_and_shadow">描边+阴影</string>
-    <string name="player_sheets_subtitles_border_style_opaque_box">不透明底色框</string>
+    <string name="player_sheets_subtitles_border_style_opaque_box">不透明背景框</string>
     <string name="player_sheets_subtitles_shadow_offset">阴影偏移</string>
     <string name="player_sheets_sub_color_red">红色</string>
     <string name="player_sheets_sub_color_green">绿色</string>
     <string name="player_sheets_sub_color_blue">蓝色</string>
     <string name="player_sheets_sub_color_alpha">透明度</string>
-    <string name="player_sheets_sub_override_ass">强制覆盖 ASS/SSA 字幕</string>
-    <string name="player_sheets_sub_override_ass_subtitle">强制替换 ASS/SSA 字幕自带样式</string>
+    <string name="player_sheets_sub_override_ass">覆盖 ASS/SSA 字幕样式</string>
+    <string name="player_sheets_sub_override_ass_subtitle">强制覆盖 ASS/SSA 字幕文件中定义的样式</string>
     <string name="player_sheets_sub_scale_by_window">按窗口缩放字幕</string>
-    <string name="player_sheets_sub_scale_by_window_summary">根据播放器窗口大小缩放字幕，并适配画面边距</string>
+    <string name="player_sheets_sub_scale_by_window_summary">根据播放器窗口大小缩放字幕，并使用视频画面边距</string>
     <string name="player_sheets_sub_scale">缩放比例</string>
     <string name="player_sheets_sub_position">字幕位置</string>
+    <string name="player_sheets_sub_primary_position">主字幕位置</string>
+    <string name="player_sheets_secondary_sub_position">副字幕位置</string>
+    <string name="player_sheets_secondary_sub_scale">副字幕缩放比例</string>
     <string name="player_sheets_sub_typography_card_title">文字样式</string>
     <string name="player_sheets_sub_typography_font">字体</string>
+    <string name="player_sheets_sub_typography_add_font_file">添加字体文件</string>
+    <string name="fonts_result_added">已添加 %1$d 个字体</string>
+    <string name="fonts_result_existing">已有 %1$d 个字体</string>
+    <string name="fonts_result_failed">%1$d 个字体添加失败（字体无效或存储错误）</string>
+    <string name="file_picker_import_selected">导入（%1$d）</string>
+    <string name="file_picker_clear_selection">清除选择</string>
+    <string name="fonts_result_limit">已跳过 %1$d 个字体（已达到批量处理数量上限）</string>
     <string name="player_sheets_sub_typography_font_size">字号</string>
     <string name="player_sheets_sub_typography_border_size">描边粗细</string>
     <string name="player_sheets_sub_colors_card_title">色彩设置</string>
     <string name="player_sheets_sub_misc_card_title">其他设置</string>
     <string name="player_sheets_sub_delay_card_title">字幕延时</string>
-    <string name="player_sheets_sub_delay_card_delay">延时值</string>
-    <string name="player_sheets_sub_delay_card_speed">播放速度</string>
+    <string name="player_sheets_sub_delay_card_delay">延迟</string>
+    <string name="player_sheets_sub_delay_card_speed">速度</string>
     <string name="player_sheets_sub_delay_subtitle_type_primary">主字幕</string>
     <string name="player_sheets_sub_delay_subtitle_type_secondary">副字幕</string>
-    <string name="player_sheets_sub_delay_subtitle_type_primary_and_secondary">全部字幕</string>
-    <string name="player_sheets_sub_delay_subtitle_voice_heard">人声出现</string>
-    <string name="player_sheets_sub_delay_subtitle_text_seen">字幕显示</string>
+    <string name="player_sheets_sub_delay_subtitle_type_primary_and_secondary">主、副字幕</string>
+    <string name="player_sheets_sub_delay_subtitle_voice_heard">听到人声</string>
+    <string name="player_sheets_sub_delay_subtitle_text_seen">看到字幕</string>
     <string name="player_sheets_delay_set_as_default">设为默认值</string>
     <string name="player_sheets_audio_delay_card_title">音频延时</string>
-    <string name="player_sheets_sub_delay_audio_sound_heard">声音出现</string>
-    <string name="player_sheets_sub_delay_sound_sound_spotted">音效同步点</string>
+    <string name="player_sheets_sub_delay_audio_sound_heard">听到声音</string>
+    <string name="player_sheets_sub_delay_sound_sound_spotted">音效参考点</string>
 
     <string name="player_sheets_video_settings_title">画面设置</string>
-    <string name="player_sheets_deband_title">消除色带</string>
+    <string name="player_sheets_deband_title">去色带</string>
     <string name="player_sheets_deband_none">关闭</string>
-    <string name="player_sheets_deband_cpu">CPU 运算</string>
-    <string name="player_sheets_deband_gpu">GPU 运算</string>
+    <string name="player_sheets_deband_cpu">CPU 处理</string>
+    <string name="player_sheets_deband_gpu">GPU 处理</string>
     <string name="player_sheets_deband_iterations">迭代次数</string>
     <string name="player_sheets_deband_threshold">阈值</string>
     <string name="player_sheets_deband_range">范围</string>
-    <string name="player_sheets_deband_grain">噪点</string>
-    <string name="player_sheets_filters_title">图像滤镜</string>
+    <string name="player_sheets_deband_grain">颗粒</string>
+    <string name="player_sheets_filters_title">画面滤镜</string>
     <string name="player_sheets_filters_brightness">亮度</string>
     <string name="player_sheets_filters_contrast">对比度</string>
-    <string name="player_sheets_filters_gamma">伽马值</string>
+    <string name="player_sheets_filters_gamma">伽马</string>
     <string name="player_sheets_filters_Saturation">饱和度</string>
     <string name="player_sheets_filters_hue">色相</string>
-    <string name="player_sheets_filters_sharpness">锐度</string>
+    <string name="player_sheets_filters_sharpness">锐化</string>
     <string name="player_sheets_filters_warning">部分滤镜可能无法在当前显卡驱动下生效</string>
     <string name="player_sheets_speed_slider_label">播放速度</string>
     <string name="player_sheets_speed_make_default">设为默认倍速</string>
     <string name="player_sheets_decoder_formatted" formatted="false">%s (%s)</string>
     <string name="numeric_chooser_value_too_big">数值过大</string>
     <string name="numeric_chooser_value_too_small">数值过小</string>
-    <string name="player_sheets_more_title">更多选项</string>
-    <string name="player_sheets_stats_page_title">默认信息统计页面</string>
+    <string name="player_sheets_more_title">更多</string>
+    <string name="player_sheets_stats_page_title">默认统计信息页面</string>
     <string name="player_sheets_stats_page_chip">页面 %d</string>
     <string name="player_sheets_stats_page_0_desc">禁用，不显示信息悬浮面板。</string>
     <string name="player_sheets_stats_page_1_desc">总览：CPU/GPU 占用、音画同步、丢帧、时钟频率。</string>
     <string name="player_sheets_stats_page_2_desc">帧时序：解码/渲染耗时、缩放器信息。</string>
-    <string name="player_sheets_stats_page_3_desc">缓存状态：缓冲区负载、分离器缓存、可跳转区间。</string>
+    <string name="player_sheets_stats_page_3_desc">缓存状态：缓冲区状态、解复用器缓存和可跳转范围。</string>
     <string name="player_sheets_stats_page_4_desc">快捷键列表：已绑定的按键映射。</string>
     <string name="player_sheets_stats_page_5_desc">轨道信息：视频、音频、字幕轨道详情。</string>
+    <string name="player_sheets_stats_page_6_desc">系统状态：电池电量、功耗、温度、内存和屏幕信息。</string>
+    <string name="diagnostics_playback_decoder_header">播放与解码</string>
+    <string name="diagnostics_power_thermals_header">功耗与温度</string>
+    <string name="diagnostics_session_header">会话</string>
+    <string name="diagnostics_app_cpu">应用 CPU</string>
+    <string name="diagnostics_memory_cache_header">内存与缓存</string>
+    <string name="diagnostics_process_memory">进程</string>
+    <string name="diagnostics_process_memory_value">PSS %1$s | Java %2$s/%3$s | Native %4$s</string>
+    <string name="diagnostics_playback_cache">播放缓存</string>
+    <string name="diagnostics_playback_cache_value">已缓冲 %1$.1f 秒 | 数据包 %2$s | 文件 %3$s</string>
+    <string name="player_speed" translatable="false">%.2fx</string>
 
+    <string name="playlist_title">播放列表</string>
     <string name="playlist_now_playing">正在播放</string>
     <string name="playlist_playing">播放中</string>
     <string name="playlist_reorder">调整播放列表顺序</string>
@@ -428,7 +606,7 @@
     <string name="playlist_items_count">%1$d / %2$d 项</string>
     <string name="playlist_selected_count">已选择 %1$d 项</string>
 
-    <string name="player_aspect_fit">适应屏幕</string>
+    <string name="player_aspect_fit">适应画面</string>
     <string name="player_aspect_crop">裁剪</string>
     <string name="player_aspect_stretch">拉伸</string>
 
@@ -446,14 +624,18 @@
     <string name="timer_title">睡眠定时</string>
     <string name="timer_remaining">剩余 %s</string>
     <string name="toast_sleep_timer_ended">睡眠定时已结束</string>
+    <string name="volume_slider_absolute_value" translatable="false">%d</string>
+    <string name="value_percentage_int" translatable="false">%d%%</string>
 
+    <string name="github_repo_url" translatable="false">https://github.com/mpvRex/REX-Player</string>
     <string name="swap_the_volume_and_brightness_slider">交换音量与亮度滑动手势区域</string>
     <string name="pref_player_display_reduce_player_animation">减少播放器动画效果</string>
     <string name="pref_player_display_hide_player_control_time">隐藏控制栏时间</string>
     <string name="show_splash_ovals_on_double_tap_to_seek">双击跳转时显示波纹动画</string>
     <string name="pref_player_show_circular_double_tap_seek_title">圆形双击跳转指示器</string>
-    <string name="pref_player_show_circular_double_tap_seek_summary">显示圆形跳转悬浮层并附带时间</string>
+    <string name="pref_player_show_circular_double_tap_seek_summary">显示圆形进度跳转提示，并在下方显示时间</string>
     <string name="show_time_on_double_tap_to_seek">显示跳转时长</string>
+    <string name="player_gesture_seek_indicator" translatable="false">[%1$s%2$s] (%3$s)</string>
 
     <string name="pref_audio_channels_auto_safe_desc">默认，安全自动选择</string>
     <string name="pref_audio_channels_auto_desc">自动选择</string>
@@ -464,6 +646,13 @@
     <string name="player_sheets_aspect_ratio_title">画面比例</string>
     <string name="player_sheets_aspect_ratio_presets">预设比例</string>
     <string name="player_sheets_aspect_ratio_preset_default">默认</string>
+    <string name="player_sheets_aspect_ratio_preset_4_3" translatable="false">4:3</string>
+    <string name="player_sheets_aspect_ratio_preset_16_9" translatable="false">16:9</string>
+    <string name="player_sheets_aspect_ratio_preset_16_10" translatable="false">16:10</string>
+    <string name="player_sheets_aspect_ratio_preset_21_9" translatable="false">21:9</string>
+    <string name="player_sheets_aspect_ratio_preset_32_9" translatable="false">32:9</string>
+    <string name="player_sheets_aspect_ratio_preset_2_35_1" translatable="false">2.35:1</string>
+    <string name="player_sheets_aspect_ratio_preset_2_39_1" translatable="false">2.39:1</string>
     <string name="player_sheets_aspect_ratio_custom_toggle">自定义……</string>
     <string name="player_sheets_aspect_ratio_custom_section">自定义比例</string>
     <string name="player_sheets_aspect_ratio_manual_zoom_pan_title">手动缩放与平移（画面偏移）</string>
@@ -474,7 +663,9 @@
     <string name="player_sheets_aspect_ratio_reset_pan">重置平移</string>
     <string name="player_sheets_aspect_ratio_add_custom_title">添加自定义比例（例：16:9）</string>
     <string name="player_sheets_aspect_ratio_width">宽度</string>
+    <string name="player_sheets_aspect_ratio_separator" translatable="false">:</string>
     <string name="player_sheets_aspect_ratio_height">高度</string>
+    <string name="player_sheets_aspect_ratio_custom_ratio_label" translatable="false">%1$s:%2$s</string>
     <string name="player_sheets_aspect_ratio_invalid">格式无效</string>
     <string name="player_sheets_aspect_ratio_add">添加</string>
     <string name="player_sheets_aspect_ratio_advanced_zoom_toggle">高级缩放</string>
@@ -490,8 +681,12 @@
     <string name="player_sheets_aspect_ratio_reset_advanced_zoom">重置高级缩放</string>
 
     <string name="player_sheets_frame_navigation_title">逐帧控制</string>
+    <string name="player_sheets_frame_navigation_timestamp_value" formatted="false" translatable="false">%1$02d:%2$02d:%3$02d</string>
     <string name="player_sheets_frame_navigation_frame_label">帧： </string>
+    <string name="player_sheets_frame_navigation_frame_count" translatable="false">%1$d / %2$d</string>
+    <string name="player_sheets_frame_navigation_current_frame" translatable="false">%1$d</string>
     <string name="player_sheets_frame_navigation_timestamp_label">时间戳： </string>
+    <string name="player_sheets_frame_navigation_snapshot_saved" translatable="false">Saved to Pictures/mpvSnaps</string>
     <string name="player_sheets_frame_navigation_screenshot_create_failed">截图创建失败</string>
     <string name="player_sheets_frame_navigation_mediastore_entry_failed">媒体库条目创建失败</string>
     <string name="player_sheets_frame_navigation_snapshot_dir_failed">无法创建 mpvSnaps 截图文件夹</string>
@@ -507,6 +702,11 @@
 
     <!-- Background Playback -->
     <string name="background_playback_title">后台播放</string>
+    <string name="pref_player_background_playback">后台播放</string>
+    <string name="pref_background_playback_always">始终</string>
+    <string name="pref_background_playback_audio_only">仅音频文件</string>
+    <string name="pref_background_playback_video_only">仅视频文件</string>
+    <string name="pref_background_playback_never">从不</string>
     <string name="deselect_all">取消全选</string>
     <string name="select_all">全选</string>
     <string name="invert_selection">反选</string>
@@ -538,18 +738,20 @@
     <!-- Media Info Activity -->
     <string name="pref_player_use_precise_seeking">精准定位跳转</string>
     <string name="pref_player_show_seekbar_when_seeking_title">拖动进度时显示进度条</string>
-    <string name="pref_player_show_seekbar_when_seeking_summary">手势拖动跳转时展示视频进度条</string>
+    <string name="pref_player_show_seekbar_when_seeking_summary">通过手势拖动调整播放进度时，显示视频进度条</string>
     <string name="pref_player_white_seekbar_title">白色进度条</string>
-    <string name="pref_player_white_seekbar_summary">播放器内进度条改为白色样式</string>
+    <string name="pref_player_white_seekbar_summary">将播放器中的视频进度条设为白色</string>
     <string name="pref_player_show_seekbar_chapters_title">显示章节标记</string>
     <string name="pref_player_show_seekbar_chapters_summary">在进度条上显示章节节点</string>
     <string name="pref_player_show_seekbar_read_ahead_title">显示缓冲区域</string>
-    <string name="pref_player_show_seekbar_read_ahead_summary">进度条可视化展示已缓冲的视频片段</string>
+    <string name="pref_player_show_seekbar_read_ahead_summary">在进度条上直观显示已缓冲的视频内容</string>
+    <string name="pref_player_speed_adjusted_remaining_title">按播放速度计算剩余时间</string>
+    <string name="pref_player_speed_adjusted_remaining_summary">根据播放速度调整剩余时间（例如，2 分钟的视频以 2 倍速播放时，显示剩余 1 分钟）</string>
     <string name="pref_player_hide_osd_text_title">隐藏播放器 OSD 提示文字</string>
-    <string name="pref_player_hide_osd_text_summary">拖动进度、调整字幕时不显示 mpv 默认 OSD 文字</string>
+    <string name="pref_player_hide_osd_text_summary">通过手势调整播放进度或字幕时间时，隐藏 mpv 默认的 OSD 文字</string>
     <string name="pref_player_keep_screen_on_when_paused_title">暂停时保持屏幕常亮</string>
     <string name="pref_player_keep_screen_on_when_paused_summary">视频暂停期间防止屏幕自动熄屏</string>
-    <string name="pref_player_interaction_header">播放器交互设置</string>
+    <string name="pref_player_interaction_header">播放器交互</string>
 
     <!-- Folders Preferences -->
     <string name="pref_folders_title">文件夹</string>
@@ -602,6 +804,10 @@
     <string name="search_empty_title">搜索</string>
     <string name="search_empty_message">输入内容搜索文件与文件夹</string>
     <string name="play_recently_played_or_first">播放最近播放项或首个视频</string>
+    <string name="pref_appearance_hide_play_fab_show_in_header_title">在顶部栏显示播放按钮</string>
+    <string name="pref_appearance_hide_play_fab_show_in_header_summary">隐藏悬浮播放按钮，改为在顶部栏显示播放图标</string>
+    <string name="pref_appearance_compact_list_headers_title">紧凑列表标题栏</string>
+    <string name="pref_appearance_compact_list_headers_summary">列表使用较小的顶部栏，替代随滚动展开的大标题。</string>
     <string name="toggle_menu">展开/收起菜单</string>
     <string name="close">关闭</string>
     <string name="copy">复制</string>
@@ -634,9 +840,12 @@
     <string name="add_from_url">通过链接添加</string>
     <string name="home">首页</string>
     <string name="shorts">短视频</string>
+    <string name="you">你的</string>
     <string name="recents">最近</string>
     <string name="playlists">播放列表</string>
     <string name="network">网络</string>
+    <string name="view_all">查看全部</string>
+    <string name="watched">已观看</string>
     <string name="unit_seconds">秒</string>
     <string name="milliseconds">毫秒</string>
     <string name="name">名称</string>
@@ -658,9 +867,33 @@
 
     <!-- Browser Preferences -->
     <string name="pref_show_audio_files_title">显示音频文件</string>
-    <string name="pref_show_audio_files_summary">在文件浏览与播放列表中检索并显示音频文件</string>
+    <string name="pref_show_audio_files_summary">在文件浏览器和播放列表中显示并索引音频文件</string>
+    <string name="pref_include_no_media_content_title">包含 `.nomedia` 文件夹中的内容</string>
+    <string name="pref_include_no_media_content_summary">显示未被 Android 媒体库收录的文件夹中的媒体。扫描这些文件夹可能需要更长时间。</string>
+    <string name="pref_add_library_root">添加媒体库扫描文件夹</string>
+    <string name="pref_clear_library_roots">移除选中的媒体库文件夹</string>
+    <string name="pref_library_root_count">已选中的媒体库文件夹：%1$d</string>
+    <string name="pref_library_roots_title">媒体库扫描目录</string>
+    <string name="pref_library_roots_summary">用于媒体库索引的自定义文件夹和已授权的 SAF 存储位置</string>
+    <string name="pref_library_roots_empty_title">尚未添加媒体库文件夹</string>
+    <string name="pref_library_roots_empty_message">添加自定义文件夹路径或外部存储目录，以便将其中的媒体编入媒体库。</string>
+    <string name="pref_library_roots_clear_all_confirm_title">移除所有媒体库文件夹？</string>
+    <string name="pref_library_roots_clear_all_confirm_message">确定移除所有已添加的媒体库扫描目录吗？移除后将同时释放已持久保存的访问权限。</string>
     <string name="pref_show_tree_view_path_title">显示路径导航</string>
-    <string name="pref_show_tree_view_path_summary">在树形视图顶部显示文件夹路径导航栏</string>
+    <string name="pref_show_tree_view_path_summary">在树形视图顶部显示文件夹路径导航</string>
+    <string name="pref_flatten_folders_title">在树形视图中展平文件夹</string>
+    <string name="pref_flatten_folders_summary">当不含媒体的文件夹仅通向一个媒体文件夹时，隐藏这些中间文件夹</string>
+    <string name="pref_media_library_title">媒体与媒体库</string>
+    <string name="pref_media_library_summary">管理扫描目录、.nomedia 文件、排除文件夹和媒体索引</string>
+    <string name="pref_category_content_discovery">内容与发现</string>
+    <string name="pref_category_storage_exclusions">存储与排除项</string>
+    <string name="pref_category_library_maintenance">媒体库维护</string>
+    <string name="pref_rescan_library_title">强制重新扫描媒体库</string>
+    <string name="pref_rescan_library_summary">重新索引内部共享存储和自定义目录，以查找媒体文件</string>
+    <string name="pref_clear_metadata_cache_title">清除媒体元数据缓存</string>
+    <string name="pref_clear_metadata_cache_summary">删除缓存的视频元数据、画面尺寸信息和缩略图</string>
+    <string name="pref_rescan_started_toast">已开始重新扫描媒体库</string>
+    <string name="pref_cache_cleared_toast">媒体元数据缓存已清除</string>
 
     <string name="copy_path">复制路径</string>
     <string name="copy_video_path">复制视频文件路径</string>
@@ -685,6 +918,9 @@
     <string name="media_info_share_chooser_title">分享媒体信息</string>
     <string name="media_info_share_failed">分享失败：%1$s</string>
     <string name="media_info_default_file_name">媒体文件</string>
+    <string name="media_info_folder_path">文件夹路径</string>
+    <string name="media_info_date_added">添加日期</string>
+    <string name="media_info_date_modified">修改日期</string>
 
     <!-- Network Connection Card -->
     <string name="network_connection_protocol_host">%1$s • %2$s:%3$s</string>
@@ -698,6 +934,8 @@
     <string name="network_connection_browse">浏览</string>
     <string name="network_connection_disconnect">断开连接</string>
     <string name="network_connection_connect">连接</string>
+    <string name="network_status_connected">已连接</string>
+    <string name="network_status_offline">离线</string>
 
     <!-- Playlist Screen Empty and Search States -->
     <string name="no_playlists_found">未找到播放列表</string>
@@ -777,6 +1015,15 @@
     <string name="n_videos_added_to">%1$d 个视频已添加至「%2$s」</string>
     <string name="playlist_videos_count">%1$d 个视频 • %2$s</string>
     <string name="create_first_playlist_above">在上方创建你的第一个播放列表</string>
+    <string name="playlist_duplicate_title">已在播放列表中</string>
+    <string name="playlist_duplicate_single_message">“%1$s”已存在于“%2$s”中。</string>
+    <string name="playlist_duplicate_all_message">选中的 %1$d 个视频均已存在于“%2$s”中：</string>
+    <string name="playlist_duplicate_partial_message">选中的 %2$d 个视频中，有 %1$d 个已存在于“%3$s”中：</string>
+    <string name="playlist_duplicate_skip">跳过重复项</string>
+    <string name="playlist_duplicate_add_anyway">仍然添加</string>
+    <string name="playlist_duplicate_add_all">全部添加</string>
+    <string name="playlist_added_skipped_one_duplicate">已将 %1$d 个项目添加到“%2$s”，跳过 1 个重复项</string>
+    <string name="playlist_added_skipped_duplicates">已将 %1$d 个项目添加到“%2$s”，跳过 %3$d 个重复项</string>
 
     <!-- Copy Paste Dialog Strings -->
     <string name="copying_files">正在复制文件</string>
@@ -825,6 +1072,33 @@
     <string name="add_m3u_playlist_from_url">通过链接添加 M3U 播放列表</string>
     <string name="import_playlist_url_desc">从网络地址导入播放列表</string>
 
+    <!-- YouTube playlist import -->
+    <string name="import_youtube_playlist">导入 YouTube 播放列表</string>
+    <string name="import_youtube_playlist_desc">通过 REX Ytdlp 导入 YouTube 播放列表</string>
+    <string name="youtube_playlist">YouTube 播放列表</string>
+    <string name="youtube_playlist_url_hint">输入 playlist?list=… 链接，或该播放列表中的任意视频链接</string>
+    <string name="playlist_name_optional">播放列表名称（可选）</string>
+    <string name="import_action">导入</string>
+    <string name="importing_youtube_playlist">正在从 YouTube 获取播放列表…</string>
+    <string name="youtube_playlist_imported">YouTube 播放列表已成功添加</string>
+    <string name="youtube_playlist_imported_truncated">已导入 %1$d / %2$d 个视频（播放列表内容过多，已截取部分）</string>
+    <string name="failed_import_youtube_playlist">导入 YouTube 播放列表失败</string>
+    <string name="youtube_playlist_url_invalid">无效的 YouTube 播放列表链接</string>
+    <string name="youtube_playlist_synced">已从 YouTube 同步播放列表</string>
+    <string name="failed_sync_youtube_playlist">同步播放列表失败</string>
+    <string name="sync_playlist">同步播放列表</string>
+    <string name="install_ytdlp_hint">播放和导入 YouTube 内容需要安装 REX Ytdlp 配套应用</string>
+    <string name="open_ytdlp_settings">打开 REX Ytdlp 设置</string>
+    <string name="playlist_auto_sync">自动同步</string>
+    <string name="playlist_auto_sync_desc">每次打开播放列表时自动重新同步</string>
+    <string name="playlist_auto_sync_period">自动同步周期</string>
+    <string name="playlist_auto_sync_every_time">每次打开时</string>
+    <string name="playlist_auto_sync_daily">每天</string>
+    <string name="playlist_auto_sync_3_days">每 3 天</string>
+    <string name="playlist_auto_sync_weekly">每周</string>
+    <string name="edit">编辑</string>
+    <string name="edit_youtube_playlist">编辑 YouTube 播放列表</string>
+
     <!-- Component Strings -->
     <string name="more_options">更多选项</string>
     <string name="move">移动</string>
@@ -839,10 +1113,19 @@
     <string name="mark_as_new_desc">清除旧标记，标记为新视频</string>
     <string name="folders_count">文件夹（%1$d）</string>
     <string name="media_count">媒体（%1$d）</string>
+    <string name="pin_to_top">置顶</string>
+    <string name="unpin_from_top">取消置顶</string>
+    <string name="pinned_badge">已置顶</string>
+    <string name="pref_pins_isolate_title">按视图分别保存置顶项</string>
+    <string name="pref_pins_isolate_summary">为树形视图和文件夹视图分别保存置顶的文件夹与文件。关闭后，两种视图共用同一组置顶项。</string>
     <string name="drag_to_reorder">拖动调整顺序</string>
     <string name="community_links">社区链接</string>
     <string name="community_hub">社区中心</string>
     <string name="connect_social_media">前往社交平台关注我们</string>
+    <string name="community_already_joined">已经加入</string>
+    <string name="community_never_show_again">不再显示</string>
+    <string name="community_not_now">暂不</string>
+    <string name="community_already_joined_message">你也可以在“设置 → 关于”中找到这些社区链接。</string>
 
     <!-- Sort Dialog Strings -->
     <string name="sort_and_view_options">排序与视图设置</string>
@@ -855,31 +1138,31 @@
     <string name="pref_category_media_settings">媒体设置</string>
     <string name="pref_category_rexshorts">RexShorts</string>
     <string name="pref_category_rexshorts_settings">RexShorts 设置</string>
-    <string name="pref_category_rexshorts_settings_desc">开关功能、随机播放与黑名单内容管理</string>
+    <string name="pref_category_rexshorts_settings_desc">管理功能开关、随机播放和已屏蔽内容</string>
     <string name="pref_category_advanced_about">高级设置与关于</string>
 
     <!-- Shorts preference screen -->
     <string name="pref_enable_rexshorts">启用 RexShorts</string>
-    <string name="pref_enable_rexshorts_summary">在底部导航栏显示短视频标签页</string>
+    <string name="pref_enable_rexshorts_summary">在底部导航栏中显示 RexShorts 标签页</string>
     <string name="pref_auto_swipe_shorts">自动切换下一条短视频</string>
     <string name="pref_auto_swipe_shorts_summary">当前视频播放完毕后自动滑动切换下一条</string>
-    <string name="pref_enable_glass_shorts_controls">磨砂玻璃短视频控制栏</string>
-    <string name="pref_enable_glass_shorts_controls_summary">为短视频操作按钮启用毛玻璃拟态样式</string>
+    <string name="pref_enable_glass_shorts_controls">毛玻璃短视频控件</string>
+    <string name="pref_enable_glass_shorts_controls_summary">为短视频操作按钮应用毛玻璃效果</string>
     <string name="pref_category_discovery">内容发现</string>
-    <string name="pref_include_short_horizontal_videos">纳入横向短视频</string>
-    <string name="pref_include_short_horizontal_videos_summary">短视频信息流中展示时长较短的横版视频</string>
-    <string name="pref_max_horizontal_video_duration">横版视频最大时长</string>
+    <string name="pref_include_short_horizontal_videos">包含横屏短视频</string>
+    <string name="pref_include_short_horizontal_videos_summary">在短视频信息流中显示时长较短的横屏视频</string>
+    <string name="pref_max_horizontal_video_duration">横屏视频时长上限</string>
     <plurals name="pref_max_horizontal_video_duration_desc">
-        <item quantity="one">横版视频时长上限：%d 分钟</item>
-        <item quantity="other">横版视频时长上限：%d 分钟</item>
+        <item quantity="one">横屏视频时长上限：%d 分钟</item>
+        <item quantity="other">横屏视频时长上限：%d 分钟</item>
     </plurals>
-    <string name="pref_sourced_folders">素材来源文件夹</string>
-    <string name="pref_sourced_folders_all">素材取自全部扫描目录</string>
-    <string name="pref_sourced_folders_count">素材取自 %1$d 个文件夹</string>
-    <string name="pref_sourced_folders_list">来源目录：%1$s</string>
+    <string name="pref_sourced_folders">内容来源文件夹</string>
+    <string name="pref_sourced_folders_all">内容来自所有已扫描目录</string>
+    <string name="pref_sourced_folders_count">内容来源：%1$d 个文件夹</string>
+    <string name="pref_sourced_folders_list">内容来源：%1$s</string>
     <string name="pref_category_content_management">内容管理</string>
     <string name="pref_blocked_videos">黑名单视频</string>
-    <string name="pref_blocked_videos_summary">查看与管理屏蔽的短视频</string>
+    <string name="pref_blocked_videos_summary">查看和管理已屏蔽的短视频</string>
     <string name="pref_select_sourced_folders">选择素材来源文件夹</string>
     <string name="pref_select_sourced_folders_desc">选取用于扫描短视频的目录。若未选择，将扫描全部文件夹。</string>
 
@@ -889,7 +1172,7 @@
     <string name="pref_about_auto_check_updates_summary">应用启动时检测新版本</string>
     <string name="pref_about_check_updates">检查更新</string>
     <string name="pref_about_checking">正在检查…</string>
-    <string name="pref_about_check_updates_summary">手动前往 GitHub 检测新版本</string>
+    <string name="pref_about_check_updates_summary">手动检查 GitHub 上是否有新版本</string>
     <string name="pref_about_up_to_date">当前已是最新版本！</string>
     <string name="pref_about_check_updates_failed">更新检查失败</string>
     <string name="update_ready_to_install">准备安装</string>
@@ -899,6 +1182,8 @@
     <string name="update_release_date">发布日期</string>
     <string name="update_size">安装包大小</string>
     <string name="update_release_notes">更新日志</string>
+    <string name="update_whats_changed">更新内容</string>
+    <string name="update_more_commits">…以及另外 %1$d 次提交（仅显示最近 20 次）</string>
     <string name="update_downloading">正在下载…</string>
     <string name="update_install">安装</string>
     <string name="update_download">下载</string>
@@ -906,7 +1191,7 @@
     <string name="update_cancel">取消</string>
 
     <!-- Player Button Labels -->
-    <string name="btn_label_back">返回箭头</string>
+    <string name="btn_label_back">返回</string>
     <string name="btn_label_title">视频标题</string>
     <string name="btn_label_bookmarks">章节/书签</string>
     <string name="btn_label_speed">播放倍速</string>
@@ -928,9 +1213,74 @@
     <string name="btn_label_ab_loop">A-B 循环</string>
     <string name="btn_label_custom_skip">自定义跳转</string>
     <string name="btn_label_background_playback">后台播放</string>
-    <string name="btn_label_ambient_mode">环境模式</string>
+    <string name="btn_label_ambient_mode">氛围模式</string>
     <string name="btn_label_sleep_timer">睡眠定时</string>
+    <string name="btn_label_filters">筛选</string>
+    <string name="btn_label_quality">画质</string>
+    <string name="btn_label_previous">上一个</string>
+    <string name="btn_label_play_pause">播放/暂停</string>
+    <string name="btn_label_next">下一个</string>
     <string name="btn_label_none">无</string>
+
+    <!-- In-player layout editor -->
+    <string name="player_layout_editor_open">编辑布局</string>
+    <string name="player_layout_share_include_style">同时包含样式</string>
+    <string name="player_layout_share_copy">复制布局</string>
+    <string name="player_layout_share_paste">粘贴布局</string>
+    <string name="player_layout_profile_title">布局配置</string>
+    <string name="player_layout_profile_chip">配置 %1$d</string>
+    <string name="player_layout_share_copied">布局已复制</string>
+    <string name="player_layout_share_invalid">无效的布局数据</string>
+    <string name="player_layout_share_nothing_to_paste">剪贴板为空</string>
+    <string name="player_layout_share_apply_title">应用到</string>
+    <string name="player_layout_share_apply_landscape">横屏</string>
+    <string name="player_layout_share_apply_portrait">竖屏</string>
+    <string name="player_layout_share_apply_both">横屏和竖屏</string>
+    <string name="player_layout_editor_no_more_button_body">你已移除三点菜单按钮。移除后，可用四指点按播放器画面打开“更多”菜单。</string>
+    <string name="player_layout_editor_title">编辑播放器控件</string>
+    <string name="player_layout_editor_cancel">取消</string>
+    <string name="player_layout_editor_done">完成</string>
+    <string name="player_layout_editor_save">保存</string>
+    <string name="player_layout_editor_tab_layout">布局</string>
+    <string name="player_layout_editor_tab_style">样式</string>
+    <string name="player_layout_editor_close">关闭</string>
+    <string name="player_layout_editor_region">区域</string>
+    <string name="player_layout_editor_region_top_left">左上</string>
+    <string name="player_layout_editor_region_top_right">右上</string>
+    <string name="player_layout_editor_region_center">中央</string>
+    <string name="player_layout_editor_region_bottom_left">左下</string>
+    <string name="player_layout_editor_region_bottom_right">右下</string>
+    <string name="player_layout_editor_region_portrait_bottom">竖屏底部</string>
+    <string name="player_layout_editor_empty_region">此区域为空。</string>
+    <string name="player_layout_editor_hint">点按按钮或按钮组以选中。</string>
+    <string name="player_layout_editor_add_group">添加按钮组</string>
+    <string name="player_layout_editor_add_button_to">添加按钮</string>
+    <string name="player_layout_editor_move_left">左移</string>
+    <string name="player_layout_editor_move_right">右移</string>
+    <string name="player_layout_editor_remove">移除</string>
+    <string name="player_layout_editor_remove_group">移除按钮组</string>
+    <string name="player_layout_editor_group">按钮组</string>
+    <string name="player_layout_editor_ungroup">取消分组</string>
+    <string name="player_layout_editor_move_into_group">移入按钮组</string>
+    <string name="player_layout_editor_group_label">按钮组 %1$d</string>
+    <string name="player_layout_editor_group_summary">按钮组（%1$d 个按钮）</string>
+    <string name="player_layout_editor_button_label">按钮：%1$s</string>
+    <string name="player_layout_editor_buttons_in_group">组内按钮：</string>
+    <string name="player_layout_editor_add_button_to_group">向此按钮组添加按钮：</string>
+    <string name="player_layout_editor_corner_radius">圆角半径：%1$d dp</string>
+    <string name="player_layout_editor_show_background">显示背景</string>
+    <string name="player_layout_editor_background_opacity">背景不透明度：%1$d%%</string>
+    <string name="player_layout_editor_show_border">显示边框</string>
+    <string name="player_layout_editor_border_opacity">边框不透明度：%1$d%%</string>
+    <string name="player_layout_editor_reset_style">重置样式</string>
+    <string name="player_layout_editor_selection_gone">所选项目已不存在。</string>
+
+    <string name="video_quality">视频画质</string>
+    <string name="video_quality_auto">自动</string>
+    <string name="video_quality_not_available">此媒体没有可用的视频流画质选项</string>
+    <string name="video_quality_addon_outdated">请更新 REX Ytdlp 配套应用，以启用画质切换功能</string>
+    <string name="video_quality_set_as_default">将“%1$s”设为默认画质</string>
+    <string name="video_quality_default_saved">默认画质已设为 %1$s</string>
 
 
     <string name="timer_start">启动定时</string>
@@ -939,6 +1289,7 @@
     <string name="player_sheets_tab_controls">控制</string>
     <string name="player_sheets_tab_aesthetics">外观</string>
     <string name="player_sheets_tab_gestures">手势</string>
+    <string name="player_sheets_tab_stats">统计信息</string>
     <string name="player_sheets_tab_interaction">交互</string>
     <string name="anime4k_not_available_high_res">4K/8K 视频无法启用Anime4K</string>
     <string name="player_sheets_extended_controls_title">扩展控制面板</string>
@@ -947,24 +1298,37 @@
     <string name="allow_access">允许访问</string>
     <string name="why_do_i_see_this">为什么弹出此提示？</string>
     <string name="why_this_permission_is_needed">权限用途说明</string>
-    <string name="permission_explanation_playstore_intro">mpvRex 需要访问视频文件，以此实现媒体播放器核心功能。</string>
+    <string name="permission_explanation_playstore_intro">REX Player 需要访问你的视频文件，才能提供媒体播放器的核心功能。</string>
     <string name="permission_used_exclusively_for">该权限仅用于：</string>
     <string name="permission_usage_bullet_list">• 检索并展示本地视频文件\n• 播放媒体内容\n• 加载字幕文件</string>
-    <string name="permission_explanation_standard_intro">mpvRex 一直需要存储权限，以便检索设备内所有媒体与字幕文件，包含系统无法识别的格式。</string>
-    <string name="permission_security_policy_change">受系统安全策略变更影响，面向 Android 11 及以上编译的应用，需要额外权限才能正常读取文件。</string>
-    <string name="permission_privacy_assurance_standard">该权限仅用于自动扫描媒体与字幕文件，不会读取其他应用的私有数据。</string>
-    <string name="opensource_github_notice">mpvRex 是开源项目，你可以前往 GitHub 仓库查看源代码，验证权限调用逻辑：</string>
-    <string name="privacy_assurance_final">我们高度重视你的隐私。应用不会将你的文件用于其他用途，不上传、不存储文件至服务器，所有文件仅保存在本机。</string>
+    <string name="permission_explanation_standard_intro">REX Player 一直需要存储访问权限，以便查找设备上的所有媒体和字幕文件，包括系统本身无法识别的文件格式。</string>
+    <string name="permission_security_policy_change">由于安全策略发生变化，面向 Android 11 及以上版本的应用现在需要额外权限，才能继续访问这些文件。</string>
+    <string name="permission_privacy_assurance_standard">请放心，此权限仅用于自动发现设备上的媒体和字幕文件，不会以任何方式访问其他应用存储的私有数据文件。</string>
+    <string name="opensource_github_notice">REX Player 是一个开源项目。你可以访问我们的 GitHub 仓库查看源代码，了解并核实应用如何使用这些权限：</string>
+    <string name="privacy_assurance_final">我们高度重视你的隐私。应用不会将你的文件用于其他用途，也不会将文件传输或存储到我们的服务器。你的文件始终安全地保存在设备本地。</string>
     
-    <string name="permission_required_photos_videos">mpvRex 需要「照片和视频」权限，用于访问并播放设备内的视频文件。</string>
-    <string name="permission_required_storage">mpvRex 需要「存储」权限，用于访问并播放设备内的媒体文件。</string>
-    <string name="permission_required_all_files">Android 11 及以上系统策略变更，mpvRex 需要「所有文件访问权限」以扫描媒体与字幕文件。</string>
-    <string name="permission_explanation_tiramisu_plus">Android 13及以上，该权限允许应用读取下载、影片、DCIM 等目录下的视频文件。</string>
-    <string name="permission_explanation_pre_tiramisu">该权限允许读取设备媒体文件，用于播放音视频。</string>
+    <string name="permission_required_photos_videos">REX Player 需要“照片和视频”权限，才能访问并播放设备中存储的视频文件。</string>
+    <string name="permission_required_storage">REX Player 需要“存储”权限，才能访问并播放设备中存储的媒体文件。</string>
+    <string name="permission_required_all_files">由于 Android 11 及更高版本的安全策略发生变化，REX Player 需要“所有文件访问权限”才能扫描设备中的媒体和字幕文件。</string>
+    <string name="permission_settings_unavailable">无法在此设备上打开系统设置。请前往“设置 → 应用”手动为 REX Player 授予“所有文件访问权限”。</string>
+    <string name="permission_explanation_tiramisu_plus">在 Android 13 及更高版本中，此权限允许应用读取设备存储中的视频文件，包括 Download、Movies 和 DCIM 文件夹。</string>
+    <string name="permission_explanation_pre_tiramisu">此权限允许应用读取设备存储中的媒体文件，以便播放视频和音频。</string>
 
     <!-- Player controls shared -->
     <string name="playlist_separator">• %1$s</string>
     <string name="chapters">章节</string>
+    <!-- Manual bookmarks -->
+    <string name="bookmarks">书签</string>
+    <string name="bookmark_add">在此处添加书签</string>
+    <string name="bookmark_added">已添加书签</string>
+    <string name="bookmark_exists">此处已存在书签</string>
+    <string name="bookmark_default_title">位于 %1$s 的书签</string>
+    <string name="bookmark_rename">重命名</string>
+    <string name="bookmark_delete">删除</string>
+    <string name="bookmark_rename_title">书签名称</string>
+    <string name="bookmark_deleted">书签已删除</string>
+    <string name="bookmark_saved">书签名称已更新</string>
+    <string name="bookmark_needs_media">请先加载视频，再添加书签</string>
     <string name="skip_seconds">跳转 %1$d 秒</string>
     <string name="playback_speed">播放倍速</string>
     <string name="screen_rotation">旋转</string>
@@ -987,11 +1351,24 @@
     <string name="flip_vertical_desc">垂直翻转画面</string>
     <string name="ab_loop_short">AB循环</string>
     <string name="loop">循环</string>
+    <string name="ab_loop_cut_clip">截取片段</string>
+    <string name="ab_loop_set_both_points">请先设置 A 点和 B 点，再截取片段</string>
+    <string name="ab_loop_exporting_clip">正在导出片段…</string>
+    <string name="ab_loop_clip_saved">片段已保存至 %s</string>
+    <string name="ab_loop_clip_error">导出片段失败：%s</string>
+    <string name="clip_export_title">导出片段</string>
+    <string name="clip_export_fast_title">快速导出（无损复制）</string>
+    <string name="clip_export_fast_desc">直接复制媒体流，瞬间完成且保持 100% 原始画质；导出起点将对齐到最近的关键帧。</string>
+    <string name="clip_export_exact_title">精确到帧（转码）</string>
+    <string name="clip_export_exact_desc">从指定时间戳开始导出，精确到目标帧。</string>
+    <string name="clip_export_fast_tag">无损</string>
+    <string name="clip_export_exact_tag">帧精确</string>
+    <string name="clip_export_duration">时长：%s</string>
     <string name="background_playback">后台</string>
-    <string name="ambient">环境</string>
-    <string name="ambience_mode">环境模式</string>
-    <string name="ambient_mode_on">环境模式：开启</string>
-    <string name="ambient_mode_off">环境模式：关闭</string>
+    <string name="ambient">氛围</string>
+    <string name="ambience_mode">氛围模式</string>
+    <string name="ambient_mode_on">氛围模式：开启</string>
+    <string name="ambient_mode_off">氛围模式：关闭</string>
     <string name="sleep_timer">睡眠定时</string>
 
     <!-- Preference section headers -->
@@ -1003,7 +1380,12 @@
     <string name="pref_controls_layout_header">控制栏布局</string>
     <string name="pref_player_appearance_header">外观</string>
 
-    <!-- Controls Layout: below/above seekbar -->
+    <!-- Controls Layout: playback controls position & below/above seekbar -->
+    <string name="pref_playback_controls_position_title">播放控件位置</string>
+    <string name="pref_playback_controls_position_summary">将播放控件放置在屏幕中央或底部控制栏</string>
+    <string name="pref_playback_controls_position_center">屏幕中央</string>
+    <string name="pref_playback_controls_position_bottom">底部控制栏</string>
+    <string name="pref_playback_controls_position_hide">隐藏</string>
     <string name="pref_controls_layout_below_seekbar_title">控制按钮置于进度条下方</string>
     <string name="pref_controls_layout_below_seekbar_summary_true">控制按钮显示在进度条下方</string>
     <string name="pref_controls_layout_below_seekbar_summary_false">控制按钮显示在进度条上方</string>
@@ -1015,25 +1397,29 @@
     <string name="pref_appearance_player_gradient_opacity_current">当前：%1$d%%</string>
 
     <!-- Custom hide-time dialog -->
-    <string name="pref_player_display_custom_hide_time_dialog_message">输入自定义隐藏时长（单位：毫秒）</string>
+    <string name="pref_player_display_custom_hide_time_dialog_message">输入自定义控制栏隐藏时间（毫秒）</string>
     <string name="pref_player_display_time_ms_format">%1$d 毫秒</string>
     <string name="pref_player_display_custom_time_summary">自定义（%1$d 毫秒）</string>
 
     <!-- Generic reusable strings -->
+    <string name="generic_off">关闭</string>
     <string name="generic_none">无</string>
     <string name="generic_custom">自定义</string>
     <string name="generic_edit_content_description">编辑 %1$s</string>
 
     <!-- Network Streaming Screen -->
     <string name="network_recent_links">最近链接</string>
+    <string name="network_clear_all_links">清除全部</string>
+    <string name="network_stream_link_hint">输入或粘贴 URL</string>
     <string name="network_local_network">局域网</string>
+    <string name="network_share_unreachable">无法访问网络共享位置。</string>
     <string name="network_empty_title">暂无网络连接</string>
-    <string name="network_empty_description">添加 SMB、FTP 或 WebDAV 连接以浏览网络文件</string>
+    <string name="network_empty_description">添加 SMB、FTP 或 WebDAV 连接，以浏览网络存储中的文件</string>
     <string name="network_remove_link_action">移除链接</string>
 
     <!-- Appearance Preferences Screen -->
     <string name="pref_appearance_network_thumbnails_dialog_title">启用网络缩略图？</string>
-    <string name="pref_appearance_network_thumbnails_dialog_message">为流媒体（M3U/HTTP）生成缩略图会大幅增加流量消耗与加载时间，是否继续？</string>
+    <string name="pref_appearance_network_thumbnails_dialog_message">为网络媒体流（M3U/HTTP）生成缩略图可能显著增加后台流量消耗和加载时间。是否继续？</string>
 
     <!-- Control Layout Editor Screen -->
     <string name="control_layout_edit_title_top_right">编辑右上角区域</string>
@@ -1045,13 +1431,13 @@
     <string name="control_layout_reset_to_default">恢复默认布局</string>
     <string name="control_layout_reset_dialog_title">重置布局</string>
     <string name="control_layout_reset_dialog_message">确定将该区域恢复为默认布局吗？</string>
-    <string name="control_layout_reorder_hint">长按拖动调整顺序，点击「-」移除按钮。</string>
+    <string name="control_layout_reorder_hint">长按项目可调整顺序，点按“-”图标可将其移除。</string>
     <string name="control_layout_drop_zone_empty">放置区域为空</string>
-    <string name="control_layout_drop_zone_hint">从下方「可用按钮区」点击添加按钮</string>
+    <string name="control_layout_drop_zone_hint">点按下方“可用按钮”区域中的按钮以添加</string>
     <string name="control_layout_all_buttons_in_use">所有按钮已全部启用。</string>
     <string name="control_layout_icons_legend_title">图标说明</string>
 
-    <!-- Gesture Preferences Screen -->
+           <!-- Gesture Preferences Screen -->
     <string name="pref_gesture_custom_value">自定义</string>
     <string name="pref_gesture_double_tap_seek_area_width_title">双击跳转区域宽度</string>
     <string name="pref_gesture_custom_seek_dialog_hint">输入自定义跳转秒数（范围 1-120）</string>
@@ -1067,15 +1453,35 @@
     <string name="tree_view">树形视图</string>
 
     <string name="pref_player_general">常规</string>
-    <string name="pref_player_playlist_mode_summary_on">为本文件夹所有视频显示上/下一曲按钮</string>
-    <string name="pref_player_playlist_mode_summary_off">独立播放视频（多选文件可创建临时播放列表）</string>
+    <string name="pref_player_autoplay_on_open">打开时自动播放</string>
+    <string name="pref_player_autoplay_on_open_summary">打开媒体文件后自动开始播放</string>
+    <string name="pref_player_autoplay_on_open_summary_on">打开媒体文件后自动开始播放</string>
+    <string name="pref_player_autoplay_on_open_summary_off">打开媒体文件后保持暂停状态</string>
+    <string name="pref_player_playlist_mode_summary_on">自动将当前文件夹中的所有视频加入播放队列</string>
+    <string name="pref_player_playlist_mode_summary_off">逐个播放视频（选择多个视频即可将其作为播放列表播放）</string>
     <string name="pref_player_keep_screen_on_when_paused_summary_on">暂停播放时保持屏幕常亮</string>
     <string name="pref_player_keep_screen_on_when_paused_summary_off">暂停播放时屏幕可以自动熄灭</string>
     <string name="pref_player_auto_pip">自动画中画</string>
-    <string name="pref_player_auto_pip_summary">按下主页键或返回键时自动进入画中画模式</string>
-    <string name="pref_player_dynamic_speed_overlay">动态倍速悬浮窗</string>
-    <string name="pref_player_dynamic_speed_overlay_summary">长按、滑动调节倍速时展示进阶悬浮控件</string>
-    <string name="pref_player_display_show_navigation_bar">随控制栏一并显示导航栏</string>
+    <string name="pref_player_auto_pip_summary">按下返回键或主页键时自动进入画中画模式</string>
+    <string name="pref_player_pip_on_home">按主页键时进入画中画</string>
+    <string name="pref_player_pip_on_home_summary">仅在按下主页键时进入画中画；按返回键则关闭播放器</string>
+    <string name="pref_player_dynamic_speed_overlay">动态倍速控制面板</string>
+    <string name="pref_player_dynamic_speed_overlay_summary">长按或滑动调节播放速度时，显示进阶控制面板</string>
+    <string name="pref_player_show_speed_indicator_overlay">显示倍速指示器</string>
+    <string name="pref_player_show_speed_indicator_overlay_summary">长按启用快速播放时，显示倍速指示标签</string>
+    <string name="pref_player_display_show_navigation_bar">随播放器控制栏一同显示系统导航栏</string>
+
+    <string name="pref_decoder_codec_info_title">设备编解码器支持情况</string>
+    <string name="pref_decoder_codec_info_summary">查看视频和音频格式的硬件加速及软件解码能力</string>
+    <string name="codec_info_hw_badge">硬件加速</string>
+    <string name="codec_info_sw_badge">软件解码（CPU）</string>
+    <string name="codec_info_filter_all">全部</string>
+    <string name="codec_info_filter_video">视频</string>
+    <string name="codec_info_filter_audio">音频</string>
+    <string name="codec_info_filter_hw_only">仅硬件解码</string>
+    <string name="codec_info_stats_title">系统编解码器概览</string>
+    <string name="codec_info_stats_summary">%1$d 个解码器（硬件 %2$d 个，软件 %3$d 个）</string>
+    <string name="codec_info_max_res">最高：%s</string>
 
     <plurals name="item_type_video_plural">
         <item quantity="one">视频</item>
@@ -1100,8 +1506,8 @@
     <string name="rename_failed">重命名失败</string>
 
     <plurals name="delete_items_warning">
-        <item quantity="one">此操作无法撤销，选中项目将被永久删除。</item>
-        <item quantity="other">此操作无法撤销，选中项目将被永久删除。</item>
+        <item quantity="one">此操作无法撤销，所选项目将被永久删除。</item>
+        <item quantity="other">此操作无法撤销，所选项目将被永久删除。</item>
     </plurals>
 
     <string name="export_failed">导出失败：%1$s</string>
@@ -1119,6 +1525,7 @@
     <string name="pref_advanced_tap_to_edit_configuration">点击编辑配置文件</string>
     <string name="pref_advanced_mpv_directory_ready">MPV 目录就绪 ✓</string>
     <string name="pref_advanced_lua_set_storage_first">请先设置存储路径并启用 Lua 脚本</string>
+    <string name="pref_custom_lua_disabled_toast">请先在“高级设置”中启用 Lua 脚本</string>
     <string name="pref_advanced_no_scripts_enabled">暂无启用的脚本</string>
     <string name="pref_advanced_custom_lua_summary">创建并管理自定义 Lua 功能按钮</string>
     <string name="pref_advanced_config_cache_cleared">配置缓存已清除</string>
@@ -1138,28 +1545,30 @@
     <string name="media_info_total_length">总时长</string>
 
         <!-- Shorts Player Action Buttons -->
-    <string name="shorts_action_love">点赞</string>
-    <string name="shorts_action_loved">已点赞</string>
+    <string name="shorts_action_love">喜欢</string>
+    <string name="shorts_action_loved">已喜欢</string>
     <string name="shorts_action_block">屏蔽</string>
     <string name="shorts_action_blocked">已屏蔽</string>
-    <string name="shorts_action_free">解除</string>
+    <string name="shorts_action_free">取消屏蔽</string>
     <string name="shorts_action_more">更多</string>
 
         <!-- Shorts Empty / Exhausted States -->
     <string name="shorts_no_blocked_videos_found">暂无屏蔽的视频</string>
     <string name="shorts_no_vertical_videos_found">未找到竖版视频</string>
-    <string name="shorts_all_finished_title">全部视频已看完</string>
-    <string name="shorts_all_finished_message">当前所有竖版视频您都已浏览完毕。</string>
+    <string name="shorts_all_finished_title">所有视频均已播放完毕</string>
+    <string name="shorts_all_finished_message">你暂时看完了所有竖屏视频。</string>
+    <string name="shorts_restart_from_beginning">从头播放</string>
+    <string name="shorts_reshuffle_feed">重新随机排列信息流</string>
 
         <!-- Shorts Video Info Dialog -->
     <string name="shorts_video_info_title">视频信息</string>
-    <string name="shorts_video_info_resolution">分辨率：%1$d×%2$d</string>
+    <string name="shorts_video_info_resolution">分辨率：%1$d × %2$d</string>
 
     <string name="player_sheets_zoom_decrease">缩小画面</string>
     <string name="player_sheets_zoom_increase">放大画面</string>
 
     <string name="custom_buttons_title">自定义按钮</string>
-    <string name="custom_buttons_subtitle">拖动调整顺序 · 点击空位展开编辑</string>
+    <string name="custom_buttons_subtitle">拖动可调整顺序 · 点按任意位置可展开并编辑</string>
     <string name="custom_buttons_export_success">按钮导出成功</string>
     <string name="custom_buttons_import_export_title">导入/导出</string>
     <string name="custom_buttons_import_export_desc">将全部自定义按钮及其 Lua 脚本保存为 XML 文件备份或分享</string>
@@ -1187,8 +1596,8 @@
     <string name="custom_button_field_label_with_slot">%1$s · %2$s</string>
 
     <plurals name="custom_buttons_imported_count">
-        <item quantity="one">成功导入 %1$d 个按钮</item>
-        <item quantity="other">成功导入 %1$d 个按钮</item>
+        <item quantity="one">已导入 %1$d 个按钮</item>
+        <item quantity="other">已导入 %1$d 个按钮</item>
     </plurals>
 
         <!-- Video Settings Filter Presets Card -->
@@ -1201,7 +1610,7 @@
     <string name="filter_preset_warm_tone_desc">整体偏暖，带有金黄质感</string>
     <string name="filter_preset_cool_tone">冷色调</string>
     <string name="filter_preset_cool_tone_desc">清冷画质，自带蓝色滤镜</string>
-    <string name="filter_preset_soft_pastel">柔和马卡龙</string>
+    <string name="filter_preset_soft_pastel">柔和粉彩</string>
     <string name="filter_preset_soft_pastel_desc">低饱和柔和色彩，观感温润</string>
     <string name="filter_preset_cinematic">电影质感</string>
     <string name="filter_preset_cinematic_desc">胶片级调色，画面富有层次感</string>
@@ -1218,4 +1627,145 @@
     <string name="filter_preset_deep_black">深邃黑场</string>
     <string name="filter_preset_deep_black_desc">加深黑色画面，适配 OLED 屏幕</string>
 
+    <!-- Language & Welcome/Onboarding strings -->
+    <string name="system_default">系统默认</string>
+    <string name="pref_appearance_language_title">应用语言</string>
+    <string name="pref_appearance_language_summary">更改应用的显示语言</string>
+
+    <string name="welcome_title">欢迎使用 REX Player</string>
+    <string name="welcome_subtitle">现代、强大且可自定义的媒体播放器。</string>
+    <string name="welcome_language_section_title">首选语言</string>
+    <string name="welcome_language_section_desc">选择应用的显示语言</string>
+    <string name="storage_access_granted">已获得存储访问权限</string>
+    <string name="storage_access_granted_desc">权限已授予，REX Player 现在可以扫描并播放你的媒体文件。</string>
+    <string name="welcome_grant_permission">授予权限</string>
+    <string name="welcome_get_started">开始使用</string>
+    <string name="welcome_skip_permission">暂不授予存储访问权限</string>
+
+    <!-- PlayerButtonChip Preview Strings -->
+    <string name="preview_chapter_chip">1:06 • 第 1 章</string>
+
+    <!-- Sort & View Dialog Strings (Issue #318) -->
+    <string name="sort_by">排序依据</string>
+    <string name="cd_toggle_sort_order">切换排序顺序</string>
+    <string name="cd_expand">展开</string>
+    <string name="cd_collapse">收起</string>
+
+    <!-- Sort Types -->
+    <string name="sort_type_title">名称</string>
+    <string name="sort_type_duration">时长</string>
+    <string name="sort_type_date">日期</string>
+    <string name="sort_type_size">大小</string>
+    <string name="sort_type_count">数量</string>
+    <string name="sort_order_ascending">升序</string>
+    <string name="sort_order_descending">降序</string>
+
+    <!-- Sort Direction Labels -->
+    <string name="sort_order_az">A 到 Z</string>
+    <string name="sort_order_za">Z 到 A</string>
+    <string name="sort_order_shortest">最短优先</string>
+    <string name="sort_order_longest">最长优先</string>
+    <string name="sort_order_oldest">最早优先</string>
+    <string name="sort_order_newest">最新优先</string>
+    <string name="sort_order_smallest">最小优先</string>
+    <string name="sort_order_largest">最大优先</string>
+    <string name="sort_order_asc_abbrev">升序</string>
+    <string name="sort_order_desc_abbrev">降序</string>
+
+    <!-- View Mode Selector -->
+    <string name="view_mode">视图模式</string>
+    <string name="view_mode_folder">文件夹视图</string>
+    <string name="view_mode_tree">树形视图</string>
+    <string name="view_mode_library">媒体库视图</string>
+
+    <!-- Layout Selector -->
+    <string name="layout">布局</string>
+    <string name="layout_mode_list">列表</string>
+    <string name="layout_mode_grid">网格</string>
+
+    <!-- Grid Columns -->
+    <string name="grid_columns">网格列数</string>
+    <string name="folder_grid">文件夹网格</string>
+    <string name="video_grid">视频网格</string>
+    <plurals name="num_columns">
+        <item quantity="one">%1$d 列</item>
+        <item quantity="other">%1$d 列</item>
+    </plurals>
+
+    <!-- Content Filter Toggles -->
+    <string name="filters">筛选条件</string>
+    <string name="filter_audio_files">音频文件</string>
+    <string name="filter_show_nomedia_folders">显示 .nomedia 文件夹</string>
+
+    <!-- Visibility Field Toggles -->
+    <string name="fields">显示字段</string>
+    <string name="field_video_thumbnails">视频缩略图</string>
+    <string name="field_full_name">完整名称</string>
+    <string name="field_file_extension">文件扩展名</string>
+    <string name="field_total_videos">视频总数</string>
+    <string name="field_total_duration">总时长</string>
+    <string name="field_folder_size">文件夹大小</string>
+    <string name="field_file_size">文件大小</string>
+    <string name="field_resolution">分辨率</string>
+    <string name="field_framerate">帧率</string>
+    <string name="field_progress_bar">播放进度条</string>
+    <string name="field_subtitle_indicator">字幕标记</string>
+
+    <!-- Auto Playlists -->
+    <string name="auto_playlists">自动生成的播放列表</string>
+    <string name="auto_playlists_desc">配置由系统自动生成的动态播放列表</string>
+    <string name="playlist_recently_added">最近添加</string>
+    <string name="playlist_recently_added_desc">自动汇集最近添加媒体的动态播放列表</string>
+    <string name="playlist_most_played">播放最多</string>
+    <string name="playlist_most_played_desc">自动汇集播放次数最多媒体的动态播放列表</string>
+    <string name="auto_playlist_badge">自动</string>
+
+    <!-- Web Share -->
+    <string name="web_share_title">网页共享</string>
+    <string name="web_share_file">个文件</string>
+    <string name="web_share_files">个文件</string>
+    <string name="web_share_qr_desc">扫描二维码</string>
+    <string name="web_share_enable_notifications_title">启用通知</string>
+    <string name="web_share_enable_notifications_desc">允许在后台继续共享，并可随时重新打开共享页面</string>
+    <string name="web_share_allow">允许</string>
+    <string name="web_share_require_token_title">需要安全令牌</string>
+    <string name="web_share_require_token_enabled_desc">访问文件时必须提供 ?t= 令牌</string>
+    <string name="web_share_require_token_disabled_desc">允许任何人直接访问（快捷方便）</string>
+    <string name="web_share_received_title">已接收（%1$d）</string>
+    <string name="web_share_received_path">下载/REX Player</string>
+    <string name="web_share_copy_link">复制链接</string>
+    <string name="web_share_link_copied">链接已复制到剪贴板</string>
+    <string name="web_share_no_network">请开启个人热点或连接 Wi-Fi 后再共享</string>
+    <string name="web_share_step_1">让接收设备连接到此热点或同一 Wi-Fi 网络</string>
+    <string name="web_share_step_2">扫描二维码，或在任意浏览器中输入网址</string>
+    <string name="web_share_stop_sharing">停止共享</string>
+
+    <string name="pref_folders_browse_system">选择文件夹…</string>
+    <string name="pref_folders_internal_storage">内部存储</string>
+    <string name="pref_exclusion_screen_title">排除的文件夹</string>
+    <string name="pref_exclusion_screen_summary">从媒体库中隐藏所选文件夹及其所有内容。</string>
+    <string name="pref_exclusion_empty_title">尚未排除任何文件夹</string>
+    <string name="pref_exclusion_empty_summary">选择一个上级文件夹，即可将其及所有子文件夹隐藏。</string>
+    <string name="pref_exclusion_choose_folders">选择文件夹</string>
+    <string name="pref_exclusion_picker_title">排除文件夹</string>
+    <string name="pref_exclusion_picker_hint">选择某个文件夹时，也会同时排除其所有子文件夹。</string>
+    <string name="pref_exclusion_included">已包含</string>
+    <string name="pref_exclusion_picker_none_selected">子文件夹将自动包含</string>
+    <string name="pref_exclusion_storage_volume">存储空间 · %1$s</string>
+    <string name="pref_exclusion_included_by">由 %1$s 一并包含</string>
+    <string name="pref_exclusion_choose_subfolder">请选择此存储空间中的一个文件夹。</string>
+    <plurals name="pref_exclusion_selected_count">
+        <item quantity="one">已选择 %d 个文件夹</item>
+        <item quantity="other">已选择 %d 个文件夹</item>
+    </plurals>
+    <plurals name="pref_exclusion_action_count">
+        <item quantity="one">排除 %d 个文件夹</item>
+        <item quantity="other">排除 %d 个文件夹</item>
+    </plurals>
+    <plurals name="pref_exclusion_selected_inside">
+        <item quantity="one">此文件夹内已选择 %d 项</item>
+        <item quantity="other">此文件夹内已选择 %d 项</item>
+    </plurals>
+    <string name="pref_show_hidden_files_title">显示隐藏文件和文件夹</string>
+    <string name="pref_show_hidden_files_summary">显示名称以点号开头的文件和文件夹中的媒体内容。.nomedia 设置单独生效。</string>
 </resources>
