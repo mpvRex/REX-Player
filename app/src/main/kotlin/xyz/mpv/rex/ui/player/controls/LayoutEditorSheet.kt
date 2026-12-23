@@ -1,5 +1,7 @@
 package xyz.mpv.rex.ui.player.controls
 
+import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -242,6 +245,32 @@ internal fun StyleControls(
       valueRange = 0f..1f,
       enabled = style.showBorder,
     )
+    val context = LocalContext.current
+    val segmentedRequiresBgMsg = stringResource(R.string.player_layout_editor_segmented_groups_requires_bg)
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      modifier =
+        if (!style.showBackground) {
+          Modifier.clickable {
+            Toast.makeText(context, segmentedRequiresBgMsg, Toast.LENGTH_SHORT).show()
+          }
+        } else {
+          Modifier
+        },
+    ) {
+      Text(
+        stringResource(R.string.player_layout_editor_segmented_groups),
+        color =
+          if (style.showBackground) MaterialTheme.colorScheme.onSurface
+          else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        modifier = Modifier.weight(1f),
+      )
+      Switch(
+        checked = style.segmentedGroups && style.showBackground,
+        enabled = style.showBackground,
+        onCheckedChange = { onStyleChange(style.copy(segmentedGroups = it)) },
+      )
+    }
     TextButton(onClick = { onStyleChange(ControlStyle.Default) }) {
       Text(stringResource(R.string.player_layout_editor_reset_style))
     }

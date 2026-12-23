@@ -112,6 +112,7 @@ import xyz.mpv.rex.preferences.GesturePreferences
 import xyz.mpv.rex.preferences.LayoutNode
 import xyz.mpv.rex.preferences.LayoutRegion
 import xyz.mpv.rex.preferences.PlayerButton
+import xyz.mpv.rex.preferences.ControlStyle
 import xyz.mpv.rex.preferences.LocalControlStyle
 import xyz.mpv.rex.preferences.PlayerPreferences
 import xyz.mpv.rex.preferences.preference.collectAsState
@@ -1211,10 +1212,13 @@ fun PlayerControls(
             isPortrait = isPortrait,
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
+            isButtonVisible = regionContext.rememberButtonVisibility(isPortrait),
             renderButton = { button, inDock ->
+              val inGroup = xyz.mpv.rex.ui.player.controls.components.LocalControlsButtonShape.current != null
               val size =
-                when (button) {
-                  PlayerButton.MEDIA_PLAY_PAUSE -> if (run) 46.dp else 60.dp
+                when {
+                  inGroup && run -> ControlStyle.CAPSULE_HEIGHT
+                  button == PlayerButton.MEDIA_PLAY_PAUSE -> if (run) 46.dp else 60.dp
                   else -> if (run) 38.dp else 44.dp
                 }
               regionContext.Render(

@@ -60,7 +60,7 @@ fun CurrentChapter(
   val style = LocalControlStyle.current
   val inDock = LocalInControlsDock.current
 
-  val chapterShape = style.shape
+  val chapterShape = LocalControlsButtonShape.current ?: style.shape
   val chapterHeight = if (inDock) 38.dp else 42.dp
 
   val resolved = style.surfaceColors(inDock = inDock, useGlass = enableGlass, matchTheme = matchTheme)

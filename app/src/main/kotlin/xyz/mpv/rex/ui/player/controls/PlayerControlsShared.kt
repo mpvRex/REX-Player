@@ -136,7 +136,7 @@ fun RenderPlayerButton(
   val style = xyz.mpv.rex.preferences.LocalControlStyle.current
   val inDock = xyz.mpv.rex.ui.player.controls.components.LocalInControlsDock.current
   // Same radius as capsules so a standalone button is as round as a grouped one (see ControlsButton).
-  val itemShape = style.shape
+  val itemShape = xyz.mpv.rex.ui.player.controls.components.LocalControlsButtonShape.current ?: style.shape
 
   // More-sheet chips sit on an opaque sheet, so they keep a background unless the user hid it.
   val resolved = style.surfaceColors(inDock = inDock, useGlass = enableGlass, matchTheme = matchTheme)
@@ -1655,10 +1655,7 @@ fun Surface(
     // `shape` unclipped. Keep the caller's shape but insets handle the "standalone" look.
     val effectiveShape = shape
 
-    // A transparent colour means the caller wants no fill (e.g. an inactive chip inside a capsule).
-    val wantsFill = color != androidx.compose.ui.graphics.Color.Transparent
-
-    val glassModifier = if (enableGlass && style.showBackground && !inDock && wantsFill) {
+    val glassModifier = if (enableGlass && style.showBackground && !inDock) {
         Modifier.glassSurface(
             shape = effectiveShape as? RoundedCornerShape ?: RoundedCornerShape(12.dp),
             backgroundColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.05f * style.backgroundOpacity),

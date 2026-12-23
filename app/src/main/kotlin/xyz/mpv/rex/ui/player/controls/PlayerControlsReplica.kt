@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface as M3Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -54,7 +55,10 @@ import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.preferences.surfaceColors
 import xyz.mpv.rex.ui.player.PlayerViewModel.LayoutSelection
 import xyz.mpv.rex.ui.player.controls.components.ControlsGroup
+import xyz.mpv.rex.ui.player.controls.components.LocalControlsButtonShape
 import xyz.mpv.rex.ui.player.controls.components.LocalInControlsDock
+import xyz.mpv.rex.ui.player.controls.components.SegmentedControlsGroup
+import xyz.mpv.rex.ui.player.controls.components.segmentedButtonShape
 import xyz.mpv.rex.ui.player.controls.components.glassSurface
 import xyz.mpv.rex.ui.theme.spacing
 
@@ -273,7 +277,7 @@ private fun ReplicaTextElement(label: String) {
   val style = LocalControlStyle.current
   val inDock = LocalInControlsDock.current
 
-  val pillShape = style.shape
+  val pillShape = LocalControlsButtonShape.current ?: style.shape
   val pillHeight = if (inDock) 38.dp else 42.dp
   val resolved = style.surfaceColors(inDock = inDock, useGlass = enableGlass, matchTheme = matchTheme)
 
@@ -452,20 +456,51 @@ private fun ReplicaNode(
               }
             }
           } else {
-            ControlsGroup {
-              node.buttons.forEach { button ->
-                val selected =
-                  selection?.region == region && selection.nodeId == node.id && selection.button == button
-                ReplicaSelectable(
-                  selected = selected,
-                  onSelect = { onSelect(LayoutSelection(region, node.id, button)) },
-                  modifier = Modifier.replicaButtonRing(selected),
-                ) {
-                  ReplicaButtonSlot(
-                    button = button,
-                    isPortrait = isPortrait,
-                    buttonContext = buttonContext,
-                  )
+            val style = LocalControlStyle.current
+            if (style.segmentedGroups && style.showBackground) {
+              val outerRadius = style.cornerRadiusDp.dp
+              SegmentedControlsGroup {
+                node.buttons.forEachIndexed { index, button ->
+                  val selected =
+                    selection?.region == region && selection.nodeId == node.id && selection.button == button
+                  CompositionLocalProvider(
+                    LocalControlsButtonShape provides
+                      segmentedButtonShape(
+                        index = index,
+                        count = node.buttons.size,
+                        outerRadius = outerRadius,
+                      ),
+                  ) {
+                    ReplicaSelectable(
+                      selected = selected,
+                      onSelect = { onSelect(LayoutSelection(region, node.id, button)) },
+                      modifier = Modifier.replicaButtonRing(selected),
+                    ) {
+                      ReplicaButtonSlot(
+                        button = button,
+                        isPortrait = isPortrait,
+                        buttonContext = buttonContext,
+                      )
+                    }
+                  }
+                }
+              }
+            } else {
+              ControlsGroup {
+                node.buttons.forEach { button ->
+                  val selected =
+                    selection?.region == region && selection.nodeId == node.id && selection.button == button
+                  ReplicaSelectable(
+                    selected = selected,
+                    onSelect = { onSelect(LayoutSelection(region, node.id, button)) },
+                    modifier = Modifier.replicaButtonRing(selected),
+                  ) {
+                    ReplicaButtonSlot(
+                      button = button,
+                      isPortrait = isPortrait,
+                      buttonContext = buttonContext,
+                    )
+                  }
                 }
               }
             }

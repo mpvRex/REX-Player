@@ -1272,6 +1272,8 @@
     <string name="player_layout_editor_background_opacity">Background opacity: %1$d%%</string>
     <string name="player_layout_editor_show_border">Show border</string>
     <string name="player_layout_editor_border_opacity">Border opacity: %1$d%%</string>
+    <string name="player_layout_editor_segmented_groups">Segmented button groups</string>
+    <string name="player_layout_editor_segmented_groups_requires_bg">Enable button background to use segmented groups</string>
     <string name="player_layout_editor_reset_style">Reset style</string>
     <string name="player_layout_editor_selection_gone">Selection no longer exists.</string>
 
