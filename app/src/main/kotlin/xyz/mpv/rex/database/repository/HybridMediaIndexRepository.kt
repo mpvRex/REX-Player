@@ -256,6 +256,9 @@ class HybridMediaIndexRepository(
         error = lastError,
       )
       Log.d(TAG, "performRefresh completed in ${System.currentTimeMillis() - generation}ms, scannedItems=$scannedItems, completedRoots=$completedRoots, error=$lastError")
+      if (completedRoots > 0) {
+        MediaLibraryEvents.notifyChanged()
+      }
       startBackgroundEnrichment()
     }
   }
