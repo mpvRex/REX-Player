@@ -205,6 +205,7 @@ class PlaylistManager {
     fun reorder(fromIndex: Int, toIndex: Int) {
         val list = _playlist.value.toMutableList()
         val titles = _playlistTitles.value.toMutableList()
+        val durations = _playlistDurations.value.toMutableList()
 
         if (fromIndex in list.indices && toIndex in list.indices) {
             val currentUri = getCurrentUri()
@@ -217,8 +218,14 @@ class PlaylistManager {
                 titles.add(toIndex, title)
             }
 
+            if (fromIndex in durations.indices && toIndex in durations.indices) {
+                val duration = durations.removeAt(fromIndex)
+                durations.add(toIndex, duration)
+            }
+
             _playlist.value = list
             _playlistTitles.value = titles
+            _playlistDurations.value = durations
 
             if (currentUri != null) {
                 val newIndex = list.indexOf(currentUri)
@@ -236,6 +243,7 @@ class PlaylistManager {
     fun removeAt(index: Int) {
         val list = _playlist.value.toMutableList()
         val titles = _playlistTitles.value.toMutableList()
+        val durations = _playlistDurations.value.toMutableList()
 
         if (index in list.indices) {
             val currentUri = getCurrentUri()
@@ -245,9 +253,13 @@ class PlaylistManager {
             if (index in titles.indices) {
                 titles.removeAt(index)
             }
+            if (index in durations.indices) {
+                durations.removeAt(index)
+            }
 
             _playlist.value = list
             _playlistTitles.value = titles
+            _playlistDurations.value = durations
 
             if (list.isEmpty()) {
                 _currentIndex.value = 0

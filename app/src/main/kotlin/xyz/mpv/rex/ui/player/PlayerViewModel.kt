@@ -2288,9 +2288,14 @@ class PlayerViewModel(
       val path = uri.toString()
       val isCurrentlyPlaying = index == _playlistManager.currentIndex.value
 
-      // Try to get from cache first (synchronized access)
+      // Try to get from cache first (synchronized access), falling back to playlist duration metadata
       val cacheKey = uri.toString()
-      val (durationStr, resolutionStr) = synchronized(metadataCache) { metadataCache[cacheKey] } ?: ("" to "")
+      val (cachedDurationStr, cachedResolutionStr) = synchronized(metadataCache) { metadataCache[cacheKey] } ?: ("" to "")
+      val playlistDurationMs = _playlistManager.getDurationAt(index)
+      val durationStr = cachedDurationStr.ifEmpty {
+        if (playlistDurationMs > 0L) formatDuration(playlistDurationMs) else ""
+      }
+      val resolutionStr = cachedResolutionStr
       
       val watchedThreshold = browserPreferences.watchedThreshold.get().toFloat()
 
@@ -2596,9 +2601,12 @@ class PlayerViewModel(
       items.chunked(batchSize).forEach { batch ->
         val updates = mutableMapOf<String, Pair<String, String>>()
 
-        // Extract metadata for the batch
+        // Extract metadata for the batch (skip remote/YouTube items so their pre-populated duration isn't cleared)
         batch.forEach { item ->
           val cacheKey = item.uri.toString()
+          if (xyz.mpv.rex.database.entities.PlaylistItemEntity.isRemotePath(cacheKey)) {
+            return@forEach
+          }
 
           // Skip if already in cache (LruCache is thread-safe)
           if (metadataCache.get(cacheKey) == null) {

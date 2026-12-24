@@ -73,6 +73,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.geometry.Offset
 import xyz.mpv.rex.presentation.components.PlayerSheet
+import xyz.mpv.rex.database.entities.PlaylistItemEntity
+import xyz.mpv.rex.utils.media.YouTubeUtils
 import xyz.mpv.rex.utils.storage.FileTypeUtils
 import xyz.mpv.rex.ui.theme.spacing
 import kotlinx.collections.immutable.ImmutableList
@@ -487,15 +489,22 @@ fun PlaylistTrackListItem(
 ) {
   // Thumbnail state - uses cache to persist across recompositions
   val videoPath = item.path.ifBlank { item.uri.toString() }
+  val isRemoteVideo = remember(videoPath) { PlaylistItemEntity.isRemotePath(videoPath) }
+  val isYouTubeVideo = remember(videoPath) { YouTubeUtils.videoIdFromUrl(videoPath) != null }
   var thumbnail by remember(videoPath) {
     mutableStateOf(thumbnailCache[videoPath])
   }
 
-  // Load thumbnail asynchronously using ThumbnailRepository / folder browser thumbnails
-  // Skip thumbnail loading for M3U playlists (network streams)
+  // Load thumbnail asynchronously using ThumbnailRepository / folder browser thumbnails.
+  // For YouTube items, fetch static i.ytimg.com artwork via ThumbnailRepository;
+  // skip thumbnail extraction for non-YouTube M3U network streams.
   LaunchedEffect(videoPath) {
-    if (!skipThumbnail && thumbnailCache[videoPath] == null) {
-      val bmp = MediaThumbnailUtils.getCachedThumbnailForPath(context, videoPath, item.uri)
+    if (thumbnailCache[videoPath] == null && (!skipThumbnail || isYouTubeVideo)) {
+      val bmp = if (isYouTubeVideo) {
+        MediaThumbnailUtils.extractThumbnailOrCoverArt(context, item.uri)
+      } else {
+        MediaThumbnailUtils.getCachedThumbnailForPath(context, videoPath, item.uri)
+      }
       thumbnail = bmp
       if (bmp != null) {
         thumbnailCache[videoPath] = bmp
@@ -608,8 +617,8 @@ fun PlaylistTrackListItem(
         modifier = Modifier.weight(1f),
         verticalArrangement = Arrangement.spacedBy(4.dp),
       ) {
-        val displayTitle = remember(item.title) {
-          if (FileTypeUtils.isMediaFile(java.io.File(item.title))) {
+        val displayTitle = remember(item.title, isRemoteVideo) {
+          if (!isRemoteVideo && FileTypeUtils.isMediaFile(java.io.File(item.title))) {
             item.title.substringBeforeLast('.')
           } else {
             item.title
@@ -631,7 +640,7 @@ fun PlaylistTrackListItem(
           overflow = TextOverflow.Ellipsis,
         )
 
-        // Duration and resolution chips - always show with loading state if empty
+        // Duration, source badge, and resolution chips
         Row(
           horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -650,8 +659,24 @@ fun PlaylistTrackListItem(
                 color = if (item.isPlaying) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
               )
             }
-          } else {
+          } else if (!isRemoteVideo) {
             LoadingChip(width = 40.dp)
+          }
+
+          if (isYouTubeVideo) {
+            Surface(
+              color = MaterialTheme.colorScheme.secondaryContainer,
+              shape = RoundedCornerShape(4.dp),
+            ) {
+              Text(
+                text = "YouTube",
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                style = MaterialTheme.typography.labelSmall.copy(
+                  fontSize = 10.sp,
+                ),
+                color = MaterialTheme.colorScheme.primary,
+              )
+            }
           }
           
           // Resolution chip (only for video files)
@@ -670,7 +695,7 @@ fun PlaylistTrackListItem(
                   color = if (item.isPlaying) accentColor else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
               }
-            } else {
+            } else if (!isRemoteVideo) {
               LoadingChip(width = 60.dp)
             }
           }

@@ -38,6 +38,11 @@ object MediaThumbnailUtils : KoinComponent {
         return@withContext repoThumbnail
       }
 
+      // YouTube webpage URLs cannot be decoded by MediaMetadataRetriever.
+      if (YouTubeUtils.videoIdFromUrl(video.path) != null) {
+        return@withContext null
+      }
+
       // 2. Fallback for audio or embedded cover art via MediaMetadataRetriever
       val retriever = MediaMetadataRetriever()
       try {

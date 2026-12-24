@@ -793,12 +793,14 @@ class PlayerActivity :
       }
       playlistFromIntent.isNotEmpty() || playlistId != null -> {
         val titlesFromIntent = intent.getStringArrayListExtra("playlist_titles") ?: emptyList()
+        val durationsFromIntent = intent.getLongArrayExtra("playlist_durations")?.toList() ?: emptyList()
         viewModel.playlistManager.setPlaylist(
           items = playlistFromIntent,
           index = playlistIndex,
           id = playlistId,
           isM3u = intent.getBooleanExtra("is_m3u_playlist", false),
-          titles = titlesFromIntent
+          titles = titlesFromIntent,
+          durations = durationsFromIntent,
         )
         updateMiniPlayerPlaylistState()
       }

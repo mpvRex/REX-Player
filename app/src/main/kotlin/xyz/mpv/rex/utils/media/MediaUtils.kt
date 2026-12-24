@@ -282,6 +282,7 @@ object MediaUtils : KoinComponent {
     if (playlistId == null || videos.size <= MAX_INTENT_PLAYLIST_ITEMS) {
       intent.putParcelableArrayListExtra("playlist", ArrayList(videos.map { it.uri }))
       intent.putStringArrayListExtra("playlist_titles", ArrayList(videos.map { it.displayName }))
+      intent.putExtra("playlist_durations", videos.map { it.duration }.toLongArray())
     }
     intent.putExtra("playlist_index", startIndex)
     intent.putExtra("is_m3u_playlist", isM3uPlaylist)

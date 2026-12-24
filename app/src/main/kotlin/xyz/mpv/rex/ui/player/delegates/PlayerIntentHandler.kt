@@ -491,12 +491,14 @@ class PlayerIntentHandler(
       val newPlaylistIndex = intent.getIntExtra("playlist_index", 0)
       val titlesFromIntent = intent.getStringArrayListExtra("playlist_titles") ?: emptyList()
 
+      val durationsFromIntent = intent.getLongArrayExtra("playlist_durations")?.toList() ?: emptyList()
       activity.viewModel.playlistManager.setPlaylist(
         items = playlistFromIntent,
         index = newPlaylistIndex,
         id = newPlaylistId,
         isM3u = intent.getBooleanExtra("is_m3u_playlist", false),
-        titles = titlesFromIntent
+        titles = titlesFromIntent,
+        durations = durationsFromIntent,
       )
     }
 
