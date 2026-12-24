@@ -451,6 +451,34 @@ class HybridMediaIndexRepository(
       .toList()
   }
 
+  suspend fun getAllMedia(
+    includeAudio: Boolean = browserPreferences.showAudioFiles.get(),
+    includeNoMedia: Boolean = browserPreferences.includeNoMediaContent.get(),
+  ): List<Video> = withContext(Dispatchers.IO) {
+    visibleMedia(includeNoMedia)
+      .asSequence()
+      .filter { includeAudio || !it.isAudio }
+      .map { it.toVideo() }
+      .distinctBy { it.path.ifBlank { it.uri.toString() } }
+      .sortedBy { it.displayName.lowercase() }
+      .toList()
+  }
+
+  suspend fun getVideosInFolders(
+    parentIdentities: Set<String>,
+    includeAudio: Boolean = browserPreferences.showAudioFiles.get(),
+    includeNoMedia: Boolean = browserPreferences.includeNoMediaContent.get(),
+  ): List<Video> = withContext(Dispatchers.IO) {
+    if (parentIdentities.isEmpty()) return@withContext emptyList()
+    visibleMedia(includeNoMedia)
+      .asSequence()
+      .filter { it.parentIdentity in parentIdentities && (includeAudio || !it.isAudio) }
+      .map { it.toVideo() }
+      .distinctBy { it.path.ifBlank { it.uri.toString() } }
+      .sortedBy { it.displayName.lowercase() }
+      .toList()
+  }
+
   suspend fun getVideoByLocation(path: String): Video? = withContext(Dispatchers.IO) {
     val normalized = path.removePrefix("file://")
     (dao.getMediaByLocation(normalized) ?: dao.getMediaByLocation(path))?.toVideo()

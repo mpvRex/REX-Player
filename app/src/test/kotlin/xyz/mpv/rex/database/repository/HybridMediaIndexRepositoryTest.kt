@@ -912,6 +912,49 @@ class HybridMediaIndexRepositoryTest {
     assertEquals(true, recursive.isRecursive)
   }
 
+  @Test
+  fun getAllMediaFiltersAudioBlacklistHiddenAndDeduplicates() = runTest {
+    mockkStatic(Uri::class)
+    every { Uri.fromFile(any()) } returns mockk(relaxed = true)
+
+    val vidA = media("file:/storage/a/b.mp4", "/storage/a/b.mp4", "/storage/a", isAudio = false, displayName = "b.mp4")
+    val vidADup = media("ms:1", "/storage/a/b.mp4", "/storage/a", isAudio = false, displayName = "b.mp4")
+    val vidB = media("file:/storage/b/a.mp4", "/storage/b/a.mp4", "/storage/b", isAudio = false, displayName = "a.mp4")
+    val song = media("file:/storage/music/song.mp3", "/storage/music/song.mp3", "/storage/music", isAudio = true, displayName = "song.mp3")
+    val excluded = media("file:/storage/blocked/x.mp4", "/storage/blocked/x.mp4", "/storage/blocked", isAudio = false, displayName = "x.mp4")
+    val hidden = media("file:/storage/.secret/h.mp4", "/storage/.secret/h.mp4", "/storage/.secret", isAudio = false, displayName = "h.mp4")
+
+    every { foldersPreferences.blacklistedFolders.get() } returns setOf("/storage/blocked")
+    every { browserPreferences.showHiddenFiles.get() } returns false
+    coEvery { dao.getAvailableMedia(true) } returns listOf(vidA, vidADup, vidB, song, excluded, hidden)
+
+    val videoOnly = repository.getAllMedia(includeAudio = false, includeNoMedia = true)
+    assertEquals(listOf("a.mp4", "b.mp4"), videoOnly.map { it.displayName })
+
+    val withAudio = repository.getAllMedia(includeAudio = true, includeNoMedia = true)
+    assertEquals(listOf("a.mp4", "b.mp4", "song.mp3"), withAudio.map { it.displayName })
+  }
+
+  @Test
+  fun getVideosInFoldersQueriesSingleTableAndFiltersBuckets() = runTest {
+    mockkStatic(Uri::class)
+    every { Uri.fromFile(any()) } returns mockk(relaxed = true)
+
+    val f1Vid = media("file:/storage/f1/clip1.mp4", "/storage/f1/clip1.mp4", "/storage/f1", isAudio = false, displayName = "clip1.mp4")
+    val f2Audio = media("file:/storage/f2/track.mp3", "/storage/f2/track.mp3", "/storage/f2", isAudio = true, displayName = "track.mp3")
+    val f3Other = media("file:/storage/f3/other.mp4", "/storage/f3/other.mp4", "/storage/f3", isAudio = false, displayName = "other.mp4")
+
+    coEvery { dao.getAvailableMedia(true) } returns listOf(f1Vid, f2Audio, f3Other)
+
+    val result = repository.getVideosInFolders(
+      parentIdentities = setOf("/storage/f1", "/storage/f2"),
+      includeAudio = true,
+      includeNoMedia = true,
+    )
+    assertEquals(listOf("clip1.mp4", "track.mp3"), result.map { it.displayName })
+    coVerify(exactly = 1) { dao.getAvailableMedia(true) }
+  }
+
   private fun media(
     identity: String,
     location: String,

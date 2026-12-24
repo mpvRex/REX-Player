@@ -158,22 +158,113 @@ object MediaFileRepository {
 
   suspend fun getVideosForBuckets(context: Context, bucketIds: Set<String>): List<Video> =
     withContext(Dispatchers.IO) {
-      bucketIds
-        .flatMap { id -> getVideosInFolder(context, id) }
-        .associateBy { it.path.ifBlank { it.uri.toString() } }
-        .values
-        .toList()
+      if (bucketIds.isEmpty()) return@withContext emptyList()
+      if (bucketIds.size == 1) {
+        return@withContext getVideosInFolder(context, bucketIds.first())
+      }
+      val koin = GlobalContext.get()
+      val browserPreferences = koin.get<BrowserPreferences>()
+      val showAudio = browserPreferences.showAudioFiles.get()
+      val includeNoMedia = browserPreferences.includeNoMediaContent.get()
+      val hybridIndex = koin.get<HybridMediaIndexRepository>()
+      hybridIndex.ensureFreshIfEmpty()
+      val indexed = hybridIndex.getVideosInFolders(
+        parentIdentities = bucketIds,
+        includeAudio = showAudio,
+        includeNoMedia = includeNoMedia,
+      )
+      if (indexed.isNotEmpty()) {
+        indexed
+      } else {
+        bucketIds
+          .flatMap { id -> getVideosInFolder(context, id) }
+          .associateBy { it.path.ifBlank { it.uri.toString() } }
+          .values
+          .toList()
+      }
     }
 
   suspend fun getAllVideos(context: Context): List<Video> =
     withContext(Dispatchers.IO) {
-      val folders = getAllVideoFolders(context)
-      val bucketIds = folders.map { it.bucketId }.toSet()
-      getVideosForBuckets(context, bucketIds)
-        .associateBy { it.path.ifBlank { it.uri.toString() } }
-        .values
-        .toList()
+      val koin = GlobalContext.get()
+      val browserPreferences = koin.get<BrowserPreferences>()
+      val showAudio = browserPreferences.showAudioFiles.get()
+      val includeNoMedia = browserPreferences.includeNoMediaContent.get()
+      val hybridIndex = koin.get<HybridMediaIndexRepository>()
+      hybridIndex.ensureFreshIfEmpty()
+      hybridIndex.getAllMedia(
+        includeAudio = showAudio,
+        includeNoMedia = includeNoMedia,
+      )
     }
+
+  /**
+   * Progressive all-media stream for Library View:
+   * reads all visible videos & audio in a single Room query for instant first paint,
+   * then optionally attaches same-folder external subtitle indicators in a lightweight
+   * background pass when subtitle chips are enabled.
+   */
+  fun getAllVideosFlow(
+    context: Context,
+  ): Flow<FolderVideosUpdate> = channelFlow {
+    val koin = GlobalContext.get()
+    val browserPreferences = koin.get<BrowserPreferences>()
+    val showAudio = browserPreferences.showAudioFiles.get()
+    val includeNoMedia = browserPreferences.includeNoMediaContent.get()
+    val showSubtitleIndicator = browserPreferences.showSubtitleIndicator.get()
+    val hybridIndex = koin.get<HybridMediaIndexRepository>()
+    hybridIndex.ensureFreshIfEmpty()
+
+    val indexed = hybridIndex.getAllMedia(
+      includeAudio = showAudio,
+      includeNoMedia = includeNoMedia,
+    )
+
+    val hasLocalVideos = showSubtitleIndicator && indexed.any { !it.isAudio && it.path.startsWith("/") }
+    if (!hasLocalVideos) {
+      send(FolderVideosUpdate(videos = indexed, isFinal = true))
+      return@channelFlow
+    }
+
+    // Emit Room-backed list immediately so UI paints on frame 1 without any disk I/O
+    send(FolderVideosUpdate(videos = indexed, isFinal = false))
+
+    val withSubtitles = attachExternalSubtitles(indexed)
+    send(FolderVideosUpdate(videos = withSubtitles, isFinal = true))
+  }.flowOn(Dispatchers.IO)
+
+  internal fun attachExternalSubtitles(videos: List<Video>): List<Video> {
+    if (videos.isEmpty()) return videos
+    val subtitlesByFolder = HashMap<String, Map<String, List<String>>>()
+    var anyChanged = false
+
+    val updated = videos.map { video ->
+      if (video.isAudio || !video.path.startsWith("/")) {
+        return@map video
+      }
+      val file = File(video.path)
+      val parentPath = file.parent ?: return@map video
+      val folderSubs = subtitlesByFolder.getOrPut(parentPath) {
+        val children = runCatching { File(parentPath).listFiles() }.getOrNull()
+        if (children.isNullOrEmpty()) {
+          emptyMap()
+        } else {
+          VideoScanUtils.buildMatchingExternalSubtitleFormats(children.asIterable())
+        }
+      }
+      if (folderSubs.isEmpty()) return@map video
+      val baseName = file.nameWithoutExtension.trim().lowercase(java.util.Locale.ROOT)
+      val formats = folderSubs[baseName].orEmpty()
+      if (formats.isEmpty() || formats == video.matchingExternalSubtitleFormats) {
+        video
+      } else {
+        anyChanged = true
+        video.copy(matchingExternalSubtitleFormats = formats)
+      }
+    }
+
+    return if (anyChanged) updated else videos
+  }
 
   // ==================== FILE SYSTEM BROWSING ====================
 

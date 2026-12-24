@@ -166,6 +166,7 @@ object MetadataRetrieval {
         browserPreferences: BrowserPreferences,
     ): Boolean {
         if (video.duration <= 0L) return true
+        if (video.isAudio) return false
         if (!isVideoMetadataNeeded(browserPreferences)) return false
         return video.width == 0 || video.height == 0 || video.fps == 0f || video.subtitleCodec.isEmpty()
     }
