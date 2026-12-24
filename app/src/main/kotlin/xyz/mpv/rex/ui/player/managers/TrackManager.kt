@@ -108,12 +108,12 @@ class TrackManager(
   }
 
   /** Blocking attach of one remote audio stream. Runs on an IO dispatcher. */
-  private fun attachRemoteAudio(url: String, label: String?, select: Boolean, lang: String?) {
+  internal fun attachRemoteAudio(url: String, label: String?, select: Boolean, lang: String?): Boolean {
     // Never attach the same stream twice.
     synchronized(_externalAudioTracks) {
       if (_externalAudioTracks.contains(url)) {
         Log.d(TAG, "audio-add remote skipped: already attached (${label ?: url})")
-        return
+        return false
       }
     }
 
@@ -173,6 +173,7 @@ class TrackManager(
     } else if (newTrackIndex < 0) {
       Log.w(TAG, "Could not locate newly added remote audio track ${label ?: url}")
     }
+    return newTrackIndex >= 0
   }
 
   /** True when [trackId] resolves to a non-external audio track in the current list. */

@@ -350,10 +350,81 @@ class PlayerViewModel(
     _availableAlternateAudio.value = tracks
   }
 
+  private var alternateAudioSwitchJob: Job? = null
+  private var shouldResumeAfterAudioSwitch: Boolean = false
+
   /** Attaches and selects an alternate audio language chosen by the user. */
   fun selectAlternateAudio(track: xyz.mpv.rex.domain.ytdl.model.AudioTrack) {
     _availableAlternateAudio.value = _availableAlternateAudio.value.filterNot { it.url == track.url }
-    _trackManager.addRemoteAudio(track.url, track.label, select = true, lang = track.lang)
+    runRemoteAudioSwitch {
+      runCatching {
+        _trackManager.attachRemoteAudio(track.url, track.label, select = true, lang = track.lang)
+      }.onFailure { e ->
+        Log.e(TAG, "Error adding remote audio (${track.label ?: track.url})", e)
+      }.getOrDefault(false)
+    }
+  }
+
+  /**
+   * Pauses playback, displays the loading indicator, performs [switchAction] (attaching or
+   * selecting a remote audio track), resyncs to the current timestamp, and waits for mpv
+   * seeking/buffering to settle before resuming if playback was previously running.
+   */
+  private fun runRemoteAudioSwitch(switchAction: suspend () -> Boolean) {
+    val previousJob = alternateAudioSwitchJob
+    val wasPlaying = if (previousJob?.isActive == true) {
+      shouldResumeAfterAudioSwitch
+    } else {
+      runCatching { MPVLib.getPropertyBoolean("pause") == false }.getOrDefault(false)
+    }
+    shouldResumeAfterAudioSwitch = wasPlaying
+    previousJob?.cancel()
+
+    var currentJob: Job? = null
+    currentJob = viewModelScope.launch(Dispatchers.IO) {
+      try {
+        _isLoadingUrl.value = true
+        if (wasPlaying) {
+          runCatching { MPVLib.setPropertyBoolean("pause", true) }
+        }
+
+        val shouldResync = switchAction()
+        if (!isActive) return@launch
+
+        if (shouldResync) {
+          // Align the remote audio stream to the current playback position.
+          val timePos = runCatching { MPVLib.getPropertyDouble("time-pos") }.getOrNull()
+          if (timePos != null && timePos > 0.0) {
+            runCatching { MPVLib.command("seek", timePos.toString(), "absolute+keyframes") }
+          } else {
+            runCatching { MPVLib.command("seek", "0", "relative+keyframes") }
+          }
+
+          // Give mpv a moment to open/refill the stream and enter seeking/buffering state,
+          // then wait until buffering finishes (with a safety timeout).
+          delay(250)
+          val deadlineMs = System.currentTimeMillis() + 8_000L
+          while (isActive && System.currentTimeMillis() < deadlineMs) {
+            val isSeeking = runCatching { MPVLib.getPropertyBoolean("seeking") == true }.getOrDefault(false)
+            val isPausedForCache = runCatching { MPVLib.getPropertyBoolean("paused-for-cache") == true }.getOrDefault(false)
+            if (!isSeeking && !isPausedForCache) {
+              break
+            }
+            delay(60)
+          }
+        }
+      } finally {
+        if (alternateAudioSwitchJob === currentJob) {
+          _isLoadingUrl.value = false
+          val resume = shouldResumeAfterAudioSwitch
+          shouldResumeAfterAudioSwitch = false
+          if (resume) {
+            runCatching { MPVLib.setPropertyBoolean("pause", false) }
+          }
+        }
+      }
+    }
+    alternateAudioSwitchJob = currentJob
   }
 
   val chapters: StateFlow<List<dev.vivvvek.seeker.Segment>> =
@@ -1514,8 +1585,20 @@ class PlayerViewModel(
 
   fun isSubtitleSelected(id: Int): Boolean = _trackManager.isSubtitleSelected(id)
 
-  fun selectAudioTrack(id: Int, title: String?, lang: String?) =
-    _trackManager.selectAudioTrack(id, title, lang)
+  fun selectAudioTrack(id: Int, title: String?, lang: String?) {
+    val currentAid = runCatching { MPVLib.getPropertyInt("aid") ?: 0 }.getOrDefault(0)
+    if (isNetworkStream.value && currentAid != id) {
+      runRemoteAudioSwitch {
+        runCatching {
+          MPVLib.setPropertyInt("aid", id)
+          TrackSelector.rememberAudioTrack(title, lang)
+        }
+        true
+      }
+    } else {
+      _trackManager.selectAudioTrack(id, title, lang)
+    }
+  }
 
   private fun getFileNameFromUri(uri: Uri): String? =
     when (uri.scheme) {
