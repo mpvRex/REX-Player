@@ -492,9 +492,10 @@ fun PlayerControls(
         val currentZoom by viewModel.videoZoom.collectAsState()
 
         val rawMediaTitle by MPVLib.propString["media-title"].collectAsState()
-        val mediaTitle by remember(rawMediaTitle, activity, playlistItems, playlistIndex, playlistTitles) {
+        val vmMediaTitle by viewModel.mediaTitle.collectAsState()
+        val mediaTitle by remember(rawMediaTitle, vmMediaTitle, activity, playlistItems, playlistIndex, playlistTitles) {
           derivedStateOf {
-            val title = activity.getTitleForControls()
+            val title = activity.getTitleForControls().ifBlank { vmMediaTitle }
             val resolvedTitle =
               if (title.startsWith("http://") || title.startsWith("https://") ||
                   title.contains(".m3u8") || title.contains(".m3u")) {
