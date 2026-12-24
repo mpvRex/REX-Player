@@ -726,12 +726,10 @@
     <string name="go_back">به عقب برگرد</string>
     <string name="auto_swipe_to_next_short">تند کشیدن خودکار به کوتاه بعدی</string>
     <string name="auto_swipe_to_next_short_desc">وقتی ویدیو تمام شد، انگشت خود را به‌طور خودکار بکشید</string>
-    <string name="long_press_speed">سرعت فشار طولانی</string>
     <string name="video_information">اطلاعات ویدیویی</string>
     <string name="blocked_videos_manager">مدیر ویدیوهای مسدود شده</string>
     <string name="delete_short">حذف Short</string>
     <string name="delete_short_desc">این فایل را برای همیشه از دستگاه حذف کنید</string>
-    <string name="long_press_speed_desc">فشار طولانی برای قفل کردن سرعت و فشار عادی برای تغییر</string>
     <string name="delete_short_confirm_message">آیا مطمئن هستید که می خواهید این ویدیوی کوتاه را برای همیشه حذف کنید؟ این عمل قابل بازگشت نیست.</string>
     <string name="moving_to_private_space">انتقال به فضای خصوصی…</string>
     <string name="moved_to_private_space">به فضای خصوصی منتقل شد</string>

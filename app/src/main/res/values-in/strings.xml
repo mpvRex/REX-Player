@@ -714,12 +714,10 @@
     <string name="go_back">Kembali</string>
     <string name="auto_swipe_to_next_short">Geser Otomatis ke Singkat Berikutnya</string>
     <string name="auto_swipe_to_next_short_desc">Geser secara otomatis saat video berakhir</string>
-    <string name="long_press_speed">Kecepatan Tekan Lama</string>
     <string name="video_information">Informasi Video</string>
     <string name="blocked_videos_manager">Manajer Video yang Diblokir</string>
     <string name="delete_short_desc">Hapus file ini secara permanen dari perangkat</string>
     <string name="delete_short">Hapus Short</string>
-    <string name="long_press_speed_desc">Tekan lama untuk mengunci kecepatan dan tekan normal untuk mengubah</string>
     <string name="delete_short_confirm_message">Apakah Anda yakin ingin menghapus video pendek ini secara permanen? Tindakan ini tidak dapat dibatalkan.</string>
     <string name="moving_to_private_space">Pindah ke ruang pribadi…</string>
     <string name="moved_to_private_space">Dipindahkan ke Ruang Pribadi</string>

@@ -726,12 +726,10 @@
     <string name="go_back">Geh zurück</string>
     <string name="auto_swipe_to_next_short">Automatisches Wischen zum nächsten Kurzfilm</string>
     <string name="auto_swipe_to_next_short_desc">Wische automatisch, wenn das Video endet</string>
-    <string name="long_press_speed">Lange Druckgeschwindigkeit</string>
     <string name="video_information">Videoinformationen</string>
     <string name="blocked_videos_manager">Manager für blockierte Videos</string>
     <string name="delete_short">Kurz löschen</string>
     <string name="delete_short_desc">Lösche diese Datei dauerhaft vom Gerät</string>
-    <string name="long_press_speed_desc">Lange drücken, um die Geschwindigkeit zu sperren, und normal drücken, um sie zu ändern</string>
     <string name="delete_short_confirm_message">Sind, dass dieses kurze Video dauerhaft gelöscht werden soll? Diese Aktion kann nicht rückgängig gemacht werden.</string>
     <string name="moving_to_private_space">Umzug in den privaten Bereich…</string>
     <string name="moved_to_private_space">In Privaten Ordner verschoben</string>

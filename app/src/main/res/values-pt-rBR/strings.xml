@@ -710,12 +710,10 @@
     <string name="go_back">Volte</string>
     <string name="auto_swipe_to_next_short">Deslizar automaticamente para o próximo curto</string>
     <string name="auto_swipe_to_next_short_desc">Deslize automaticamente quando o vídeo terminar</string>
-    <string name="long_press_speed">Velocidade de pressão longa</string>
     <string name="video_information">Informações de vídeo</string>
     <string name="blocked_videos_manager">Gerenciador de vídeos bloqueados</string>
     <string name="delete_short">Excluir curto</string>
     <string name="delete_short_desc">Exclua permanentemente este arquivo do dispositivo</string>
-    <string name="long_press_speed_desc">Pressione longamente para bloquear a velocidade e pressione normal para alterar</string>
     <string name="delete_short_confirm_message">Tem certeza de que deseja excluir permanentemente este pequeno vídeo? Esta ação não pode ser desfeita.</string>
     <string name="moving_to_private_space">Mudando para um espaço privado…</string>
     <string name="moved_to_private_space">Movido para espaço privado</string>

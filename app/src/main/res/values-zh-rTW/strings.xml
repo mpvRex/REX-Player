@@ -899,12 +899,10 @@
     <string name="go_back">返回</string>
     <string name="auto_swipe_to_next_short">自動滑動至下一部短片</string>
     <string name="auto_swipe_to_next_short_desc">影片結束時自動滑動切換</string>
-    <string name="long_press_speed">長按倍速</string>
     <string name="video_information">影片資訊</string>
     <string name="blocked_videos_manager">已封鎖影片管理</string>
     <string name="delete_short">刪除短片</string>
     <string name="delete_short_desc">從裝置永久刪除此檔案</string>
-    <string name="long_press_speed_desc">長按可鎖定速度，輕觸即可切換</string>
     <string name="delete_short_confirm_message">您確定要永久刪除這部短片嗎？此操作無法復原。</string>
 
     <!-- Private Space Strings -->

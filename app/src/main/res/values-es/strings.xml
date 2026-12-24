@@ -717,12 +717,10 @@
     <string name="go_back">Volver</string>
     <string name="auto_swipe_to_next_short">Deslizar automáticamente al siguiente short</string>
     <string name="auto_swipe_to_next_short_desc">Desliza automáticamente cuando termine el video</string>
-    <string name="long_press_speed">Velocidad de presión prolongada</string>
     <string name="video_information">Información de vídeo</string>
     <string name="blocked_videos_manager">Administrador de videos bloqueados</string>
     <string name="delete_short">Eliminar short</string>
     <string name="delete_short_desc">Eliminar permanentemente este archivo del dispositivo</string>
-    <string name="long_press_speed_desc">Mantén presionado para bloquear la velocidad y presiona normalmente para cambiarla</string>
     <string name="delete_short_confirm_message">¿Está seguro de que desea eliminar permanentemente este short? Esta acción no se puede deshacer.</string>
     <string name="moving_to_private_space">Mover al espacio privado...</string>
     <string name="moved_to_private_space">Se movio al espacio privado</string>

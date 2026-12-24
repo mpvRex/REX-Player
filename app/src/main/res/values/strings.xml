@@ -1792,8 +1792,6 @@
     <string name="auto_swipe_to_next_short">Auto Swipe to Next Short</string>
     <!-- Supporting text for that setting explaining that it advances to the next short when the current video ends. -->
     <string name="auto_swipe_to_next_short_desc">Swipe automatically when video ends</string>
-    <!-- Settings row label in the shorts player for the long press playback speed control. -->
-    <string name="long_press_speed">Long Press Speed</string>
     <!-- Menu action in the shorts player to open technical information about the current video. -->
     <string name="video_information">Video Information</string>
     <!-- Menu action in the shorts player to open the manager for blocked videos. -->
@@ -1802,8 +1800,6 @@
     <string name="delete_short">Delete Short</string>
     <!-- Supporting text warning that deleting the short removes the actual file from storage for good. -->
     <string name="delete_short_desc">Permanently delete this file from device</string>
-    <!-- Supporting text explaining that a normal tap changes the playback speed and a long press locks it. -->
-    <string name="long_press_speed_desc">Long press to lock speed and normal press to change</string>
     <!-- Warning body in the delete confirmation dialog stating that removal is permanent and irreversible. -->
     <string name="delete_short_confirm_message">Are you sure you want to permanently delete this short video? This action cannot be undone.</string>
 
@@ -3205,4 +3201,8 @@
     <string name="stats_reset_confirm_title">Reset all statistics?</string>
     <!-- Warning in the reset confirmation dialog that the deletion is permanent. -->
     <string name="stats_reset_confirm_message">This permanently deletes all recorded statistics.</string>
+    <!-- Shorts player hint while holding to speed up. %s is the speed, e.g. 2x. -->
+    <string name="shorts_pull_down_to_lock_speed">Pull down to lock %s speed</string>
+    <!-- Shorts player hint while holding when speed is locked. %s is the speed, e.g. 2x. -->
+    <string name="shorts_pull_down_to_unlock_speed">Pull down to unlock %s speed</string>
 </resources>

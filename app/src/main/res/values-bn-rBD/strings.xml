@@ -726,12 +726,10 @@
     <string name="go_back">ফিরে যান</string>
     <string name="auto_swipe_to_next_short">নেক্সট শর্টে স্বয়ংক্রিয়ভাবে সোয়াইপ করুন</string>
     <string name="auto_swipe_to_next_short_desc">ভিডিও শেষ হলে স্বয়ংক্রিয়ভাবে সোয়াইপ করুন</string>
-    <string name="long_press_speed">দীর্ঘ প্রেসের গতি</string>
     <string name="video_information">ভিডিও তথ্য</string>
     <string name="blocked_videos_manager">ব্লক করা ভিডিও ম্যানেজার</string>
     <string name="delete_short">সর্টস মুছুন</string>
     <string name="delete_short_desc">ডিভাইস থেকে এই ফাইলটি স্থায়ীভাবে মুছুন</string>
-    <string name="long_press_speed_desc">গতি লক করতে দীর্ঘ টিপুন এবং পরিবর্তন করতে স্বাভাবিক টিপুন</string>
     <string name="delete_short_confirm_message">আপনি কি নিশ্চিত যে আপনি এই সংক্ষিপ্ত ভিডিওটি স্থায়ীভাবে মুছতে চান? এই ক্রিয়াটি পূর্বাবস্থায় ফেরানো যাবে না ।</string>
     <string name="moving_to_private_space">ব্যক্তিগত স্থানে সরানো হচ্ছে...</string>
     <string name="moved_to_private_space">প্রাইভেট স্পেসে সরানো হয়েছে</string>
