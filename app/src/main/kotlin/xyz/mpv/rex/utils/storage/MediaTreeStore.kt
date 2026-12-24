@@ -49,6 +49,20 @@ internal class MediaTreeStore(
     private var cachedSnapshot: LibrarySnapshot? = null
     @Volatile
     private var cachedSnapshotKey: String? = null
+    @Volatile
+    private var lastStorageSignature: String? =
+        if (generationPrefs.contains(KEY_STORAGE_SIGNATURE)) {
+            generationPrefs.getString(KEY_STORAGE_SIGNATURE, null)
+        } else {
+            null
+        }
+    @Volatile
+    private var lastShowAudioFiles: Boolean? =
+        if (generationPrefs.contains(KEY_SHOW_AUDIO)) {
+            generationPrefs.getBoolean(KEY_SHOW_AUDIO, false)
+        } else {
+            null
+        }
 
     // ------------------------------------------------------------------ generation
 
@@ -206,13 +220,32 @@ internal class MediaTreeStore(
         cachedSnapshotKey = null
     }
 
-    fun markRebuilt() {
-        generationPrefs.edit().putString(KEY_STORAGE_SIGNATURE, storageSignature()).apply()
-        invalidate()
+    fun markRebuilt(showAudioFiles: Boolean? = null) {
+        val signature = storageSignature()
+        lastStorageSignature = signature
+        if (showAudioFiles != null) {
+            lastShowAudioFiles = showAudioFiles
+        }
+        generationPrefs.edit().apply {
+            putString(KEY_STORAGE_SIGNATURE, signature)
+            if (showAudioFiles != null) {
+                putBoolean(KEY_SHOW_AUDIO, showAudioFiles)
+            }
+        }.apply()
+        cachedSnapshot = null
+        cachedSnapshotKey = null
     }
 
+    fun recordShowAudio(showAudioFiles: Boolean) {
+        lastShowAudioFiles = showAudioFiles
+        generationPrefs.edit().putBoolean(KEY_SHOW_AUDIO, showAudioFiles).apply()
+    }
+
+    fun showAudioChanged(showAudioFiles: Boolean): Boolean =
+        lastShowAudioFiles != null && lastShowAudioFiles != showAudioFiles
+
     suspend fun storageLayoutChanged(): Boolean = withContext(Dispatchers.IO) {
-        generationPrefs.getString(KEY_STORAGE_SIGNATURE, null) != storageSignature()
+        lastStorageSignature != storageSignature()
     }
 
     private fun storageSignature(): String =
@@ -227,6 +260,7 @@ internal class MediaTreeStore(
         private const val PREFS_NAME = "media_tree_store"
         private const val KEY_GENERATION = "generation"
         private const val KEY_STORAGE_SIGNATURE = "storage_signature"
+        private const val KEY_SHOW_AUDIO = "show_audio_files"
     }
 }
 

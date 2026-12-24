@@ -23,6 +23,8 @@ import org.junit.Test
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
+import io.mockk.coVerify
+import xyz.mpv.rex.database.repository.HybridMediaIndexRepository
 import xyz.mpv.rex.domain.media.model.MediaFolder
 import xyz.mpv.rex.domain.media.model.Video
 import xyz.mpv.rex.domain.playbackstate.repository.PlaybackStateRepository
@@ -39,6 +41,7 @@ class ScanDirectoryFlowTest {
   private val appearancePreferences = mockk<AppearancePreferences>(relaxed = true)
   private val playbackStateRepository = mockk<PlaybackStateRepository>(relaxed = true)
   private val foldersPreferences = mockk<FoldersPreferences>(relaxed = true)
+  private val hybridMediaIndexRepository = mockk<HybridMediaIndexRepository>(relaxed = true)
 
   @Before
   fun setUp() {
@@ -62,6 +65,7 @@ class ScanDirectoryFlowTest {
           single { appearancePreferences }
           single { playbackStateRepository }
           single { foldersPreferences }
+          single { hybridMediaIndexRepository }
         },
       )
     }
@@ -165,6 +169,49 @@ class ScanDirectoryFlowTest {
     assertEquals(listOf("indexed.mkv", "torrent_new.mkv"), emissions[2].videos?.map { it.name })
     assertEquals(listOf("SRT"), emissions[2].videos?.last()?.video?.matchingExternalSubtitleFormats)
     assertTrue(emissions[2].isFinal)
+  }
+
+  @Test
+  fun getVideosInFolderFlowEmitsIndexedThenFastPassThenFinalWithoutBlockingEnrichment() = runTest {
+    val cachedVideo = sampleVideo(File(tempDir, "cached.mkv").absolutePath, "cached.mkv")
+    val fastVideo = sampleVideo(File(tempDir, "fast.mkv").absolutePath, "fast.mkv")
+    val finalVideo = sampleVideo(
+      File(tempDir, "final.mkv").absolutePath,
+      "final.mkv",
+      subtitles = listOf("ASS"),
+    )
+
+    coEvery { hybridMediaIndexRepository.getVideosInFolder(tempDir.absolutePath, any()) } returns listOf(cachedVideo)
+    coEvery {
+      VideoScanUtils.scanFolder(
+        context = any(),
+        folderPath = tempDir.absolutePath,
+        policy = any(),
+        includeAudio = false,
+        onFastPass = any(),
+      )
+    } coAnswers {
+      val onFastPass = arg<(suspend (List<Video>) -> Unit)?>(4)
+      onFastPass?.invoke(listOf(fastVideo))
+      VideoScanUtils.FolderScanResult(
+        videos = listOf(fastVideo, finalVideo),
+        access = VideoScanUtils.FolderAccess.READABLE,
+      )
+    }
+
+    val updates = MediaFileRepository.getVideosInFolderFlow(context, tempDir.absolutePath).toList()
+
+    assertEquals(3, updates.size)
+    assertFalse(updates[0].isFinal)
+    assertEquals(listOf("cached.mkv"), updates[0].videos.map { it.displayName })
+
+    assertFalse(updates[1].isFinal)
+    assertEquals(listOf("cached.mkv", "fast.mkv"), updates[1].videos.map { it.displayName })
+
+    assertTrue(updates[2].isFinal)
+    assertEquals(listOf("cached.mkv", "fast.mkv", "final.mkv"), updates[2].videos.map { it.displayName })
+    assertEquals(listOf("ASS"), updates[2].videos.last().matchingExternalSubtitleFormats)
+    coVerify(exactly = 0) { hybridMediaIndexRepository.enrichFolderMetadata(any()) }
   }
 
   @Test

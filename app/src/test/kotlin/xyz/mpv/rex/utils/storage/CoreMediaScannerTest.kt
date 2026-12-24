@@ -608,11 +608,30 @@ class CoreMediaScannerTest {
     val videoUri = android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI
     val audioUri = android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
     every { context.contentResolver.query(videoUri, any(), any(), any(), any()) } answers {
-      mediaCursor(videoFiles.filter { it.absolutePath.startsWith(likePrefix(arg<Array<String>>(3))) })
+      mediaCursor(videoFiles.filter { it.absolutePath.startsWith(likePrefix(arg<Array<String>?>(3))) })
     }
     every { context.contentResolver.query(audioUri, any(), any(), any(), any()) } answers {
-      mediaCursor(audioFiles.filter { it.absolutePath.startsWith(likePrefix(arg<Array<String>>(3))) })
+      mediaCursor(audioFiles.filter { it.absolutePath.startsWith(likePrefix(arg<Array<String>?>(3))) })
     }
+  }
+
+  @Test
+  fun fullLibraryScan_keepsRowsCurrentAfterPersistAndSkipsRedundantRebuild() = runTest {
+    every { browserPreferences.showAudioFiles.get() } returns false
+    val movies = File(tempDir, "Movies").apply { mkdirs() }
+    val clip = File(movies, "clip.mp4").apply { writeText("video") }
+    mockMediaStoreRows(videoFiles = listOf(clip))
+
+    val store = org.koin.core.context.GlobalContext.get().get<MediaTreeStore>()
+    val first = CoreMediaScanner.getFlatMediaFolders(context)
+    assertEquals(listOf("Movies"), first.map { it.name })
+    assertTrue("Rows written by persistRows must remain current after markRebuilt()", store.allRowsCurrent())
+    val genAfterFirst = store.generation()
+
+    // Second call with unchanged storage layout & preferences must reuse the current generation
+    val second = CoreMediaScanner.getFlatMediaFolders(context)
+    assertEquals(listOf("Movies"), second.map { it.name })
+    assertEquals(genAfterFirst, store.generation())
   }
 
   @Test

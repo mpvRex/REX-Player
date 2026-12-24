@@ -18,6 +18,7 @@ import xyz.mpv.rex.utils.media.MediaLibraryEvents
 import xyz.mpv.rex.utils.media.MetadataRetrieval
 import xyz.mpv.rex.utils.media.PlaybackStateIndex
 import xyz.mpv.rex.utils.sort.SortUtils
+import xyz.mpv.rex.utils.storage.FileSystemOps
 import xyz.mpv.rex.utils.storage.FileTypeUtils
 import xyz.mpv.rex.utils.storage.MediaTreeStore
 import xyz.mpv.rex.utils.storage.folderKey
@@ -131,15 +132,33 @@ class FileSystemBrowserViewModel(
 
     if (initialPath == null) {
       viewModelScope.launch(Dispatchers.IO) {
-        val roots = MediaFileRepository.getStorageRoots(getApplication())
-        if (roots.size == 1) {
-          val singleRoot = roots.first()
-          _currentPath.value = singleRoot.path
+        val readableVolumes = FileSystemOps.getReadableStorageVolumes(getApplication())
+        if (readableVolumes.size <= 1) {
+          // Single-volume device (or primary fallback): never pay for a full-library
+          // getStorageRoots() scan just to confirm there is only Internal Storage.
+          val singlePath = readableVolumes.firstOrNull()?.path ?: defaultTarget
+          _currentPath.value = singlePath
+          isRootResolved = true
+          loadCurrentDirectory(silent = _unsortedItems.value.isNotEmpty())
         } else {
-          _currentPath.value = STORAGE_ROOTS_MARKER
+          // Multi-volume device: paint cached storage roots immediately from Room,
+          // then resolve authoritative root counts once (no redundant second scan).
+          loadCachedStorageRoots()
+          val roots = MediaFileRepository.getStorageRoots(getApplication())
+          if (roots.size == 1) {
+            val singleRoot = roots.first()
+            _currentPath.value = singleRoot.path
+            isRootResolved = true
+            loadCurrentDirectory(silent = false)
+          } else {
+            _currentPath.value = STORAGE_ROOTS_MARKER
+            isRootResolved = true
+            lastPublishedPath = STORAGE_ROOTS_MARKER
+            _unsortedItems.value = roots
+            _isLoading.value = false
+            _hasLoaded.value = true
+          }
         }
-        isRootResolved = true
-        loadCurrentDirectory(silent = _unsortedItems.value.isNotEmpty())
       }
     } else {
       isRootResolved = true
@@ -214,8 +233,7 @@ class FileSystemBrowserViewModel(
         _isLoading.value = true
       }
       MediaFileRepository.clearCache()
-      delay(if (silent) 100 else 300)
-      loadData()
+      loadCurrentDirectory(silent = silent)
     }
   }
 
@@ -348,6 +366,27 @@ class FileSystemBrowserViewModel(
       setItemsWereDeletedOrMoved()
     }
     return ok
+  }
+
+  private suspend fun loadCachedStorageRoots() {
+    try {
+      val snapshot = treeStore.snapshot(
+        context = getApplication(),
+        flattenFolders = browserPreferences.flattenFolders.get(),
+        showAudioFiles = browserPreferences.showAudioFiles.get(),
+        blacklistedFolders = foldersPreferences.blacklistedFolders.get(),
+      )
+      val cachedRoots = FileSystemOps.getCachedStorageRoots(getApplication(), snapshot)
+      if (cachedRoots.size > 1 && _unsortedItems.value.isEmpty()) {
+        _currentPath.value = STORAGE_ROOTS_MARKER
+        lastPublishedPath = STORAGE_ROOTS_MARKER
+        _unsortedItems.value = cachedRoots
+        _isLoading.value = false
+        _hasLoaded.value = true
+      }
+    } catch (e: Exception) {
+      Log.d(TAG, "Cache-first storage roots load skipped", e)
+    }
   }
 
   private suspend fun loadCachedSnapshot(path: String) {

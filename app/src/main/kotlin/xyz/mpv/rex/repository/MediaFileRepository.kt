@@ -53,21 +53,66 @@ object MediaFileRepository {
 
   // ==================== VIDEO FILE OPERATIONS ====================
 
+  data class FolderVideosUpdate(
+    val videos: List<Video>,
+    val isFinal: Boolean,
+  )
+
   suspend fun getVideosInFolder(context: Context, bucketId: String): List<Video> =
     withContext(Dispatchers.IO) {
       val koin = GlobalContext.get()
       val browserPreferences = koin.get<BrowserPreferences>()
+      val showAudio = browserPreferences.showAudioFiles.get()
       val policy = MediaScanPolicy(
         includeNoMediaContent = browserPreferences.includeNoMediaContent.get(),
         showHiddenFiles = browserPreferences.showHiddenFiles.get(),
       )
       val direct = runCatching {
-        VideoScanUtils.scanFolder(context, bucketId, policy)
+        VideoScanUtils.scanFolder(context, bucketId, policy, includeAudio = showAudio)
       }.getOrNull()?.takeIf { it.access == VideoScanUtils.FolderAccess.READABLE }?.videos.orEmpty()
-      val indexed = koin.get<HybridMediaIndexRepository>().getVideosInFolder(bucketId)
-      koin.get<HybridMediaIndexRepository>().enrichFolderMetadata(bucketId)
+      val indexed = koin.get<HybridMediaIndexRepository>().getVideosInFolder(bucketId, policy.includeNoMediaContent)
       mergeFolderVideos(direct, indexed)
     }
+
+  /**
+   * Progressive folder video stream for Album View:
+   * emits MediaStore fast-pass + persisted index rows immediately before disk reconciliation
+   * and external subtitle matching finish, then emits the authoritative final merged list.
+   */
+  fun getVideosInFolderFlow(
+    context: Context,
+    bucketId: String,
+  ): Flow<FolderVideosUpdate> = channelFlow {
+    val koin = GlobalContext.get()
+    val browserPreferences = koin.get<BrowserPreferences>()
+    val showAudio = browserPreferences.showAudioFiles.get()
+    val policy = MediaScanPolicy(
+      includeNoMediaContent = browserPreferences.includeNoMediaContent.get(),
+      showHiddenFiles = browserPreferences.showHiddenFiles.get(),
+    )
+    val hybridIndex = koin.get<HybridMediaIndexRepository>()
+    val indexed = runCatching { hybridIndex.getVideosInFolder(bucketId, policy.includeNoMediaContent) }.getOrElse { emptyList() }
+    if (indexed.isNotEmpty()) {
+      send(FolderVideosUpdate(videos = indexed, isFinal = false))
+    }
+
+    val direct = runCatching {
+      VideoScanUtils.scanFolder(
+        context = context,
+        folderPath = bucketId,
+        policy = policy,
+        includeAudio = showAudio,
+        onFastPass = { fastVideos ->
+          val mergedFast = mergeFolderVideos(fastVideos, indexed)
+          if (mergedFast.isNotEmpty()) {
+            send(FolderVideosUpdate(videos = mergedFast, isFinal = false))
+          }
+        },
+      )
+    }.getOrNull()?.takeIf { it.access == VideoScanUtils.FolderAccess.READABLE }?.videos.orEmpty()
+
+    send(FolderVideosUpdate(videos = mergeFolderVideos(direct, indexed), isFinal = true))
+  }.flowOn(Dispatchers.IO)
 
   /**
    * Merges direct filesystem/MediaStore results with the persistent index.

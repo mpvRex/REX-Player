@@ -58,7 +58,9 @@ object CoreMediaScanner {
         blacklistedFolders: Set<String>,
     ) {
         val browserPreferences = org.koin.core.context.GlobalContext.get().get<BrowserPreferences>()
+        val showAudioFiles = browserPreferences.showAudioFiles.get()
         val valid = !treeStore.storageLayoutChanged() &&
+            !treeStore.showAudioChanged(showAudioFiles) &&
             treeStore.allRowsCurrent() &&
             treeStore.snapshot(context, flattenFolders = false, showAudioFiles = false)
                 .nodes.values.any { it.directVideoCount > 0 || it.directAudioCount > 0 }
@@ -124,7 +126,7 @@ object CoreMediaScanner {
         }
 
         treeStore.replaceAll(rows)
-        treeStore.markRebuilt()
+        treeStore.markRebuilt(showAudioFiles)
     }
 
     /**
@@ -393,6 +395,9 @@ object CoreMediaScanner {
         val rootPath = folderKey(directory.absolutePath)
         // Never index a blacklisted folder or anything beneath it.
         if (isPathExcluded(rootPath, blacklistedFolders)) return
+        if (treeStore.showAudioChanged(showAudioFiles)) {
+            treeStore.invalidate()
+        }
         val currentGen = treeStore.generation()
 
         // 1. Fast cache check: if this directory is already recorded in the current generation,
@@ -499,6 +504,7 @@ object CoreMediaScanner {
         keepPaths.addAll(anchorPaths)
         keepPaths.add(rootPath)
         treeStore.deleteStaleInBranch(rootPath, keepPaths)
+        treeStore.recordShowAudio(showAudioFiles)
     }
 
 
