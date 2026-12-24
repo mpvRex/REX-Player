@@ -272,6 +272,8 @@ object VideoScanUtils {
         context: Context,
         folderPath: String,
         policy: MediaScanPolicy = MediaScanPolicy(),
+        includeAudio: Boolean = true,
+        onFastPass: (suspend (List<Video>) -> Unit)? = null,
     ): FolderScanResult = withContext(Dispatchers.IO) {
         val folder = File(folderPath)
         if (!folder.exists() || !folder.isDirectory || !folder.canRead()) {
@@ -284,15 +286,41 @@ object VideoScanUtils {
 
         val videosMap = mutableMapOf<String, Video>()
         val normalizedFolderPath = normalizePath(folder)
-        val directChildren = folder.listFiles()
-        val directFileNames = directChildren?.map { it.name }?.toHashSet()
 
-        scanVideosFromMediaStore(context, normalizedFolderPath, videosMap, directFileNames)
-        scanAudioFromMediaStore(context, normalizedFolderPath, videosMap, directFileNames)
+        val directChildren = if (onFastPass != null) {
+            // Fast pass: query MediaStore before enumerating the full directory on disk so
+            // indexed videos can paint immediately while filesystem reconcile runs behind it.
+            scanVideosFromMediaStore(context, normalizedFolderPath, videosMap, directFileNames = null)
+            if (includeAudio) {
+                scanAudioFromMediaStore(context, normalizedFolderPath, videosMap, directFileNames = null)
+            }
+            val fastVideos = videosMap.values
+                .filter { policy.showHiddenFiles || !FileFilterUtils.isHiddenPath(it.path) }
+                .sortedBy { it.displayName.lowercase(Locale.getDefault()) }
+            if (fastVideos.isNotEmpty()) {
+                onFastPass(fastVideos)
+            }
+            folder.listFiles()
+        } else {
+            val children = folder.listFiles()
+            val directFileNames = children?.map { it.name }?.toHashSet()
+            scanVideosFromMediaStore(context, normalizedFolderPath, videosMap, directFileNames)
+            if (includeAudio) {
+                scanAudioFromMediaStore(context, normalizedFolderPath, videosMap, directFileNames)
+            }
+            children
+        }
 
         // Reconcile with direct filesystem to pick up newly added or unindexed files
         // (e.g. fresh torrent downloads from Flud, browser downloads, or external transfers).
-        val fsSuccess = scanMediaFromFileSystem(folder, videosMap, directChildren, normalizedFolderPath, policy)
+        val fsSuccess = scanMediaFromFileSystem(
+            folder = folder,
+            videosMap = videosMap,
+            prelistedFiles = directChildren,
+            normalizedFolderPath = normalizedFolderPath,
+            policy = policy,
+            includeAudio = includeAudio,
+        )
         if (!fsSuccess && videosMap.isEmpty()) {
             return@withContext FolderScanResult(emptyList(), FolderAccess.INACCESSIBLE)
         }
@@ -597,6 +625,7 @@ object VideoScanUtils {
         prelistedFiles: Array<File>? = null,
         normalizedFolderPath: String = normalizePath(folder),
         policy: MediaScanPolicy = MediaScanPolicy(),
+        includeAudio: Boolean = true,
     ): Boolean {
         try {
             val files = prelistedFiles ?: folder.listFiles() ?: return false
@@ -607,7 +636,7 @@ object VideoScanUtils {
                     if (!file.isFile || FileFilterUtils.shouldSkipFile(file, policy)) continue
 
                     val isVideo = FileTypeUtils.isVideoFile(file)
-                    val isAudio = FileTypeUtils.isAudioFile(file)
+                    val isAudio = includeAudio && FileTypeUtils.isAudioFile(file)
                     if (!isVideo && !isAudio) continue
 
                     val path = "$normalizedFolderPath/${file.name}"

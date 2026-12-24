@@ -103,6 +103,7 @@ class FileSystemBrowserViewModel(
 
   private val itemCountByPath = mutableMapOf<String, Int>()
   private var directoryLoadJob: Job? = null
+  private var lastPublishedPath: String? = null
 
   companion object {
     private const val TAG = "FileSystemBrowserVM"
@@ -387,6 +388,7 @@ class FileSystemBrowserViewModel(
           )
         }
       if (cachedFolders.isNotEmpty() && _unsortedItems.value.isEmpty()) {
+        lastPublishedPath = path
         _unsortedItems.value = cachedFolders
         _isLoading.value = false
         _hasLoaded.value = true
@@ -415,120 +417,142 @@ class FileSystemBrowserViewModel(
 
         if (path == STORAGE_ROOTS_MARKER) {
           val roots = MediaFileRepository.getStorageRoots(getApplication())
+          lastPublishedPath = path
           _unsortedItems.value = roots
           _isLoading.value = false
           _hasLoaded.value = true
         } else {
+          val showAudio = browserPreferences.showAudioFiles.get()
+          val now = System.currentTimeMillis()
+          val thresholdMillis = appearancePreferences.unplayedOldVideoDays.get() * 24L * 60L * 60L * 1000L
+          val watchedThreshold = browserPreferences.watchedThreshold.get()
+          val playbackIndex = PlaybackStateIndex.of(playbackStateRepository.getAllPlaybackStates())
+
+          var finalVideoFiles: List<FileSystemItem.VideoFile> = emptyList()
+          var failed = false
+
           MediaFileRepository
-            .scanDirectory(getApplication(), path, showAllFileTypes = false)
-            .onSuccess { items ->
-              val previousCount = itemCountByPath[path] ?: 0
-              if (previousCount > 0 && items.isEmpty()) {
-                _itemsWereDeletedOrMoved.value = true
-              } else if (items.isNotEmpty()) {
-                _itemsWereDeletedOrMoved.value = false
-              }
-              itemCountByPath[path] = items.size
+            .scanDirectoryFlow(getApplication(), path, showAllFileTypes = false)
+            .collect { result ->
+              result.onSuccess { update ->
+                val samePathItems = if (lastPublishedPath == path) _unsortedItems.value else emptyList()
+                val folders = update.folders ?: samePathItems.filterIsInstance<FileSystemItem.Folder>()
+                val videos = update.videos ?: samePathItems.filterIsInstance<FileSystemItem.VideoFile>()
+                val items = folders + videos
 
-              val showAudio = browserPreferences.showAudioFiles.get()
-              val filteredItems = items.filterNot { item ->
-                (item is FileSystemItem.VideoFile && !showAudio && item.video.isAudio) ||
-                (path != STORAGE_ROOTS_MARKER && item is FileSystemItem.Folder && item.activeCount(showAudio) == 0)
-              }
-
-              // Everything below is decided once, with one clock reading, so the list that is
-              // published is the only list the UI ever sees for this load.
-              val now = System.currentTimeMillis()
-              val thresholdMillis = appearancePreferences.unplayedOldVideoDays.get() * 24L * 60L * 60L * 1000L
-              val watchedThreshold = browserPreferences.watchedThreshold.get()
-              val playbackIndex = PlaybackStateIndex.of(playbackStateRepository.getAllPlaybackStates())
-
-              val videoFiles = filteredItems.filterIsInstance<FileSystemItem.VideoFile>()
-
-              // Cached metadata (duration, resolution, subtitles) never affects watched/progress/new,
-              // so it is applied to the file metadata but not replayed through the badge pass.
-              val preEnrichedItems = if (videoFiles.isNotEmpty()) {
-                val cachedVideos = MetadataRetrieval.applyCachedMetadata(
-                  videos = videoFiles.map { it.video },
-                  browserPreferences = browserPreferences,
-                  metadataCache = metadataCache,
-                )
-                val cachedVideoMap = cachedVideos.associateBy { it.id }
-                filteredItems.map { item ->
-                  if (item is FileSystemItem.VideoFile) {
-                    val cached = cachedVideoMap[item.video.id]
-                    if (cached != null) item.copy(video = cached) else item
-                  } else {
-                    item
+                if (update.isFinal) {
+                  val previousCount = itemCountByPath[path] ?: 0
+                  if (previousCount > 0 && items.isEmpty()) {
+                    _itemsWereDeletedOrMoved.value = true
+                  } else if (items.isNotEmpty()) {
+                    _itemsWereDeletedOrMoved.value = false
                   }
+                  itemCountByPath[path] = items.size
+                } else if (items.isEmpty()) {
+                  // Partial pass had nothing yet; keep loading until the sibling branch finishes
+                  // so we do not flash an empty state prematurely.
+                  return@onSuccess
                 }
-              } else {
-                filteredItems
-              }
 
-              // One badge computation, reused for both the cached and the enriched list.
-              val badges = FolderBadges()
-              val decorated = badges.decorate(preEnrichedItems, playbackIndex, now, thresholdMillis, watchedThreshold)
+                val filteredItems = items.filterNot { item ->
+                  (item is FileSystemItem.VideoFile && !showAudio && item.video.isAudio) ||
+                  (path != STORAGE_ROOTS_MARKER && item is FileSystemItem.Folder && item.activeCount(showAudio) == 0)
+                }
 
-              // Instant render: list with badges and cached metadata is published immediately (<50ms)
-              _videoFilesWithPlayback.value = badges.progress
-              _newVideoIds.value = badges.newIds
-              _watchedVideoIds.value = badges.watchedIds
-              _unsortedItems.value = decorated
-              _isLoading.value = false
-              _hasLoaded.value = true
+                val videoFiles = filteredItems.filterIsInstance<FileSystemItem.VideoFile>()
+                if (update.isFinal) {
+                  finalVideoFiles = videoFiles
+                }
 
-              // Decide whether enrichment is needed from the metadata we already have.
-              val videosNeedingEnrichment = videoFiles.filter { file ->
-                MetadataRetrieval.needsMetadata(file.video, browserPreferences)
-              }
-
-              // Background progressive enrichment: process uncached videos in responsive batches of 32
-              if (videosNeedingEnrichment.isNotEmpty()) {
-                videosNeedingEnrichment.chunked(32).forEach { chunk ->
-                  if (!coroutineContext.isActive) return@launch
-                  val enrichedChunk = MetadataRetrieval.enrichVideosIfNeeded(
-                    context = getApplication(),
-                    videos = chunk.map { it.video },
+                // Cached metadata (duration, resolution, subtitles) never affects watched/progress/new,
+                // so it is applied to the file metadata but not replayed through the badge pass.
+                val preEnrichedItems = if (videoFiles.isNotEmpty()) {
+                  val cachedVideos = MetadataRetrieval.applyCachedMetadata(
+                    videos = videoFiles.map { it.video },
                     browserPreferences = browserPreferences,
                     metadataCache = metadataCache,
                   )
-                  if (!coroutineContext.isActive) return@launch
-                  val enrichedMap = enrichedChunk.associateBy { it.id }
-                  _unsortedItems.value = _unsortedItems.value.map { item ->
+                  val cachedVideoMap = cachedVideos.associateBy { it.id }
+                  filteredItems.map { item ->
                     if (item is FileSystemItem.VideoFile) {
-                      val enriched = enrichedMap[item.video.id]
-                      if (enriched != null) item.copy(video = enriched) else item
+                      val cached = cachedVideoMap[item.video.id]
+                      if (cached != null) item.copy(video = cached) else item
                     } else {
                       item
                     }
                   }
+                } else {
+                  filteredItems
+                }
 
-                  // If any video in this chunk had duration <= 0 originally and now has duration,
-                  // update progress / watched state for that video.
-                  for (enriched in enrichedChunk) {
-                    val originalVideo = chunk.firstOrNull { it.video.id == enriched.id }?.video
-                    if (originalVideo != null && originalVideo.duration <= 0L && enriched.duration > 0L) {
-                      val state = playbackIndex.forVideo(enriched)
-                      if (state != null && state.timeRemaining != -1) {
-                        val durationSec = enriched.duration / 1000
-                        val watched = durationSec - state.timeRemaining.toLong()
-                        val progress = (watched.toFloat() / durationSec.toFloat()).coerceIn(0f, 1f)
-                        if (progress >= (watchedThreshold / 100f)) {
-                          _watchedVideoIds.value = _watchedVideoIds.value + enriched.id
-                        } else if (progress >= 0.01f) {
-                          _videoFilesWithPlayback.value = _videoFilesWithPlayback.value + (enriched.id to progress)
-                        }
+                // One badge computation per emission.
+                val badges = FolderBadges()
+                val decorated = badges.decorate(preEnrichedItems, playbackIndex, now, thresholdMillis, watchedThreshold)
+
+                // Publish immediately as soon as either branch has items, or on final completion.
+                lastPublishedPath = path
+                _videoFilesWithPlayback.value = badges.progress
+                _newVideoIds.value = badges.newIds
+                _watchedVideoIds.value = badges.watchedIds
+                _unsortedItems.value = decorated
+                _isLoading.value = false
+                _hasLoaded.value = true
+              }.onFailure { error ->
+                failed = true
+                _error.value = error.message
+                _unsortedItems.value = emptyList()
+                _items.value = emptyList()
+              }
+            }
+
+          if (!failed) {
+            // Decide whether enrichment is needed from the authoritative final list.
+            val videosNeedingEnrichment = finalVideoFiles.filter { file ->
+              MetadataRetrieval.needsMetadata(file.video, browserPreferences)
+            }
+
+            // Background progressive enrichment: process uncached videos in responsive batches of 32
+            if (videosNeedingEnrichment.isNotEmpty()) {
+              videosNeedingEnrichment.chunked(32).forEach { chunk ->
+                if (!coroutineContext.isActive) return@launch
+                val enrichedChunk = MetadataRetrieval.enrichVideosIfNeeded(
+                  context = getApplication(),
+                  videos = chunk.map { it.video },
+                  browserPreferences = browserPreferences,
+                  metadataCache = metadataCache,
+                )
+                if (!coroutineContext.isActive) return@launch
+                val enrichedMap = enrichedChunk.associateBy { it.id }
+                _unsortedItems.value = _unsortedItems.value.map { item ->
+                  if (item is FileSystemItem.VideoFile) {
+                    val enriched = enrichedMap[item.video.id]
+                    if (enriched != null) item.copy(video = enriched) else item
+                  } else {
+                    item
+                  }
+                }
+
+                // If any video in this chunk had duration <= 0 originally and now has duration,
+                // update progress / watched state for that video.
+                for (enriched in enrichedChunk) {
+                  val originalVideo = chunk.firstOrNull { it.video.id == enriched.id }?.video
+                  if (originalVideo != null && originalVideo.duration <= 0L && enriched.duration > 0L) {
+                    val state = playbackIndex.forVideo(enriched)
+                    if (state != null && state.timeRemaining != -1) {
+                      val durationSec = enriched.duration / 1000
+                      val watched = durationSec - state.timeRemaining.toLong()
+                      val progress = (watched.toFloat() / durationSec.toFloat()).coerceIn(0f, 1f)
+                      if (progress >= (watchedThreshold / 100f)) {
+                        _watchedVideoIds.value = _watchedVideoIds.value + enriched.id
+                      } else if (progress >= 0.01f) {
+                        _videoFilesWithPlayback.value = _videoFilesWithPlayback.value + (enriched.id to progress)
                       }
                     }
                   }
                 }
               }
-            }.onFailure { error ->
-              _error.value = error.message
-              _unsortedItems.value = emptyList()
-              _items.value = emptyList()
             }
+          }
         }
       } catch (e: CancellationException) {
         throw e
