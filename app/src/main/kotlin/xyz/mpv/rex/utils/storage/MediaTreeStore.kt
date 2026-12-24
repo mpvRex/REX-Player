@@ -13,6 +13,7 @@ import kotlinx.coroutines.withContext
 import org.koin.core.context.GlobalContext
 import java.io.File
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * The tree browser's directory index.
@@ -41,17 +42,22 @@ internal class MediaTreeStore(
     private val appContext = context.applicationContext
     private val generationPrefs =
         appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val currentGeneration =
+        AtomicLong(generationPrefs.getLong(KEY_GENERATION, 0L))
 
+    @Volatile
     private var cachedSnapshot: LibrarySnapshot? = null
+    @Volatile
     private var cachedSnapshotKey: String? = null
 
     // ------------------------------------------------------------------ generation
 
-    fun generation(): Long = generationPrefs.getLong(KEY_GENERATION, 0L)
+    fun generation(): Long = currentGeneration.get()
 
     /** Declares every stored row untrustworthy. Rows are dropped lazily by readers. */
     fun invalidate() {
-        generationPrefs.edit().putLong(KEY_GENERATION, generation() + 1).apply()
+        val next = currentGeneration.incrementAndGet()
+        generationPrefs.edit().putLong(KEY_GENERATION, next).apply()
         cachedSnapshot = null
         cachedSnapshotKey = null
     }
@@ -162,7 +168,27 @@ internal class MediaTreeStore(
         if (paths.isEmpty()) return@withContext
         repository.delete(paths)
         cachedSnapshot = null
+        cachedSnapshotKey = null
     }
+
+    /** Removes persisted rows under [rootPath] that are no longer present after re-indexing it. */
+    suspend fun deleteStaleInBranch(rootPath: String, keepPaths: Set<String>) =
+        withContext(Dispatchers.IO) {
+            val normalizedRoot = folderKey(rootPath)
+            val prefix = if (normalizedRoot == "/") "/" else "$normalizedRoot/"
+            val normalizedKeep = keepPaths.mapTo(HashSet(keepPaths.size)) { folderKey(it) }
+            val stale = repository.loadAll()
+                .map { it.path }
+                .filter { path ->
+                    (path == normalizedRoot || path.startsWith(prefix)) && path !in normalizedKeep
+                }
+            if (stale.isNotEmpty()) {
+                repository.delete(stale)
+                cachedSnapshot = null
+                cachedSnapshotKey = null
+                Log.d(TAG, "Pruned ${stale.size} vanished folder rows under $normalizedRoot")
+            }
+        }
 
     /** Wipes everything, used when the storage layout no longer matches the index. */
     suspend fun clear() = withContext(Dispatchers.IO) {

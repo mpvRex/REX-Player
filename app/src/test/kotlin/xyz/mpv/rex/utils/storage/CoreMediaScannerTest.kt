@@ -558,6 +558,46 @@ class CoreMediaScannerTest {
     assertTrue("Blacklisting a parent must hide its whole subtree", after.isEmpty())
   }
 
+  @Test
+  fun foldersInDirectory_afterClearCache_discoversNewFolderAndPrunesDeletedFolder() = runTest {
+    every { browserPreferences.showAudioFiles.get() } returns false
+    every { browserPreferences.flattenFolders.get() } returns false
+
+    val folderA = File(tempDir, "FolderA").apply { mkdirs() }
+    val clipA = File(folderA, "a.mp4").apply { writeText("video") }
+    mockMediaStoreRows(videoFiles = listOf(clipA))
+
+    val initial = CoreMediaScanner.getFoldersInDirectory(context, parentPath = tempDir.absolutePath)
+    assertEquals(listOf("FolderA"), initial.map { it.name })
+
+    // Simulate external media change: FolderA deleted, FolderB created
+    folderA.deleteRecursively()
+    val folderB = File(tempDir, "FolderB").apply { mkdirs() }
+    val clipB = File(folderB, "b.mp4").apply { writeText("video") }
+    mockMediaStoreRows(videoFiles = listOf(clipB))
+
+    CoreMediaScanner.clearCache()
+
+    val refreshed = CoreMediaScanner.getFoldersInDirectory(context, parentPath = tempDir.absolutePath)
+    assertEquals(listOf("FolderB"), refreshed.map { it.name })
+  }
+
+  @Test
+  fun mediaScanReceiver_bumpsTreeGenerationAndNotifiesLibraryEvents() = runTest {
+    val treeStore = org.koin.core.context.GlobalContext.get().get<MediaTreeStore>()
+    val beforeGen = treeStore.generation()
+    val intent = mockk<android.content.Intent>(relaxed = true)
+    every { intent.action } returns android.content.Intent.ACTION_MEDIA_SCANNER_FINISHED
+
+    val receiver = xyz.mpv.rex.utils.media.MediaScanReceiver()
+    receiver.onReceive(context, intent)
+
+    assertTrue(
+      "MediaScanReceiver must bump MediaTreeStore generation",
+      treeStore.generation() > beforeGen,
+    )
+  }
+
   /**
    * Answers the MediaStore video/audio queries with exactly [videoFiles]/[audioFiles].
    */

@@ -493,6 +493,12 @@ object CoreMediaScanner {
         if (rows.isNotEmpty()) {
             treeStore.upsert(rows)
         }
+
+        val keepPaths = HashSet<String>(indexedPaths.size + anchorPaths.size + 1)
+        keepPaths.addAll(indexedPaths)
+        keepPaths.addAll(anchorPaths)
+        keepPaths.add(rootPath)
+        treeStore.deleteStaleInBranch(rootPath, keepPaths)
     }
 
 

@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import xyz.mpv.rex.repository.MediaFileRepository
 
 /**
  * Broadcast receiver that listens for media scanner events
@@ -23,7 +24,8 @@ class MediaScanReceiver : BroadcastReceiver() {
                 val data = intent.data
                 Log.d(TAG, "Media scan event: ${intent.action}, data: $data")
                 
-                // Notify the app that media library has changed
+                // Invalidate persisted tree aggregates before notifying observers
+                MediaFileRepository.clearCache()
                 MediaLibraryEvents.notifyChanged()
             }
         }
