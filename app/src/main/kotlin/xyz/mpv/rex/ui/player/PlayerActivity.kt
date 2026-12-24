@@ -1137,6 +1137,10 @@ class PlayerActivity :
   ) {
     val isNetwork = HttpUtils.isNetworkStream(runCatching { Uri.parse(playableUri) }.getOrNull()) || ytDlClient.requiresYtdl(playableUri)
     viewModel.onFileStartLoading(isNetwork = isNetwork)
+    if (sourceUri == null && xyz.mpv.rex.utils.media.YouTubeUtils.isYoutubePlaylistUrl(playableUri)) {
+      resolveAndPlayYoutubePlaylist(playableUri, generation)
+      return
+    }
     if (ytDlClient.requiresYtdl(playableUri)) {
       resolveWebStream(playableUri, generation, sourceUri)
       return
@@ -1170,6 +1174,94 @@ class PlayerActivity :
     }
 
     playDirectMedia(playableUri, generation)
+  }
+
+  private fun resolveAndPlayYoutubePlaylist(
+    playlistUrl: String,
+    generation: Long,
+  ) {
+    if (!ytDlClient.isAddonInstalled()) {
+      Log.w(TAG, "YouTube playlist URL requires REX Ytdlp, but addon is not installed: $playlistUrl")
+      android.widget.Toast.makeText(
+        this,
+        "REX Ytdlp required to play YouTube and web video links",
+        android.widget.Toast.LENGTH_LONG
+      ).show()
+      viewModel.onFileLoaded(0.0)
+      return
+    }
+
+    if (!isPlaybackLoadRequestCurrent(generation)) return
+    isReady = false
+    viewModel.onFileStartLoading(isNetwork = true)
+    runCatching { MPVLib.setPropertyString("idle", "yes") }
+
+    lifecycleScope.launch {
+      val extractionUrl = xyz.mpv.rex.utils.media.YouTubeUtils.canonicalPlaylistUrl(playlistUrl)
+      Log.d(TAG, "Extracting YouTube playlist for direct playback: $extractionUrl (from $playlistUrl)")
+      val baseOptions = ytdlPreferences.buildExtractionOptions()
+      val options = baseOptions.copy(
+        playlistLimit = xyz.mpv.rex.database.repository.PlaylistRepository.YT_IMPORT_ENTRY_LIMIT,
+        // Drop mobile UAs so YouTube serves the desktop layout that yt-dlp expects.
+        userAgent = baseOptions.userAgent?.takeUnless(xyz.mpv.rex.utils.media.YouTubeUtils::isMobileUserAgent),
+      )
+      val resolved = ytDlClient.extractPlaylist(extractionUrl, options)
+      if (!isPlaybackLoadRequestCurrent(generation)) return@launch
+
+      val requestedVideoId = xyz.mpv.rex.utils.media.YouTubeUtils.videoIdFromUrl(playlistUrl)
+      if (!resolved.isSuccess || resolved.entries.isEmpty()) {
+        val reason = resolved.errorMessage ?: "Failed to load YouTube playlist"
+        Log.w(TAG, "Direct YouTube playlist extraction failed: $reason")
+        if (requestedVideoId != null) {
+          android.widget.Toast.makeText(
+            this@PlayerActivity,
+            "Could not load playlist; playing video instead",
+            android.widget.Toast.LENGTH_SHORT,
+          ).show()
+          resolveWebStream(playlistUrl, generation, sourceUri = null)
+        } else {
+          android.widget.Toast.makeText(
+            this@PlayerActivity,
+            reason,
+            android.widget.Toast.LENGTH_LONG,
+          ).show()
+          viewModel.onFileLoaded(0.0)
+        }
+        return@launch
+      }
+
+      val startIndex = if (requestedVideoId != null) {
+        resolved.entries.indexOfFirst { entry ->
+          entry.id == requestedVideoId ||
+            xyz.mpv.rex.utils.media.YouTubeUtils.videoIdFromUrl(entry.url) == requestedVideoId
+        }.takeIf { it >= 0 } ?: 0
+      } else {
+        0
+      }
+
+      val entryUris = resolved.entries.map { Uri.parse(it.url) }
+      val entryTitles = resolved.entries.map { it.title }
+      val entryDurations = resolved.entries.map { (it.durationSeconds.takeIf { s -> s > 0 } ?: 0).toLong() * 1000L }
+
+      viewModel.playlistManager.setPlaylist(
+        items = entryUris,
+        index = startIndex,
+        id = null,
+        totalCount = entryUris.size,
+        isM3u = false,
+        titles = entryTitles,
+        durations = entryDurations,
+      )
+      updateMiniPlayerPlaylistState()
+      viewModel.refreshPlaylistItems()
+
+      val startEntry = resolved.entries[startIndex]
+      val startUri = entryUris[startIndex]
+      fileName = startEntry.title
+      viewModel.setMediaTitle(fileName)
+      Log.d(TAG, "Playing YouTube playlist (${entryUris.size} items) starting at #$startIndex: ${startEntry.title}")
+      resolveWebStream(startEntry.url, generation, sourceUri = startUri)
+    }
   }
 
   private fun resolveWebStream(

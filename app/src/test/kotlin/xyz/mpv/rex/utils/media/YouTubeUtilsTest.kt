@@ -91,4 +91,31 @@ class YouTubeUtilsTest {
     assertFalse(YouTubeUtils.isMobileUserAgent(null))
     assertFalse(YouTubeUtils.isMobileUserAgent(""))
   }
+
+  @Test
+  fun `playlistIdFromUrl and canonicalPlaylistUrl handle playlist and watch-with-list URLs`() {
+    assertEquals(
+      "PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf",
+      YouTubeUtils.playlistIdFromUrl("https://www.youtube.com/playlist?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf"),
+    )
+    assertEquals(
+      "PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf",
+      YouTubeUtils.playlistIdFromUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf&index=3"),
+    )
+    assertEquals(
+      "PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf",
+      YouTubeUtils.playlistIdFromUrl("https://youtu.be/dQw4w9WgXcQ?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf"),
+    )
+    assertNull(YouTubeUtils.playlistIdFromUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ"))
+    assertNull(YouTubeUtils.playlistIdFromUrl("https://example.com/playlist?list=PL123"))
+
+    assertEquals(
+      "https://www.youtube.com/playlist?list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf",
+      YouTubeUtils.canonicalPlaylistUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf"),
+    )
+    assertEquals(
+      "https://www.youtube.com/@mkbhd/videos",
+      YouTubeUtils.canonicalPlaylistUrl("  https://www.youtube.com/@mkbhd/videos  "),
+    )
+  }
 }

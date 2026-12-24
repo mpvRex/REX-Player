@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import xyz.mpv.rex.utils.history.RecentlyPlayedOps
 import xyz.mpv.rex.utils.media.MediaUtils
+import xyz.mpv.rex.utils.media.YouTubeUtils
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -149,6 +150,13 @@ fun PlayLinkSheet(
             text = stringResource(R.string.invalid_url_protocol),
             color = MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+          )
+        } else if (linkInputUrl.isNotBlank() && YouTubeUtils.isYoutubePlaylistUrl(linkInputUrl)) {
+          Text(
+            text = "YouTube playlist detected — will play as a queue",
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.Medium,
           )
         }

@@ -5,6 +5,7 @@ import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URL
 import java.net.URLDecoder
+import java.net.URLEncoder
 
 /**
  * Pure utilities for recognizing YouTube playlist/video URLs and fetching
@@ -74,6 +75,27 @@ object YouTubeUtils {
     return CHANNEL_OR_COLLECTION_PREFIXES.any { prefix ->
       path.equals(prefix, ignoreCase = true) || path.startsWith(prefix, ignoreCase = true)
     }
+  }
+
+  /**
+   * Extracts the `list` query parameter from a YouTube URL, or `null` if absent.
+   */
+  fun playlistIdFromUrl(url: String): String? {
+    val uri = parseHttpUri(url) ?: return null
+    val host = uri.host?.lowercase() ?: return null
+    if (!isYouTubeHost(host)) return null
+    return parseQueryParams(uri.rawQuery)["list"]?.trim()?.takeIf { it.isNotBlank() }
+  }
+
+  /**
+   * Normalizes YouTube video+playlist URLs (e.g. `watch?v=...&list=PL...`) to a
+   * canonical playlist URL so yt-dlp extracts the full playlist cleanly.
+   * For playlist/channel URLs without a `list=` parameter, returns the trimmed URL.
+   */
+  fun canonicalPlaylistUrl(url: String): String {
+    val trimmed = url.trim()
+    val playlistId = playlistIdFromUrl(trimmed) ?: return trimmed
+    return "https://www.youtube.com/playlist?list=${URLEncoder.encode(playlistId, "UTF-8")}"
   }
 
   /**
