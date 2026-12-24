@@ -899,6 +899,7 @@
     <string name="go_back">返回</string>
     <string name="auto_swipe_to_next_short">自動滑動至下一部短片</string>
     <string name="auto_swipe_to_next_short_desc">影片結束時自動滑動切換</string>
+    <string name="long_press_speed">長按倍速</string>
     <string name="video_information">影片資訊</string>
     <string name="blocked_videos_manager">已封鎖影片管理</string>
     <string name="delete_short">刪除短片</string>

@@ -726,6 +726,7 @@
     <string name="go_back">वापस जाएं</string>
     <string name="auto_swipe_to_next_short">अगले शॉर्ट पर ऑटो स्वाइप करें</string>
     <string name="auto_swipe_to_next_short_desc">वीडियो खत्म होने पर अपने आप स्वाइप करें</string>
+    <string name="long_press_speed">लॉन्ग प्रेस स्पीड</string>
     <string name="video_information">वीडियो जानकारी</string>
     <string name="blocked_videos_manager">ब्लॉक किया गया वीडियो मैनेजर</string>
     <string name="delete_short">शॉर्ट हटाएँ</string>

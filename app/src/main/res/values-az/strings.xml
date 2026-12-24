@@ -832,6 +832,7 @@
     <string name="go_back">Geri qayıt</string>
     <string name="auto_swipe_to_next_short">Növbəti qısa videoya avtomatik keçid</string>
     <string name="auto_swipe_to_next_short_desc">Video bitdikdə avtomatik sürüşdür</string>
+    <string name="long_press_speed">Basıb saxladıqda oynatma sürəti</string>
     <string name="video_information">Video məlumatları</string>
     <string name="blocked_videos_manager">Bloklanmış videoların idarəsi</string>
     <string name="delete_short">Qısa videonu sil</string>

@@ -726,6 +726,7 @@
     <string name="go_back">Geh zurück</string>
     <string name="auto_swipe_to_next_short">Automatisches Wischen zum nächsten Kurzfilm</string>
     <string name="auto_swipe_to_next_short_desc">Wische automatisch, wenn das Video endet</string>
+    <string name="long_press_speed">Lange Druckgeschwindigkeit</string>
     <string name="video_information">Videoinformationen</string>
     <string name="blocked_videos_manager">Manager für blockierte Videos</string>
     <string name="delete_short">Kurz löschen</string>

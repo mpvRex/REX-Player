@@ -1792,6 +1792,8 @@
     <string name="auto_swipe_to_next_short">Auto Swipe to Next Short</string>
     <!-- Supporting text for that setting explaining that it advances to the next short when the current video ends. -->
     <string name="auto_swipe_to_next_short_desc">Swipe automatically when video ends</string>
+    <!-- Settings row label in the shorts player for the long press playback speed control. -->
+    <string name="long_press_speed">Long Press Speed</string>
     <!-- Menu action in the shorts player to open technical information about the current video. -->
     <string name="video_information">Video Information</string>
     <!-- Menu action in the shorts player to open the manager for blocked videos. -->

@@ -859,6 +859,10 @@ private fun ShortPageItem(
         }
     }
     
+    LaunchedEffect(holdForMultipleSpeed) {
+        if (isSpeedLockedState) MPVLib.setPropertyFloat("speed", holdForMultipleSpeed)
+    }
+
     // --- Visual Refinements ---
     var heartTapOffset by remember { mutableStateOf(Offset.Zero) }
     val heartScale = remember { Animatable(0f) }
@@ -1680,6 +1684,37 @@ private fun MoreActionsSheet(
                             }
                         }
                     )
+                }
+            )
+
+            val speedPreferences = koinInject<PlayerPreferences>()
+            val selectedSpeed by speedPreferences.holdForMultipleSpeed.collectAsState()
+            ShortsSheetActionItem(
+                icon = Icons.Default.Speed,
+                label = stringResource(R.string.long_press_speed),
+                onClick = {},
+                trailingContent = {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .padding(3.dp)
+                    ) {
+                        listOf(1.5f to "1.5x", 2.0f to "2x", 2.5f to "2.5x", 3.0f to "3x").forEach { (speed, text) ->
+                            val selected = selectedSpeed == speed
+                            Text(
+                                text = text,
+                                fontSize = 13.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
+                                    .clickable { speedPreferences.holdForMultipleSpeed.set(speed) }
+                                    .padding(horizontal = 9.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
                 }
             )
 

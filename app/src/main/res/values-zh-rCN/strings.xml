@@ -989,6 +989,7 @@
     <string name="go_back">返回</string>
     <string name="auto_swipe_to_next_short">自动切换下一条短视频</string>
     <string name="auto_swipe_to_next_short_desc">视频播放结束后自动滑动切换</string>
+    <string name="long_press_speed">长按倍速</string>
     <string name="video_information">视频信息</string>
     <string name="blocked_videos_manager">黑名单视频管理</string>
     <string name="delete_short">删除短视频</string>

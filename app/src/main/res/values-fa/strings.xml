@@ -726,6 +726,7 @@
     <string name="go_back">به عقب برگرد</string>
     <string name="auto_swipe_to_next_short">تند کشیدن خودکار به کوتاه بعدی</string>
     <string name="auto_swipe_to_next_short_desc">وقتی ویدیو تمام شد، انگشت خود را به‌طور خودکار بکشید</string>
+    <string name="long_press_speed">سرعت فشار طولانی</string>
     <string name="video_information">اطلاعات ویدیویی</string>
     <string name="blocked_videos_manager">مدیر ویدیوهای مسدود شده</string>
     <string name="delete_short">حذف Short</string>

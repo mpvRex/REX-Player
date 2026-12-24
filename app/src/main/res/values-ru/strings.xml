@@ -785,6 +785,7 @@
 	<string name="go_back">Назад</string>
 	<string name="auto_swipe_to_next_short">Автосвайп к следующему Short</string>
 	<string name="auto_swipe_to_next_short_desc">Автоматически выполнять свайп по окончании видео</string>
+	<string name="long_press_speed">Скорость при долгом нажатии</string>
 	<string name="video_information">Информация о видео</string>
 	<string name="blocked_videos_manager">Менеджер заблокированных видео</string>
 	<string name="delete_short">Удалить Short</string>

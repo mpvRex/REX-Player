@@ -714,6 +714,7 @@
     <string name="go_back">Kembali</string>
     <string name="auto_swipe_to_next_short">Geser Otomatis ke Singkat Berikutnya</string>
     <string name="auto_swipe_to_next_short_desc">Geser secara otomatis saat video berakhir</string>
+    <string name="long_press_speed">Kecepatan Tekan Lama</string>
     <string name="video_information">Informasi Video</string>
     <string name="blocked_videos_manager">Manajer Video yang Diblokir</string>
     <string name="delete_short_desc">Hapus file ini secara permanen dari perangkat</string>

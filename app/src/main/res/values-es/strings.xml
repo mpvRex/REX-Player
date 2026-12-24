@@ -717,6 +717,7 @@
     <string name="go_back">Volver</string>
     <string name="auto_swipe_to_next_short">Deslizar automáticamente al siguiente short</string>
     <string name="auto_swipe_to_next_short_desc">Desliza automáticamente cuando termine el video</string>
+    <string name="long_press_speed">Velocidad de presión prolongada</string>
     <string name="video_information">Información de vídeo</string>
     <string name="blocked_videos_manager">Administrador de videos bloqueados</string>
     <string name="delete_short">Eliminar short</string>

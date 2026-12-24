@@ -704,6 +704,7 @@
     <string name="go_back">رجوع</string>
     <string name="auto_swipe_to_next_short">التمرير التلقائي للمقطع القصير التالي</string>
     <string name="auto_swipe_to_next_short_desc">التمرير تلقائياً عند انتهاء الفيديو</string>
+    <string name="long_press_speed">سرعة الضغط المطوّل</string>
     <string name="video_information">معلومات الفيديو</string>
     <string name="blocked_videos_manager">مدير الفيديوهات المحظورة</string>
     <string name="delete_short">حذف المقطع القصير</string>

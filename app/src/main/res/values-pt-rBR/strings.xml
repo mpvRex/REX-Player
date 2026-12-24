@@ -710,6 +710,7 @@
     <string name="go_back">Volte</string>
     <string name="auto_swipe_to_next_short">Deslizar automaticamente para o próximo curto</string>
     <string name="auto_swipe_to_next_short_desc">Deslize automaticamente quando o vídeo terminar</string>
+    <string name="long_press_speed">Velocidade de pressão longa</string>
     <string name="video_information">Informações de vídeo</string>
     <string name="blocked_videos_manager">Gerenciador de vídeos bloqueados</string>
     <string name="delete_short">Excluir curto</string>
