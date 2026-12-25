@@ -76,7 +76,9 @@ class ThumbnailRepositoryProxyCacheTest {
     every { Uri.parse(any()) } returns mockUri
 
     tempDir = Files.createTempDirectory("thumb-repo-test").toFile()
+
     every { context.filesDir } returns tempDir
+    every { context.cacheDir } returns File(tempDir, "cache").apply { mkdirs() }
     every { appearancePreferences.showNetworkThumbnails.get() } returns true
 
     cacheStorage.clear()
@@ -97,6 +99,25 @@ class ThumbnailRepositoryProxyCacheTest {
         }
       )
     }
+  }
+
+  @Test
+  fun `legacy filesDir thumbnails are deleted on startup and disk cache lives in cacheDir`() {
+    val legacyDir = File(tempDir, "thumbnails/local").apply { mkdirs() }
+    val legacyFile = File(legacyDir, "old.jpg").apply { writeBytes(ByteArray(4096)) }
+    assertTrue(legacyFile.exists())
+
+    val repo = createRepo()
+    // Disk cache resolves lazily on the background maintenance coroutine;
+    // wait for it to run and for the legacy directory to be removed.
+    val deadline = System.currentTimeMillis() + 5_000
+    while (legacyFile.exists() && System.currentTimeMillis() < deadline) Thread.sleep(10)
+
+    assertFalse("Legacy filesDir thumbnail must be deleted", legacyFile.exists())
+    val cacheRoot = File(tempDir, "cache/thumbnails")
+    assertTrue(File(cacheRoot, "local").exists())
+    assertTrue(File(cacheRoot, "network").exists())
+    assertNotNull(repo)
   }
 
   @After
@@ -397,8 +418,8 @@ class ThumbnailRepositoryProxyCacheTest {
     repo.markNetworkThumbnailFailed(1L, "/movies/bad.mp4")
     repo.markNetworkThumbnailFailed(2L, "/movies/bad.mp4")
 
-    val conn1Dir = File(tempDir, "thumbnails/network/1")
-    val conn2Dir = File(tempDir, "thumbnails/network/2")
+    val conn1Dir = File(tempDir, "cache/thumbnails/network/1")
+    val conn2Dir = File(tempDir, "cache/thumbnails/network/2")
     assertTrue(conn1Dir.exists())
     assertTrue(conn2Dir.exists())
 
@@ -498,7 +519,7 @@ class ThumbnailRepositoryProxyCacheTest {
       assertEquals(fakeBitmap, resGallery)
       assertEquals(1, extractCount)
 
-      val connDir = File(tempDir, "thumbnails/network/1")
+      val connDir = File(tempDir, "cache/thumbnails/network/1")
       assertTrue(connDir.exists())
       val diskFiles = connDir.listFiles()
       assertNotNull(diskFiles)
