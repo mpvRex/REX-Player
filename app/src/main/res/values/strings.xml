@@ -2352,28 +2352,28 @@
     <!-- Title of the dialog explaining why the app needs storage permission. -->
     <string name="why_this_permission_is_needed">Why this permission is needed</string>
     <!-- Introductory paragraph in the permission explanation dialog for Play Store builds. -->
-    <string name="permission_explanation_playstore_intro">mpvRex needs access to your video files to provide its core functionality as a media player.</string>
+    <string name="permission_explanation_playstore_intro">REX Player needs access to your video files to provide its core functionality as a media player.</string>
     <!-- Lead-in sentence before a bulleted list explaining what the storage permission is used for. -->
     <string name="permission_used_exclusively_for">The permission is used exclusively for:</string>
     <!-- Three-item bulleted list of the ways the storage permission is used; keep the line breaks between items. -->
     <string name="permission_usage_bullet_list">• Discovering and displaying your video files\n• Playing media content\n• Loading subtitle files</string>
     <!-- Paragraph explaining why storage access is required for media discovery, shown in non Play Store builds. -->
-    <string name="permission_explanation_standard_intro">mpvRex has always required storage access permission as it\'s essential for the app to find all media and subtitle files on your device, including the ones that are not supported by the system.</string>
+    <string name="permission_explanation_standard_intro">REX Player has always required storage access permission as it\'s essential for the app to find all media and subtitle files on your device, including the ones that are not supported by the system.</string>
     <!-- Paragraph explaining that Android 11 and newer require additional permission to keep accessing media files. -->
     <string name="permission_security_policy_change">However, due to a change in security policy, apps built for Android 11 and above now require additional permission to continue accessing the same.</string>
     <!-- Paragraph assuring users that the permission is only used to discover media and subtitle files. -->
     <string name="permission_privacy_assurance_standard">Please know that this permission is only used for the auto-discovery of media/subtitle files on your device and will not allow us to access the private data files stored by other apps in any way.</string>
     <!-- Paragraph inviting users to review the source code on GitHub to verify how permissions are used; the repository link appears below it. -->
-    <string name="opensource_github_notice">mpvRex is an open source project. You can review the source code and verify how permissions are used by visiting our GitHub repository at:</string>
+    <string name="opensource_github_notice">REX Player is an open source project. You can review the source code and verify how permissions are used by visiting our GitHub repository at:</string>
     <!-- Closing paragraph assuring users that their files are not accessed for other purposes or uploaded. -->
     <string name="privacy_assurance_final">Be rest assured, your privacy is our utmost priority, and we neither access your files for other purposes nor transfer or store them to our servers. They remain safe on your device.</string>
     
     <!-- Message on the permission screen explaining which Android permission is needed to access and play videos; keep the quoted permission name matching the system wording. -->
-    <string name="permission_required_photos_videos">mpvRex requires \"Photos and videos\" permission to access and play your video files stored on your device.</string>
+    <string name="permission_required_photos_videos">REX Player requires \"Photos and videos\" permission to access and play your video files stored on your device.</string>
     <!-- Message on the permission screen explaining which Android storage permission is needed to access and play media; keep the quoted permission name matching the system wording. -->
-    <string name="permission_required_storage">mpvRex requires \"Storage\" permission to access and play your media files stored on your device.</string>
+    <string name="permission_required_storage">REX Player requires \"Storage\" permission to access and play your media files stored on your device.</string>
     <!-- Message on the permission screen explaining that all files access is needed to discover media and subtitles on Android 11 and newer. -->
-    <string name="permission_required_all_files">mpvRex requires \"All file access\" permission to discover media and subtitles on your device due to a change in security policy in Android 11 and later versions.</string>
+    <string name="permission_required_all_files">REX Player requires \"All file access\" permission to discover media and subtitles on your device due to a change in security policy in Android 11 and later versions.</string>
     <!-- Toast shown when the system settings screen cannot be opened, instructing the user to grant all files access manually. -->
     <string name="permission_settings_unavailable">Could not open the system settings on this device. Please grant \"All files access\" for REX Player manually in Settings → Apps.</string>
     <!-- Explanation paragraph for Android 13 and newer describing which video locations the permission allows reading. -->
@@ -2944,7 +2944,7 @@
     <string name="pref_appearance_language_summary">Change the display language of the app</string>
 
     <!-- Main greeting heading on the first-launch welcome screen. -->
-    <string name="welcome_title">Welcome to mpvRex</string>
+    <string name="welcome_title">Welcome to REX Player</string>
     <!-- Short tagline under the welcome heading describing the app. -->
     <string name="welcome_subtitle">Your modern, powerful, and customizable media player.</string>
     <!-- Label above the language selector on the welcome screen. -->
@@ -2953,7 +2953,7 @@
     <!-- Status heading shown when storage permission has been granted on the welcome screen. -->
     <string name="storage_access_granted">Storage Access Granted</string>
     <!-- Supporting message under the granted status explaining that media can now be discovered and played. -->
-    <string name="storage_access_granted_desc">Permission is granted. mpvRex is ready to discover and play your media.</string>
+    <string name="storage_access_granted_desc">Permission is granted. REX Player is ready to discover and play your media.</string>
     <!-- Primary button on the welcome screen that requests storage permission. -->
     <string name="welcome_grant_permission">Grant Permission</string>
     <!-- Primary button on the welcome screen shown once storage permission is granted, proceeding into the app. -->
