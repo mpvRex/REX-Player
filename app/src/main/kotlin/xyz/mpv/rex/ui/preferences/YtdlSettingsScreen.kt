@@ -75,9 +75,11 @@ import me.zhanghai.compose.preference.ProvidePreferenceLocals
 import me.zhanghai.compose.preference.TextFieldPreference
 import org.koin.compose.koinInject
 import xyz.mpv.rex.R
+import xyz.mpv.rex.domain.ytdl.MpvYtdlConfigParser
 import xyz.mpv.rex.domain.ytdl.YtDlClient
 import xyz.mpv.rex.domain.ytdl.model.ResolvedStream
 import xyz.mpv.rex.domain.ytdl.model.YtdlpStatus
+import xyz.mpv.rex.preferences.AdvancedPreferences
 import xyz.mpv.rex.preferences.YtdlPreferences
 import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.presentation.Screen
@@ -102,6 +104,11 @@ object YtdlSettingsScreen : Screen {
     override fun Content() {
         val ytDlClient = koinInject<YtDlClient>()
         val preferences = koinInject<YtdlPreferences>()
+        val advancedPreferences = koinInject<AdvancedPreferences>()
+        val mpvConf by advancedPreferences.mpvConf.collectAsState()
+        val mpvYtdlConfig = remember(mpvConf) { MpvYtdlConfigParser.parse(mpvConf) }
+        val hasMpvFormatOverride = mpvYtdlConfig.effectiveFormat != null
+        val customFormat by preferences.customFormat.collectAsState()
         val backstack = LocalBackStack.current
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
@@ -278,14 +285,18 @@ object YtdlSettingsScreen : Screen {
                                     },
                                     title = { Text("Resolution Preference") },
                                     summary = {
-                                        val label = when (quality) {
-                                            "2160" -> "4K (2160p)"
-                                            "1440" -> "2K (1440p)"
-                                            "1080" -> "Full HD (1080p)"
-                                            "720" -> "HD (720p)"
-                                            "480" -> "SD (480p)"
-                                            "audio_only" -> "Audio Only"
-                                            else -> "Auto / Best"
+                                        val label = when {
+                                            hasMpvFormatOverride -> stringResource(R.string.ytdl_format_overridden_by_mpv_conf)
+                                            customFormat.isNotBlank() -> stringResource(R.string.ytdl_resolution_overridden_by_custom)
+                                            else -> when (quality) {
+                                                "2160" -> "4K (2160p)"
+                                                "1440" -> "2K (1440p)"
+                                                "1080" -> "Full HD (1080p)"
+                                                "720" -> "HD (720p)"
+                                                "480" -> "SD (480p)"
+                                                "audio_only" -> "Audio Only"
+                                                else -> "Auto / Best"
+                                            }
                                         }
                                         Text(label, color = MaterialTheme.colorScheme.outline)
                                     },
@@ -371,7 +382,6 @@ object YtdlSettingsScreen : Screen {
                     }
 
                     item {
-                        val customFormat by preferences.customFormat.collectAsState()
                         val customUserAgent by preferences.customUserAgent.collectAsState()
                         val proxy by preferences.proxy.collectAsState()
 
@@ -387,8 +397,16 @@ object YtdlSettingsScreen : Screen {
                                     textToValue = { it },
                                     title = { Text("Custom Format Selector") },
                                     summary = {
+                                        val label = when {
+                                            hasMpvFormatOverride && customFormat.isNotBlank() ->
+                                                stringResource(R.string.ytdl_custom_format_overridden_by_mpv_conf, customFormat)
+                                            hasMpvFormatOverride ->
+                                                stringResource(R.string.ytdl_format_overridden_by_mpv_conf)
+                                            customFormat.isBlank() -> "Default (uses resolution preference)"
+                                            else -> customFormat
+                                        }
                                         Text(
-                                            customFormat.ifBlank { "Default (uses resolution preference)" },
+                                            label,
                                             color = MaterialTheme.colorScheme.outline,
                                         )
                                     },

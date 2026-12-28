@@ -119,4 +119,6 @@ data class StreamExtractionOptions(
     val geoBypass: Boolean = true,
     /** Caps the number of playlist entries the add-on extracts (opt-in for imports); null = add-on default. */
     val playlistLimit: Int? = null,
+    /** Raw yt-dlp options parsed from `mpv.conf`'s `ytdl-raw-options` (interface v4). */
+    val rawOptions: List<Pair<String, String>> = emptyList(),
 )

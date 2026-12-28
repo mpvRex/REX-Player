@@ -2,6 +2,7 @@ package xyz.mpv.rex.domain.ytdl.ipc
 
 import android.os.Bundle
 import org.json.JSONArray
+import org.json.JSONObject
 import xyz.mpv.rex.domain.ytdl.model.ResolvedPlaylist
 import xyz.mpv.rex.domain.ytdl.model.ResolvedPlaylistEntry
 import xyz.mpv.rex.domain.ytdl.model.AudioTrack
@@ -51,6 +52,8 @@ object YtdlIpcConverter {
 
     // Options Keys (playlist import)
     private const val KEY_OPT_PLAYLIST_LIMIT = "opt_playlist_limit"
+    // Options Keys (interface v4)
+    private const val KEY_OPT_RAW_OPTIONS_JSON = "opt_raw_options_json"
 
     fun toOptionsBundle(options: StreamExtractionOptions): Bundle = Bundle().apply {
         options.format?.let { putString(KEY_OPT_FORMAT, it) }
@@ -61,6 +64,18 @@ object YtdlIpcConverter {
         options.extractorArgs?.let { putString(KEY_OPT_EXTRACTOR_ARGS, it) }
         putBoolean(KEY_OPT_GEO_BYPASS, options.geoBypass)
         options.playlistLimit?.let { putInt(KEY_OPT_PLAYLIST_LIMIT, it) }
+        if (options.rawOptions.isNotEmpty()) {
+            val rawArray = JSONArray()
+            for ((key, value) in options.rawOptions) {
+                rawArray.put(
+                    JSONObject().apply {
+                        put("k", key)
+                        put("v", value)
+                    },
+                )
+            }
+            putString(KEY_OPT_RAW_OPTIONS_JSON, rawArray.toString())
+        }
     }
 
     fun parseStatus(bundle: Bundle?): YtdlpStatus {

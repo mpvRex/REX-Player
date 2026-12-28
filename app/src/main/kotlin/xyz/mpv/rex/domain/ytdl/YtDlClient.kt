@@ -192,14 +192,18 @@ class YtDlClient(
         val service = getService()
             ?: return@withContext ResolvedStream.failure("Could not connect to REX Ytdlp")
 
-        // Interface v2 adds audio_tracks_json, v3 adds chapters_json. Older addons omit
-        // them; the parser defaults both to emptyList(), so this is a diagnostic log, not a hard gate.
+        // Interface v2 adds audio_tracks_json, v3 adds chapters_json, v4 adds opt_raw_options_json
+        // and subtitle selection (write-subs / write-auto-subs / sub-langs). Older addons ignore
+        // unknown bundle keys and omit newer result keys, so this is diagnostic only.
         val addonVersion = runCatching { service.addonVersion }.getOrDefault(0)
         if (addonVersion < 2) {
             Log.d(TAG, "Add-on interface v$addonVersion: alternate audio tracks unavailable")
         }
         if (addonVersion < 3) {
             Log.d(TAG, "Add-on interface v$addonVersion: web chapters unavailable")
+        }
+        if (addonVersion < 4 && options.rawOptions.isNotEmpty()) {
+            Log.d(TAG, "Add-on interface v$addonVersion: raw yt-dlp options unavailable")
         }
 
         try {

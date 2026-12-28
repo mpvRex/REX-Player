@@ -42,5 +42,5 @@ val PreferencesModule =
     singleOf(::SettingsManager)
     singleOf(::UiPreferences)
     singleOf(::PlayerTutorialManager)
-    singleOf(::YtdlPreferences)
+    single { YtdlPreferences(get(), get()) }
   }
