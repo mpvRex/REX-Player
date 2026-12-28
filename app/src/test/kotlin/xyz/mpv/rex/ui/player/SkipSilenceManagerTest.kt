@@ -91,6 +91,7 @@ class SkipSilenceManagerTest {
         boostSpeed = 2.5f,
         thresholdDb = -30,
         minDurationMs = 500,
+        edgeBufferMs = 0,
       ),
     )
 
@@ -141,6 +142,7 @@ class SkipSilenceManagerTest {
         boostSpeed = 3.0f,
         thresholdDb = -30,
         minDurationMs = 1500,
+        edgeBufferMs = 500,
       ),
     )
 
@@ -191,26 +193,28 @@ class SkipSilenceManagerTest {
         boostSpeed = 3.0f,
         thresholdDb = -30,
         minDurationMs = 1500,
+        trimMinMs = 3000,
+        edgeBufferMs = 500,
       ),
     )
 
-    // Gap 1: 1.0..4.5 s -> padded 1.5..4.0 s (2500 ms >= 1500 ms video threshold -> TRIM)
-    // Gap 2: 10.0..12.0 s -> padded 10.5..11.5 s (1000 ms < 1500 ms video threshold -> FAST FORWARD)
-    manager.onEnvelopeUpdated(buildEnvelope(totalSec = 15.0, silentRanges = listOf(1.0..4.5, 10.0..12.0)))
+    // Gap 1: 1.0..5.5 s -> padded 1.5..5.0 s (3500 ms >= 3000 ms video threshold -> TRIM)
+    // Gap 2: 10.0..13.0 s -> padded 10.5..12.5 s (2000 ms >= 1500 ms min gap, < 3000 ms trim threshold -> FAST FORWARD)
+    manager.onEnvelopeUpdated(buildEnvelope(totalSec = 15.0, silentRanges = listOf(1.0..5.5, 10.0..13.0)))
 
     // Trigger Gap 1 Trim seek
     manager.onTimePosChanged(1.55)
     assertEquals(1, trimSeeks.size)
-    assertEquals(4.0, trimSeeks[0], 0.001)
+    assertEquals(5.0, trimSeeks[0], 0.001)
     assertTrue(boosts.isEmpty())
     assertEquals(SkipSilenceState.SUSPENDED, manager.state.value)
 
-    // mpv fires MPV_EVENT_SEEK for our own seek and lands slightly early (3.85 s)
+    // mpv fires MPV_EVENT_SEEK for our own seek and lands slightly early (4.85 s)
     manager.onSeekStarted()
     manager.onPlaybackRestart()
     advanceTimeBy(150)
     runCurrent()
-    manager.onTimePosChanged(3.85)
+    manager.onTimePosChanged(4.85)
     assertEquals("Must not re-seek on early landing", 1, trimSeeks.size)
     assertTrue("Must not spuriously boost on early landing", boosts.isEmpty())
 
@@ -220,7 +224,7 @@ class SkipSilenceManagerTest {
     assertEquals(listOf<Float?>(3.0f), boosts)
     assertEquals(SkipSilenceState.BOOSTING, manager.state.value)
 
-    manager.onTimePosChanged(11.48)
+    manager.onTimePosChanged(12.48)
     assertEquals(listOf<Float?>(3.0f, null), boosts)
   }
 
@@ -244,7 +248,9 @@ class SkipSilenceManagerTest {
         mode = SkipSilenceMode.TRIM,
         boostSpeed = 3.0f,
         thresholdDb = -30,
-        minDurationMs = 1500,
+        minDurationMs = 800,
+        trimMinMs = 5000, // Ignored for audio-only files (uses 300 ms floor)
+        edgeBufferMs = 500,
       ),
     )
 
@@ -277,19 +283,21 @@ class SkipSilenceManagerTest {
         mode = SkipSilenceMode.TRIM,
         thresholdDb = -30,
         minDurationMs = 1500,
+        trimMinMs = 3000,
+        edgeBufferMs = 500,
       ),
     )
 
-    // Audio silence 1.0..4.5 s -> padded audio time 1.5..4.0 s
-    // With audioDelay = +0.4 s, playback time window is 1.9..4.4 s
-    manager.onEnvelopeUpdated(buildEnvelope(totalSec = 6.0, silentRanges = listOf(1.0..4.5)))
+    // Audio silence 1.0..5.5 s -> padded audio time 1.5..5.0 s (3500 ms >= 3000 ms)
+    // With audioDelay = +0.4 s, playback time window is 1.9..5.4 s
+    manager.onEnvelopeUpdated(buildEnvelope(totalSec = 7.0, silentRanges = listOf(1.0..5.5)))
 
     manager.onTimePosChanged(1.85) // audioTime = 1.45 s -> before skipStart (1.5 s)
     assertTrue(trimSeeks.isEmpty())
 
     manager.onTimePosChanged(1.95) // audioTime = 1.55 s -> inside window!
     assertEquals(1, trimSeeks.size)
-    assertEquals(4.4, trimSeeks[0], 0.001) // 4.0 + 0.4 audioDelay
+    assertEquals(5.4, trimSeeks[0], 0.001) // 5.0 + 0.4 audioDelay
   }
 
   @Test
@@ -316,6 +324,7 @@ class SkipSilenceManagerTest {
         boostSpeed = 2.5f,
         thresholdDb = -30,
         minDurationMs = 500,
+        edgeBufferMs = 300,
       ),
     )
     assertEquals(SkipSilenceEngine.PRESCAN, manager.activeEngine.value)
@@ -326,8 +335,12 @@ class SkipSilenceManagerTest {
     assertEquals(listOf(true, false), preScanRequests)
     assertEquals(listOf(listOf("af", "pre", AudioFilterLabels.SKIP_SILENCE_FILTER_SPEC)), commands)
 
+    // Live fallback waits edgeBufferMs + minDurationMs (300 + 500 = 800 ms)
     manager.onLevelMetadataChanged("-50.0")
-    advanceTimeBy(500)
+    advanceTimeBy(799)
+    runCurrent()
+    assertTrue(boosts.isEmpty())
+    advanceTimeBy(1)
     runCurrent()
     assertEquals(listOf<Float?>(2.5f), boosts)
   }

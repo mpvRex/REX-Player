@@ -305,9 +305,24 @@ class PlayerActivity :
         viewModel.onSkipSilenceTimePosChanged(timePosSec)
       }
 
+      override fun onDurationChanged(durationSec: Double) {
+        if (!mpvInitialized || player.isExiting || isFinishing) return
+        viewModel.skipSilenceManager.onDurationChanged(durationSec)
+      }
+
       override fun onAudioDelayChanged(delaySec: Double) {
         if (!mpvInitialized || player.isExiting || isFinishing) return
         viewModel.skipSilenceManager.onAudioDelayChanged(delaySec)
+      }
+
+      override fun onSubtitleDelayChanged(delaySec: Double) {
+        if (!mpvInitialized || player.isExiting || isFinishing) return
+        viewModel.skipSilenceManager.onSubtitleDelayChanged(delaySec)
+      }
+
+      override fun onSubtitleSpeedChanged(speed: Double) {
+        if (!mpvInitialized || player.isExiting || isFinishing) return
+        viewModel.skipSilenceManager.onSubtitleSpeedChanged(speed)
       }
 
       override fun onPauseStateChanged(isPaused: Boolean) {
@@ -351,8 +366,7 @@ class PlayerActivity :
       }
 
       override fun onSubtitleTextChanged(text: String) {
-        if (!mpvInitialized || player.isExiting || isFinishing) return
-        viewModel.onSkipSilenceSubtitleTextChanged(text)
+        // Subtitle gaps now use pre-scanned cue lookahead instead of live sub-text polling.
       }
 
       override fun onSubtitleVisibilityChanged(visible: Boolean) {

@@ -790,42 +790,66 @@
     <string name="pref_audio_skip_silence_summary">Automatically skip or speed up silent gaps</string>
     <!-- Status line when silence skipping is on in Fast forward mode; %1$.2f is the speed multiplier before x (for example 2.50) and %2$d is the negative dB silence threshold (for example -30). -->
     <string name="pref_audio_skip_silence_inline_summary">Fast forward (%1$.2fx, %2$d dB)</string>
-    <!-- Status line when silence skipping is on in Trim mode; %1$.1f is the minimum silence length in seconds (for example 1.5) and %2$d is the negative dB threshold (for example -30). -->
-    <string name="pref_audio_skip_silence_inline_summary_trim">Trim silences (≥ %1$.1f s, %2$d dB)</string>
+    <!-- Status line when silence skipping is on in Trim mode for audio detection; %1$d is the minimum video trim length in seconds (for example 5) and %2$d is the negative dB threshold (for example -30). -->
+    <string name="pref_audio_skip_silence_inline_summary_trim">Trim (≥ %1$d s, %2$d dB)</string>
+    <!-- Status line when subtitle detection falls back to audio Fast forward; %1$.2f is the speed multiplier before x and %2$d is the negative dB threshold. -->
+    <string name="pref_audio_skip_silence_inline_summary_fallback">Using audio (%1$.2fx, %2$d dB)</string>
+    <!-- Status line when subtitle detection falls back to audio Trim; %1$d is the minimum video trim length in seconds and %2$d is the negative dB threshold. -->
+    <string name="pref_audio_skip_silence_inline_summary_fallback_trim">Using audio · Trim (≥ %1$d s, %2$d dB)</string>
+    <!-- Status line when silence skipping uses pre-scanned subtitle gaps in Fast forward mode; %1$.2f is the speed multiplier before x and %2$d is the edge buffer in milliseconds. -->
+    <string name="pref_audio_skip_silence_inline_summary_sub">Subtitle gaps (%1$.2fx, %2$d ms buffer)</string>
+    <!-- Status line when silence skipping uses pre-scanned subtitle gaps in Trim mode; %1$d is the minimum video trim length in seconds and %2$d is the edge buffer in milliseconds. -->
+    <string name="pref_audio_skip_silence_inline_summary_sub_trim">Subtitle gaps · Trim (≥ %1$d s, %2$d ms buffer)</string>
+    <!-- Label for the collapsible row that shows or hides all Skip silence options inside the audio sheet. -->
+    <string name="pref_audio_skip_silence_options_title">Options</string>
     <!-- Heading for choosing how silence skipping handles silent parts: speeding them up or cutting them out. -->
-    <string name="pref_audio_skip_silence_mode_title">Skip mode</string>
+    <string name="pref_audio_skip_silence_mode_title">Skip action</string>
     <!-- Option for the silence handling mode that speeds up playback during silent gaps instead of cutting them. -->
     <string name="pref_audio_skip_silence_mode_fast_forward">Fast forward</string>
-    <!-- Option for the silence handling mode that cuts silent gaps out entirely; disabled for network streams. -->
+    <!-- Option for the silence handling mode that jumps over long silent gaps when lookahead data is available. -->
     <string name="pref_audio_skip_silence_mode_trim">Trim</string>
-    <!-- Note shown with the mode options when playing a network stream explaining that cutting silences only works for local files. -->
-    <string name="pref_audio_skip_silence_trim_local_only">Trim is available for local files only</string>
-    <!-- Note shown when Trim mode is selected explaining that very short video silences are still handled by fast-forwarding rather than cutting. -->
-    <string name="pref_audio_skip_silence_trim_short_gap_note">Short video silences still fast-forward smoothly</string>
+    <!-- Note shown with Skip action when lookahead data is unavailable explaining that Trim requires local files or local external subtitles. -->
+    <string name="pref_audio_skip_silence_trim_local_only">Trim is available for local files and local external subtitles</string>
+    <!-- Note shown when Trim mode is available explaining that it works with both audio and pre-scanned subtitles and falls back to fast forward on shorter gaps. -->
+    <string name="pref_audio_skip_silence_trim_short_gap_note">Works with local audio and pre-scanned subtitles; shorter gaps fast-forward smoothly</string>
     <!-- Slider label for the playback speed used while fast-forwarding through silences. -->
-    <string name="pref_audio_skip_silence_speed_title">Silence skip speed</string>
+    <string name="pref_audio_skip_silence_speed_title">Skip speed</string>
     <!-- Slider label for the audio level below which sound is treated as silence, measured in negative decibels. -->
     <string name="pref_audio_skip_silence_threshold_title">Noise threshold</string>
-    <!-- Slider label for the shortest silence duration that will trigger skipping. -->
-    <string name="pref_audio_skip_silence_min_duration_title">Minimum silence length</string>
-    <!-- Status line when silence skipping uses subtitle gaps; %1$.2f is the speed multiplier before x (for example 2.50) and %2$.1f is the delay after subtitles clear in seconds (for example 1.0). -->
-    <string name="pref_audio_skip_silence_inline_summary_sub">Subtitle gaps (%1$.2fx, %2$.1f s)</string>
+    <!-- Slider label for the shortest skippable silence or subtitle gap between the edge buffers. -->
+    <string name="pref_audio_skip_silence_min_duration_title">Minimum gap length</string>
+    <!-- Helper note clarifying that minimum gap length is measured between the start and end edge buffers. -->
+    <string name="pref_audio_skip_silence_min_duration_note">Measured between edge buffers</string>
+    <!-- Slider label for the minimum remaining jump length before Trim seeks instead of fast-forwarding on videos. -->
+    <string name="pref_audio_skip_silence_trim_min_title">Minimum trim length</string>
+    <!-- Helper note clarifying that minimum trim length applies to videos only and measures the jump length after edge buffers. -->
+    <string name="pref_audio_skip_silence_trim_min_note">Videos only; measured after edge buffers</string>
+    <!-- Slider label for the safety buffer kept at both the start and end of every skipped silence or subtitle gap. -->
+    <string name="pref_audio_skip_silence_edge_buffer_title">Edge buffer</string>
+    <!-- Helper note explaining that the edge buffer delays skipping after a gap starts and ends skipping before it finishes. -->
+    <string name="pref_audio_skip_silence_edge_buffer_note">Starts after and ends before each gap by this amount</string>
     <!-- Heading for choosing how silence is detected: from audio levels or from gaps between subtitle lines. -->
-    <string name="pref_audio_skip_silence_source_title">Detection</string>
+    <string name="pref_audio_skip_silence_source_title">Detection method</string>
     <!-- Option label for detecting silence from gaps in the subtitle track instead of from audio. -->
     <string name="pref_audio_skip_silence_source_subtitles">Subtitle gaps</string>
-    <!-- Slider label for the delay to wait after subtitle text disappears before speeding up playback. -->
-    <string name="pref_audio_skip_silence_sub_delay_title">Gap delay</string>
     <!-- Switch title for ignoring non-speech and sound-description cues in subtitles when detecting gaps. -->
-    <string name="pref_audio_skip_silence_ignore_sdh_title">Ignore non-speech cues</string>
-    <!-- Status message for the subtitle-gap detection option telling the user to choose a text subtitle track. -->
-    <string name="pref_audio_skip_silence_sub_status_no_track">Select a text subtitle track</string>
-    <!-- Status message for the subtitle-gap detection option explaining forced subtitle tracks cannot be used. -->
-    <string name="pref_audio_skip_silence_sub_status_forced">Forced subtitles are not supported</string>
-    <!-- Status message for the subtitle-gap detection option explaining skipping is paused while subtitles are turned off. -->
-    <string name="pref_audio_skip_silence_sub_status_hidden">Paused while subtitles are hidden</string>
-    <!-- Status message for the subtitle-gap detection option explaining that only text subtitles work, not bitmap subtitles. -->
-    <string name="pref_audio_skip_silence_sub_status_unsupported">Only text subtitles are supported</string>
+    <string name="pref_audio_skip_silence_ignore_sdh_title">Ignore non-speech captions</string>
+    <!-- Helper note under the ignore non-speech captions switch clarifying it skips bracketed sound cues and music lines in subtitles. -->
+    <string name="pref_audio_skip_silence_ignore_sdh_note">Ignores sound cues like [music] and ♪ lines when using subtitles</string>
+    <!-- Status note when subtitle detection falls back to audio because no subtitle track is selected. -->
+    <string name="pref_audio_skip_silence_fallback_no_track">No subtitle track selected — using audio detection</string>
+    <!-- Status note when subtitle detection falls back to audio because the selected subtitle track is image-based. -->
+    <string name="pref_audio_skip_silence_fallback_bitmap">Image subtitles aren\'t supported — using audio detection</string>
+    <!-- Status note when subtitle detection falls back to audio because the selected subtitle track is forced. -->
+    <string name="pref_audio_skip_silence_fallback_forced">Forced subtitles aren\'t supported — using audio detection</string>
+    <!-- Status note when subtitle detection falls back to audio because an unlabeled subtitle track has very few dialogue lines and looks forced. -->
+    <string name="pref_audio_skip_silence_fallback_likely_forced">Subtitle track looks forced (too few dialogue lines) — using audio detection</string>
+    <!-- Status note when subtitle detection falls back to audio because the subtitle format is unsupported. -->
+    <string name="pref_audio_skip_silence_fallback_unsupported">Unsupported subtitle format — using audio detection</string>
+    <!-- Status note when subtitle detection falls back to audio because no spoken dialogue cues were found. -->
+    <string name="pref_audio_skip_silence_fallback_no_cues">No spoken subtitle lines found — using audio detection</string>
+    <!-- Status note when subtitle detection falls back to audio because the track cannot be pre-scanned (for example, a stream without local external subtitles). -->
+    <string name="pref_audio_skip_silence_fallback_unavailable">No local subtitle data to scan — using audio detection</string>
 
     <!-- Title of the advanced settings screen and entry for configuration files, logs, and diagnostics. -->
     <string name="pref_advanced">Advanced</string>

@@ -16,7 +16,10 @@ class MpvEventDispatcher(
     fun onVideoAspectChanged(aspect: Double)
     fun onSpeedChanged(speed: Double)
     fun onTimePosChanged(timePosSec: Double)
+    fun onDurationChanged(durationSec: Double)
     fun onAudioDelayChanged(delaySec: Double)
+    fun onSubtitleDelayChanged(delaySec: Double)
+    fun onSubtitleSpeedChanged(speed: Double)
     fun onPauseStateChanged(isPaused: Boolean)
     fun onPausedForCacheChanged(isBuffering: Boolean)
     fun onSeekingChanged(isSeeking: Boolean)
@@ -45,6 +48,7 @@ class MpvEventDispatcher(
     when (property) {
       "video-params/w",
       "video-params/h" -> listener.onVideoDimensionChanged(property, value)
+      "duration" -> listener.onDurationChanged(value.toDouble())
     }
   }
 
@@ -76,6 +80,8 @@ class MpvEventDispatcher(
       "speed" -> listener.onSpeedChanged(value)
       "time-pos" -> listener.onTimePosChanged(value)
       "audio-delay" -> listener.onAudioDelayChanged(value)
+      "sub-delay" -> listener.onSubtitleDelayChanged(value)
+      "sub-speed" -> listener.onSubtitleSpeedChanged(value)
     }
   }
 
