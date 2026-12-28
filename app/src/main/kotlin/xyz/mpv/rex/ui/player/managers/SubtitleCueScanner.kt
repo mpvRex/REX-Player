@@ -22,99 +22,79 @@ data class SubtitleScanTarget(
   val subtitleStreamIndex: Int = -1,
 )
 
+data class SubtitleCueAnalysis(
+  val windows: List<SkippableWindow>,
+  val hasAnySpoken: Boolean,
+  val isLikelyForced: Boolean,
+)
+
 data class SubtitleCueData(
   val cues: List<SubtitleCue>,
   val isNativeAss: Boolean,
   val reachedEof: Boolean,
 ) {
-  fun hasAnySpokenCue(ignoreSdh: Boolean): Boolean =
-    cues.any { SubtitleGapFilter.isSpokenCue(it, isNativeAss = isNativeAss, ignoreSdh = ignoreSdh) }
+  @Volatile
+  private var spokenIgnoreSdhTrue: BooleanArray? = null
+
+  @Volatile
+  private var spokenIgnoreSdhFalse: BooleanArray? = null
 
   /**
-   * Density heuristic (Option A) for catching unlabeled forced subtitle tracks (for example,
-   * tracks that only contain occasional foreign-language lines without a `forced` flag or title).
-   *
-   * Returns `true` only when:
-   *  - [totalDurationSec] is known and at least [SPARSE_MIN_DURATION_SEC] (5 minutes), AND
-   *  - spoken cue density is below [SPARSE_MAX_LINES_PER_MIN] (`1.0` line/minute), AND
-   *  - merged spoken screen-time coverage is below [SPARSE_MAX_COVERAGE_RATIO] (`5%`).
+   * Precomputes spoken-cue classification bitmasks for both `ignoreSdh = true` and
+   * `ignoreSdh = false` so UI toggles never run regex filtering on the main thread.
    */
-  fun isLikelyForcedTrack(
-    ignoreSdh: Boolean,
-    totalDurationSec: Double?,
-    subDelaySec: Double = 0.0,
-    subSpeed: Double = 1.0,
-  ): Boolean {
-    val duration = totalDurationSec?.takeIf { it.isFinite() && it >= SubtitleCueScanner.SPARSE_MIN_DURATION_SEC }
-      ?: return false
-    val safeSpeed = if (subSpeed.isFinite() && subSpeed > 0.0) subSpeed else 1.0
-    val safeDelay = if (subDelaySec.isFinite()) subDelaySec else 0.0
+  fun precomputeSpokenCaches() {
+    spokenFlags(ignoreSdh = true)
+    spokenFlags(ignoreSdh = false)
+  }
 
-    val intervals = ArrayList<Pair<Double, Double>>()
-    var spokenCueCount = 0
-    for (cue in cues) {
-      if (!SubtitleGapFilter.isSpokenCue(cue, isNativeAss = isNativeAss, ignoreSdh = ignoreSdh)) {
-        continue
-      }
-      var vStart = cue.startSec * safeSpeed + safeDelay
-      var vEnd = cue.endSec * safeSpeed + safeDelay
-      if (vEnd <= 0.0 || vStart >= duration || vEnd <= vStart) continue
-      if (vStart < 0.0) vStart = 0.0
-      if (vEnd > duration) vEnd = duration
-      if (vEnd > vStart) {
-        spokenCueCount++
-        intervals.add(vStart to vEnd)
-      }
+  private fun spokenFlags(ignoreSdh: Boolean): BooleanArray {
+    val cached = if (ignoreSdh) spokenIgnoreSdhTrue else spokenIgnoreSdhFalse
+    if (cached != null) return cached
+    val computed = BooleanArray(cues.size) { idx ->
+      SubtitleGapFilter.isSpokenCue(cues[idx], isNativeAss = isNativeAss, ignoreSdh = ignoreSdh)
     }
-
-    if (spokenCueCount == 0) return false
-
-    intervals.sortWith(compareBy({ it.first }, { it.second }))
-    var coveredSec = 0.0
-    var curStart = intervals[0].first
-    var curEnd = intervals[0].second
-    for (i in 1 until intervals.size) {
-      val (s, e) = intervals[i]
-      if (s <= curEnd + 1e-6) {
-        if (e > curEnd) curEnd = e
-      } else {
-        coveredSec += (curEnd - curStart)
-        curStart = s
-        curEnd = e
-      }
+    if (ignoreSdh) {
+      spokenIgnoreSdhTrue = computed
+    } else {
+      spokenIgnoreSdhFalse = computed
     }
-    coveredSec += (curEnd - curStart)
+    return computed
+  }
 
-    val linesPerMin = spokenCueCount / (duration / 60.0)
-    val coverageRatio = coveredSec / duration
-    return linesPerMin < SubtitleCueScanner.SPARSE_MAX_LINES_PER_MIN &&
-      coverageRatio < SubtitleCueScanner.SPARSE_MAX_COVERAGE_RATIO
+  fun hasAnySpokenCue(ignoreSdh: Boolean): Boolean {
+    val flags = spokenFlags(ignoreSdh)
+    for (flag in flags) {
+      if (flag) return true
+    }
+    return false
   }
 
   /**
-   * Builds sorted, non-overlapping padded [SkippableWindow]s directly in **video playback time**
-   * (applying `subDelaySec` and `subSpeed` the same way mpv does: `videoPts = subPts * subSpeed + subDelay`).
-   *
-   * Individual cues are filtered BEFORE merging so an ignored SDH or ASS typesetting cue never
-   * merges into (or splits) real spoken dialogue.
+   * Single-pass analysis computing skippable gap windows, whether any spoken cue exists,
+   * and the Option A unlabeled-forced heuristic from cached per-cue flags.
    */
-  fun extractSkippableWindows(
+  fun analyze(
     minDurationMs: Int,
     edgeBufferMs: Int,
     ignoreSdh: Boolean,
     subDelaySec: Double = 0.0,
     subSpeed: Double = 1.0,
     totalDurationSec: Double? = null,
-  ): List<SkippableWindow> {
+  ): SubtitleCueAnalysis {
+    val flags = spokenFlags(ignoreSdh)
     val safeSpeed = if (subSpeed.isFinite() && subSpeed > 0.0) subSpeed else 1.0
     val safeDelay = if (subDelaySec.isFinite()) subDelaySec else 0.0
     val limitDuration = totalDurationSec?.takeIf { it.isFinite() && it > 0.0 }
 
+    var hasAnySpoken = false
+    var spokenCueCountInRange = 0
     val speechIntervals = ArrayList<Pair<Double, Double>>()
-    for (cue in cues) {
-      if (!SubtitleGapFilter.isSpokenCue(cue, isNativeAss = isNativeAss, ignoreSdh = ignoreSdh)) {
-        continue
-      }
+
+    for (i in cues.indices) {
+      if (!flags[i]) continue
+      hasAnySpoken = true
+      val cue = cues[i]
       var vStart = cue.startSec * safeSpeed + safeDelay
       var vEnd = cue.endSec * safeSpeed + safeDelay
       if (vEnd <= 0.0 || vEnd <= vStart) continue
@@ -124,33 +104,48 @@ data class SubtitleCueData(
       }
       if (vStart < 0.0) vStart = 0.0
       if (vEnd > vStart) {
+        spokenCueCountInRange++
         speechIntervals.add(vStart to vEnd)
       }
     }
 
-    if (speechIntervals.isEmpty()) return emptyList()
+    if (speechIntervals.isEmpty()) {
+      return SubtitleCueAnalysis(
+        windows = emptyList(),
+        hasAnySpoken = hasAnySpoken,
+        isLikelyForced = false,
+      )
+    }
 
     speechIntervals.sortWith(compareBy({ it.first }, { it.second }))
 
     val merged = ArrayList<Pair<Double, Double>>(speechIntervals.size)
     var curStart = speechIntervals[0].first
     var curEnd = speechIntervals[0].second
+    var coveredSec = 0.0
     for (i in 1 until speechIntervals.size) {
       val (s, e) = speechIntervals[i]
       if (s <= curEnd + 1e-6) {
         if (e > curEnd) curEnd = e
       } else {
         merged.add(curStart to curEnd)
+        coveredSec += (curEnd - curStart)
         curStart = s
         curEnd = e
       }
     }
     merged.add(curStart to curEnd)
+    coveredSec += (curEnd - curStart)
+
+    val isLikelyForced = limitDuration != null &&
+      limitDuration >= SubtitleCueScanner.SPARSE_MIN_DURATION_SEC &&
+      spokenCueCountInRange > 0 &&
+      (spokenCueCountInRange / (limitDuration / 60.0)) < SubtitleCueScanner.SPARSE_MAX_LINES_PER_MIN &&
+      (coveredSec / limitDuration) < SubtitleCueScanner.SPARSE_MAX_COVERAGE_RATIO
 
     val paddingSec = edgeBufferMs.coerceAtLeast(0) / 1000.0
     val windows = ArrayList<SkippableWindow>()
 
-    // Leading gap before first spoken cue
     if (merged[0].first > 0.0) {
       computeSkippableWindow(
         rawStartSec = 0.0,
@@ -160,7 +155,6 @@ data class SubtitleCueData(
       )?.let(windows::add)
     }
 
-    // Gaps between consecutive merged spoken blocks
     for (i in 0 until merged.size - 1) {
       val gapStart = merged[i].second
       val gapEnd = merged[i + 1].first
@@ -174,7 +168,6 @@ data class SubtitleCueData(
       }
     }
 
-    // Trailing gap after last spoken cue (only when media duration is known)
     if (limitDuration != null && limitDuration > merged.last().second) {
       computeSkippableWindow(
         rawStartSec = merged.last().second,
@@ -184,8 +177,49 @@ data class SubtitleCueData(
       )?.let(windows::add)
     }
 
-    return windows
+    return SubtitleCueAnalysis(
+      windows = windows,
+      hasAnySpoken = hasAnySpoken,
+      isLikelyForced = isLikelyForced,
+    )
   }
+
+  /**
+   * Density heuristic (Option A) for catching unlabeled forced subtitle tracks.
+   */
+  fun isLikelyForcedTrack(
+    ignoreSdh: Boolean,
+    totalDurationSec: Double?,
+    subDelaySec: Double = 0.0,
+    subSpeed: Double = 1.0,
+  ): Boolean = analyze(
+    minDurationMs = 0,
+    edgeBufferMs = 0,
+    ignoreSdh = ignoreSdh,
+    subDelaySec = subDelaySec,
+    subSpeed = subSpeed,
+    totalDurationSec = totalDurationSec,
+  ).isLikelyForced
+
+  /**
+   * Builds sorted, non-overlapping padded [SkippableWindow]s directly in **video playback time**
+   * (applying `subDelaySec` and `subSpeed` the same way mpv does: `videoPts = subPts * subSpeed + subDelay`).
+   */
+  fun extractSkippableWindows(
+    minDurationMs: Int,
+    edgeBufferMs: Int,
+    ignoreSdh: Boolean,
+    subDelaySec: Double = 0.0,
+    subSpeed: Double = 1.0,
+    totalDurationSec: Double? = null,
+  ): List<SkippableWindow> = analyze(
+    minDurationMs = minDurationMs,
+    edgeBufferMs = edgeBufferMs,
+    ignoreSdh = ignoreSdh,
+    subDelaySec = subDelaySec,
+    subSpeed = subSpeed,
+    totalDurationSec = totalDurationSec,
+  ).windows
 }
 
 fun interface NativeSubtitleScanner {
@@ -317,6 +351,9 @@ class SubtitleCueScanner(
         onScanFailed("Failed to decode subtitle cue payload for ${target.uri}")
         return@launch
       }
+
+      // Precompute both ignoreSdh bitmasks off the main thread so toggling the switch is instant.
+      decoded.precomputeSpokenCaches()
 
       onCueDataReady(decoded)
     }
