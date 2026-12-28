@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import xyz.mpv.rex.database.repository.HybridMediaIndexRepository
 import xyz.mpv.rex.domain.media.model.Video
 import xyz.mpv.rex.repository.MediaFileRepository
 import xyz.mpv.rex.ui.browser.base.BaseBrowserViewModel
@@ -13,6 +14,7 @@ import xyz.mpv.rex.utils.media.MetadataRetrieval
 import xyz.mpv.rex.utils.media.PlaybackStateIndex
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,6 +35,7 @@ class MediaLibraryViewModel(
   KoinComponent {
   private val appearancePreferences: xyz.mpv.rex.preferences.AppearancePreferences by inject()
   private val recentlyPlayedRepository: xyz.mpv.rex.domain.recentlyplayed.repository.RecentlyPlayedRepository by inject()
+  private val hybridMediaIndex: HybridMediaIndexRepository by inject()
 
   private val _videos = MutableStateFlow<List<Video>>(emptyList())
   val videos: StateFlow<List<Video>> = _videos.asStateFlow()
@@ -40,6 +43,7 @@ class MediaLibraryViewModel(
   private val _videosWithPlaybackInfo = MutableStateFlow<List<VideoWithPlaybackInfo>>(emptyList())
   val videosWithPlaybackInfo: StateFlow<List<VideoWithPlaybackInfo>> = _videosWithPlaybackInfo.asStateFlow()
 
+  private var loadJob: Job? = null
   private val tag = "MediaLibraryViewModel"
 
   init {
@@ -47,43 +51,72 @@ class MediaLibraryViewModel(
   }
 
   override fun loadData() {
-    viewModelScope.launch(Dispatchers.IO) {
+    loadDataInternal(silent = _videos.value.isNotEmpty())
+  }
+
+  private fun loadDataInternal(silent: Boolean, forceIndexRefresh: Boolean = false) {
+    loadJob?.cancel()
+    loadJob = viewModelScope.launch(Dispatchers.IO) {
       try {
-        _isLoading.value = true
-        // Fetch all videos from repository (respecting blacklists and filters via MediaMetadataOps)
-        var videoList = MediaFileRepository.getAllVideos(getApplication())
-        
-        // Filter out audio if disabled
-        if (!browserPreferences.showAudioFiles.get()) {
-          videoList = videoList.filterNot { it.isAudio }
+        if (!silent && _videos.value.isEmpty()) {
+          _isLoading.value = true
+        }
+        if (forceIndexRefresh) {
+          MediaFileRepository.clearCache()
+          hybridMediaIndex.ensureFresh(force = true, userInitiated = !silent)
         }
 
-        videoList = videoList.distinctBy { it.path.ifBlank { it.uri.toString() } }
+        var finalList: List<Video> = emptyList()
+        MediaFileRepository.getAllVideosFlow(getApplication()).collect { update ->
+          var videoList = update.videos
+          if (!browserPreferences.showAudioFiles.get()) {
+            videoList = videoList.filterNot { it.isAudio }
+          }
+          videoList = videoList.distinctBy { it.path.ifBlank { it.uri.toString() } }
 
-        if (MetadataRetrieval.isVideoMetadataNeeded(browserPreferences) && videoList.isNotEmpty()) {
-          videoList = MetadataRetrieval.applyCachedMetadata(
-            videos = videoList,
-            browserPreferences = browserPreferences,
-            metadataCache = metadataCache
-          )
-        }
-
-        _videos.value = videoList
-        loadPlaybackInfo(videoList)
-        _isLoading.value = false
-
-        // Extract metadata in the background only for uncached videos
-        if (MetadataRetrieval.isVideoMetadataNeeded(browserPreferences) && videoList.isNotEmpty()) {
-          val uncachedCount = videoList.count { it.fps == 0f || it.subtitleCodec.isEmpty() }
-          if (uncachedCount > 0) {
-            val enrichedList = MetadataRetrieval.enrichVideosIfNeeded(
-              context = getApplication(),
+          if (videoList.isEmpty()) {
+            _videos.value = emptyList()
+            _videosWithPlaybackInfo.value = emptyList()
+            _items.value = emptyList()
+          } else {
+            videoList = MetadataRetrieval.applyCachedMetadata(
               videos = videoList,
               browserPreferences = browserPreferences,
-              metadataCache = metadataCache
-            ).distinctBy { it.path.ifBlank { it.uri.toString() } }
-            _videos.value = enrichedList
-            loadPlaybackInfo(enrichedList)
+              metadataCache = metadataCache,
+            )
+            _videos.value = videoList
+            loadPlaybackInfo(videoList)
+          }
+
+          _hasLoaded.value = true
+          _isLoading.value = false
+          if (update.isFinal) {
+            finalList = videoList
+          }
+        }
+
+        // Enrich only uncached videos (skipping audio with valid durations) in responsive batches of 32
+        if (finalList.isNotEmpty()) {
+          val videosNeedingEnrichment = finalList.filter { video ->
+            MetadataRetrieval.needsMetadata(video, browserPreferences)
+          }
+          if (videosNeedingEnrichment.isNotEmpty()) {
+            videosNeedingEnrichment.chunked(32).forEach { chunk ->
+              if (!coroutineContext.isActive) return@launch
+              val enrichedChunk = MetadataRetrieval.enrichVideosIfNeeded(
+                context = getApplication(),
+                videos = chunk,
+                browserPreferences = browserPreferences,
+                metadataCache = metadataCache,
+              )
+              if (!coroutineContext.isActive) return@launch
+              val enrichedMap = enrichedChunk.associateBy { it.path.ifBlank { it.uri.toString() } }
+              val updated = _videos.value.map { video ->
+                enrichedMap[video.path.ifBlank { video.uri.toString() }] ?: video
+              }
+              _videos.value = updated
+              loadPlaybackInfo(updated)
+            }
           }
         }
       } catch (e: CancellationException) {
@@ -93,13 +126,14 @@ class MediaLibraryViewModel(
       } finally {
         if (coroutineContext.isActive) {
           _isLoading.value = false
+          _hasLoaded.value = true
         }
       }
     }
   }
 
   override fun refresh(silent: Boolean) {
-    loadData()
+    loadDataInternal(silent = silent, forceIndexRefresh = !silent)
   }
 
   override suspend fun deleteVideos(videos: List<Video>): Pair<Int, Int> {

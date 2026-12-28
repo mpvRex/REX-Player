@@ -29,7 +29,6 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileOutputStream
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.Collections
@@ -45,11 +44,15 @@ class ThumbnailRepository(
       xyz.mpv.rex.preferences.AppearancePreferences::class.java
     ) 
   }
-  private val diskCacheDimension = 1024
-  private val diskJpegQuality = 100
+  /** Pixel size of on-disk thumbnails; list/grid cards need far less than 1024 px. */
+  private val diskCacheDimension = ThumbnailDiskCache.THUMBNAIL_DIMENSION
+  // Cache dirs are resolved lazily (first disk access) so constructing the
+  // repository never touches context.cacheDir on the main thread.
+  private val diskCacheLazy = lazy { ThumbnailDiskCache(context) }
+  private val diskCache: ThumbnailDiskCache get() = diskCacheLazy.value
   private val memoryCache: LruCache<String, Bitmap>
-  private val networkDiskDir: File = File(context.filesDir, "thumbnails/network").apply { mkdirs() }
-  private val localDiskDir: File  = File(context.filesDir, "thumbnails/local").apply  { mkdirs() }
+  private val networkDiskDir: File get() = diskCache.networkDir
+  private val localDiskDir: File get() = diskCache.localDir
   private class ProxyRequest(
     val deferred: Deferred<Bitmap?>,
     var refCount: Int = 1,
@@ -112,12 +115,11 @@ class ThumbnailRepository(
           value: Bitmap,
         ): Int = value.byteCount / 1024
       }
-      runCatching {
-        File(context.filesDir, "thumbnails")
-        .listFiles()
-        ?.filter { it.isFile && it.name.endsWith(".jpg") }
-        ?.forEach { it.delete() }
-      }
+    // Must never block construction: drops legacy filesDir/thumbnails (reclaims
+    // User Data) and trims the cacheDir cache to its byte budget.
+    repositoryScope.launch {
+      runCatching { diskCache.performStartupMaintenance() }
+    }
   }
 
   suspend fun getThumbnail(
@@ -431,10 +433,7 @@ class ThumbnailRepository(
         }
       }
     }
-    runCatching {
-      val connDir = File(networkDiskDir, connectionId.toString())
-      if (connDir.exists()) connDir.deleteRecursively()
-    }
+    diskCache.clearConnection(connectionId)
   }
 
   fun clearLocalThumbnailCache() {
@@ -452,9 +451,7 @@ class ThumbnailRepository(
       }
     }
 
-    runCatching {
-      localDiskDir.listFiles()?.forEach { it.delete() }
-    }
+    diskCache.clearLocal()
   }
 
   fun clearThumbnailCache() {
@@ -471,10 +468,7 @@ class ThumbnailRepository(
       memoryCache.evictAll()
     }
 
-    runCatching {
-      if (networkDiskDir.exists()) networkDiskDir.listFiles()?.forEach { it.deleteRecursively() }
-      if (localDiskDir.exists()) localDiskDir.listFiles()?.forEach { it.delete() }
-    }
+    diskCache.clearAll()
   }
 
   fun startFolderThumbnailGeneration(
@@ -592,14 +586,14 @@ class ThumbnailRepository(
         val altFile = File(diskDirFor(video), keyToFileName(diskKey(video.copy(duration = 0L), forceFirstFrame)))
         if (altFile.exists()) {
           android.util.Log.d("ThumbnailRepository", "Disk cache HIT (zero duration fallback): ${altFile.name} for ${video.displayName}")
-          return decodeFileSafely(altFile.absolutePath, targetDimension)
+          return diskCache.decodeFile(altFile, targetDimension)
         }
       }
       android.util.Log.d("ThumbnailRepository", "Disk cache MISS: ${diskFile.name} for ${video.displayName}")
       return null
     }
     android.util.Log.d("ThumbnailRepository", "Disk cache HIT: ${diskFile.name} for ${video.displayName}")
-    return decodeFileSafely(diskFile.absolutePath, targetDimension)
+    return diskCache.decodeFile(diskFile, targetDimension)
   }
 
   private fun writeToDisk(
@@ -607,32 +601,14 @@ class ThumbnailRepository(
     bitmap: Bitmap,
     forceFirstFrame: Boolean = false,
   ) {
-    val diskFile = File(diskDirFor(video), keyToFileName(diskKey(video, forceFirstFrame)))
-    runCatching {
-      FileOutputStream(diskFile).use { out ->
-        bitmap.compress(Bitmap.CompressFormat.JPEG, diskJpegQuality, out)
-        out.flush()
-      }
-      android.util.Log.d("ThumbnailRepository", "Disk cache written: ${diskFile.name} for ${video.displayName}")
-    }.onFailure { e ->
-      android.util.Log.e("ThumbnailRepository", "writeToDisk FAILED for ${video.displayName}", e)
+    val fileName = keyToFileName(diskKey(video, forceFirstFrame))
+    if (diskCache.writeBitmap(diskDirFor(video), fileName, bitmap, diskCacheDimension)) {
+      android.util.Log.d("ThumbnailRepository", "Disk cache written: $fileName for ${video.displayName}")
     }
   }
-  
-  private fun decodeFileSafely(filePath: String, targetDimension: Int): Bitmap? {
-    return runCatching {
-      val options = BitmapFactory.Options().apply {
-        inJustDecodeBounds = true
-        BitmapFactory.decodeFile(filePath, this)
-        inSampleSize = calculateThumbnailSampleSize(outWidth, outHeight, targetDimension)
-        inJustDecodeBounds = false
-        inPreferredConfig = Bitmap.Config.ARGB_8888
-      }
-      BitmapFactory.decodeFile(filePath, options)
-    }.onFailure { e ->
-      android.util.Log.e("ThumbnailRepository", "Safe decode FAILED for $filePath", e)
-    }.getOrNull()
-  }
+
+  private fun decodeFileSafely(filePath: String, targetDimension: Int): Bitmap? =
+    diskCache.decodeFile(File(filePath), targetDimension)
 
   private suspend fun rotateIfNeeded(
     video: Video,
@@ -1157,7 +1133,7 @@ class ThumbnailRepository(
     val diskKey = networkProxyThumbnailDiskKey(connection.id, path)
     val diskFile = File(connectionDiskDir, keyToFileName(diskKey))
     if (diskFile.exists()) {
-      decodeFileSafely(diskFile.absolutePath, dimension)?.let { bitmap ->
+      diskCache.decodeFile(diskFile, dimension)?.let { bitmap ->
         synchronized(memoryCache) {
           memoryCache.put(videoKey, bitmap)
           networkMemoryKeys.add(videoKey)
@@ -1179,7 +1155,7 @@ class ThumbnailRepository(
               coroutineContext.ensureActive()
               synchronized(memoryCache) { memoryCache.get(videoKey) }?.let { return@withPermit it }
               if (diskFile.exists()) {
-                decodeFileSafely(diskFile.absolutePath, dimension)?.let { bitmap ->
+                diskCache.decodeFile(diskFile, dimension)?.let { bitmap ->
                   synchronized(memoryCache) {
                     memoryCache.put(videoKey, bitmap)
                     networkMemoryKeys.add(videoKey)
@@ -1273,10 +1249,7 @@ class ThumbnailRepository(
                   networkMemoryKeys.add(videoKey)
                 }
                 runCatching {
-                  connectionDiskDir.mkdirs()
-                  FileOutputStream(diskFile).use { out ->
-                    bitmap.compress(Bitmap.CompressFormat.JPEG, diskJpegQuality, out)
-                  }
+                  diskCache.writeBitmap(connectionDiskDir, diskFile.name, bitmap, diskCacheDimension)
                 }
               } else {
                 markNetworkThumbnailFailed(connection.id, path)

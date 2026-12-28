@@ -731,7 +731,6 @@
     <string name="blocked_videos_manager">Manager für blockierte Videos</string>
     <string name="delete_short">Kurz löschen</string>
     <string name="delete_short_desc">Lösche diese Datei dauerhaft vom Gerät</string>
-    <string name="long_press_speed_desc">Lange drücken, um die Geschwindigkeit zu sperren, und normal drücken, um sie zu ändern</string>
     <string name="delete_short_confirm_message">Sind, dass dieses kurze Video dauerhaft gelöscht werden soll? Diese Aktion kann nicht rückgängig gemacht werden.</string>
     <string name="moving_to_private_space">Umzug in den privaten Bereich…</string>
     <string name="moved_to_private_space">In Privaten Ordner verschoben</string>

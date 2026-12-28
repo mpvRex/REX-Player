@@ -709,7 +709,6 @@
     <string name="blocked_videos_manager">مدير الفيديوهات المحظورة</string>
     <string name="delete_short">حذف المقطع القصير</string>
     <string name="delete_short_desc">حذف هذا الملف نهائياً من الجهاز</string>
-    <string name="long_press_speed_desc">اضغط مطولاً لتقفل السرعة، وضغطة عادية لتغيرها</string>
     <string name="delete_short_confirm_message">أمتأكد من رغبتك في حذف هذا المقطع القصير نهائياً؟ لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="moving_to_private_space">جارٍ النقل إلى المساحة الخاصة...</string>
     <string name="moved_to_private_space">نُقل إلى المساحة الخاصة</string>

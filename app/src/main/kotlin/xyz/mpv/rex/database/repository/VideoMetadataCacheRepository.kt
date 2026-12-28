@@ -244,7 +244,12 @@ class VideoMetadataCacheRepository(
   ): Map<String, MediaInfoOps.VideoMetadata> =
     withContext(Dispatchers.IO) {
       if (paths.isEmpty()) return@withContext emptyMap()
-      val cachedEntries = dao.getMetadataBatch(paths)
+      val cachedEntries =
+        if (paths.size <= 400) {
+          dao.getMetadataBatch(paths)
+        } else {
+          paths.chunked(400).flatMap { dao.getMetadataBatch(it) }
+        }
       cachedEntries.associate { cached ->
         cached.path to MediaInfoOps.VideoMetadata(
           sizeBytes = cached.size,

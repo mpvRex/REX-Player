@@ -256,6 +256,9 @@ class HybridMediaIndexRepository(
         error = lastError,
       )
       Log.d(TAG, "performRefresh completed in ${System.currentTimeMillis() - generation}ms, scannedItems=$scannedItems, completedRoots=$completedRoots, error=$lastError")
+      if (completedRoots > 0) {
+        MediaLibraryEvents.notifyChanged()
+      }
       startBackgroundEnrichment()
     }
   }
@@ -444,6 +447,34 @@ class HybridMediaIndexRepository(
       .asSequence()
       .filter { it.parentIdentity == parentIdentity }
       .map { it.toVideo() }
+      .sortedBy { it.displayName.lowercase() }
+      .toList()
+  }
+
+  suspend fun getAllMedia(
+    includeAudio: Boolean = browserPreferences.showAudioFiles.get(),
+    includeNoMedia: Boolean = browserPreferences.includeNoMediaContent.get(),
+  ): List<Video> = withContext(Dispatchers.IO) {
+    visibleMedia(includeNoMedia)
+      .asSequence()
+      .filter { includeAudio || !it.isAudio }
+      .map { it.toVideo() }
+      .distinctBy { it.path.ifBlank { it.uri.toString() } }
+      .sortedBy { it.displayName.lowercase() }
+      .toList()
+  }
+
+  suspend fun getVideosInFolders(
+    parentIdentities: Set<String>,
+    includeAudio: Boolean = browserPreferences.showAudioFiles.get(),
+    includeNoMedia: Boolean = browserPreferences.includeNoMediaContent.get(),
+  ): List<Video> = withContext(Dispatchers.IO) {
+    if (parentIdentities.isEmpty()) return@withContext emptyList()
+    visibleMedia(includeNoMedia)
+      .asSequence()
+      .filter { it.parentIdentity in parentIdentities && (includeAudio || !it.isAudio) }
+      .map { it.toVideo() }
+      .distinctBy { it.path.ifBlank { it.uri.toString() } }
       .sortedBy { it.displayName.lowercase() }
       .toList()
   }

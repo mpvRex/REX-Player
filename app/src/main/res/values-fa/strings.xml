@@ -731,7 +731,6 @@
     <string name="blocked_videos_manager">مدیر ویدیوهای مسدود شده</string>
     <string name="delete_short">حذف Short</string>
     <string name="delete_short_desc">این فایل را برای همیشه از دستگاه حذف کنید</string>
-    <string name="long_press_speed_desc">فشار طولانی برای قفل کردن سرعت و فشار عادی برای تغییر</string>
     <string name="delete_short_confirm_message">آیا مطمئن هستید که می خواهید این ویدیوی کوتاه را برای همیشه حذف کنید؟ این عمل قابل بازگشت نیست.</string>
     <string name="moving_to_private_space">انتقال به فضای خصوصی…</string>
     <string name="moved_to_private_space">به فضای خصوصی منتقل شد</string>

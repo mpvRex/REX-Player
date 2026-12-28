@@ -812,7 +812,6 @@
 	<string name="blocked_videos_manager">Менеджер заблокованих відео</string>
 	<string name="delete_short">Видалити коротке відео</string>
 	<string name="delete_short_desc">Назавжди видалити цей файл з пристрою</string>
-	<string name="long_press_speed_desc">Довге натискання для блокування швидкості та звичайне натискання для зміни</string>
 	<string name="delete_short_confirm_message">Ви впевнені, що хочете назавжди видалити це коротке відео? Цю дію не можна скасувати.</string>
 
 	<!-- Private Space Strings -->

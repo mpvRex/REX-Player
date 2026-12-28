@@ -837,7 +837,6 @@
     <string name="blocked_videos_manager">Bloklanmış videoların idarəsi</string>
     <string name="delete_short">Qısa videonu sil</string>
     <string name="delete_short_desc">Bu faylı cihazdan həmişəlik sil</string>
-    <string name="long_press_speed_desc">Sürəti sabitləmək üçün basıb saxla, dəyişmək üçün qısa bas</string>
     <string name="delete_short_confirm_message">Bu qısa videonu həmişəlik silmək istədiyinizə əminsiniz? Bu əməliyyat geri qaytarıla bilməz.</string>
 
     <!-- Private Space Strings -->

@@ -838,7 +838,6 @@
     <string name="blocked_videos_manager">Engellenen Videolar Yöneticisi</string>
     <string name="delete_short">Short\'u Sil</string>
     <string name="delete_short_desc">Bu dosyayı cihazdan kalıcı olarak sil</string>
-    <string name="long_press_speed_desc">Hızı kilitlemek için uzun bas, değiştirmek için normal bas</string>
     <string name="delete_short_confirm_message">Bu kısa videoyu kalıcı olarak silmek istediğinden emin misin? Bu işlem geri alınamaz.</string>
 
     <!-- Private Space Strings -->

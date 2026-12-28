@@ -14,6 +14,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -832,7 +833,6 @@ private fun ShortPageItem(
     
     var isLongPressSpeedActive by remember { mutableStateOf(false) }
     var isSpeedLockedState by remember { mutableStateOf(false) }
-    var showSpeedLockHint by remember { mutableStateOf(false) }
     val view = LocalView.current
     var lastTapTime by remember { mutableStateOf(0L) }
     var lastTapPosition by remember { mutableStateOf(Offset.Zero) }
@@ -859,6 +859,10 @@ private fun ShortPageItem(
         }
     }
     
+    LaunchedEffect(holdForMultipleSpeed) {
+        if (isSpeedLockedState) MPVLib.setPropertyFloat("speed", holdForMultipleSpeed)
+    }
+
     // --- Visual Refinements ---
     var heartTapOffset by remember { mutableStateOf(Offset.Zero) }
     val heartScale = remember { Animatable(0f) }
@@ -1142,9 +1146,9 @@ private fun ShortPageItem(
                     .align(zone)
                     .fillMaxHeight()
                     .fillMaxWidth(0.35f)
-                    .pointerInput(isSettled, isPlaying, isPaused, isPinching, holdForMultipleSpeed, isSpeedLockedState) {
+                    .pointerInput(isSettled, isPlaying, isPaused, isPinching, holdForMultipleSpeed) {
                         awaitEachGesture {
-                            awaitFirstDown(requireUnconsumed = false)
+                            val down = awaitFirstDown(requireUnconsumed = false)
                             if (!(isSettled && isPlaying && !isPaused && !isPinching)) return@awaitEachGesture
                             val releasedEarly = withTimeoutOrNull(400L) {
                                 do {
@@ -1158,8 +1162,19 @@ private fun ShortPageItem(
                             view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
                             try {
                                 var held = true
+                                var startY: Float? = null
+                                var lockToggled = false
                                 while (held) {
                                     val ev = awaitPointerEvent()
+                                    val change = ev.changes.firstOrNull { it.id == down.id }
+                                    if (change != null && !lockToggled) {
+                                        val from = startY ?: change.previousPosition.y.also { startY = it }
+                                        if (change.position.y - from > 64.dp.toPx()) {
+                                            lockToggled = true
+                                            isSpeedLockedState = !isSpeedLockedState
+                                            view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                                        }
+                                    }
                                     ev.changes.forEach { it.consume() }
                                     held = ev.changes.any { it.pressed }
                                 }
@@ -1174,7 +1189,7 @@ private fun ShortPageItem(
 
         // UI hides only while zoomed in; at or below fit size (zoomed out) it stays.
         val isUiHiddenForZoom = isPinching && pinchZoom > 1f
-        val isUiVisible = (!isFreeModeEnabled || isPaused) && !isSeeking && !isUiHiddenForZoom
+        val isUiVisible = (!isFreeModeEnabled || isPaused) && !isSeeking && !isUiHiddenForZoom && !isLongPressSpeedActive
 
         if (isUiVisible) {
             Column(
@@ -1316,7 +1331,35 @@ private fun ShortPageItem(
                 }
             }
 
-            if (!isSeeking && !isUiHiddenForZoom) ActionColumn(
+            if (isLongPressSpeedActive) {
+                val speedLabel = if (holdForMultipleSpeed % 1f == 0f) "${holdForMultipleSpeed.toInt()}x" else "${holdForMultipleSpeed}x"
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 24.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowDownward,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(
+                            if (isSpeedLockedState) R.string.shorts_pull_down_to_unlock_speed
+                            else R.string.shorts_pull_down_to_lock_speed,
+                            speedLabel
+                        ),
+                        color = Color.White,
+                        fontSize = 15.sp,
+                        style = textWithSoftShadow
+                    )
+                }
+            }
+
+            if (!isSeeking && !isUiHiddenForZoom && !isLongPressSpeedActive) ActionColumn(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(bottom = 16.dp, end = 16.dp),
@@ -1376,15 +1419,6 @@ private fun ShortPageItem(
                 onDismiss = { showMore = false },
                 isAutoSwipeEnabled = isAutoSwipeEnabled,
                 onToggleAutoSwipe = { viewModel.toggleAutoSwipe() },
-                isSpeedLocked = isSpeedLockedState,
-                onToggleSpeedLock = { locked ->
-                    isSpeedLockedState = locked
-                    if (locked) {
-                        MPVLib.setPropertyFloat("speed", holdForMultipleSpeed)
-                    } else {
-                        MPVLib.setPropertyFloat("speed", 1.0f)
-                    }
-                },
                 onShare = {
                     showMore = false
                     MediaUtils.shareVideos(context, listOf(video))
@@ -1593,8 +1627,6 @@ private fun MoreActionsSheet(
     onDismiss: () -> Unit,
     isAutoSwipeEnabled: Boolean,
     onToggleAutoSwipe: () -> Unit,
-    isSpeedLocked: Boolean,
-    onToggleSpeedLock: (Boolean) -> Unit,
     onShare: () -> Unit,
     onShowBlocked: () -> Unit,
     onShowInfo: () -> Unit,
@@ -1655,44 +1687,33 @@ private fun MoreActionsSheet(
                 }
             )
 
+            val speedPreferences = koinInject<PlayerPreferences>()
+            val selectedSpeed by speedPreferences.holdForMultipleSpeed.collectAsState()
             ShortsSheetActionItem(
                 icon = Icons.Default.Speed,
                 label = stringResource(R.string.long_press_speed),
-                supportingText = stringResource(R.string.long_press_speed_desc),
-                supportingColor = if (isSpeedLocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                onClick = {
-                    val nextSpeed = when (holdForMultipleSpeed) {
-                        1.5f -> 2.0f
-                        2.0f -> 2.5f
-                        2.5f -> 3.0f
-                        3.0f -> 4.0f
-                        else -> 1.5f
-                    }
-                    playerPreferences.holdForMultipleSpeed.set(nextSpeed)
-                    if (isSpeedLocked) {
-                        MPVLib.setPropertyFloat("speed", nextSpeed)
-                    }
-                },
-                onLongClick = {
-                    onToggleSpeedLock(!isSpeedLocked)
-                    view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                },
+                onClick = {},
                 trailingContent = {
-                    Box(
+                    Row(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(
-                                if (isSpeedLocked) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
-                                else MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
-                            )
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .padding(3.dp)
                     ) {
-                        Text(
-                            text = if (isSpeedLocked) "${holdForMultipleSpeed}x 🔒" else "${holdForMultipleSpeed}x",
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp
-                        )
+                        listOf(1.5f to "1.5x", 2.0f to "2x", 2.5f to "2.5x", 3.0f to "3x").forEach { (speed, text) ->
+                            val selected = selectedSpeed == speed
+                            Text(
+                                text = text,
+                                fontSize = 13.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
+                                    .clickable { speedPreferences.holdForMultipleSpeed.set(speed) }
+                                    .padding(horizontal = 9.dp, vertical = 6.dp)
+                            )
+                        }
                     }
                 }
             )

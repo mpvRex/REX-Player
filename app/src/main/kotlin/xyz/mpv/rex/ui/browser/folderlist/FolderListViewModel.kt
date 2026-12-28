@@ -237,6 +237,7 @@ class FolderListViewModel(
       if (!silent) _isLoading.value = true
       currentScanJob?.cancel()
       currentScanJob = null
+      MediaFileRepository.clearCache()
       hybridMediaIndex.ensureFresh(force = true, userInitiated = !silent)
       loadData()
     }
@@ -256,39 +257,56 @@ class FolderListViewModel(
         }
         
         val startTime = System.currentTimeMillis()
-        var folders = MediaFileRepository.getAllVideoFolders(getApplication())
+        val folders = MediaFileRepository.getAllVideoFolders(getApplication())
         
         val scanTime = System.currentTimeMillis() - startTime
         Log.d(TAG, "Media scan completed in ${scanTime}ms, found ${folders.size} folders")
 
-        // Enrich with metadata only if needed
-        if (MetadataRetrieval.isFolderMetadataNeeded(browserPreferences)) {
-          if (isFirstLoad) {
-            _isEnriching.value = true
+        fun publishFolders(source: List<VideoFolder>) {
+          val blacklist = foldersPreferences.blacklistedFolders.get()
+          val showAudio = browserPreferences.showAudioFiles.get()
+          val includeNoMedia = browserPreferences.includeNoMediaContent.get()
+          val showHidden = browserPreferences.showHiddenFiles.get()
+          val filteredFolders = source.filter { folder ->
+            !isPathExcluded(folder.path, blacklist) &&
+            (showHidden || !FileFilterUtils.isHiddenPath(folder.path)) &&
+            folder.activeCount(showAudio) > 0 &&
+            (includeNoMedia || !FileFilterUtils.isWithinNoMediaBoundary(File(folder.path)))
           }
-          folders = MetadataRetrieval.enrichFoldersIfNeeded(
-            context = getApplication(),
-            folders = folders,
-            browserPreferences = browserPreferences,
-            metadataCache = metadataCache
-          )
-          _isEnriching.value = false
+          _videoFolders.value = filteredFolders
+          _foldersWithNewCount.value = filteredFolders.map {
+            FolderWithNewCount(it, it.newCount)
+          }
+          _allVideoFolders.value = source
         }
 
-        val blacklist = foldersPreferences.blacklistedFolders.get()
-        val showAudio = browserPreferences.showAudioFiles.get()
-        val includeNoMedia = browserPreferences.includeNoMediaContent.get()
-        val filteredFolders = folders.filter { folder -> 
-          !isPathExcluded(folder.path, blacklist) &&
-          (browserPreferences.showHiddenFiles.get() || !FileFilterUtils.isHiddenPath(folder.path)) &&
-          folder.activeCount(showAudio) > 0 &&
-          (includeNoMedia || !FileFilterUtils.isWithinNoMediaBoundary(File(folder.path)))
+        // Publish immediately so UI paints without waiting on per-folder duration extraction
+        publishFolders(folders)
+        _isLoading.value = false
+        _hasLoaded.value = true
+
+        // Enrich durations in the background if any folders still need metadata
+        if (MetadataRetrieval.isFolderMetadataNeeded(browserPreferences)) {
+          val needsEnrichment = folders.any { it.videoCount > 0 && it.videoDuration == 0L }
+          if (needsEnrichment) {
+            try {
+              if (isFirstLoad) {
+                _isEnriching.value = true
+              }
+              val enrichedFolders = MetadataRetrieval.enrichFoldersIfNeeded(
+                context = getApplication(),
+                folders = folders,
+                browserPreferences = browserPreferences,
+                metadataCache = metadataCache,
+              )
+              if (coroutineContext.isActive && enrichedFolders != folders) {
+                publishFolders(enrichedFolders)
+              }
+            } finally {
+              _isEnriching.value = false
+            }
+          }
         }
-        _videoFolders.value = filteredFolders
-        _foldersWithNewCount.value = filteredFolders.map { 
-          FolderWithNewCount(it, it.newCount) 
-        }
-        _allVideoFolders.value = folders
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {

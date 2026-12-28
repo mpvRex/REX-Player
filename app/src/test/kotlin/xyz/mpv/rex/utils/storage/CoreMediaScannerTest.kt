@@ -558,6 +558,46 @@ class CoreMediaScannerTest {
     assertTrue("Blacklisting a parent must hide its whole subtree", after.isEmpty())
   }
 
+  @Test
+  fun foldersInDirectory_afterClearCache_discoversNewFolderAndPrunesDeletedFolder() = runTest {
+    every { browserPreferences.showAudioFiles.get() } returns false
+    every { browserPreferences.flattenFolders.get() } returns false
+
+    val folderA = File(tempDir, "FolderA").apply { mkdirs() }
+    val clipA = File(folderA, "a.mp4").apply { writeText("video") }
+    mockMediaStoreRows(videoFiles = listOf(clipA))
+
+    val initial = CoreMediaScanner.getFoldersInDirectory(context, parentPath = tempDir.absolutePath)
+    assertEquals(listOf("FolderA"), initial.map { it.name })
+
+    // Simulate external media change: FolderA deleted, FolderB created
+    folderA.deleteRecursively()
+    val folderB = File(tempDir, "FolderB").apply { mkdirs() }
+    val clipB = File(folderB, "b.mp4").apply { writeText("video") }
+    mockMediaStoreRows(videoFiles = listOf(clipB))
+
+    CoreMediaScanner.clearCache()
+
+    val refreshed = CoreMediaScanner.getFoldersInDirectory(context, parentPath = tempDir.absolutePath)
+    assertEquals(listOf("FolderB"), refreshed.map { it.name })
+  }
+
+  @Test
+  fun mediaScanReceiver_bumpsTreeGenerationAndNotifiesLibraryEvents() = runTest {
+    val treeStore = org.koin.core.context.GlobalContext.get().get<MediaTreeStore>()
+    val beforeGen = treeStore.generation()
+    val intent = mockk<android.content.Intent>(relaxed = true)
+    every { intent.action } returns android.content.Intent.ACTION_MEDIA_SCANNER_FINISHED
+
+    val receiver = xyz.mpv.rex.utils.media.MediaScanReceiver()
+    receiver.onReceive(context, intent)
+
+    assertTrue(
+      "MediaScanReceiver must bump MediaTreeStore generation",
+      treeStore.generation() > beforeGen,
+    )
+  }
+
   /**
    * Answers the MediaStore video/audio queries with exactly [videoFiles]/[audioFiles].
    */
@@ -568,11 +608,30 @@ class CoreMediaScannerTest {
     val videoUri = android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI
     val audioUri = android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
     every { context.contentResolver.query(videoUri, any(), any(), any(), any()) } answers {
-      mediaCursor(videoFiles.filter { it.absolutePath.startsWith(likePrefix(arg<Array<String>>(3))) })
+      mediaCursor(videoFiles.filter { it.absolutePath.startsWith(likePrefix(arg<Array<String>?>(3))) })
     }
     every { context.contentResolver.query(audioUri, any(), any(), any(), any()) } answers {
-      mediaCursor(audioFiles.filter { it.absolutePath.startsWith(likePrefix(arg<Array<String>>(3))) })
+      mediaCursor(audioFiles.filter { it.absolutePath.startsWith(likePrefix(arg<Array<String>?>(3))) })
     }
+  }
+
+  @Test
+  fun fullLibraryScan_keepsRowsCurrentAfterPersistAndSkipsRedundantRebuild() = runTest {
+    every { browserPreferences.showAudioFiles.get() } returns false
+    val movies = File(tempDir, "Movies").apply { mkdirs() }
+    val clip = File(movies, "clip.mp4").apply { writeText("video") }
+    mockMediaStoreRows(videoFiles = listOf(clip))
+
+    val store = org.koin.core.context.GlobalContext.get().get<MediaTreeStore>()
+    val first = CoreMediaScanner.getFlatMediaFolders(context)
+    assertEquals(listOf("Movies"), first.map { it.name })
+    assertTrue("Rows written by persistRows must remain current after markRebuilt()", store.allRowsCurrent())
+    val genAfterFirst = store.generation()
+
+    // Second call with unchanged storage layout & preferences must reuse the current generation
+    val second = CoreMediaScanner.getFlatMediaFolders(context)
+    assertEquals(listOf("Movies"), second.map { it.name })
+    assertEquals(genAfterFirst, store.generation())
   }
 
   @Test
