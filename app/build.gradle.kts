@@ -17,8 +17,8 @@ android {
     applicationId = "xyz.mpv.rex"
     minSdk = 26
     targetSdk = 36
-    versionCode = 219
-    versionName = "6.1.0"
+    versionCode = 220
+    versionName = "6.2.0"
 
     vectorDrawables {
       useSupportLibrary = true
