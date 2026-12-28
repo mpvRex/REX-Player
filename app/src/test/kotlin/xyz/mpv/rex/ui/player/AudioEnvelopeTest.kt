@@ -24,31 +24,41 @@ import xyz.mpv.rex.ui.player.managers.findActiveWindow
 class AudioEnvelopeTest {
 
   @Test
-  fun `computeSkippableWindow applies 500ms head and tail padding for gaps at least 1150ms`() {
-    val window = computeSkippableWindow(rawStartSec = 1.0, rawEndSec = 4.0, minDurationMs = 1500)
-    assertNotNull(window)
-    assertEquals(1.5, window!!.skipStartSec, 0.0001)
-    assertEquals(3.5, window.skipEndSec, 0.0001)
-    assertEquals(2000L, window.skippableMs)
+  fun `computeSkippableWindow applies exact edge buffers and measures minDurationMs between them`() {
+    // Raw 1.0..4.0 (3.0 s) with default 300 ms buffer -> 1.3..3.7 (2.4 s >= 1.5 s)
+    val defaultWin = computeSkippableWindow(rawStartSec = 1.0, rawEndSec = 4.0, minDurationMs = 1500)
+    assertNotNull(defaultWin)
+    assertEquals(1.3, defaultWin!!.skipStartSec, 0.0001)
+    assertEquals(3.7, defaultWin.skipEndSec, 0.0001)
+    assertEquals(2400L, defaultWin.skippableMs)
+
+    // Raw 1.0..3.0 (2.0 s) with 300 ms buffer -> 1.4 s middle (< 1.5 s) -> rejected!
+    assertNull(computeSkippableWindow(rawStartSec = 1.0, rawEndSec = 3.0, minDurationMs = 1500, paddingSec = 0.3))
+
+    // Raw 1.0..3.1 (2.1 s) with 300 ms buffer -> 1.5 s middle (>= 1.5 s) -> accepted!
+    val exactWin = computeSkippableWindow(rawStartSec = 1.0, rawEndSec = 3.1, minDurationMs = 1500, paddingSec = 0.3)
+    assertNotNull(exactWin)
+    assertEquals(1.3, exactWin!!.skipStartSec, 0.0001)
+    assertEquals(2.8, exactWin.skipEndSec, 0.0001)
   }
 
   @Test
-  fun `computeSkippableWindow rejects silence shorter than minDurationMs`() {
-    assertNull(computeSkippableWindow(rawStartSec = 2.0, rawEndSec = 3.4, minDurationMs = 1500))
-    assertNotNull(computeSkippableWindow(rawStartSec = 2.0, rawEndSec = 3.5, minDurationMs = 1500))
-  }
+  fun `computeSkippableWindow never shrinks edge buffers and supports zero buffer`() {
+    // Even with minDurationMs = 500 ms and 1000 ms buffer, a 1500 ms gap has 0 ms between edges -> rejected
+    assertNull(computeSkippableWindow(rawStartSec = 10.0, rawEndSec = 11.5, minDurationMs = 500, paddingSec = 1.0))
 
-  @Test
-  fun `computeSkippableWindow scales padding proportionally when minDurationMs is below 1150ms`() {
-    // 900 ms silence with minDurationMs = 500 ms -> 300 ms head + 300 ms core + 300 ms tail
-    val window = computeSkippableWindow(rawStartSec = 10.0, rawEndSec = 10.9, minDurationMs = 500)
-    assertNotNull(window)
-    assertEquals(10.3, window!!.skipStartSec, 0.0001)
-    assertEquals(10.6, window.skipEndSec, 0.0001)
-    assertEquals(300L, window.skippableMs)
+    // 2500 ms gap with 1000 ms buffer -> exact 1000 ms start & end buffer, 500 ms middle -> accepted
+    val padded = computeSkippableWindow(rawStartSec = 10.0, rawEndSec = 12.5, minDurationMs = 500, paddingSec = 1.0)
+    assertNotNull(padded)
+    assertEquals(11.0, padded!!.skipStartSec, 0.0001)
+    assertEquals(11.5, padded.skipEndSec, 0.0001)
+    assertEquals(500L, padded.skippableMs)
 
-    // 400 ms silence would only yield 133 ms core (< 150 ms) -> discarded
-    assertNull(computeSkippableWindow(rawStartSec = 0.0, rawEndSec = 0.4, minDurationMs = 300))
+    // Zero buffer skips from exact start to exact end
+    val zero = computeSkippableWindow(rawStartSec = 2.0, rawEndSec = 3.5, minDurationMs = 1500, paddingSec = 0.0)
+    assertNotNull(zero)
+    assertEquals(2.0, zero!!.skipStartSec, 0.0001)
+    assertEquals(3.5, zero.skipEndSec, 0.0001)
   }
 
   @Test
@@ -65,7 +75,7 @@ class AudioEnvelopeTest {
     val chunk2 = ByteArray(20) { i -> if (i < 10) (-60).toByte() else (-12).toByte() }
     envelope.mergeChunk(startBin = 80, chunkBins = chunk2, isEof = false)
 
-    val windows = envelope.extractSkippableWindows(thresholdDb = -30, minDurationMs = 1500)
+    val windows = envelope.extractSkippableWindows(thresholdDb = -30, minDurationMs = 1500, edgeBufferMs = 500)
     assertEquals(1, windows.size)
     assertEquals(1.0, windows[0].rawStartSec, 0.001)
     assertEquals(4.5, windows[0].rawEndSec, 0.001)
@@ -80,7 +90,7 @@ class AudioEnvelopeTest {
     val bins = ByteArray(60) { i -> if (i < 10) (-10).toByte() else (-80).toByte() }
     envelope.mergeChunk(startBin = 0, chunkBins = bins, isEof = true)
 
-    val windows = envelope.extractSkippableWindows(thresholdDb = -30, minDurationMs = 1500)
+    val windows = envelope.extractSkippableWindows(thresholdDb = -30, minDurationMs = 1500, edgeBufferMs = 500)
     assertEquals(1, windows.size)
     assertEquals(1.0, windows[0].skipStartSec, 0.001)
     assertEquals(2.5, windows[0].skipEndSec, 0.001)
@@ -164,7 +174,7 @@ class AudioEnvelopeTest {
     assertTrue(failures.isEmpty())
     assertEquals(listOf(0.0, 2.0), scannedStarts)
     assertEquals(2, updates.size)
-    val windows = updates.last().extractSkippableWindows(thresholdDb = -30, minDurationMs = 1500)
+    val windows = updates.last().extractSkippableWindows(thresholdDb = -30, minDurationMs = 1000, edgeBufferMs = 500)
     assertEquals(1, windows.size)
     assertEquals(0.5, windows[0].skipStartSec, 0.001)
     assertEquals(1.5, windows[0].skipEndSec, 0.001)

@@ -40,42 +40,32 @@ data class SkippableWindow(
     ((skipEndSec - atTimeSec).coerceAtLeast(0.0) * 1000.0).roundToLong()
 }
 
-const val DEFAULT_SILENCE_PADDING_SEC = 0.5
-const val MIN_SKIPPABLE_CORE_SEC = 0.15
+const val DEFAULT_EDGE_BUFFER_MS = 300
+const val DEFAULT_SILENCE_PADDING_SEC = DEFAULT_EDGE_BUFFER_MS / 1000.0
 
 /**
- * Computes a padded [SkippableWindow] for a detected raw silence `[rawStartSec, rawEndSec]`.
+ * Computes a padded [SkippableWindow] for a detected raw silence or subtitle gap `[rawStartSec, rawEndSec]`.
  *
  * Rules:
- *  1. Silences shorter than [minDurationMs] are ignored.
- *  2. For silences `>= 1150 ms` (`500 ms` head + `500 ms` tail + `150 ms` core), exact 500 ms
- *     head and tail padding is applied.
- *  3. If the user configures [minDurationMs] below `1150 ms`, padding scales proportionally
- *     (`min(500 ms, duration / 3)`) so shorter selected pauses still retain a meaningful core.
- *  4. Any window with a skippable core below [minCoreSec] (`150 ms`) is discarded.
+ *  1. Applies [paddingSec] equally at the start and end so speech endings and onsets are never clipped.
+ *  2. Measures [minDurationMs] on the **skippable middle between the two edge buffers**
+ *     (`skipEnd - skipStart >= minDurationMs`), never shrinking the user's configured edge buffer.
  */
 fun computeSkippableWindow(
   rawStartSec: Double,
   rawEndSec: Double,
   minDurationMs: Int,
   paddingSec: Double = DEFAULT_SILENCE_PADDING_SEC,
-  minCoreSec: Double = MIN_SKIPPABLE_CORE_SEC,
 ): SkippableWindow? {
   val durationSec = rawEndSec - rawStartSec
   if (durationSec <= 0.0) return null
 
-  val minDurationSec = minDurationMs / 1000.0
-  if (durationSec + 1e-6 < minDurationSec) return null
-
-  val effectivePadding = if (durationSec + 1e-6 >= paddingSec * 2.0 + minCoreSec) {
-    paddingSec
-  } else {
-    min(paddingSec, durationSec / 3.0)
-  }
-
+  val effectivePadding = paddingSec.coerceAtLeast(0.0)
   val skipStart = rawStartSec + effectivePadding
   val skipEnd = rawEndSec - effectivePadding
-  if (skipEnd - skipStart + 1e-6 < minCoreSec) return null
+  val minDurationSec = minDurationMs.coerceAtLeast(0) / 1000.0
+  val skippableSec = skipEnd - skipStart
+  if (skippableSec <= 0.0 || skippableSec + 1e-6 < minDurationSec) return null
 
   return SkippableWindow(
     rawStartSec = rawStartSec,
@@ -231,10 +221,12 @@ class AudioEnvelope(
   fun extractSkippableWindows(
     thresholdDb: Int,
     minDurationMs: Int,
+    edgeBufferMs: Int = DEFAULT_EDGE_BUFFER_MS,
   ): List<SkippableWindow> = synchronized(lock) {
     val limit = eofBin?.let { min(bins.size, it) } ?: bins.size
     if (limit <= 0) return@synchronized emptyList()
 
+    val paddingSec = edgeBufferMs.coerceAtLeast(0) / 1000.0
     val windows = ArrayList<SkippableWindow>()
     var runStart = -1
 
@@ -256,6 +248,7 @@ class AudioEnvelope(
             rawStartSec = binToTime(runStart),
             rawEndSec = binToTime(i),
             minDurationMs = minDurationMs,
+            paddingSec = paddingSec,
           )?.let { windows.add(it) }
           runStart = -1
         }
@@ -269,6 +262,7 @@ class AudioEnvelope(
         rawStartSec = binToTime(runStart),
         rawEndSec = binToTime(confirmedEof),
         minDurationMs = minDurationMs,
+        paddingSec = paddingSec,
       )?.let { windows.add(it) }
     }
 
