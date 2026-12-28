@@ -1301,7 +1301,9 @@ class PlayerActivity :
 
     lifecycleScope.launch {
       Log.d(TAG, "Resolving web stream URL via REX Ytdlp: $playableUri")
-      val resolved = ytDlClient.resolveStream(playableUri, ytdlPreferences.buildExtractionOptions())
+      val mpvYtdlConfig = ytdlPreferences.getMpvYtdlConfig()
+      val extractionOptions = ytdlPreferences.buildExtractionOptions(mpvYtdlConfig)
+      val resolved = ytDlClient.resolveStream(playableUri, extractionOptions)
       if (!isPlaybackLoadRequestCurrent(generation)) return@launch
       if (resolved.isSuccess && !resolved.videoUrl.isNullOrBlank()) {
         Log.d(TAG, "Stream resolved successfully: ${resolved.title}, isDASH=${resolved.isDASH}")
@@ -1358,13 +1360,22 @@ class PlayerActivity :
 
         currentResolvedStream = resolved
         pendingWebChapters = resolved.chapters.takeIf { it.isNotEmpty() }
-        currentActiveWebSubtitles = resolved.subtitles.takeIf { it.isNotEmpty() }
+        val writeSubs = xyz.mpv.rex.domain.ytdl.MpvYtdlConfigParser.resolveWriteSubs(mpvYtdlConfig)
+        val writeAutoSubs = xyz.mpv.rex.domain.ytdl.MpvYtdlConfigParser.resolveWriteAutoSubs(mpvYtdlConfig)
+        val subLangs = mpvYtdlConfig.lastNonBlankRawOption("sub-langs", "sub-lang")
+        val resolvedSubtitles = if (writeSubs == false && writeAutoSubs != true) {
+          emptyMap()
+        } else {
+          xyz.mpv.rex.domain.ytdl.MpvYtdlConfigParser.filterSubtitlesByLangs(resolved.subtitles, subLangs)
+        }
+        currentActiveWebSubtitles = resolvedSubtitles.takeIf { it.isNotEmpty() }
         pendingWebSubtitles = currentActiveWebSubtitles
         val ytdlPref = ytdlPreferences.qualityPreference.get()
+        val hasFormatOverride = mpvYtdlConfig.effectiveFormat != null || ytdlPreferences.customFormat.get().isNotBlank()
         val matchedQuality = resolved.availableQualities.firstOrNull { it.videoUrl == resolved.videoUrl }
           ?: resolved.availableQualities.firstOrNull { it.videoUrl?.substringBefore("?") == resolved.videoUrl?.substringBefore("?") }
-          ?: (if (ytdlPref == "audio_only") resolved.availableQualities.firstOrNull { it.isAudioOnly } else null)
-          ?: (if (ytdlPref.toIntOrNull() != null) resolved.availableQualities.firstOrNull { it.height == ytdlPref.toInt() } else null)
+          ?: (if (!hasFormatOverride && ytdlPref == "audio_only") resolved.availableQualities.firstOrNull { it.isAudioOnly } else null)
+          ?: (if (!hasFormatOverride && ytdlPref.toIntOrNull() != null) resolved.availableQualities.firstOrNull { it.height == ytdlPref.toInt() } else null)
           ?: resolved.availableQualities.firstOrNull()
         viewModel.setAvailableVideoQualities(resolved.availableQualities, matchedQuality)
 

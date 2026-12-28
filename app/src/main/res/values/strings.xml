@@ -1997,6 +1997,12 @@
     <string name="install_ytdlp_hint">REX Ytdlp companion is required to play and import YouTube content</string>
     <!-- Button label that opens the REX Ytdlp settings screen. -->
     <string name="open_ytdlp_settings">Open REX Ytdlp settings</string>
+    <!-- Summary shown under Resolution Preference when Custom Format Selector overrides it. -->
+    <string name="ytdl_resolution_overridden_by_custom">Overridden by Custom Format Selector</string>
+    <!-- Summary shown under Resolution Preference or Custom Format Selector when ytdl-format or format in mpv.conf overrides it. -->
+    <string name="ytdl_format_overridden_by_mpv_conf">Overridden by mpv.conf (ytdl-format)</string>
+    <!-- Summary shown under Custom Format Selector when mpv.conf overrides the configured value; %1$s is the custom format selector expression. -->
+    <string name="ytdl_custom_format_overridden_by_mpv_conf">%1$s (overridden by mpv.conf)</string>
     <!-- Switch label enabling automatic resynchronization of a YouTube playlist. -->
     <string name="playlist_auto_sync">Auto sync</string>
     <!-- Description under the auto sync switch explaining that the playlist resyncs when opened. -->
