@@ -153,6 +153,12 @@ class SubtitleGapFilterTest {
 
     // Non-native ASS (e.g. FFmpeg-converted SRT) keeps text even if it contains literal {\pos}
     assertTrue(SubtitleGapFilter.isSpokenCue(signCue, isNativeAss = false, ignoreSdh = true))
+
+    // Disabling ignoreSdh keeps hard-overridden and transition-effect ASS lines too
+    assertTrue(SubtitleGapFilter.isSpokenCue(signCue, isNativeAss = true, ignoreSdh = false))
+    assertTrue(SubtitleGapFilter.isSpokenCue(drawCue, isNativeAss = true, ignoreSdh = false))
+    assertTrue(SubtitleGapFilter.isSpokenCue(scrollCue, isNativeAss = true, ignoreSdh = false))
+    assertTrue(SubtitleGapFilter.isSpokenCue(fullDialogueSign, isNativeAss = true, ignoreSdh = false))
   }
 
   @Test

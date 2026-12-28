@@ -210,15 +210,18 @@ object SubtitleGapFilter {
     return false
   }
 
-  fun unescapeAssWhitespace(text: String): String = text
-    .replace("\\N", "\n")
-    .replace("\\n", "\n")
-    .replace("\\h", " ")
+  fun unescapeAssWhitespace(text: String): String {
+    if (!text.contains('\\')) return text
+    return text
+      .replace("\\N", "\n")
+      .replace("\\n", "\n")
+      .replace("\\h", " ")
+  }
 
   /**
    * Determines whether a pre-scanned [SubtitleCue] counts as spoken dialogue.
-   * For native ASS/SSA tracks, events unaffected by user subtitle styling (hard-override
-   * typesetting tags and transition effects) are ignored.
+   * When [ignoreSdh] is enabled, non-speech/sound cues and native ASS/SSA events unaffected by
+   * user subtitle styling (hard-override typesetting tags and transition effects) are ignored.
    */
   fun isSpokenCue(
     cue: SubtitleCue,
@@ -227,12 +230,14 @@ object SubtitleGapFilter {
   ): Boolean {
     val textToEvaluate = if (cue.isAssFormat) {
       val parsed = parseAssPayload(cue.text)
-      if (isNativeAss && (isAssTransitionEffect(parsed.effect) || hasAssHardOverrides(parsed.text))) {
+      if (isNativeAss && ignoreSdh &&
+        (isAssTransitionEffect(parsed.effect) || hasAssHardOverrides(parsed.text))
+      ) {
         return false
       }
       unescapeAssWhitespace(parsed.text)
     } else {
-      if (isNativeAss && hasAssHardOverrides(cue.text)) {
+      if (isNativeAss && ignoreSdh && hasAssHardOverrides(cue.text)) {
         return false
       }
       unescapeAssWhitespace(cue.text)
@@ -253,34 +258,47 @@ object SubtitleGapFilter {
     if (rawText.isNullOrBlank()) return false
 
     var cleaned = rawText
-      .replace("\r\n", "\n")
-      .replace('\r', '\n')
-      .replace('\u00A0', ' ')
-      .replace(INVISIBLE_CHARS_REGEX, "")
-      .replace(ASS_OVERRIDE_REGEX, "")
-      .replace(HTML_TAG_REGEX, "")
+    if (cleaned.contains('\r')) {
+      cleaned = cleaned.replace("\r\n", "\n").replace('\r', '\n')
+    }
+    if (cleaned.contains('\u00A0')) {
+      cleaned = cleaned.replace('\u00A0', ' ')
+    }
+    if (cleaned.any { it == '\u200B' || it == '\u200C' || it == '\u200D' || it == '\uFEFF' }) {
+      cleaned = cleaned.replace(INVISIBLE_CHARS_REGEX, "")
+    }
+    if (cleaned.contains('{')) {
+      cleaned = cleaned.replace(ASS_OVERRIDE_REGEX, "")
+    }
+    if (cleaned.contains('<')) {
+      cleaned = cleaned.replace(HTML_TAG_REGEX, "")
+    }
 
     if (!ignoreSdh) {
       return cleaned.isNotBlank()
     }
 
     // Check raw lines for music-note cues before stripping brackets so "♪ [softly] la la ♪" drops cleanly.
-    val withoutMusicLines = cleaned
-      .lineSequence()
-      .filterNot { isMusicCueLine(it) }
-      .joinToString("\n")
+    if (cleaned.any { it in MUSIC_NOTE_CHARS } || MUSIC_EMOJI_PREFIXES.any { cleaned.contains(it) }) {
+      cleaned = cleaned
+        .lineSequence()
+        .filterNot { isMusicCueLine(it) }
+        .joinToString("\n")
+    }
 
-    cleaned = withoutMusicLines
-      .replace(BRACKETED_CUE_REGEX, " ")
-      .replace(PARENTHETICAL_CUE_REGEX, " ")
+    if (cleaned.contains('[')) {
+      cleaned = cleaned.replace(BRACKETED_CUE_REGEX, " ")
+    }
+    if (cleaned.contains('(')) {
+      cleaned = cleaned.replace(PARENTHETICAL_CUE_REGEX, " ")
+    }
 
     return cleaned.lineSequence().any { line ->
       val stripped = line
         .trim()
-        .replace(SPEAKER_DASH_REGEX, "")
-        .trim()
+        .let { if (it.startsWith('-') || it.startsWith('–') || it.startsWith('—')) it.replace(SPEAKER_DASH_REGEX, "").trim() else it }
       if (stripped.isEmpty()) return@any false
-      if (SPEAKER_LABEL_ONLY_REGEX.matches(stripped)) return@any false
+      if (stripped.endsWith(':') && stripped.length <= 25 && SPEAKER_LABEL_ONLY_REGEX.matches(stripped)) return@any false
       stripped.any { it.isLetterOrDigit() }
     }
   }

@@ -593,7 +593,7 @@ private fun SkipSilenceCard(
             )
           }
 
-          // 8. Ignore non-speech captions
+          // 8. Ignore sound captions (including floating signs, drawings, and moving captions)
           Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,

@@ -174,6 +174,8 @@ class SkipSilenceManager(
   private var subtitlePreScanFailed = false
   private var subtitleCueData: SubtitleCueData? = null
   private var cachedSubtitleWindows: List<SkippableWindow> = emptyList()
+  private var lastSubtitleHasAnySpoken = false
+  private var lastSubtitleIsLikelyForced = false
   private var subDelaySec: Double = 0.0
   private var subSpeed: Double = 1.0
 
@@ -231,6 +233,12 @@ class SkipSilenceManager(
       config = sanitized
 
       if (!sanitized.enabled) {
+        if (sanitized.ignoreSdh != previous.ignoreSdh ||
+          sanitized.minDurationMs != previous.minDurationMs ||
+          sanitized.edgeBufferMs != previous.edgeBufferMs
+        ) {
+          rebuildSubtitleWindowsLocked()
+        }
         cancelTimersLocked()
         isSettling = false
         lastLevelDb = null
@@ -1081,14 +1089,23 @@ class SkipSilenceManager(
 
   private fun rebuildSubtitleWindowsLocked() {
     val data = subtitleCueData
-    cachedSubtitleWindows = data?.extractSkippableWindows(
+    if (data == null) {
+      cachedSubtitleWindows = emptyList()
+      lastSubtitleHasAnySpoken = false
+      lastSubtitleIsLikelyForced = false
+      return
+    }
+    val analysis = data.analyze(
       minDurationMs = config.minDurationMs,
       edgeBufferMs = config.edgeBufferMs,
       ignoreSdh = config.ignoreSdh,
       subDelaySec = subDelaySec,
       subSpeed = subSpeed,
       totalDurationSec = mediaDurationSec,
-    ) ?: emptyList()
+    )
+    cachedSubtitleWindows = analysis.windows
+    lastSubtitleHasAnySpoken = analysis.hasAnySpoken
+    lastSubtitleIsLikelyForced = analysis.isLikelyForced
   }
 
   private fun resolveFallbackReasonLocked(): SkipSilenceFallbackReason {
@@ -1102,14 +1119,8 @@ class SkipSilenceManager(
         val data = subtitleCueData
         when {
           subtitlePreScanFailed -> SkipSilenceFallbackReason.SCAN_UNAVAILABLE
-          data != null && !data.hasAnySpokenCue(config.ignoreSdh) ->
-            SkipSilenceFallbackReason.NO_SPOKEN_CUES
-          data != null && data.isLikelyForcedTrack(
-            ignoreSdh = config.ignoreSdh,
-            totalDurationSec = mediaDurationSec,
-            subDelaySec = subDelaySec,
-            subSpeed = subSpeed,
-          ) -> SkipSilenceFallbackReason.LIKELY_FORCED
+          data != null && !lastSubtitleHasAnySpoken -> SkipSilenceFallbackReason.NO_SPOKEN_CUES
+          data != null && lastSubtitleIsLikelyForced -> SkipSilenceFallbackReason.LIKELY_FORCED
           else -> SkipSilenceFallbackReason.NONE
         }
       }

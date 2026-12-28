@@ -783,73 +783,73 @@
     <!-- Switch title for automatically enabling silence skipping whenever a video starts. -->
     <string name="pref_audio_skip_silence_always_on_title">Skip silence by default</string>
     <!-- Explanation for the switch clarifying it turns on silence skipping for every newly opened video. -->
-    <string name="pref_audio_skip_silence_always_on_summary">Automatically enable Skip silence whenever a video opens</string>
+    <string name="pref_audio_skip_silence_always_on_summary">Turn on automatically whenever you open a video</string>
     <!-- Feature name for the silence skipping control in the player audio sheet and for its statistics card label. -->
     <string name="pref_audio_skip_silence_title">Skip silence</string>
     <!-- Description shown in the player audio sheet when the silence skipping feature is turned off, explaining what it does. -->
-    <string name="pref_audio_skip_silence_summary">Automatically skip or speed up silent gaps</string>
+    <string name="pref_audio_skip_silence_summary">Speed up or jump over quiet moments</string>
     <!-- Status line when silence skipping is on in Fast forward mode; %1$.2f is the speed multiplier before x (for example 2.50) and %2$d is the negative dB silence threshold (for example -30). -->
     <string name="pref_audio_skip_silence_inline_summary">Fast forward (%1$.2fx, %2$d dB)</string>
-    <!-- Status line when silence skipping is on in Trim mode for audio detection; %1$d is the minimum video trim length in seconds (for example 5) and %2$d is the negative dB threshold (for example -30). -->
+    <!-- Status line when silence skipping is on in Trim mode for audio detection; %1$d is the minimum video jump length in seconds (for example 5) and %2$d is the negative dB threshold (for example -30). -->
     <string name="pref_audio_skip_silence_inline_summary_trim">Trim (≥ %1$d s, %2$d dB)</string>
     <!-- Status line when subtitle detection falls back to audio Fast forward; %1$.2f is the speed multiplier before x and %2$d is the negative dB threshold. -->
     <string name="pref_audio_skip_silence_inline_summary_fallback">Using audio (%1$.2fx, %2$d dB)</string>
-    <!-- Status line when subtitle detection falls back to audio Trim; %1$d is the minimum video trim length in seconds and %2$d is the negative dB threshold. -->
+    <!-- Status line when subtitle detection falls back to audio Trim; %1$d is the minimum video jump length in seconds and %2$d is the negative dB threshold. -->
     <string name="pref_audio_skip_silence_inline_summary_fallback_trim">Using audio · Trim (≥ %1$d s, %2$d dB)</string>
-    <!-- Status line when silence skipping uses pre-scanned subtitle gaps in Fast forward mode; %1$.2f is the speed multiplier before x and %2$d is the edge buffer in milliseconds. -->
-    <string name="pref_audio_skip_silence_inline_summary_sub">Subtitle gaps (%1$.2fx, %2$d ms buffer)</string>
-    <!-- Status line when silence skipping uses pre-scanned subtitle gaps in Trim mode; %1$d is the minimum video trim length in seconds and %2$d is the edge buffer in milliseconds. -->
-    <string name="pref_audio_skip_silence_inline_summary_sub_trim">Subtitle gaps · Trim (≥ %1$d s, %2$d ms buffer)</string>
+    <!-- Status line when silence skipping uses subtitles in Fast forward mode; %1$.2f is the speed multiplier before x and %2$d is the speech buffer in milliseconds. -->
+    <string name="pref_audio_skip_silence_inline_summary_sub">Subtitles (%1$.2fx, %2$d ms buffer)</string>
+    <!-- Status line when silence skipping uses subtitles in Trim mode; %1$d is the minimum video jump length in seconds and %2$d is the speech buffer in milliseconds. -->
+    <string name="pref_audio_skip_silence_inline_summary_sub_trim">Subtitles · Trim (≥ %1$d s, %2$d ms buffer)</string>
     <!-- Label for the collapsible row that shows or hides all Skip silence options inside the audio sheet. -->
     <string name="pref_audio_skip_silence_options_title">Options</string>
-    <!-- Heading for choosing how silence skipping handles silent parts: speeding them up or cutting them out. -->
+    <!-- Heading for choosing how silence skipping handles quiet parts: speeding them up or jumping over them. -->
     <string name="pref_audio_skip_silence_mode_title">Skip action</string>
-    <!-- Option for the silence handling mode that speeds up playback during silent gaps instead of cutting them. -->
+    <!-- Option for the silence handling mode that speeds up playback during quiet moments instead of jumping over them. -->
     <string name="pref_audio_skip_silence_mode_fast_forward">Fast forward</string>
-    <!-- Option for the silence handling mode that jumps over long silent gaps when lookahead data is available. -->
+    <!-- Option for the silence handling mode that jumps over long pauses when the app can read ahead. -->
     <string name="pref_audio_skip_silence_mode_trim">Trim</string>
-    <!-- Note shown with Skip action when lookahead data is unavailable explaining that Trim requires local files or local external subtitles. -->
-    <string name="pref_audio_skip_silence_trim_local_only">Trim is available for local files and local external subtitles</string>
-    <!-- Note shown when Trim mode is available explaining that it works with both audio and pre-scanned subtitles and falls back to fast forward on shorter gaps. -->
-    <string name="pref_audio_skip_silence_trim_short_gap_note">Works with local audio and pre-scanned subtitles; shorter gaps fast-forward smoothly</string>
-    <!-- Slider label for the playback speed used while fast-forwarding through silences. -->
+    <!-- Note shown with Skip action when Trim cannot be used on the current stream. -->
+    <string name="pref_audio_skip_silence_trim_local_only">Available for videos on your device or with a local subtitle file</string>
+    <!-- Note shown when Trim mode is available explaining that long pauses jump and shorter ones speed up smoothly. -->
+    <string name="pref_audio_skip_silence_trim_short_gap_note">Jumps over long pauses using audio or subtitles; shorter ones speed up smoothly</string>
+    <!-- Slider label for the playback speed used while fast-forwarding through quiet moments. -->
     <string name="pref_audio_skip_silence_speed_title">Skip speed</string>
-    <!-- Slider label for the audio level below which sound is treated as silence, measured in negative decibels. -->
-    <string name="pref_audio_skip_silence_threshold_title">Noise threshold</string>
-    <!-- Slider label for the shortest skippable silence or subtitle gap between the edge buffers. -->
-    <string name="pref_audio_skip_silence_min_duration_title">Minimum gap length</string>
-    <!-- Helper note clarifying that minimum gap length is measured between the start and end edge buffers. -->
-    <string name="pref_audio_skip_silence_min_duration_note">Measured between edge buffers</string>
-    <!-- Slider label for the minimum remaining jump length before Trim seeks instead of fast-forwarding on videos. -->
-    <string name="pref_audio_skip_silence_trim_min_title">Minimum trim length</string>
-    <!-- Helper note clarifying that minimum trim length applies to videos only and measures the jump length after edge buffers. -->
-    <string name="pref_audio_skip_silence_trim_min_note">Videos only; measured after edge buffers</string>
-    <!-- Slider label for the safety buffer kept at both the start and end of every skipped silence or subtitle gap. -->
-    <string name="pref_audio_skip_silence_edge_buffer_title">Edge buffer</string>
-    <!-- Helper note explaining that the edge buffer delays skipping after a gap starts and ends skipping before it finishes. -->
-    <string name="pref_audio_skip_silence_edge_buffer_note">Starts after and ends before each gap by this amount</string>
-    <!-- Heading for choosing how silence is detected: from audio levels or from gaps between subtitle lines. -->
-    <string name="pref_audio_skip_silence_source_title">Detection method</string>
-    <!-- Option label for detecting silence from gaps in the subtitle track instead of from audio. -->
-    <string name="pref_audio_skip_silence_source_subtitles">Subtitle gaps</string>
-    <!-- Switch title for ignoring non-speech and sound-description cues in subtitles when detecting gaps. -->
+    <!-- Slider label for the audio level below which sound counts as quiet, measured in negative decibels. -->
+    <string name="pref_audio_skip_silence_threshold_title">Silence threshold</string>
+    <!-- Slider label for the shortest quiet pause that should be skipped after keeping speech padding. -->
+    <string name="pref_audio_skip_silence_min_duration_title">Minimum pause length</string>
+    <!-- Helper note clarifying that minimum pause length is counted after keeping padding before and after speech. -->
+    <string name="pref_audio_skip_silence_min_duration_note">After leaving room on both ends</string>
+    <!-- Slider label for the minimum remaining pause length before Trim jumps instead of fast-forwarding on videos. -->
+    <string name="pref_audio_skip_silence_trim_min_title">Minimum jump length</string>
+    <!-- Helper note clarifying that minimum jump length applies to videos only and is counted after keeping padding. -->
+    <string name="pref_audio_skip_silence_trim_min_note">Videos only, after leaving room on both ends</string>
+    <!-- Slider label for the quiet padding kept at both the start and end of every skipped pause. -->
+    <string name="pref_audio_skip_silence_edge_buffer_title">Speech buffer</string>
+    <!-- Helper note explaining that the speech buffer preserves quiet time right before and after talking. -->
+    <string name="pref_audio_skip_silence_edge_buffer_note">Keeps this much quiet time before and after talking</string>
+    <!-- Heading for choosing how pauses are detected: from audio volume or from gaps between subtitles. -->
+    <string name="pref_audio_skip_silence_source_title">Detect pauses using</string>
+    <!-- Option label for detecting pauses from gaps between subtitle lines instead of from audio. -->
+    <string name="pref_audio_skip_silence_source_subtitles">Subtitles</string>
+    <!-- Switch title for ignoring non-speech captions, music lines, floating signs, drawings, and moving captions in subtitles when detecting pauses. -->
     <string name="pref_audio_skip_silence_ignore_sdh_title">Ignore non-speech captions</string>
-    <!-- Helper note under the ignore non-speech captions switch clarifying it skips bracketed sound cues and music lines in subtitles. -->
-    <string name="pref_audio_skip_silence_ignore_sdh_note">Ignores sound cues like [music] and ♪ lines when using subtitles</string>
+    <!-- Helper note under the ignore non-speech captions switch giving examples of ignored captions. -->
+    <string name="pref_audio_skip_silence_ignore_sdh_note">Skip notes like [music], ♪ lyrics, floating signs, and drawings</string>
     <!-- Status note when subtitle detection falls back to audio because no subtitle track is selected. -->
-    <string name="pref_audio_skip_silence_fallback_no_track">No subtitle track selected — using audio detection</string>
-    <!-- Status note when subtitle detection falls back to audio because the selected subtitle track is image-based. -->
-    <string name="pref_audio_skip_silence_fallback_bitmap">Image subtitles aren\'t supported — using audio detection</string>
+    <string name="pref_audio_skip_silence_fallback_no_track">No subtitles selected — listening to audio instead</string>
+    <!-- Status note when subtitle detection falls back to audio because the selected subtitles are image-based. -->
+    <string name="pref_audio_skip_silence_fallback_bitmap">This subtitle style can\'t be read — listening to audio instead</string>
     <!-- Status note when subtitle detection falls back to audio because the selected subtitle track is forced. -->
-    <string name="pref_audio_skip_silence_fallback_forced">Forced subtitles aren\'t supported — using audio detection</string>
-    <!-- Status note when subtitle detection falls back to audio because an unlabeled subtitle track has very few dialogue lines and looks forced. -->
-    <string name="pref_audio_skip_silence_fallback_likely_forced">Subtitle track looks forced (too few dialogue lines) — using audio detection</string>
+    <string name="pref_audio_skip_silence_fallback_forced">Forced subtitles only show some lines — listening to audio instead</string>
+    <!-- Status note when subtitle detection falls back to audio because an unlabeled subtitle track has too few lines. -->
+    <string name="pref_audio_skip_silence_fallback_likely_forced">Too few lines in these subtitles — listening to audio instead</string>
     <!-- Status note when subtitle detection falls back to audio because the subtitle format is unsupported. -->
-    <string name="pref_audio_skip_silence_fallback_unsupported">Unsupported subtitle format — using audio detection</string>
-    <!-- Status note when subtitle detection falls back to audio because no spoken dialogue cues were found. -->
-    <string name="pref_audio_skip_silence_fallback_no_cues">No spoken subtitle lines found — using audio detection</string>
-    <!-- Status note when subtitle detection falls back to audio because the track cannot be pre-scanned (for example, a stream without local external subtitles). -->
-    <string name="pref_audio_skip_silence_fallback_unavailable">No local subtitle data to scan — using audio detection</string>
+    <string name="pref_audio_skip_silence_fallback_unsupported">These subtitles aren\'t supported — listening to audio instead</string>
+    <!-- Status note when subtitle detection falls back to audio because no spoken lines were found. -->
+    <string name="pref_audio_skip_silence_fallback_no_cues">No spoken lines found in subtitles — listening to audio instead</string>
+    <!-- Status note when subtitle detection falls back to audio because the subtitle track cannot be scanned while streaming. -->
+    <string name="pref_audio_skip_silence_fallback_unavailable">Can\'t scan these subtitles while streaming — listening to audio instead</string>
 
     <!-- Title of the advanced settings screen and entry for configuration files, logs, and diagnostics. -->
     <string name="pref_advanced">Advanced</string>

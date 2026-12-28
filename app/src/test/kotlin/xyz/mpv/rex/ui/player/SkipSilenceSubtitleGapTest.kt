@@ -277,4 +277,49 @@ class SkipSilenceSubtitleGapTest {
     assertEquals(SkipSilenceBoostSource.AUDIO_FF, sources.last())
     assertEquals(listOf(true), audioScans)
   }
+
+  @Test
+  fun `toggling ignoreSdh off recovers ASS styled signs without rescanning`() = runTest {
+    val subScans = mutableListOf<Boolean>()
+    val manager = SkipSilenceManager(
+      scope = this,
+      audioFilterManager = noopFilterManager(mutableListOf()),
+      onSilenceBoostChanged = {},
+      onSubtitlePreScanRequested = { subScans.add(it) },
+      postSeekSettleMs = 0L,
+    )
+
+    manager.onMediaContextChanged(isNetwork = true, hasVideoTrack = true)
+    manager.onSubtitleTrackStatusChanged(SubtitleTrackStatus.USABLE, sid = "1")
+    manager.updateConfig(
+      SkipSilenceConfig(
+        enabled = true,
+        source = SkipSilenceSource.SUBTITLE_GAPS,
+        ignoreSdh = true,
+      ),
+    )
+
+    // Only a positioned ASS sign -> falls back to LIVE_ASTATS when ignoreSdh = true
+    manager.onSubtitleCueDataReady(
+      SubtitleCueData(
+        cues = listOf(SubtitleCue(1.0, 4.0, "1,0,Sign,,0,0,0,,{\\pos(100,200)}STATION", isAssFormat = true)),
+        isNativeAss = true,
+        reachedEof = true,
+      ),
+    )
+    assertEquals(SkipSilenceEngine.LIVE_ASTATS, manager.activeEngine.value)
+    assertEquals(SkipSilenceFallbackReason.NO_SPOKEN_CUES, manager.subtitleFallbackReason.value)
+
+    // Turning ignoreSdh off recovers immediately to SUBTITLE_PRESCAN without rescanning
+    manager.updateConfig(
+      SkipSilenceConfig(
+        enabled = true,
+        source = SkipSilenceSource.SUBTITLE_GAPS,
+        ignoreSdh = false,
+      ),
+    )
+    assertEquals(SkipSilenceEngine.SUBTITLE_PRESCAN, manager.activeEngine.value)
+    assertEquals(SkipSilenceFallbackReason.NONE, manager.subtitleFallbackReason.value)
+    assertEquals(listOf(true), subScans)
+  }
 }
