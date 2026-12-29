@@ -74,7 +74,7 @@ REX Player is an advanced, customizable video player for Android. It combines th
 
 ## Translations
 
-Translations can be managed using **[Droidlate](https://github.com/estiaksoyeb/Droidlate)** ([PyPI](https://pypi.org/project/droidlate/)) — a local, web-based UI designed for editing Android `strings.xml` translation files.
+Translations can be managed using **[Droidlate](https://github.com/estiaksoyeb/Droidlate)** ([PyPI](https://pypi.org/project/droidlate/)), a local, web-based UI designed for editing Android `strings.xml` translation files.
 
 If you would like to contribute to translating REX Player into your language, please refer to the [Translation Contribution Guide](CONTRIBUTING.md#translation-contributions) for step-by-step instructions on running Droidlate locally.
 
@@ -82,10 +82,7 @@ If you would like to contribute to translating REX Player into your language, pl
 
 ## Credits
 
-REX Player has its roots in **[mpvEx](https://github.com/marlboro-advance/mpvEx)**, which itself builds on **[mpv-android](https://github.com/mpv-android/mpv-android)**. We're grateful for the foundation they laid.
-
-Additional inspiration and reference:
-[mpvKt](https://github.com/abdallahmehiz/mpvKt) · [Next Player](https://github.com/anilbeesetti/nextplayer) · [Gramophone](https://github.com/FoedusProgramme/Gramophone)
+REX Player has its roots in **[mpvEx](https://github.com/marlboro-advance/mpvEx)** and **[mpvKt](https://github.com/abdallahmehiz/mpvKt)**, and builds on **[mpv-android](https://github.com/mpv-android/mpv-android)** for libmpv. We're grateful for the foundation they laid.
 
 ---
 
