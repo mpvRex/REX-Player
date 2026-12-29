@@ -39,6 +39,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.runBlocking
 import xyz.mpv.rex.MainActivity
 import xyz.mpv.rex.R
@@ -1541,6 +1543,15 @@ class PlayerActivity :
    */
   private fun setupPipHelper() {
     pipController.pipHelper
+    lifecycleScope.launch {
+      combine(viewModel.videoAspect, viewModel.currentAspectRatio) { _, _ -> }
+        .drop(1)
+        .collect {
+          if (mpvInitialized && isReady && !isFinishing) {
+            pipHelper.updatePictureInPictureParams()
+          }
+        }
+    }
   }
 
   private fun setupAudio() {
@@ -2134,10 +2145,12 @@ class PlayerActivity :
    * Handles configuration changes by updating video aspect ratio.
    */
   private fun handleConfigurationChange() {
-    if (!isInPictureInPictureMode) {
+    val isInPip = isInPictureInPictureMode || pipController.isEnteringPip || pipController.wasInPipMode
+    if (!isInPip) {
       if (viewModel.videoAspect.value == VideoAspect.Stretch && viewModel.currentAspectRatio.value <= 0) {
         viewModel.changeVideoAspect(VideoAspect.Stretch, showUpdate = false, resetZoomAndPan = false, persistToPreferences = false)
       }
+      pipHelper.updatePictureInPictureParams()
     } else {
       viewModel.hideControls()
     }

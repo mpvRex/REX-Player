@@ -2125,6 +2125,7 @@ class PlayerViewModel(
     showUpdate: Boolean = true,
     resetZoomAndPan: Boolean = true,
     persistToPreferences: Boolean = true,
+    inPictureInPictureMode: Boolean = host.isInPictureInPictureMode,
   ) {
     if (resetZoomAndPan) {
       setVideoZoom(0f)
@@ -2135,8 +2136,16 @@ class PlayerViewModel(
     @Suppress("DEPRECATION")
     host.hostWindowManager.defaultDisplay.getRealMetrics(dm)
 
+    // In PiP mode, Stretch must not lock video-aspect-override to fullscreen display dimensions.
+    val effectiveAspect =
+      if (aspect == VideoAspect.Stretch && inPictureInPictureMode) {
+        VideoAspect.Fit
+      } else {
+        aspect
+      }
+
     _playbackManager.applyVideoAspect(
-      aspect = aspect,
+      aspect = effectiveAspect,
       screenWidth = dm.widthPixels,
       screenHeight = dm.heightPixels,
       videoRotation = _cachedVideoRotation

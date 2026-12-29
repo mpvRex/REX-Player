@@ -8,6 +8,7 @@ import androidx.annotation.RequiresApi
 import xyz.mpv.rex.ui.player.MPVPipHelper
 import xyz.mpv.rex.ui.player.PlayerActivity
 import xyz.mpv.rex.ui.player.PlayerActivity.Companion.TAG
+import xyz.mpv.rex.ui.player.VideoAspect
 
 /**
  * Controller responsible for Picture-in-Picture (PiP) lifecycle, aspect ratio updates,
@@ -17,7 +18,14 @@ class PlayerPipController(
   private val activity: PlayerActivity,
 ) {
   val pipHelper: MPVPipHelper by lazy {
-    MPVPipHelper(activity = activity, mpvView = activity.player)
+    MPVPipHelper(
+      activity = activity,
+      mpvView = activity.player,
+      isStretchedMode = {
+        activity.viewModel.videoAspect.value == VideoAspect.Stretch &&
+          activity.viewModel.currentAspectRatio.value <= 0.0
+      },
+    )
   }
 
   var isEnteringPip: Boolean = false
@@ -90,7 +98,21 @@ class PlayerPipController(
   ) {
     isEnteringPip = false
     wasInPipMode = isInPictureInPictureMode
+    if (activity.viewModel.videoAspect.value == VideoAspect.Stretch &&
+      activity.viewModel.currentAspectRatio.value <= 0.0
+    ) {
+      activity.viewModel.changeVideoAspect(
+        VideoAspect.Stretch,
+        showUpdate = false,
+        resetZoomAndPan = false,
+        persistToPreferences = false,
+        inPictureInPictureMode = isInPictureInPictureMode,
+      )
+    }
     pipHelper.onPictureInPictureModeChanged(isInPictureInPictureMode)
+    if (!isInPictureInPictureMode) {
+      pipHelper.updatePictureInPictureParams()
+    }
 
     activity.binding.controls.alpha = if (isInPictureInPictureMode) 0f else 1f
 
