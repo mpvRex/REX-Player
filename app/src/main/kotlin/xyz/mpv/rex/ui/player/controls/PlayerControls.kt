@@ -1219,6 +1219,7 @@ fun PlayerControls(
               val size =
                 when {
                   inGroup && run -> ControlStyle.CAPSULE_HEIGHT
+                  inGroup -> 44.dp
                   button == PlayerButton.MEDIA_PLAY_PAUSE -> if (run) 46.dp else 60.dp
                   else -> if (run) 38.dp else 44.dp
                 }
