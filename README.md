@@ -20,10 +20,6 @@
   <a href="https://trendshift.io/repositories/65794?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-65794" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/65794/daily?language=Kotlin" alt="mpvRex%2FREX-Player | Trendshift" width="250" height="55"/></a>
 </p>
 
-
-> [!NOTE]
-> **Repository moved**: from `sfsakhawat999/mpvRex` to [mpvRex/REX-Player](https://github.com/mpvRex/REX-Player). Old links will redirect automatically.
-
 REX Player is an advanced, customizable video player for Android. It combines the versatility of libmpv with a modern Jetpack Compose interface and unique user-centric features.
 
 ---
