@@ -393,6 +393,8 @@ class PlayerActivity :
         viewModel.onSkipSilenceStartFile()
         webSubtitlesJob?.cancel()
         webSubtitlesJob = null
+        autoloadSubtitlesJob?.cancel()
+        autoloadSubtitlesJob = null
 
         if (!isQualitySwitching) {
            if (
@@ -652,6 +654,7 @@ class PlayerActivity :
   private var currentResolvedStream: ResolvedStream? = null
   private var isQualitySwitching = false
   private var webSubtitlesJob: kotlinx.coroutines.Job? = null
+  private var autoloadSubtitlesJob: kotlinx.coroutines.Job? = null
   internal var isOrientationRestored: Boolean
     get() = orientationController.isOrientationRestored
     set(value) {
@@ -1617,6 +1620,8 @@ class PlayerActivity :
 
       webSubtitlesJob?.cancel()
       webSubtitlesJob = null
+      autoloadSubtitlesJob?.cancel()
+      autoloadSubtitlesJob = null
 
       cleanupMPV()
       cleanupAudio()
@@ -1669,28 +1674,30 @@ class PlayerActivity :
     }
 
     MPVLifecycleLock.onTeardownStart()
-    try {
+    mpvInitialized = false
+    runCatching {
+      MPVLib.removeObserver(playerObserver)
+
+      if (isReady) {
+        MPVLib.setPropertyBoolean("pause", true)
+        MPVLib.command("quit")
+      }
+
+      // Explicitly detach Surface and set VO to null so Android RenderThread drops ANativeWindow mutexes
       runCatching {
-        MPVLib.removeObserver(playerObserver)
+        MPVLib.setPropertyString("vo", "null")
+        MPVLib.detachSurface()
+      }
+    }.onFailure { e ->
+      Log.e(TAG, "Error preparing MPV teardown", e)
+    }
 
-        if (isReady) {
-          MPVLib.setPropertyBoolean("pause", true)
-          MPVLib.command("quit")
-        }
-
-        // Explicitly detach Surface and set VO to null so Android RenderThread drops ANativeWindow mutexes
-        runCatching {
-          MPVLib.setPropertyString("vo", "null")
-          MPVLib.detachSurface()
-        }
-
+    MPVLifecycleLock.runNativeDestroy {
+      runCatching {
         MPVLib.destroy()
-        mpvInitialized = false
       }.onFailure { e ->
         Log.e(TAG, "Error cleaning up MPV", e)
       }
-    } finally {
-      MPVLifecycleLock.onTeardownComplete()
     }
   }
 
@@ -2563,8 +2570,10 @@ class PlayerActivity :
       ytDlClient.requiresYtdl(
         viewModel.playlistManager.getCurrentUri()?.toString() ?: parsePathFromIntent(intent) ?: "",
       )
+    autoloadSubtitlesJob?.cancel()
+    autoloadSubtitlesJob = null
     if (subtitlesPreferences.autoloadMatchingSubtitles.get() && !isWebStream) {
-      lifecycleScope.launch {
+      autoloadSubtitlesJob = lifecycleScope.launch {
         // For network files played via proxy (SMB/WebDAV/FTP), use the original network file path
         val networkFilePath = intent.getStringExtra("network_file_path")
         val networkConnectionId = intent.getLongExtra("network_connection_id", -1L)
@@ -2897,10 +2906,17 @@ class PlayerActivity :
           ?: locale?.displayLanguage?.takeIf { it.isNotBlank() }
           ?: lang
 
+        var executed = false
         runCatching {
-          MPVLib.command("sub-add", subUrl, "auto", friendlyTitle, lang)
+          executed = MPVLifecycleLock.withNativeAccess {
+            MPVLib.command("sub-add", subUrl, "auto", friendlyTitle, lang)
+            true
+          } == true
         }.onFailure { e ->
           Log.w(TAG, "Failed to add web subtitle for $lang: ${e.message}")
+        }
+        if (!executed && (!MPVLifecycleLock.isNativeInitialized || MPVLifecycleLock.isTearingDown.value)) {
+          break
         }
         delay(40)
       }

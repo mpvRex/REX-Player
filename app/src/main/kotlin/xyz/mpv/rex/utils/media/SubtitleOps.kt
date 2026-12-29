@@ -4,12 +4,18 @@ import android.util.Log
 import xyz.mpv.rex.preferences.SubtitlesPreferences
 import xyz.mpv.rex.repository.NetworkRepository
 import xyz.mpv.rex.ui.browser.networkstreaming.proxy.NetworkStreamingProxy
+import xyz.mpv.rex.ui.player.MPVLifecycleLock
 import `is`.xyz.mpv.MPVLib
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import org.koin.core.component.get
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.Locale
 
 /**
@@ -18,20 +24,19 @@ import java.util.Locale
  */
 object SubtitleOps : KoinComponent {
   private const val TAG = "SubtitleOps"
-  private val networkRepository: NetworkRepository by inject()
-  private val subtitlesPreferences: SubtitlesPreferences by inject()
-  private val context: android.content.Context by inject()
+  private const val HTTP_PROBE_TIMEOUT_MS = 2000
+  private val networkRepository: NetworkRepository get() = get()
+  private val subtitlesPreferences: SubtitlesPreferences get() = get()
+  private val context: android.content.Context get() = get()
 
-  private fun shouldSkipNetworkSubtitleAutoload(videoFilePath: String, videoFileName: String): Boolean {
-    val p = videoFilePath.lowercase(Locale.getDefault())
-    val n = videoFileName.lowercase(Locale.getDefault())
+  internal fun shouldSkipNetworkSubtitleAutoload(videoFilePath: String, videoFileName: String): Boolean {
+    val p = videoFilePath.lowercase(Locale.ROOT)
+    val n = videoFileName.lowercase(Locale.ROOT)
 
-    // Web streaming URLs (YouTube, Twitch, Vimeo, direct CDN URLs) should never autoload sidecar subtitles
     if (p.startsWith("http://") || p.startsWith("https://")) {
-      if (p.contains("youtube.com") || p.contains("youtu.be") || p.contains("googlevideo.com") ||
-          p.contains("twitch.tv") || p.contains("vimeo.com") || p.contains("dailymotion.com") ||
-          p.contains("facebook.com") || p.contains("tiktok.com") || p.contains("instagram.com") ||
-          p.contains("twitter.com") || p.contains("x.com") || !HttpUtils.isDirectMediaUrl(android.net.Uri.parse(p))) {
+      val parsedUri = android.net.Uri.parse(videoFilePath)
+      val hasQuery = !parsedUri?.query.isNullOrEmpty() || videoFilePath.contains('?')
+      if (hasQuery || !HttpUtils.isDirectMediaUrl(parsedUri)) {
         return true
       }
     }
@@ -46,10 +51,43 @@ object SubtitleOps : KoinComponent {
     return looksLikePlaylist || genericName
   }
 
+  internal fun httpSubtitleExists(subtitleUrl: String): Boolean {
+    var connection: HttpURLConnection? = null
+    return try {
+      connection = (URL(subtitleUrl).openConnection() as HttpURLConnection).apply {
+        requestMethod = "HEAD"
+        connectTimeout = HTTP_PROBE_TIMEOUT_MS
+        readTimeout = HTTP_PROBE_TIMEOUT_MS
+        instanceFollowRedirects = true
+      }
+      val code = connection.responseCode
+      if (code !in 200..299) return false
+      val contentType = connection.contentType?.lowercase(Locale.ROOT).orEmpty()
+      !contentType.startsWith("text/html")
+    } catch (_: Exception) {
+      false
+    } finally {
+      connection?.disconnect()
+    }
+  }
+
   suspend fun autoloadSubtitles(
     videoFilePath: String,
     videoFileName: String,
     networkConnectionId: Long = -1L,
+  ) = autoloadSubtitlesInternal(videoFilePath, videoFileName, networkConnectionId)
+
+  internal suspend fun autoloadSubtitlesInternal(
+    videoFilePath: String,
+    videoFileName: String,
+    networkConnectionId: Long = -1L,
+    subAdd: (url: String, flag: String, title: String?) -> Unit = { url, flag, title ->
+      if (title != null) {
+        MPVLib.command("sub-add", url, flag, title)
+      } else {
+        MPVLib.command("sub-add", url, flag)
+      }
+    },
   ) = withContext(Dispatchers.IO) {
     try {
       // Skip file descriptor URIs (these don't have a parent directory concept)
@@ -61,7 +99,7 @@ object SubtitleOps : KoinComponent {
       // Check if this is a network file with connection ID (SMB/FTP/WebDAV via proxy)
       if (networkConnectionId != -1L) {
         // For network files, scan the directory using network client
-        autoloadNetworkFileSubtitles(videoFilePath, videoFileName, networkConnectionId)
+        autoloadNetworkFileSubtitles(videoFilePath, videoFileName, networkConnectionId, subAdd)
         return@withContext
       }
 
@@ -74,11 +112,13 @@ object SubtitleOps : KoinComponent {
           return@withContext
         }
         // For network streams, try to load subtitles with common extensions
-        autoloadNetworkSubtitles(videoFilePath, videoFileName)
+        autoloadNetworkSubtitles(videoFilePath, videoFileName, subAdd)
       } else {
         // For local files, scan the directory
-        autoloadLocalSubtitles(videoFilePath, videoFileName)
+        autoloadLocalSubtitles(videoFilePath, videoFileName, subAdd)
       }
+    } catch (e: CancellationException) {
+      throw e
     } catch (e: Exception) {
       Log.e(TAG, "Error loading subtitles", e)
     }
@@ -92,6 +132,7 @@ object SubtitleOps : KoinComponent {
     videoFilePath: String,
     videoFileName: String,
     networkConnectionId: Long,
+    subAdd: (url: String, flag: String, title: String?) -> Unit,
   ) {
     try {
       Log.d(TAG, "Autoloading subtitles for network file: $videoFilePath")
@@ -146,7 +187,12 @@ object SubtitleOps : KoinComponent {
       }
       
       // Keep mpv calls off the main thread for network-backed subtitle sources to avoid ANRs.
-      subtitles.forEachIndexed { index, subtitle ->
+      for ((index, subtitle) in subtitles.withIndex()) {
+        if (!currentCoroutineContext().isActive) return
+        if (!MPVLifecycleLock.isNativeInitialized || MPVLifecycleLock.isTearingDown.value) {
+          Log.d(TAG, "Stopping network file subtitle autoload during teardown")
+          return
+        }
         try {
           // Extract just the filename without path for display
           // Handle both forward slashes and backslashes
@@ -172,29 +218,41 @@ object SubtitleOps : KoinComponent {
             mimeType = "text/plain",
           )
 
-          // Get current subtitle track count before adding
-          val trackCountBefore = MPVLib.getPropertyInt("track-list/count") ?: 0
-
-          // Use "select" for the first subtitle unless disabled by default, "auto" for others
           val disableByDefault = subtitlesPreferences.disableSubtitlesByDefault.get()
           val flag = if (index == 0 && !disableByDefault) "select" else "auto"
-          MPVLib.command("sub-add", proxyUrl, flag)
 
-          // Set the title for the newly added subtitle track
-          val trackCountAfter = MPVLib.getPropertyInt("track-list/count") ?: 0
-          if (trackCountAfter > trackCountBefore) {
-            val newTrackIndex = trackCountAfter - 1
-            runCatching {
-              MPVLib.setPropertyString("track-list/$newTrackIndex/title", displayName)
+          val loaded = MPVLifecycleLock.withNativeAccess {
+            // Get current subtitle track count before adding
+            val trackCountBefore = MPVLib.getPropertyInt("track-list/count") ?: 0
+
+            // Use "select" for the first subtitle unless disabled by default, "auto" for others
+            subAdd(proxyUrl, flag, null)
+
+            // Set the title for the newly added subtitle track
+            val trackCountAfter = MPVLib.getPropertyInt("track-list/count") ?: 0
+            if (trackCountAfter > trackCountBefore) {
+              val newTrackIndex = trackCountAfter - 1
+              runCatching {
+                MPVLib.setPropertyString("track-list/$newTrackIndex/title", displayName)
+              }
+              Log.d(TAG, "Loaded network subtitle: '$displayName' (track $newTrackIndex) via proxy (flag=$flag)")
+            } else {
+              Log.d(TAG, "Loaded network subtitle: '$displayName' via proxy (flag=$flag)")
             }
-            Log.d(TAG, "Loaded network subtitle: '$displayName' (track $newTrackIndex) via proxy (flag=$flag)")
-          } else {
-            Log.d(TAG, "Loaded network subtitle: '$displayName' via proxy (flag=$flag)")
+            true
           }
+          if (loaded == null) {
+            Log.d(TAG, "Stopping network file subtitle autoload; native MPV unavailable")
+            return
+          }
+        } catch (e: CancellationException) {
+          throw e
         } catch (e: Exception) {
           Log.e(TAG, "Failed to load subtitle ${subtitle.name}: ${e.message}", e)
         }
       }
+    } catch (e: CancellationException) {
+      throw e
     } catch (e: Exception) {
       Log.e(TAG, "Error autoloading network subtitles", e)
     }
@@ -203,6 +261,7 @@ object SubtitleOps : KoinComponent {
   private suspend fun autoloadLocalSubtitles(
     videoFilePath: String,
     videoFileName: String,
+    subAdd: (url: String, flag: String, title: String?) -> Unit,
   ) {
     val videoFile = File(videoFilePath)
     val videoDirectory = videoFile.parentFile ?: return
@@ -217,7 +276,8 @@ object SubtitleOps : KoinComponent {
 
     if (subtitles.isNotEmpty()) {
       withContext(Dispatchers.Main) {
-        subtitles.forEachIndexed { index, subtitle ->
+        for ((index, subtitle) in subtitles.withIndex()) {
+          if (!isActive) break
           // MPV command format: sub-add <url> [<flags> [<title>]]
           // Use "select" for the first autoloaded subtitle unless disabled by default
           val disableByDefault = subtitlesPreferences.disableSubtitlesByDefault.get()
@@ -228,7 +288,14 @@ object SubtitleOps : KoinComponent {
             subtitle,
             preferredEncoding
           )
-          MPVLib.command("sub-add", normalizedPath, flag, subtitle.name)
+          val executed = MPVLifecycleLock.withNativeAccess {
+            subAdd(normalizedPath, flag, subtitle.name)
+            true
+          }
+          if (executed == null) {
+            Log.d(TAG, "Stopping local subtitle autoload; native MPV unavailable")
+            break
+          }
           Log.d(TAG, "Loaded local subtitle: ${subtitle.name} (flag=$flag, path=$normalizedPath)")
         }
       }
@@ -238,6 +305,7 @@ object SubtitleOps : KoinComponent {
   private suspend fun autoloadNetworkSubtitles(
     videoFilePath: String,
     videoFileName: String,
+    subAdd: (url: String, flag: String, title: String?) -> Unit,
   ) {
     // Get base name without extension
     val baseName = videoFileName.substringBeforeLast('.')
@@ -251,18 +319,36 @@ object SubtitleOps : KoinComponent {
     // Common subtitle extensions to try
     val subtitleExtensions = listOf("srt", "ass", "ssa", "vtt", "sub")
 
+    val isHttp =
+      videoFilePath.startsWith("http://", ignoreCase = true) ||
+        videoFilePath.startsWith("https://", ignoreCase = true)
+
     // Keep mpv calls off the main thread for network URLs to avoid ANRs.
     // Try each subtitle extension
-    subtitleExtensions.forEachIndexed { index, ext ->
+    var loadedCount = 0
+    for (ext in subtitleExtensions) {
+      if (!currentCoroutineContext().isActive) return
       val subtitleUrl = "$baseUrl$baseName.$ext"
       try {
-        // Try to add the subtitle - MPV will handle if it doesn't exist
-        // Use "auto" flag so MPV doesn't select it if it's not found
-        // Only use "select" for the first one (.srt) unless disabled by default
+        // For HTTP(S), verify the sidecar subtitle exists before handing it to libmpv.
+        if (isHttp && !httpSubtitleExists(subtitleUrl)) {
+          continue
+        }
+        if (!currentCoroutineContext().isActive) return
         val disableByDefault = subtitlesPreferences.disableSubtitlesByDefault.get()
-        val flag = if (index == 0 && !disableByDefault) "select" else "auto"
-        MPVLib.command("sub-add", subtitleUrl, flag, "$baseName.$ext")
+        val flag = if (loadedCount == 0 && !disableByDefault) "select" else "auto"
+        val executed = MPVLifecycleLock.withNativeAccess {
+          subAdd(subtitleUrl, flag, "$baseName.$ext")
+          true
+        }
+        if (executed == null) {
+          Log.d(TAG, "Stopping network subtitle autoload; native MPV unavailable")
+          return
+        }
+        loadedCount++
         Log.d(TAG, "Attempting to load network subtitle: $subtitleUrl (flag=$flag)")
+      } catch (e: CancellationException) {
+        throw e
       } catch (e: Exception) {
         Log.d(TAG, "Could not load network subtitle $subtitleUrl: ${e.message}")
       }
