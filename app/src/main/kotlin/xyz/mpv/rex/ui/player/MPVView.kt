@@ -367,6 +367,8 @@ class MPVView(
       "sub-text" to MPVLib.MpvFormat.MPV_FORMAT_STRING,
       "sub-visibility" to MPVLib.MpvFormat.MPV_FORMAT_FLAG,
       xyz.mpv.rex.ui.player.managers.AudioFilterLabels.SKIP_SILENCE_METADATA_PROPERTY to MPVLib.MpvFormat.MPV_FORMAT_STRING,
+      `is`.xyz.mpv.skipsilence.NativeSkipSilenceProperties.ACTIVE to MPVLib.MpvFormat.MPV_FORMAT_FLAG,
+      `is`.xyz.mpv.skipsilence.NativeSkipSilenceProperties.SAVED_MS to MPVLib.MpvFormat.MPV_FORMAT_INT64,
       "chapter" to MPVLib.MpvFormat.MPV_FORMAT_INT64,
       "volume" to MPVLib.MpvFormat.MPV_FORMAT_INT64,
       "hwdec-current" to MPVLib.MpvFormat.MPV_FORMAT_STRING,

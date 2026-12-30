@@ -40,6 +40,8 @@ class PlaybackSpeedController(
   private val setMpvSpeed: (Float) -> Unit = { speed ->
     MPVLib.setPropertyFloat("speed", speed)
   },
+  private val writeSilenceBoostToMpv: Boolean = true,
+  private val onGestureOverrideChanged: ((Boolean) -> Unit)? = null,
   private val onSpeedStateChanged: (
     (
       isSkippingSilence: Boolean,
@@ -82,6 +84,7 @@ class PlaybackSpeedController(
 
   private var lastAppliedSpeed: Float? = null
   private var lastEmittedSnapshot: SpeedStateSnapshot? = null
+  private var lastNotifiedGestureOverridden: Boolean = false
   private val pendingEchoes = ArrayDeque<Float>()
 
   /**
@@ -266,14 +269,15 @@ class PlaybackSpeedController(
     )
 
     if (!canAccessMpv()) return snapshot
+    val mpvTargetSpeed = if (writeSilenceBoostToMpv) effective else (gesture ?: base)
     val previous = lastAppliedSpeed
-    if (previous == null || abs(effective - previous) > SPEED_EPSILON) {
-      lastAppliedSpeed = effective
+    if (previous == null || abs(mpvTargetSpeed - previous) > SPEED_EPSILON) {
+      lastAppliedSpeed = mpvTargetSpeed
       if (pendingEchoes.size >= MAX_PENDING_ECHOES) {
         pendingEchoes.removeFirst()
       }
-      pendingEchoes.addLast(effective)
-      runCatching { setMpvSpeed(effective) }
+      pendingEchoes.addLast(mpvTargetSpeed)
+      runCatching { setMpvSpeed(mpvTargetSpeed) }
     }
     return snapshot
   }
@@ -296,6 +300,10 @@ class PlaybackSpeedController(
   }
 
   private fun emitSpeedState(snapshot: SpeedStateSnapshot) {
+    if (snapshot.isGestureOverridden != lastNotifiedGestureOverridden) {
+      lastNotifiedGestureOverridden = snapshot.isGestureOverridden
+      onGestureOverrideChanged?.invoke(snapshot.isGestureOverridden)
+    }
     onSpeedStateChanged?.invoke(
       snapshot.isSkippingSilence,
       snapshot.baseSpeed,

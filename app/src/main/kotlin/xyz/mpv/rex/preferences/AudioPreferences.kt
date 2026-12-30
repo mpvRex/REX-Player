@@ -1,12 +1,12 @@
 package xyz.mpv.rex.preferences
 
 import androidx.annotation.StringRes
+import `is`.xyz.mpv.skipsilence.SkipSilenceConfig
+import `is`.xyz.mpv.skipsilence.SkipSilenceMode
+import `is`.xyz.mpv.skipsilence.SkipSilenceSource
 import xyz.mpv.rex.R
 import xyz.mpv.rex.preferences.preference.PreferenceStore
 import xyz.mpv.rex.preferences.preference.getEnum
-import xyz.mpv.rex.ui.player.managers.SkipSilenceConfig
-import xyz.mpv.rex.ui.player.managers.SkipSilenceMode
-import xyz.mpv.rex.ui.player.managers.SkipSilenceSource
 
 class AudioPreferences(
   preferenceStore: PreferenceStore,

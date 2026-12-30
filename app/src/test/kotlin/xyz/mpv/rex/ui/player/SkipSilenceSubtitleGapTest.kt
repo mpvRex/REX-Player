@@ -6,18 +6,18 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import `is`.xyz.mpv.skipsilence.SkipSilenceBoostSource
+import `is`.xyz.mpv.skipsilence.SkipSilenceConfig
+import `is`.xyz.mpv.skipsilence.SkipSilenceController
+import `is`.xyz.mpv.skipsilence.SkipSilenceEngine
+import `is`.xyz.mpv.skipsilence.SkipSilenceFallbackReason
+import `is`.xyz.mpv.skipsilence.SkipSilenceMode
+import `is`.xyz.mpv.skipsilence.SkipSilenceSource
+import `is`.xyz.mpv.skipsilence.SkipSilenceState
+import `is`.xyz.mpv.skipsilence.SubtitleCue
+import `is`.xyz.mpv.skipsilence.SubtitleCueData
+import `is`.xyz.mpv.skipsilence.SubtitleTrackStatus
 import xyz.mpv.rex.ui.player.managers.AudioFilterManager
-import xyz.mpv.rex.ui.player.managers.SkipSilenceBoostSource
-import xyz.mpv.rex.ui.player.managers.SkipSilenceConfig
-import xyz.mpv.rex.ui.player.managers.SkipSilenceEngine
-import xyz.mpv.rex.ui.player.managers.SkipSilenceFallbackReason
-import xyz.mpv.rex.ui.player.managers.SkipSilenceManager
-import xyz.mpv.rex.ui.player.managers.SkipSilenceMode
-import xyz.mpv.rex.ui.player.managers.SkipSilenceSource
-import xyz.mpv.rex.ui.player.managers.SkipSilenceState
-import xyz.mpv.rex.ui.player.managers.SubtitleCue
-import xyz.mpv.rex.ui.player.managers.SubtitleCueData
-import xyz.mpv.rex.ui.player.managers.SubtitleTrackStatus
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SkipSilenceSubtitleGapTest {
@@ -30,6 +30,29 @@ class SkipSilenceSubtitleGapTest {
       executeCommand = { commands.add(it.toList()) },
     )
 
+  private fun legacyManager(
+    scope: kotlinx.coroutines.CoroutineScope,
+    audioFilterManager: AudioFilterManager,
+    onSilenceBoostChanged: (Float?) -> Unit = {},
+    onTrimSeekRequested: (Double) -> Unit = {},
+    onPreScanRequested: (Boolean) -> Unit = {},
+    onSubtitlePreScanRequested: (Boolean) -> Unit = {},
+    postSeekSettleMs: Long = SkipSilenceController.DEFAULT_POST_SEEK_SETTLE_MS,
+    onBoostSourceChanged: (SkipSilenceBoostSource) -> Unit = {},
+  ): SkipSilenceController = SkipSilenceController(
+    scope = scope,
+    onLiveFilterChanged = { audioFilterManager.setSkipSilence(it) },
+    onSilenceBoostChanged = onSilenceBoostChanged,
+    onTrimSeekRequested = onTrimSeekRequested,
+    onPreScanRequested = onPreScanRequested,
+    onSubtitlePreScanRequested = onSubtitlePreScanRequested,
+    postSeekSettleMs = postSeekSettleMs,
+    onBoostSourceChanged = onBoostSourceChanged,
+    useNativeMpvAudioFf = false,
+    envelopeHysteresisDb = 0,
+    envelopeSpeechHangoverMs = 0,
+  )
+
   @Test
   fun `prescanned subtitle gaps support Trim and Fast forward with edge buffers and sub-delay`() = runTest {
     val commands = mutableListOf<List<String>>()
@@ -39,7 +62,7 @@ class SkipSilenceSubtitleGapTest {
     val subScans = mutableListOf<Boolean>()
     val sources = mutableListOf<SkipSilenceBoostSource>()
 
-    val manager = SkipSilenceManager(
+    val manager = legacyManager(
       scope = this,
       audioFilterManager = noopFilterManager(commands),
       onSilenceBoostChanged = { boosts.add(it) },
@@ -126,7 +149,7 @@ class SkipSilenceSubtitleGapTest {
     val subScans = mutableListOf<Boolean>()
     val sources = mutableListOf<SkipSilenceBoostSource>()
 
-    val manager = SkipSilenceManager(
+    val manager = legacyManager(
       scope = this,
       audioFilterManager = noopFilterManager(mutableListOf()),
       onSilenceBoostChanged = {},
@@ -179,7 +202,7 @@ class SkipSilenceSubtitleGapTest {
   @Test
   fun `toggling ignoreSdh off recovers from NO_SPOKEN_CUES fallback without rescanning`() = runTest {
     val subScans = mutableListOf<Boolean>()
-    val manager = SkipSilenceManager(
+    val manager = legacyManager(
       scope = this,
       audioFilterManager = noopFilterManager(mutableListOf()),
       onSilenceBoostChanged = {},
@@ -229,7 +252,7 @@ class SkipSilenceSubtitleGapTest {
     val audioScans = mutableListOf<Boolean>()
     val sources = mutableListOf<SkipSilenceBoostSource>()
 
-    val manager = SkipSilenceManager(
+    val manager = legacyManager(
       scope = this,
       audioFilterManager = noopFilterManager(mutableListOf()),
       onSilenceBoostChanged = {},
@@ -281,7 +304,7 @@ class SkipSilenceSubtitleGapTest {
   @Test
   fun `toggling ignoreSdh off recovers ASS styled signs without rescanning`() = runTest {
     val subScans = mutableListOf<Boolean>()
-    val manager = SkipSilenceManager(
+    val manager = legacyManager(
       scope = this,
       audioFilterManager = noopFilterManager(mutableListOf()),
       onSilenceBoostChanged = {},

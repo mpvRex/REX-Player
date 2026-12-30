@@ -39,10 +39,10 @@ import xyz.mpv.rex.preferences.AudioChannels
 import xyz.mpv.rex.preferences.AudioPreferences
 import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.ui.player.TrackNode
-import xyz.mpv.rex.ui.player.managers.SkipSilenceConfig
-import xyz.mpv.rex.ui.player.managers.SkipSilenceFallbackReason
-import xyz.mpv.rex.ui.player.managers.SkipSilenceMode
-import xyz.mpv.rex.ui.player.managers.SkipSilenceSource
+import `is`.xyz.mpv.skipsilence.SkipSilenceConfig
+import `is`.xyz.mpv.skipsilence.SkipSilenceFallbackReason
+import `is`.xyz.mpv.skipsilence.SkipSilenceMode
+import `is`.xyz.mpv.skipsilence.SkipSilenceSource
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.koin.compose.koinInject

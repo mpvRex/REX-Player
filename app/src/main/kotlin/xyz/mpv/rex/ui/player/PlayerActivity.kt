@@ -386,6 +386,16 @@ class PlayerActivity :
         viewModel.skipSilenceManager.onLevelMetadataChanged(levelDb)
       }
 
+      override fun onNativeSkipSilenceActiveChanged(active: Boolean) {
+        if (!mpvInitialized || player.isExiting || isFinishing) return
+        viewModel.onNativeSkipSilenceActiveChanged(active)
+      }
+
+      override fun onNativeSkipSilenceSavedMsChanged(savedMs: Long) {
+        if (!mpvInitialized || player.isExiting || isFinishing) return
+        viewModel.onNativeSkipSilenceSavedMsChanged(savedMs)
+      }
+
       override fun onLuaInvocation(property: String, value: String) {
         viewModel.handleLuaInvocation(property, value)
       }
@@ -1669,7 +1679,7 @@ class PlayerActivity :
 
     player.isExiting = true
     viewModel.playbackManager.cancelPendingJobs()
-    runCatching { viewModel.teardownSkipSilenceAndSpeed() }
+    runCatching { viewModel.teardownSkipSilenceAndSpeed(preserveNativeAudioFf = inheritedNativeSession) }
 
     // Stop media notification service when activity is destroyed
     endBackgroundPlayback()

@@ -4,12 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import xyz.mpv.rex.ui.player.managers.SubtitleCue
-import xyz.mpv.rex.ui.player.managers.SubtitleCueData
-import xyz.mpv.rex.ui.player.managers.SubtitleCueScanner
-import xyz.mpv.rex.ui.player.managers.SubtitleGapFilter
-import xyz.mpv.rex.ui.player.managers.SubtitleTrackStatus
-import xyz.mpv.rex.ui.player.managers.decodeSubtitleCueData
+import `is`.xyz.mpv.skipsilence.SubtitleCue
+import `is`.xyz.mpv.skipsilence.SubtitleCueData
+import `is`.xyz.mpv.skipsilence.SubtitleCueScanner
+import `is`.xyz.mpv.skipsilence.SubtitleGapFilter
+import `is`.xyz.mpv.skipsilence.SubtitleTrackStatus
+import `is`.xyz.mpv.skipsilence.decodeSubtitleCueData
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
 

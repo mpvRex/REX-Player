@@ -13,12 +13,12 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import xyz.mpv.rex.ui.player.managers.AudioEnvelope
-import xyz.mpv.rex.ui.player.managers.AudioEnvelopeScanner
-import xyz.mpv.rex.ui.player.managers.ScanTarget
-import xyz.mpv.rex.ui.player.managers.SkippableWindow
-import xyz.mpv.rex.ui.player.managers.computeSkippableWindow
-import xyz.mpv.rex.ui.player.managers.findActiveWindow
+import `is`.xyz.mpv.skipsilence.AudioEnvelope
+import `is`.xyz.mpv.skipsilence.AudioEnvelopeScanner
+import `is`.xyz.mpv.skipsilence.ScanTarget
+import `is`.xyz.mpv.skipsilence.SkippableWindow
+import `is`.xyz.mpv.skipsilence.computeSkippableWindow
+import `is`.xyz.mpv.skipsilence.findActiveWindow
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AudioEnvelopeTest {
@@ -75,7 +75,13 @@ class AudioEnvelopeTest {
     val chunk2 = ByteArray(20) { i -> if (i < 10) (-60).toByte() else (-12).toByte() }
     envelope.mergeChunk(startBin = 80, chunkBins = chunk2, isEof = false)
 
-    val windows = envelope.extractSkippableWindows(thresholdDb = -30, minDurationMs = 1500, edgeBufferMs = 500)
+    val windows = envelope.extractSkippableWindows(
+      thresholdDb = -30,
+      minDurationMs = 1500,
+      edgeBufferMs = 500,
+      hysteresisDb = 0,
+      speechHangoverMs = 0,
+    )
     assertEquals(1, windows.size)
     assertEquals(1.0, windows[0].rawStartSec, 0.001)
     assertEquals(4.5, windows[0].rawEndSec, 0.001)
@@ -90,11 +96,47 @@ class AudioEnvelopeTest {
     val bins = ByteArray(60) { i -> if (i < 10) (-10).toByte() else (-80).toByte() }
     envelope.mergeChunk(startBin = 0, chunkBins = bins, isEof = true)
 
-    val windows = envelope.extractSkippableWindows(thresholdDb = -30, minDurationMs = 1500, edgeBufferMs = 500)
+    val windows = envelope.extractSkippableWindows(
+      thresholdDb = -30,
+      minDurationMs = 1500,
+      edgeBufferMs = 500,
+      hysteresisDb = 0,
+      speechHangoverMs = 0,
+    )
     assertEquals(1, windows.size)
     assertEquals(1.0, windows[0].skipStartSec, 0.001)
     assertEquals(2.5, windows[0].skipEndSec, 0.001)
     assertNull(envelope.firstUnscannedBin(0, 200))
+  }
+
+  @Test
+  fun `extractSkippableWindows applies Schmitt hysteresis and speech hangover to protect trailing syllables`() {
+    val envelope = AudioEnvelope(binDurationMs = 20)
+    // 0.0..0.5s speech (-10 dB), 0.5..0.6s quiet tail (-31 dB, above enter=-33 dB),
+    // 0.6..3.6s deep silence (-60 dB), 3.6..4.0s speech (-10 dB)
+    val bins = ByteArray(200) { i ->
+      when {
+        i < 25 -> (-10).toByte()
+        i < 30 -> (-31).toByte()
+        i < 180 -> (-60).toByte()
+        else -> (-10).toByte()
+      }
+    }
+    envelope.mergeChunk(startBin = 0, chunkBins = bins, isEof = true)
+
+    val windows = envelope.extractSkippableWindows(
+      thresholdDb = -30,
+      minDurationMs = 1500,
+      edgeBufferMs = 300,
+      hysteresisDb = 3,
+      speechHangoverMs = 100,
+    )
+    assertEquals(1, windows.size)
+    // Silence starts after -31 dB tail (0.6s) + 100ms hangover (5 bins) = 0.7s
+    assertEquals(0.7, windows[0].rawStartSec, 0.001)
+    assertEquals(3.6, windows[0].rawEndSec, 0.001)
+    assertEquals(1.0, windows[0].skipStartSec, 0.001)
+    assertEquals(3.3, windows[0].skipEndSec, 0.001)
   }
 
   @Test

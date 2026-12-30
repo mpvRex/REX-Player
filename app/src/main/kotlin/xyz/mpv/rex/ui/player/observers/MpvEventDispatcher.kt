@@ -2,6 +2,7 @@ package xyz.mpv.rex.ui.player.observers
 
 import `is`.xyz.mpv.MPVLib
 import `is`.xyz.mpv.MPVNode
+import `is`.xyz.mpv.skipsilence.NativeSkipSilenceProperties
 import xyz.mpv.rex.ui.player.managers.AudioFilterLabels
 
 /**
@@ -30,6 +31,8 @@ class MpvEventDispatcher(
     fun onSubtitleVisibilityChanged(visible: Boolean)
     fun onTrackListChanged()
     fun onSkipSilenceLevelChanged(levelDb: String)
+    fun onNativeSkipSilenceActiveChanged(active: Boolean) {}
+    fun onNativeSkipSilenceSavedMsChanged(savedMs: Long) {}
     fun onLuaInvocation(property: String, value: String)
     fun onStartFile()
     fun onFileLoaded()
@@ -49,6 +52,7 @@ class MpvEventDispatcher(
       "video-params/w",
       "video-params/h" -> listener.onVideoDimensionChanged(property, value)
       "duration" -> listener.onDurationChanged(value.toDouble())
+      NativeSkipSilenceProperties.SAVED_MS -> listener.onNativeSkipSilenceSavedMsChanged(value)
     }
   }
 
@@ -59,6 +63,7 @@ class MpvEventDispatcher(
       "seeking" -> listener.onSeekingChanged(value)
       "eof-reached" -> listener.onEofReached(value)
       "sub-visibility" -> listener.onSubtitleVisibilityChanged(value)
+      NativeSkipSilenceProperties.ACTIVE -> listener.onNativeSkipSilenceActiveChanged(value)
     }
   }
 

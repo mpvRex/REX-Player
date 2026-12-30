@@ -2,8 +2,8 @@ package xyz.mpv.rex.ui.player
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import xyz.mpv.rex.ui.player.managers.SkipSilenceBoostSource
-import xyz.mpv.rex.ui.player.managers.SkipSilenceTimeTracker
+import `is`.xyz.mpv.skipsilence.SkipSilenceBoostSource
+import `is`.xyz.mpv.skipsilence.SkipSilenceTimeTracker
 
 class SkipSilenceTimeTrackerTest {
 

@@ -8,15 +8,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import xyz.mpv.rex.ui.player.managers.AudioEnvelope
+import `is`.xyz.mpv.skipsilence.AudioEnvelope
+import `is`.xyz.mpv.skipsilence.NativeSkipSilenceBridge
+import `is`.xyz.mpv.skipsilence.SkipSilenceConfig
+import `is`.xyz.mpv.skipsilence.SkipSilenceController
+import `is`.xyz.mpv.skipsilence.SkipSilenceEngine
+import `is`.xyz.mpv.skipsilence.SkipSilenceMode
+import `is`.xyz.mpv.skipsilence.SkipSilenceState
+import `is`.xyz.mpv.skipsilence.parseAstatsDbLevel
 import xyz.mpv.rex.ui.player.managers.AudioFilterLabels
 import xyz.mpv.rex.ui.player.managers.AudioFilterManager
-import xyz.mpv.rex.ui.player.managers.SkipSilenceConfig
-import xyz.mpv.rex.ui.player.managers.SkipSilenceEngine
-import xyz.mpv.rex.ui.player.managers.SkipSilenceManager
-import xyz.mpv.rex.ui.player.managers.SkipSilenceMode
-import xyz.mpv.rex.ui.player.managers.SkipSilenceState
-import xyz.mpv.rex.ui.player.managers.parseAstatsDbLevel
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SkipSilenceManagerTest {
@@ -42,6 +43,29 @@ class SkipSilenceManagerTest {
         }
       }
     },
+  )
+
+  private fun legacyManager(
+    scope: kotlinx.coroutines.CoroutineScope,
+    audioFilterManager: AudioFilterManager,
+    onSilenceBoostChanged: (Float?) -> Unit = {},
+    onTrimSeekRequested: (Double) -> Unit = {},
+    onPreScanRequested: (Boolean) -> Unit = {},
+    readCurrentLevelDb: () -> String? = { null },
+    postSeekSettleMs: Long = SkipSilenceController.DEFAULT_POST_SEEK_SETTLE_MS,
+    onTrimSeekConfirmed: (Long) -> Unit = {},
+  ): SkipSilenceController = SkipSilenceController(
+    scope = scope,
+    onLiveFilterChanged = { audioFilterManager.setSkipSilence(it) },
+    onSilenceBoostChanged = onSilenceBoostChanged,
+    onTrimSeekRequested = onTrimSeekRequested,
+    onPreScanRequested = onPreScanRequested,
+    readCurrentLevelDb = readCurrentLevelDb,
+    postSeekSettleMs = postSeekSettleMs,
+    onTrimSeekConfirmed = onTrimSeekConfirmed,
+    useNativeMpvAudioFf = false,
+    envelopeHysteresisDb = 0,
+    envelopeSpeechHangoverMs = 0,
   )
 
   private fun buildEnvelope(totalSec: Double, silentRanges: List<ClosedFloatingPointRange<Double>>): AudioEnvelope {
@@ -74,7 +98,7 @@ class SkipSilenceManagerTest {
     val boosts = mutableListOf<Float?>()
     val preScanRequests = mutableListOf<Boolean>()
 
-    val manager = SkipSilenceManager(
+    val manager = legacyManager(
       scope = this,
       audioFilterManager = createFilterManager(commands, afState),
       onSilenceBoostChanged = { boosts.add(it) },
@@ -126,7 +150,7 @@ class SkipSilenceManagerTest {
     val boosts = mutableListOf<Float?>()
     val preScanRequests = mutableListOf<Boolean>()
 
-    val manager = SkipSilenceManager(
+    val manager = legacyManager(
       scope = this,
       audioFilterManager = createFilterManager(commands, afState),
       onSilenceBoostChanged = { boosts.add(it) },
@@ -174,7 +198,7 @@ class SkipSilenceManagerTest {
     val boosts = mutableListOf<Float?>()
     val trimSeeks = mutableListOf<Double>()
 
-    val manager = SkipSilenceManager(
+    val manager = legacyManager(
       scope = this,
       audioFilterManager = createFilterManager(mutableListOf(), mutableListOf()),
       onSilenceBoostChanged = { boosts.add(it) },
@@ -233,7 +257,7 @@ class SkipSilenceManagerTest {
     val trimSeeks = mutableListOf<Double>()
     val boosts = mutableListOf<Float?>()
 
-    val manager = SkipSilenceManager(
+    val manager = legacyManager(
       scope = this,
       audioFilterManager = createFilterManager(mutableListOf(), mutableListOf()),
       onSilenceBoostChanged = { boosts.add(it) },
@@ -267,7 +291,7 @@ class SkipSilenceManagerTest {
   fun `audio-delay shifts prescan matching and Trim seek target accurately`() = runTest {
     val trimSeeks = mutableListOf<Double>()
 
-    val manager = SkipSilenceManager(
+    val manager = legacyManager(
       scope = this,
       audioFilterManager = createFilterManager(mutableListOf(), mutableListOf()),
       onSilenceBoostChanged = {},
@@ -307,7 +331,7 @@ class SkipSilenceManagerTest {
     val boosts = mutableListOf<Float?>()
     val preScanRequests = mutableListOf<Boolean>()
 
-    val manager = SkipSilenceManager(
+    val manager = legacyManager(
       scope = this,
       audioFilterManager = createFilterManager(commands, afState),
       onSilenceBoostChanged = { boosts.add(it) },
@@ -352,7 +376,7 @@ class SkipSilenceManagerTest {
     val boosts = mutableListOf<Float?>()
     val preScanRequests = mutableListOf<Boolean>()
 
-    val manager = SkipSilenceManager(
+    val manager = legacyManager(
       scope = this,
       audioFilterManager = createFilterManager(commands, afState),
       onSilenceBoostChanged = { boosts.add(it) },
@@ -393,5 +417,61 @@ class SkipSilenceManagerTest {
     assertEquals(SkipSilenceState.IDLE, manager.state.value)
     assertEquals(SkipSilenceEngine.NONE, manager.activeEngine.value)
     assertEquals(listOf("af", "remove", AudioFilterLabels.SKIP_SILENCE), commands.last())
+  }
+
+  @Test
+  fun `native mpv engine drives audio FF on network and local streams, yields to gesture, and preserves headless state`() = runTest {
+    val nativeEnabledCalls = mutableListOf<Boolean>()
+    val externalBoostCalls = mutableListOf<Float?>()
+    val preScanRequests = mutableListOf<Boolean>()
+    val boosts = mutableListOf<Float?>()
+
+    val fakeBridge = object : NativeSkipSilenceBridge {
+      override fun applyAudioConfig(
+        enabled: Boolean,
+        boostSpeed: Float,
+        thresholdDb: Int,
+        minDurationMs: Int,
+        edgeBufferMs: Int,
+      ) {
+        nativeEnabledCalls.add(enabled)
+      }
+
+      override fun setExternalBoostSpeed(speed: Float?) {
+        externalBoostCalls.add(speed)
+      }
+    }
+
+    val controller = SkipSilenceController(
+      scope = this,
+      onSilenceBoostChanged = { boosts.add(it) },
+      onPreScanRequested = { preScanRequests.add(it) },
+      postSeekSettleMs = 0L,
+      useNativeMpvAudioFf = true,
+      nativeBridge = fakeBridge,
+    )
+
+    // Network stream in Fast Forward uses NATIVE_MPV with zero pre-scan or live filter
+    controller.onMediaContextChanged(isNetwork = true, hasVideoTrack = true)
+    controller.updateConfig(SkipSilenceConfig(enabled = true, mode = SkipSilenceMode.FAST_FORWARD, boostSpeed = 3.0f))
+    assertEquals(SkipSilenceEngine.NATIVE_MPV, controller.activeEngine.value)
+    assertTrue(preScanRequests.isEmpty())
+    assertEquals(true, nativeEnabledCalls.last())
+
+    // Native mpv active notifications drive BOOSTING state & UI boost indicator
+    controller.onNativeSkipSilenceActiveChanged(true)
+    assertEquals(SkipSilenceState.BOOSTING, controller.state.value)
+    assertEquals(listOf<Float?>(3.0f), boosts)
+
+    // Hold-speed gesture temporarily disables native mpv Skip Silence
+    controller.setGestureOverrideActive(true)
+    assertEquals(false, nativeEnabledCalls.last())
+    controller.setGestureOverrideActive(false)
+    assertEquals(true, nativeEnabledCalls.last())
+
+    // Handoff to headless background playback preserves native mpv Audio FF without disabling it
+    val callsBeforeTeardown = nativeEnabledCalls.size
+    controller.teardown(preserveNativeAudioFf = true)
+    assertEquals(callsBeforeTeardown, nativeEnabledCalls.size)
   }
 }
