@@ -568,8 +568,8 @@ private sealed interface PendingPaletteItem {
   data class Button(val button: PlayerButton) : PendingPaletteItem
 }
 
-private val PaletteWidthLandscape = 222.dp
-private val PaletteWidthPortrait = 196.dp
+private val PaletteWidthLandscape = 180.dp
+private val PaletteWidthPortrait = 159.dp
 
 /** Space the right-hand column (Style/arrows/Remove/Save) needs so the centre does not go under it. */
 private val CenterRightReserveLandscape = 210.dp
@@ -609,7 +609,7 @@ private fun UnusedButtonsContainer(
     shadowElevation = 0.dp,
   ) {
     LazyVerticalGrid(
-      columns = GridCells.Fixed(5),
+      columns = GridCells.Fixed(4),
       contentPadding = PaddingValues(if (isPortrait) 6.dp else 8.dp),
       horizontalArrangement = Arrangement.spacedBy(if (isPortrait) 3.dp else 4.dp),
       verticalArrangement = Arrangement.spacedBy(if (isPortrait) 3.dp else 4.dp),
