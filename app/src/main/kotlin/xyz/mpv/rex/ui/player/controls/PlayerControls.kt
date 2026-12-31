@@ -2015,6 +2015,14 @@ fun PlayerControls(
         viewModel = viewModel,
         appearancePreferences = appearancePreferences,
         gradientOpacity = playerGradientOpacity,
+        onToggleOrientation = {
+          editorActivity.requestedOrientation =
+            if (editorIsPortrait) {
+              android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            } else {
+              android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+            }
+        },
         snapshot =
           LayoutEditorSnapshot(
             layout = playerLayout,

@@ -314,19 +314,24 @@ fun LayoutEditorHost(
           horizontalAlignment = Alignment.End,
           verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-          RightSideStyleButton(
-            isActive = showStyleSheet,
-            onClick = { showStyleSheet = !showStyleSheet },
-          )
+          Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            if (onToggleOrientation != null) {
+              RightSideRotateButton(
+                isPortrait = snapshot.isPortrait,
+                onClick = {
+                  selection = null
+                  pendingAddItem = null
+                  onToggleOrientation()
+                },
+              )
+            }
 
-          if (onToggleOrientation != null) {
-            RightSideRotateButton(
-              isPortrait = snapshot.isPortrait,
-              onClick = {
-                selection = null
-                pendingAddItem = null
-                onToggleOrientation()
-              },
+            RightSideStyleButton(
+              isActive = showStyleSheet,
+              onClick = { showStyleSheet = !showStyleSheet },
             )
           }
 
@@ -1062,7 +1067,7 @@ private fun RightSideRotateButton(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val label = stringResource(R.string.screen_rotation)
+  val label = if (isPortrait) "Landscape" else "Portrait"
   LayoutEditorPill(
     onClick = onClick,
     modifier = modifier,
@@ -1071,19 +1076,13 @@ private fun RightSideRotateButton(
     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
   ) {
     Row(
-      modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+      modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
       Icon(
         imageVector = Icons.Filled.ScreenRotation,
         contentDescription = label,
         modifier = Modifier.size(18.dp),
-      )
-      Text(
-        text = if (isPortrait) "Landscape" else "Portrait",
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
       )
     }
   }
