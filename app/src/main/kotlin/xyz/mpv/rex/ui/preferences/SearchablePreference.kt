@@ -82,7 +82,7 @@ object SearchablePreferences {
                 keywords = listOf("controls", "theme", "color", "accent", "match"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 11,
+                targetIndex = 8,
             ))
             add(SearchablePreference(
                 titleRes = R.string.pref_appearance_player_always_dark_mode_title,
@@ -90,7 +90,7 @@ object SearchablePreferences {
                 keywords = listOf("dark mode", "player", "always dark", "black", "theme"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 11,
+                targetIndex = 8,
             ))
             add(SearchablePreference(
                 titleRes = R.string.pref_appearance_hide_play_fab_show_in_header_title,
@@ -235,49 +235,29 @@ object SearchablePreferences {
                 keywords = listOf("layout", "controls", "buttons", "player", "customize", "arrange"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 1,
+                targetIndex = 0,
             ))
             add(SearchablePreference(
-                titleRes = R.string.pref_layout_top_right_controls,
-                keywords = listOf("controls", "top", "right", "landscape", "buttons"),
+                titleRes = R.string.player_layout_editor_open,
+                summaryRes = R.string.pref_layout_summary,
+                keywords = listOf("layout", "editor", "controls", "buttons", "player", "customize", "arrange"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 1,
-            ))
-            add(SearchablePreference(
-                titleRes = R.string.pref_layout_bottom_right_controls,
-                keywords = listOf("controls", "bottom", "right", "landscape", "buttons"),
-                category = "Player Layout",
-                screen = PlayerControlsPreferencesScreen,
-                targetIndex = 1,
-            ))
-            add(SearchablePreference(
-                titleRes = R.string.pref_layout_bottom_left_controls,
-                keywords = listOf("controls", "bottom", "left", "landscape", "buttons"),
-                category = "Player Layout",
-                screen = PlayerControlsPreferencesScreen,
-                targetIndex = 1,
-            ))
-            add(SearchablePreference(
-                titleRes = R.string.pref_layout_portrait_bottom_controls,
-                keywords = listOf("controls", "portrait", "bottom", "buttons"),
-                category = "Player Layout",
-                screen = PlayerControlsPreferencesScreen,
-                targetIndex = 3,
+                targetIndex = 0,
             ))
             add(SearchablePreference(
                 titleRes = R.string.pref_layout_more_sheet_controls_title,
                 keywords = listOf("controls tab", "more sheet", "buttons", "layout", "menu"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 5,
+                targetIndex = 2,
             ))
             add(SearchablePreference(
                 titleRes = R.string.pref_seekbar_style_header,
                 keywords = listOf("seekbar style", "modern", "classic", "progress", "appearance"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 7,
+                targetIndex = 4,
             ))
             add(SearchablePreference(
                 titleRes = R.string.pref_player_show_seekbar_chapters_title,
@@ -285,7 +265,7 @@ object SearchablePreferences {
                 keywords = listOf("chapters", "seekbar", "markers", "gaps", "progress", "player"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 7,
+                targetIndex = 4,
             ))
             add(SearchablePreference(
                 titleRes = R.string.pref_player_show_seekbar_read_ahead_title,
@@ -293,7 +273,7 @@ object SearchablePreferences {
                 keywords = listOf("buffer", "buffered", "cache", "read ahead", "visual hint", "seekbar", "progress", "player"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 7,
+                targetIndex = 4,
             ))
             add(SearchablePreference(
                 titleRes = R.string.pref_player_speed_adjusted_remaining_title,
@@ -301,7 +281,7 @@ object SearchablePreferences {
                 keywords = listOf("speed", "remaining", "time", "timestamp", "timer", "clock", "seekbar", "duration", "player"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 7,
+                targetIndex = 4,
             ))
             add(SearchablePreference(
                 titleRes = R.string.pref_controls_layout_below_seekbar_title,
@@ -309,7 +289,7 @@ object SearchablePreferences {
                 keywords = listOf("bottom controls", "seekbar", "layout", "position", "below"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 9,
+                targetIndex = 6,
             ))
             add(SearchablePreference(
                 titleRes = R.string.pref_appearance_enable_bounce_animation_title,
@@ -317,7 +297,7 @@ object SearchablePreferences {
                 keywords = listOf("bounce", "bouncy", "animation", "motion", "sliders"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 11,
+                targetIndex = 8,
             ))
             add(SearchablePreference(
                 titleRes = R.string.pref_appearance_hide_player_buttons_background_title,
@@ -325,15 +305,7 @@ object SearchablePreferences {
                 keywords = listOf("hide", "background", "buttons", "transparent", "player"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 11,
-            ))
-            add(SearchablePreference(
-                titleRes = R.string.pref_appearance_show_next_previous_buttons_title,
-                summaryRes = R.string.pref_appearance_show_next_previous_buttons_summary,
-                keywords = listOf("next", "previous", "buttons", "controls", "skip", "overlay", "playlist"),
-                category = "Player Layout",
-                screen = PlayerControlsPreferencesScreen,
-                targetIndex = 11,
+                targetIndex = 8,
             ))
             add(SearchablePreference(
                 titleRes = R.string.pref_appearance_enable_glass_player_controls_title,
@@ -341,7 +313,7 @@ object SearchablePreferences {
                 keywords = listOf("glass", "glassmorphism", "buttons", "shadow", "inner shadow", "highlight", "player", "appearance"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 11,
+                targetIndex = 8,
             ))
             add(SearchablePreference(
                 titleRes = R.string.pref_appearance_enable_glass_seekbar_title,
@@ -349,7 +321,7 @@ object SearchablePreferences {
                 keywords = listOf("glass", "glassmorphism", "seekbar", "progress", "slider", "player", "appearance"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 11,
+                targetIndex = 8,
             ))
             add(SearchablePreference(
                 titleRes = R.string.pref_appearance_show_controls_on_play_title,
@@ -357,21 +329,21 @@ object SearchablePreferences {
                 keywords = listOf("show controls", "play start", "controls overlay", "display"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 11,
+                targetIndex = 8,
             ))
             add(SearchablePreference(
                 titleRes = R.string.pref_appearance_player_gradient_opacity_title,
                 keywords = listOf("gradient", "opacity", "shadow", "overlay", "player controls"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 11,
+                targetIndex = 8,
             ))
             add(SearchablePreference(
                 titleRes = R.string.pref_player_display_hide_player_control_time,
                 keywords = listOf("time", "hide", "controls", "disappear", "timeout", "ms"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 11,
+                targetIndex = 8,
             ))
 
             // Player preferences
@@ -532,7 +504,7 @@ object SearchablePreferences {
                  keywords = listOf("white", "seekbar", "progress", "bar", "color", "player"),
                  category = "Player Layout",
                  screen = PlayerControlsPreferencesScreen,
-                 targetIndex = 7,
+                 targetIndex = 4,
              ))
             add(SearchablePreference(
                 titleRes = R.string.pref_player_custom_skip_duration_title,
@@ -660,14 +632,14 @@ object SearchablePreferences {
                 keywords = listOf("swap", "volume", "brightness", "slider", "left", "right"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 9,
+                targetIndex = 6,
             ))
             add(SearchablePreference(
                 titleRes = R.string.pref_player_controls_show_loading_circle,
                 keywords = listOf("loading", "circle", "indicator", "buffer", "progress"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 11,
+                targetIndex = 8,
             ))
             add(SearchablePreference(
                 titleRes = R.string.pref_player_display_show_status_bar,
@@ -688,7 +660,7 @@ object SearchablePreferences {
                 keywords = listOf("reduce", "animation", "motion", "performance", "smooth"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 11,
+                targetIndex = 8,
             ))
 
             // Gesture preferences
@@ -1193,7 +1165,7 @@ object SearchablePreferences {
                 keywords = listOf("lua", "custom", "button", "code", "player", "overlay", "script"),
                 category = "Player Layout",
                 screen = PlayerControlsPreferencesScreen,
-                targetIndex = 13,
+                targetIndex = 10,
             ))
             add(SearchablePreference(
                 titleRes = R.string.pref_advanced,

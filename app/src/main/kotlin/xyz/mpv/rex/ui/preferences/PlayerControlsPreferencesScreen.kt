@@ -71,15 +71,7 @@ import xyz.mpv.rex.ui.preferences.components.PlayerButtonChip
 import org.koin.compose.koinInject
 import xyz.mpv.rex.presentation.MotionStyle
 
-// Enum to identify which region we are editing
-@Serializable
-enum class ControlRegion {
-    TOP_RIGHT,
-    BOTTOM_RIGHT,
-    BOTTOM_LEFT,
-    PORTRAIT_BOTTOM,
-    MORE_SHEET,
-}
+// PlayerControlsPreferencesScreen.kt
 
 @Serializable
 object PlayerControlsPreferencesScreen : Screen {
@@ -95,50 +87,6 @@ object PlayerControlsPreferencesScreen : Screen {
         val appearancePrefs = koinInject<AppearancePreferences>()
         val playerPrefs = koinInject<PlayerPreferences>()
         val advancedPrefs = koinInject<AdvancedPreferences>()
-
-        val topRState by appearancePrefs.topRightControls.collectAsState()
-        val bottomRState by appearancePrefs.bottomRightControls.collectAsState()
-        val bottomLState by appearancePrefs.bottomLeftControls.collectAsState()
-        val portraitBottomState by appearancePrefs.portraitBottomControls.collectAsState()
-        val moreSheetState by appearancePrefs.moreSheetControls.collectAsState()
-        val moreSheetHiddenState by appearancePrefs.moreSheetControlsHidden.collectAsState()
-        val moreSheetExplicitOnly = appearancePrefs.moreSheetControls.isSet()
-
-        val topRightButtons = remember(topRState) {
-            appearancePrefs.parseButtons(topRState, mutableSetOf())
-        }
-        val bottomRightButtons = remember(bottomRState) {
-            appearancePrefs.parseButtons(bottomRState, mutableSetOf())
-        }
-        val bottomLeftButtons = remember(bottomLState) {
-            appearancePrefs.parseButtons(bottomLState, mutableSetOf())
-        }
-        val portraitBottomButtons = remember(portraitBottomState) {
-            appearancePrefs.parseButtons(portraitBottomState, mutableSetOf()).filter { it != PlayerButton.MORE_OPTIONS }
-        }
-        val moreSheetButtons = remember(moreSheetState, moreSheetHiddenState, moreSheetExplicitOnly, topRState, bottomRState, bottomLState, portraitBottomState) {
-            val manualOrder = appearancePrefs.parseButtons(moreSheetState, mutableSetOf()).filter { it != PlayerButton.MORE_OPTIONS }
-            val landscapeSet = (topRState.split(',') + bottomRState.split(',') + bottomLState.split(','))
-                .filter(String::isNotBlank)
-                .mapNotNull { try { PlayerButton.valueOf(it) } catch (_: Exception) { null } }
-                .toSet()
-            val portraitSet = portraitBottomState.split(',')
-                .filter(String::isNotBlank)
-                .mapNotNull { try { PlayerButton.valueOf(it) } catch (_: Exception) { null } }
-                .toSet()
-
-            val intersection = landscapeSet.intersect(portraitSet)
-            val hiddenButtons = appearancePrefs.parseButtons(moreSheetHiddenState, mutableSetOf()).toSet()
-            val orphans = allPlayerButtons.filter { it != PlayerButton.NONE && it != PlayerButton.MORE_OPTIONS && it !in intersection && it !in hiddenButtons }
-            val orderedOrphans = manualOrder.filter { it in orphans }
-            val remainingOrphans = orphans.filter { it !in orderedOrphans }
-            // Same rule as the sheet: once curated in the editor, the explicit list is authoritative.
-            if (moreSheetExplicitOnly) {
-                manualOrder.filter { it !in hiddenButtons }
-            } else {
-                orderedOrphans + remainingOrphans
-            }
-        }
 
         val pageColor = MaterialTheme.colorScheme.surfaceContainer
         val cardColor = MaterialTheme.colorScheme.surface
@@ -157,82 +105,28 @@ object PlayerControlsPreferencesScreen : Screen {
                     modifier = contentModifier,
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = navBarHeight + 16.dp),
                 ) {
-                    // Landscape Controls Section
+                    // Interactive Layout Editor Entry
                     item {
-                        PreferenceSectionHeader(title = stringResource(R.string.pref_layout_landscape_controls_header))
-                    }
-                    item {
-                        GroupedListColumn {
+                        GroupedListColumn(
+                            modifier = Modifier.padding(top = 8.dp),
+                        ) {
                             GroupedPreferenceCard(
-                              color = cardColor, tonalElevation = 0.dp,
-                                position = GroupPosition.FIRST,
-                                highlightKey = listOf(R.string.pref_layout_title, R.string.pref_layout_top_right_controls),
-                            ) {
-                                Column {
-                                    PreferenceCategoryWithEditButton(
-                                        title = stringResource(id = R.string.pref_layout_top_right_controls),
-                                        onClick = {
-                                            backstack.add(ControlLayoutEditorScreen(ControlRegion.TOP_RIGHT))
-                                        },
-                                    )
-                                    PreferenceIconSummary(buttons = topRightButtons)
-                                }
-                            }
-
-                            GroupedPreferenceCard(
-                              color = cardColor, tonalElevation = 0.dp,
-                                position = GroupPosition.MIDDLE,
-                                highlightKey = R.string.pref_layout_bottom_right_controls,
-                            ) {
-                                Column {
-                                    PreferenceCategoryWithEditButton(
-                                        title = stringResource(id = R.string.pref_layout_bottom_right_controls),
-                                        onClick = {
-                                            backstack.add(ControlLayoutEditorScreen(ControlRegion.BOTTOM_RIGHT))
-                                        },
-                                    )
-                                    PreferenceIconSummary(buttons = bottomRightButtons)
-                                }
-                            }
-
-                            GroupedPreferenceCard(
-                              color = cardColor, tonalElevation = 0.dp,
-                                position = GroupPosition.LAST,
-                                highlightKey = R.string.pref_layout_bottom_left_controls,
-                            ) {
-                                Column {
-                                    PreferenceCategoryWithEditButton(
-                                        title = stringResource(id = R.string.pref_layout_bottom_left_controls),
-                                        onClick = {
-                                            backstack.add(ControlLayoutEditorScreen(ControlRegion.BOTTOM_LEFT))
-                                        },
-                                    )
-                                    PreferenceIconSummary(buttons = bottomLeftButtons)
-                                }
-                            }
-                        }
-                    }
-
-                    // Portrait Controls Section
-                    item {
-                        PreferenceSectionHeader(title = stringResource(R.string.pref_layout_portrait_controls_header))
-                    }
-                    item {
-                        GroupedListColumn {
-                            GroupedPreferenceCard(
-                              color = cardColor, tonalElevation = 0.dp,
+                                color = cardColor, tonalElevation = 0.dp,
                                 position = GroupPosition.ONLY,
-                                highlightKey = R.string.pref_layout_portrait_bottom_controls,
+                                highlightKey = listOf(R.string.pref_layout_title, R.string.player_layout_editor_open),
                             ) {
-                                Column {
-                                    PreferenceCategoryWithEditButton(
-                                        title = stringResource(id = R.string.pref_layout_portrait_bottom_controls),
-                                        onClick = {
-                                            backstack.add(ControlLayoutEditorScreen(ControlRegion.PORTRAIT_BOTTOM))
-                                        },
-                                    )
-                                    PreferenceIconSummary(buttons = portraitBottomButtons)
-                                }
+                                Preference(
+                                    title = { Text(text = stringResource(R.string.player_layout_editor_open)) },
+                                    summary = {
+                                        Text(
+                                            text = stringResource(R.string.pref_layout_summary),
+                                            color = MaterialTheme.colorScheme.outline,
+                                        )
+                                    },
+                                    onClick = {
+                                        backstack.add(InteractiveLayoutEditorScreen)
+                                    },
+                                )
                             }
                         }
                     }
@@ -247,15 +141,18 @@ object PlayerControlsPreferencesScreen : Screen {
                                 position = GroupPosition.ONLY,
                                 highlightKey = R.string.pref_layout_more_sheet_controls_title,
                             ) {
-                                Column {
-                                    PreferenceCategoryWithEditButton(
-                                        title = stringResource(R.string.pref_layout_more_sheet_controls_title),
-                                        onClick = {
-                                            backstack.add(ControlLayoutEditorScreen(ControlRegion.MORE_SHEET))
-                                        },
-                                    )
-                                    PreferenceIconSummary(buttons = moreSheetButtons)
-                                }
+                                Preference(
+                                    title = { Text(text = stringResource(R.string.pref_layout_more_sheet_controls_title)) },
+                                    summary = {
+                                        Text(
+                                            text = stringResource(R.string.pref_layout_more_sheet_controls_header),
+                                            color = MaterialTheme.colorScheme.outline,
+                                        )
+                                    },
+                                    onClick = {
+                                        backstack.add(MoreSheetButtonsEditorScreen)
+                                    },
+                                )
                             }
                         }
                     }
@@ -277,26 +174,18 @@ object PlayerControlsPreferencesScreen : Screen {
                                 position = GroupPosition.FIRST,
                                 highlightKey = R.string.pref_seekbar_style_header,
                             ) {
-                                Column {
-                                    SeekbarStyle.entries.forEachIndexed { index, style ->
-                                        ListItem(
-                                            headlineContent = {
-                                                Text(text = style.name)
-                                            },
-                                            trailingContent = {
-                                                RadioButton(
-                                                    selected = currentSeekbarStyle == style,
-                                                    onClick = null
-                                                )
-                                            },
-                                            modifier = Modifier
-                                                .clickable { appearancePrefs.seekbarStyle.set(style) }
-                                        )
-                                        if (index < SeekbarStyle.entries.size - 1) {
-                                            PreferenceDivider()
-                                        }
-                                    }
-                                }
+                                ListPreference(
+                                    value = currentSeekbarStyle,
+                                    onValueChange = { appearancePrefs.seekbarStyle.set(it) },
+                                    values = SeekbarStyle.entries,
+                                    valueToText = { AnnotatedString(it.name) },
+                                    title = {
+                                        Text(text = stringResource(R.string.pref_seekbar_style_header))
+                                    },
+                                    summary = {
+                                        Text(text = currentSeekbarStyle.name)
+                                    },
+                                )
                             }
 
                             GroupedPreferenceCard(
@@ -443,7 +332,6 @@ object PlayerControlsPreferencesScreen : Screen {
                         val enableBounceAnimation by appearancePrefs.enableBounceAnimation.collectAsState()
                         val matchPlayerControlsToTheme by appearancePrefs.matchPlayerControlsToTheme.collectAsState()
                         val hidePlayerButtonsBackground by appearancePrefs.hidePlayerButtonsBackground.collectAsState()
-                        val showNextPreviousButtons by appearancePrefs.showNextPreviousButtons.collectAsState()
                         val enableGlassPlayerControls by appearancePrefs.enableGlassPlayerControls.collectAsState()
                         val enableGlassSeekbarBackground by appearancePrefs.enableGlassSeekbarBackground.collectAsState()
                         val playerAlwaysDarkMode by appearancePrefs.playerAlwaysDarkMode.collectAsState()
@@ -510,27 +398,6 @@ object PlayerControlsPreferencesScreen : Screen {
                                     summary = {
                                         Text(
                                             text = stringResource(id = R.string.pref_appearance_hide_player_buttons_background_summary),
-                                        )
-                                    },
-                                )
-                            }
-
-                            GroupedPreferenceCard(
-                              color = cardColor, tonalElevation = 0.dp,
-                                position = GroupPosition.MIDDLE,
-                                highlightKey = R.string.pref_appearance_show_next_previous_buttons_title,
-                            ) {
-                                SwitchPreference(
-                                    value = showNextPreviousButtons,
-                                    onValueChange = { appearancePrefs.showNextPreviousButtons.set(it) },
-                                    title = {
-                                        Text(
-                                            text = stringResource(id = R.string.pref_appearance_show_next_previous_buttons_title),
-                                        )
-                                    },
-                                    summary = {
-                                        Text(
-                                            text = stringResource(id = R.string.pref_appearance_show_next_previous_buttons_summary),
                                         )
                                     },
                                 )

@@ -2605,31 +2605,28 @@
     <!-- Confirmation message warning that generating network stream thumbnails can use more data and loading time. -->
     <string name="pref_appearance_network_thumbnails_dialog_message">Generating thumbnails for network streams (M3U/HTTP) may significantly increase background data usage and loading times. Proceed?</string>
 
-    <!-- Control Layout Editor Screen -->
-    <!-- Screen title for editing the player control buttons placed at the top right. -->
+    <!-- More Sheet Buttons Editor Screen -->
+    <!-- Legacy unused region titles kept for existing translations. -->
     <string name="control_layout_edit_title_top_right">Edit Top Right</string>
-    <!-- Screen title for editing the player control buttons placed at the bottom right. -->
     <string name="control_layout_edit_title_bottom_right">Edit Bottom Right</string>
-    <!-- Screen title for editing the player control buttons placed at the bottom left. -->
     <string name="control_layout_edit_title_bottom_left">Edit Bottom Left</string>
-    <!-- Screen title for editing the player control buttons at the bottom in portrait mode. -->
     <string name="control_layout_edit_title_portrait_bottom">Edit Portrait Bottom</string>
     <!-- Screen title for editing the buttons in the player's More sheet. -->
-    <string name="control_layout_edit_title_more_sheet">Edit More Sheet Buttons</string>
+    <string name="control_layout_edit_title_more_sheet">More Sheet Buttons</string>
     <string name="control_layout_back">Back</string>
-    <!-- Action label that resets the player control layout to its default arrangement. -->
+    <!-- Action label that resets the More sheet buttons to their default arrangement. -->
     <string name="control_layout_reset_to_default">Reset to default</string>
-    <!-- Title of the confirmation dialog for resetting the current control region. -->
-    <string name="control_layout_reset_dialog_title">Reset Layout</string>
-    <!-- Confirmation question asking whether to reset the current control region's buttons to defaults. -->
-    <string name="control_layout_reset_dialog_message">Are you sure you want to reset this region to defaults?</string>
-    <!-- Hint explaining how to reorder buttons and how to remove them in the layout editor. -->
+    <!-- Title of the confirmation dialog for resetting the More sheet buttons. -->
+    <string name="control_layout_reset_dialog_title">Reset More Sheet Buttons</string>
+    <!-- Confirmation question asking whether to reset the More sheet buttons to defaults. -->
+    <string name="control_layout_reset_dialog_message">Are you sure you want to reset the More sheet buttons to defaults?</string>
+    <!-- Hint explaining how to reorder buttons and how to remove them in the More sheet buttons editor. -->
     <string name="control_layout_reorder_hint">Long press to reorder items. Tap the \'-\' icon to remove them.</string>
     <!-- Message shown in an empty area where buttons can be dropped. -->
     <string name="control_layout_drop_zone_empty">Drop zone is empty</string>
     <!-- Hint telling users to tap buttons from the available palette below to add them. -->
     <string name="control_layout_drop_zone_hint">Tap buttons from the \'Available Palette\' below</string>
-    <!-- Message stating that every available button is already placed in the layout. -->
+    <!-- Message stating that every available button is already placed in the More sheet. -->
     <string name="control_layout_all_buttons_in_use">All available buttons are in use.</string>
     <!-- Heading for the legend explaining what each player button icon represents. -->
     <string name="control_layout_icons_legend_title">Icons Legend</string>

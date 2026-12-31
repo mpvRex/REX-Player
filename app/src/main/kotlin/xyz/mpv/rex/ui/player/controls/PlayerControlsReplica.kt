@@ -54,6 +54,7 @@ import xyz.mpv.rex.preferences.PlayerLayout
 import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.preferences.surfaceColors
 import xyz.mpv.rex.ui.player.PlayerViewModel.LayoutSelection
+import xyz.mpv.rex.ui.player.controls.components.ControlsButton
 import xyz.mpv.rex.ui.player.controls.components.ControlsGroup
 import xyz.mpv.rex.ui.player.controls.components.LocalControlsButtonShape
 import xyz.mpv.rex.ui.player.controls.components.LocalInControlsDock
@@ -75,7 +76,7 @@ fun PlayerControlsReplica(
   selection: LayoutSelection?,
   isPortrait: Boolean,
   mediaTitle: String?,
-  buttonContext: PlayerButtonContext,
+  buttonContext: PlayerButtonContext?,
   onSelect: (LayoutSelection) -> Unit,
   modifier: Modifier = Modifier,
   centerMaxWidth: Dp = Dp.Unspecified,
@@ -107,7 +108,7 @@ fun PlayerControlsReplica(
 private fun BoxScope.ReplicaLandscape(
   layout: PlayerLayout,
   selection: LayoutSelection?,
-  buttonContext: PlayerButtonContext,
+  buttonContext: PlayerButtonContext?,
   onSelect: (LayoutSelection) -> Unit,
   centerMaxWidth: Dp,
 ) {
@@ -188,7 +189,7 @@ private fun BoxScope.ReplicaLandscape(
 private fun BoxScope.ReplicaPortrait(
   layout: PlayerLayout,
   selection: LayoutSelection?,
-  buttonContext: PlayerButtonContext,
+  buttonContext: PlayerButtonContext?,
   onSelect: (LayoutSelection) -> Unit,
   centerMaxWidth: Dp,
 ) {
@@ -241,7 +242,7 @@ private fun BoxScope.ReplicaPortrait(
 private fun ReplicaTopRowPortrait(
   layout: PlayerLayout,
   selection: LayoutSelection?,
-  buttonContext: PlayerButtonContext,
+  buttonContext: PlayerButtonContext?,
   onSelect: (LayoutSelection) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -356,8 +357,9 @@ private fun ReplicaTextElement(label: String) {
 private fun ReplicaButtonSlot(
   button: PlayerButton,
   isPortrait: Boolean,
-  buttonContext: PlayerButtonContext,
+  buttonContext: PlayerButtonContext?,
 ) {
+  val buttonSize = if (LocalInControlsDock.current) 38.dp else ControlStyle.CAPSULE_HEIGHT
   when (button) {
     PlayerButton.CURRENT_CHAPTER -> {
       // Placeholder in both orientations. The real player hides this pill in portrait
@@ -368,12 +370,21 @@ private fun ReplicaButtonSlot(
     }
     PlayerButton.VIDEO_TITLE -> ReplicaTextElement(label = stringResource(R.string.btn_label_title))
     else ->
-      buttonContext.Render(
-        button = button,
-        isPortrait = isPortrait,
-        buttonSize = if (LocalInControlsDock.current) 38.dp else ControlStyle.CAPSULE_HEIGHT,
-        interactive = false,
-      )
+      if (buttonContext != null) {
+        buttonContext.Render(
+          button = button,
+          isPortrait = isPortrait,
+          buttonSize = buttonSize,
+          interactive = false,
+        )
+      } else {
+        ControlsButton(
+          icon = button.icon,
+          onClick = {},
+          enabled = false,
+          modifier = Modifier.size(buttonSize),
+        )
+      }
   }
 }
 
@@ -387,7 +398,7 @@ private fun ReplicaRegion(
   region: LayoutRegion,
   layout: PlayerLayout,
   isPortrait: Boolean,
-  buttonContext: PlayerButtonContext,
+  buttonContext: PlayerButtonContext?,
   selection: LayoutSelection?,
   onSelect: (LayoutSelection) -> Unit,
   spacing: androidx.compose.ui.unit.Dp,
@@ -422,7 +433,7 @@ private fun ReplicaNode(
   node: LayoutNode,
   region: LayoutRegion,
   selection: LayoutSelection?,
-  buttonContext: PlayerButtonContext,
+  buttonContext: PlayerButtonContext?,
   onSelect: (LayoutSelection) -> Unit,
   isPortrait: Boolean,
 ) {

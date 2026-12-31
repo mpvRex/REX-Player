@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.LinkOff
 import androidx.compose.material3.Checkbox
@@ -90,9 +91,11 @@ import xyz.mpv.rex.ui.theme.spacing
  */
 @Composable
 fun LayoutEditorHost(
-  viewModel: PlayerViewModel,
   appearancePreferences: AppearancePreferences,
   snapshot: LayoutEditorSnapshot,
+  viewModel: PlayerViewModel? = null,
+  onExit: () -> Unit = { viewModel?.exitLayoutEditor() },
+  onToggleOrientation: (() -> Unit)? = null,
   gradientOpacity: Float = 1f,
 ) {
   // Seed TOP_LEFT and CENTER if legacy layout had no nodes there so their buttons are editable.
@@ -209,10 +212,10 @@ fun LayoutEditorHost(
 
   // While the notice is up, Back must mean the same thing as its OK button (acknowledge and close),
   // not silently bypass the explanation the user was owed.
-  BackHandler(enabled = showNoMoreButtonNotice) { viewModel.exitLayoutEditor() }
+  BackHandler(enabled = showNoMoreButtonNotice) { onExit() }
   // A paste card waiting for an answer behaves like the region picker: Back cancels just that choice.
   BackHandler(enabled = !showNoMoreButtonNotice && pendingPaste != null) { pendingPaste = null }
-  BackHandler(enabled = !showNoMoreButtonNotice && pendingPaste == null, onBack = viewModel::exitLayoutEditor)
+  BackHandler(enabled = !showNoMoreButtonNotice && pendingPaste == null, onBack = onExit)
 
   Surface(
     modifier = Modifier.fillMaxSize(),
@@ -316,6 +319,17 @@ fun LayoutEditorHost(
             onClick = { showStyleSheet = !showStyleSheet },
           )
 
+          if (onToggleOrientation != null) {
+            RightSideRotateButton(
+              isPortrait = snapshot.isPortrait,
+              onClick = {
+                selection = null
+                pendingAddItem = null
+                onToggleOrientation()
+              },
+            )
+          }
+
           LayoutEditorPasteButton(
             onClick = {
               val clipboard =
@@ -399,7 +413,7 @@ fun LayoutEditorHost(
 
           RightSideSaveCancelActions(
             isPortrait = snapshot.isPortrait,
-            onCancel = viewModel::exitLayoutEditor,
+            onCancel = onExit,
             onSave = {
               appearancePreferences.setPlayerLayoutFromEditor(draftLayout)
               if (draftStyle != initialStyle) {
@@ -413,7 +427,7 @@ fun LayoutEditorHost(
                   draftLayout[region].allButtons().contains(PlayerButton.MORE_OPTIONS)
                 }
               if (moreButtonPresent || showNoMoreButtonNotice) {
-                viewModel.exitLayoutEditor()
+                onExit()
               } else {
                 // Drop any open picker/selection first so the notice is the only thing on top of the
                 // replica; otherwise the region picker can peek out from behind the card.
@@ -481,7 +495,7 @@ fun LayoutEditorHost(
 
         if (showNoMoreButtonNotice) {
           LayoutEditorNoMoreButtonNotice(
-            onDismiss = viewModel::exitLayoutEditor,
+            onDismiss = onExit,
             modifier =
               if (snapshot.isPortrait) {
                 Modifier
@@ -1035,6 +1049,39 @@ private fun RightSideStyleButton(
       )
       Text(
         text = stringResource(R.string.player_layout_editor_tab_style),
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+      )
+    }
+  }
+}
+
+@Composable
+private fun RightSideRotateButton(
+  isPortrait: Boolean,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val label = stringResource(R.string.screen_rotation)
+  LayoutEditorPill(
+    onClick = onClick,
+    modifier = modifier,
+    shape = RoundedCornerShape(50),
+    background = Color(0xFF1C1C1E).copy(alpha = 0.82f),
+    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      Icon(
+        imageVector = Icons.Filled.ScreenRotation,
+        contentDescription = label,
+        modifier = Modifier.size(18.dp),
+      )
+      Text(
+        text = if (isPortrait) "Landscape" else "Portrait",
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.SemiBold,
       )

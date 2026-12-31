@@ -17,7 +17,7 @@ val LocalLayoutEditorLauncher = compositionLocalOf<() -> Unit> { {} }
 data class LayoutEditorSnapshot(
   val layout: PlayerLayout,
   val isPortrait: Boolean,
-  val viewModel: PlayerViewModel,
-  val mediaTitle: String?,
-  val buttonContext: PlayerButtonContext,
+  val viewModel: PlayerViewModel? = null,
+  val mediaTitle: String? = null,
+  val buttonContext: PlayerButtonContext? = null,
 )
