@@ -61,6 +61,8 @@ fun LayoutEditorStyleSheet(
   onStyleChange: (ControlStyle) -> Unit,
   onDismiss: () -> Unit,
   modifier: Modifier = Modifier,
+  enableGlass: Boolean? = null,
+  onEnableGlassChange: ((Boolean) -> Unit)? = null,
 ) {
   val isPortrait = LocalConfiguration.current.orientation == ORIENTATION_PORTRAIT
 
@@ -119,7 +121,12 @@ fun LayoutEditorStyleSheet(
               .verticalScroll(rememberScrollState())
               .padding(horizontal = MaterialTheme.spacing.medium),
         ) {
-          StyleControls(style = style, onStyleChange = onStyleChange)
+          StyleControls(
+            style = style,
+            onStyleChange = onStyleChange,
+            enableGlass = enableGlass,
+            onEnableGlassChange = onEnableGlassChange,
+          )
         }
       }
     }

@@ -199,6 +199,8 @@ private fun LayoutControls(
 internal fun StyleControls(
   style: ControlStyle,
   onStyleChange: (ControlStyle) -> Unit,
+  enableGlass: Boolean? = null,
+  onEnableGlassChange: ((Boolean) -> Unit)? = null,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall)) {
     Text(
@@ -270,6 +272,18 @@ internal fun StyleControls(
         enabled = style.showBackground,
         onCheckedChange = { onStyleChange(style.copy(segmentedGroups = it)) },
       )
+    }
+    if (enableGlass != null && onEnableGlassChange != null) {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+          stringResource(R.string.pref_appearance_enable_glass_player_controls_title),
+          modifier = Modifier.weight(1f),
+        )
+        Switch(
+          checked = enableGlass,
+          onCheckedChange = onEnableGlassChange,
+        )
+      }
     }
     TextButton(onClick = { onStyleChange(ControlStyle.Default) }) {
       Text(stringResource(R.string.player_layout_editor_reset_style))

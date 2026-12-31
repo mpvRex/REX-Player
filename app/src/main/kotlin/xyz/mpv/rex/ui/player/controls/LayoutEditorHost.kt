@@ -81,6 +81,7 @@ import xyz.mpv.rex.preferences.PlayerLayoutShare
 import xyz.mpv.rex.preferences.PlayerLayoutShareJson
 import xyz.mpv.rex.preferences.RegionLayout
 import xyz.mpv.rex.preferences.getPlayerButtonLabel
+import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.ui.player.PlayerViewModel
 import xyz.mpv.rex.ui.player.PlayerViewModel.LayoutSelection
 import xyz.mpv.rex.ui.theme.spacing
@@ -151,6 +152,14 @@ fun LayoutEditorHost(
       seeded
     }
   val initialStyle = remember { appearancePreferences.currentControlStyle() }
+  val initialGlass = remember { appearancePreferences.enableGlassPlayerControls.get() }
+  val enableGlass by appearancePreferences.enableGlassPlayerControls.collectAsState()
+  val cancelAndExit: () -> Unit = {
+    if (appearancePreferences.enableGlassPlayerControls.get() != initialGlass) {
+      appearancePreferences.enableGlassPlayerControls.set(initialGlass)
+    }
+    onExit()
+  }
   // The centre row has no width bound of its own, so with many buttons it runs under the left
   // palette and the right-hand column, where its ends cannot be tapped or reordered. Reserve both
   // sides here and let the replica scroll the centre within what is left.
@@ -215,7 +224,7 @@ fun LayoutEditorHost(
   BackHandler(enabled = showNoMoreButtonNotice) { onExit() }
   // A paste card waiting for an answer behaves like the region picker: Back cancels just that choice.
   BackHandler(enabled = !showNoMoreButtonNotice && pendingPaste != null) { pendingPaste = null }
-  BackHandler(enabled = !showNoMoreButtonNotice && pendingPaste == null, onBack = onExit)
+  BackHandler(enabled = !showNoMoreButtonNotice && pendingPaste == null, onBack = cancelAndExit)
 
   Surface(
     modifier = Modifier.fillMaxSize(),
@@ -418,7 +427,7 @@ fun LayoutEditorHost(
 
           RightSideSaveCancelActions(
             isPortrait = snapshot.isPortrait,
-            onCancel = onExit,
+            onCancel = cancelAndExit,
             onSave = {
               appearancePreferences.setPlayerLayoutFromEditor(draftLayout)
               if (draftStyle != initialStyle) {
@@ -495,6 +504,8 @@ fun LayoutEditorHost(
             style = draftStyle,
             onStyleChange = { draftStyle = it },
             onDismiss = { showStyleSheet = false },
+            enableGlass = enableGlass,
+            onEnableGlassChange = { appearancePreferences.enableGlassPlayerControls.set(it) },
           )
         }
 
