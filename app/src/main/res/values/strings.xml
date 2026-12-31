@@ -711,8 +711,8 @@
     <string name="all_languages">All (Selective Filtering)</string>
     <!-- Destructive action and confirmation dialog title for deleting all downloaded subtitle files from the save folder. -->
     <string name="pref_subtitles_clear_downloads">Clear Subtitle Downloads</string>
-    <!-- Explanation for the clear downloads action noting that all files in the currently chosen save folder are deleted. -->
-    <string name="pref_subtitles_clear_downloads_summary">Delete all files in the current save location</string>
+    <!-- Explanation for the clear downloads action noting that all subtitle files in the currently chosen save folder are deleted. -->
+    <string name="pref_subtitles_clear_downloads_summary">Delete all subtitle files in the current location</string>
     <!-- Confirmation dialog body warning that deleting all downloaded subtitles is permanent and cannot be undone. -->
     <string name="pref_subtitles_clear_downloads_confirmation">Are you sure you want to delete all downloaded subtitles? This action cannot be undone.</string>
     <!-- Short confirmation message shown after downloaded subtitle files are successfully deleted. -->

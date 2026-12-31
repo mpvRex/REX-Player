@@ -86,6 +86,7 @@ import androidx.compose.material3.TextButton
 import android.net.Uri
 import xyz.mpv.rex.repository.wyzie.WyzieLanguages
 import xyz.mpv.rex.utils.media.SubtitleEncodingUtils
+import xyz.mpv.rex.utils.storage.FileTypeUtils
 import org.koin.compose.koinInject
 import xyz.mpv.rex.presentation.MotionStyle
 
@@ -759,7 +760,7 @@ object SubtitlesPreferencesScreen : Screen {
                             runCatching {
                               val uri = Uri.parse(subtitleSaveFolder)
                               val folder = DocumentFile.fromTreeUri(context, uri)
-                              folder?.listFiles()?.forEach { it.delete() }
+                              folder?.let { deleteSubtitleFilesRecursively(it) }
                               withContext(Dispatchers.Main) {
                                 android.widget.Toast.makeText(context, R.string.toast_subtitles_cleared, android.widget.Toast.LENGTH_SHORT).show()
                               }
@@ -813,6 +814,29 @@ object SubtitlesPreferencesScreen : Screen {
       }
     }
   }
+}
+
+private fun deleteSubtitleFilesRecursively(folder: DocumentFile): Boolean {
+  var deletedAny = false
+  folder.listFiles().forEach { entry ->
+    when {
+      entry.isDirectory -> {
+        val deletedInChild = deleteSubtitleFilesRecursively(entry)
+        if (deletedInChild) {
+          deletedAny = true
+          if (entry.listFiles().isEmpty()) {
+            entry.delete()
+          }
+        }
+      }
+      entry.isFile && FileTypeUtils.isSubtitleFileName(entry.name) -> {
+        if (entry.delete()) {
+          deletedAny = true
+        }
+      }
+    }
+  }
+  return deletedAny
 }
 
 @Composable

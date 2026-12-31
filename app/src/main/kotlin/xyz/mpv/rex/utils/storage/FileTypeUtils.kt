@@ -52,6 +52,15 @@ object FileTypeUtils {
     }
 
     /**
+     * Checks if a file name represents a subtitle file based on extension
+     */
+    fun isSubtitleFileName(name: String?): Boolean {
+        if (name.isNullOrBlank()) return false
+        val extension = name.substringAfterLast('.', "").lowercase(Locale.ROOT)
+        return extension.isNotEmpty() && SUBTITLE_EXTENSIONS.contains(extension)
+    }
+
+    /**
      * Checks if a file is either video or audio
      */
     fun isMediaFile(file: File): Boolean {
