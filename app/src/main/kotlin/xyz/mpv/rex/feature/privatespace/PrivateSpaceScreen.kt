@@ -7,7 +7,9 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +44,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -51,7 +54,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -71,6 +76,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -568,20 +574,31 @@ private fun PrivateSpaceVaultScreen(
   var reloadKey by remember { mutableIntStateOf(0) }
   var pickerOpen by remember { mutableStateOf(false) }
   var changingPin by remember { mutableStateOf(false) }
-  var pendingDelete by remember { mutableStateOf<PrivateVideo?>(null) }
-  var pendingRestore by remember { mutableStateOf<PrivateVideo?>(null) }
+  var pendingDelete by remember { mutableStateOf<List<PrivateVideo>?>(null) }
+  var pendingRestore by remember { mutableStateOf<List<PrivateVideo>?>(null) }
   var importSummary by remember { mutableStateOf<ImportSummary?>(null) }
   var menuOpen by remember { mutableStateOf(false) }
   var openFolder by remember { mutableStateOf<String?>(null) }
+  var selectionMode by remember { mutableStateOf(false) }
+  var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+  var busy by remember { mutableStateOf(false) }
+  var busyDone by remember { mutableIntStateOf(0) }
+  var busyTotal by remember { mutableIntStateOf(0) }
+
+  fun clearSelection() {
+    selectionMode = false
+    selectedIds = emptySet()
+  }
 
   LaunchedEffect(reloadKey) {
     items = PrivateSpaceRepository.listVideos(context)
   }
 
-  BackHandler(enabled = pickerOpen || changingPin || openFolder != null) {
+  BackHandler(enabled = pickerOpen || changingPin || openFolder != null || selectionMode) {
     when {
       changingPin -> changingPin = false
       pickerOpen -> pickerOpen = false
+      selectionMode -> clearSelection()
       else -> openFolder = null
     }
   }
@@ -623,39 +640,70 @@ private fun PrivateSpaceVaultScreen(
   // A folder that vanished (last video deleted/restored) falls back to the folder overview.
   val activeFolder = openFolder?.takeIf { folder -> grouped?.any { it.first == folder } == true }
 
+  val allIds = items.orEmpty().map { it.id }.toSet()
+  val allSelected = allIds.isNotEmpty() && allIds.all { it in selectedIds }
+  val title =
+    when {
+      selectionMode -> stringResource(R.string.private_space_selected_title, selectedIds.size)
+      activeFolder != null -> activeFolder
+      else -> stringResource(R.string.private_space_title)
+    }
+
   CollapsibleHeaderScreen(
-    title = activeFolder ?: stringResource(R.string.private_space_title),
+    title = title,
     showBackButton = true,
-    onBackClick = { if (activeFolder != null) openFolder = null else onBack() },
+    onBackClick = {
+      when {
+        selectionMode -> clearSelection()
+        activeFolder != null -> openFolder = null
+        else -> onBack()
+      }
+    },
     containerColor = MaterialTheme.colorScheme.surfaceContainer,
     actions = {
-      Box {
-        IconButton(onClick = { menuOpen = true }) {
-          Icon(
-            imageVector = Icons.Rounded.MoreVert,
-            contentDescription = stringResource(R.string.private_space_more),
+      if (selectionMode) {
+        TextButton(
+          onClick = { selectedIds = if (allSelected) emptySet() else allIds },
+        ) {
+          Text(
+            stringResource(
+              if (allSelected) {
+                R.string.private_space_picker_clear_all
+              } else {
+                R.string.private_space_picker_select_all
+              }
+            )
           )
         }
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-          DropdownMenuItem(
-            text = { Text(stringResource(R.string.private_space_change_pin_title)) },
-            onClick = {
-              menuOpen = false
-              changingPin = true
-            },
-          )
-          DropdownMenuItem(
-            text = { Text(stringResource(R.string.private_space_lock_now)) },
-            onClick = {
-              menuOpen = false
-              onLockNow()
-            },
-          )
+      } else {
+        Box {
+          IconButton(onClick = { menuOpen = true }) {
+            Icon(
+              imageVector = Icons.Rounded.MoreVert,
+              contentDescription = stringResource(R.string.private_space_more),
+            )
+          }
+          DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(
+              text = { Text(stringResource(R.string.private_space_change_pin_title)) },
+              onClick = {
+                menuOpen = false
+                changingPin = true
+              },
+            )
+            DropdownMenuItem(
+              text = { Text(stringResource(R.string.private_space_lock_now)) },
+              onClick = {
+                menuOpen = false
+                onLockNow()
+              },
+            )
+          }
         }
       }
     },
     floatingActionButton = {
-      if (!pickerOpen) {
+      if (!pickerOpen && !selectionMode) {
         ExtendedFloatingActionButton(
           onClick = { pickerOpen = true },
           icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
@@ -686,10 +734,27 @@ private fun PrivateSpaceVaultScreen(
           ) {
             item(key = "note") { PrivateSpaceNote() }
             items(groups, key = { it.first }) { (folder, videos) ->
+              val folderIds = remember(videos) { videos.map { it.id }.toSet() }
               PrivateFolderRow(
                 folder = folder,
                 videos = videos,
-                onClick = { openFolder = folder },
+                selectionMode = selectionMode,
+                selectedCount = videos.count { it.id in selectedIds },
+                onClick = {
+                  if (selectionMode) {
+                    val allInFolder = folderIds.all { it in selectedIds }
+                    selectedIds =
+                      if (allInFolder) selectedIds - folderIds else selectedIds + folderIds
+                  } else {
+                    openFolder = folder
+                  }
+                },
+                onLongClick = {
+                  if (!selectionMode) {
+                    selectionMode = true
+                    selectedIds = folderIds
+                  }
+                },
               )
             }
           }
@@ -709,19 +774,75 @@ private fun PrivateSpaceVaultScreen(
             items(videos, key = { it.id }) { item ->
               PrivateVideoRow(
                 item = item,
+                selectionMode = selectionMode,
+                selected = item.id in selectedIds,
                 onPlay = {
                   val file = PrivateSpaceRepository.videoFile(context, item)
                   if (file.exists() && file.length() > 0L) {
-                    MediaUtils.playFile(file.absolutePath, context, HistoryManager.PRIVATE_SPACE_LAUNCH_SOURCE)
+                    MediaUtils.playFile(
+                      file.absolutePath,
+                      context,
+                      HistoryManager.PRIVATE_SPACE_LAUNCH_SOURCE,
+                    )
                   } else {
                     Toast.makeText(context, R.string.private_space_file_missing, Toast.LENGTH_SHORT)
                       .show()
                     reloadKey++
                   }
                 },
-                onRestore = { pendingRestore = item },
-                onDelete = { pendingDelete = item },
+                onToggleSelect = {
+                  selectedIds =
+                    if (item.id in selectedIds) selectedIds - item.id else selectedIds + item.id
+                },
+                onLongClick = {
+                  if (!selectionMode) {
+                    selectionMode = true
+                    selectedIds = setOf(item.id)
+                  }
+                },
+                onRestore = { pendingRestore = listOf(item) },
+                onDelete = { pendingDelete = listOf(item) },
               )
+            }
+          }
+        }
+      }
+
+      if (selectionMode && current != null && current.isNotEmpty()) {
+        Box(
+          modifier =
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = navBarHeight)
+        ) {
+          Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = 3.dp,
+            shadowElevation = 6.dp,
+          ) {
+            Row(
+              modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+              horizontalArrangement = Arrangement.spacedBy(12.dp),
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              Button(
+                onClick = { pendingRestore = current.filter { it.id in selectedIds } },
+                enabled = selectedIds.isNotEmpty() && !busy,
+                modifier = Modifier.weight(1f),
+              ) {
+                Text(stringResource(R.string.private_space_restore_action))
+              }
+              TextButton(
+                onClick = { pendingDelete = current.filter { it.id in selectedIds } },
+                enabled = selectedIds.isNotEmpty() && !busy,
+              ) {
+                Text(
+                  text = stringResource(R.string.private_space_delete_action),
+                  color =
+                    MaterialTheme.colorScheme.error.copy(
+                      alpha = if (selectedIds.isNotEmpty()) 1f else 0.38f
+                    ),
+                )
+              }
             }
           }
         }
@@ -729,17 +850,30 @@ private fun PrivateSpaceVaultScreen(
     }
   }
 
-  pendingRestore?.let { item ->
+  pendingRestore?.let { targets ->
+    val single = targets.singleOrNull()
     AlertDialog(
       onDismissRequest = { pendingRestore = null },
-      title = { Text(stringResource(R.string.private_space_restore_title)) },
+      title = {
+        Text(
+          if (single != null) {
+            stringResource(R.string.private_space_restore_title)
+          } else {
+            stringResource(R.string.private_space_bulk_restore_title, targets.size)
+          }
+        )
+      },
       text = {
         Text(
-          stringResource(
-            R.string.private_space_restore_message,
-            item.displayName,
-            PrivateSpaceRepository.restoreTargetLabel(item),
-          )
+          if (single != null) {
+            stringResource(
+              R.string.private_space_restore_message,
+              single.displayName,
+              PrivateSpaceRepository.restoreTargetLabel(single),
+            )
+          } else {
+            stringResource(R.string.private_space_bulk_restore_message, targets.size)
+          }
         )
       },
       confirmButton = {
@@ -747,15 +881,48 @@ private fun PrivateSpaceVaultScreen(
           onClick = {
             pendingRestore = null
             scope.launch {
-              val destination = PrivateSpaceRepository.restoreVideo(context, item)
+              busy = true
+              busyTotal = targets.size
+              busyDone = 0
+              var okCount = 0
+              var failCount = 0
+              val destinations = LinkedHashSet<String>()
+              for (video in targets) {
+                val destination = PrivateSpaceRepository.restoreVideo(context, video)
+                if (destination != null) {
+                  okCount++
+                  destinations += destination
+                } else {
+                  failCount++
+                }
+                busyDone++
+              }
+              busy = false
+              clearSelection()
               reloadKey++
               val message =
-                if (destination != null) {
-                  context.getString(R.string.private_space_restore_done, destination)
-                } else {
-                  context.getString(R.string.private_space_restore_failed)
+                when {
+                  targets.size == 1 && okCount == 1 ->
+                    context.getString(R.string.private_space_restore_done, destinations.first())
+                  targets.size == 1 ->
+                    context.getString(R.string.private_space_restore_failed)
+                  failCount == 0 && destinations.size == 1 ->
+                    context.getString(
+                      R.string.private_space_bulk_restore_done_to,
+                      okCount,
+                      destinations.first(),
+                    )
+                  failCount == 0 ->
+                    context.getString(R.string.private_space_bulk_restore_done, okCount)
+                  okCount == 0 -> context.getString(R.string.private_space_restore_failed)
+                  else ->
+                    context.getString(
+                      R.string.private_space_bulk_restore_partial,
+                      okCount,
+                      failCount,
+                    )
                 }
-              Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+              Toast.makeText(context, message, Toast.LENGTH_LONG).show()
             }
           }
         ) {
@@ -770,25 +937,66 @@ private fun PrivateSpaceVaultScreen(
     )
   }
 
-  pendingDelete?.let { item ->
+  pendingDelete?.let { targets ->
+    val single = targets.singleOrNull()
     AlertDialog(
       onDismissRequest = { pendingDelete = null },
-      title = { Text(stringResource(R.string.private_space_delete_title)) },
-      text = { Text(stringResource(R.string.private_space_delete_message, item.displayName)) },
+      title = {
+        Text(
+          if (single != null) {
+            stringResource(R.string.private_space_delete_title)
+          } else {
+            stringResource(R.string.private_space_bulk_delete_title, targets.size)
+          }
+        )
+      },
+      text = {
+        Text(
+          if (single != null) {
+            stringResource(R.string.private_space_delete_message, single.displayName)
+          } else {
+            stringResource(R.string.private_space_bulk_delete_message, targets.size)
+          }
+        )
+      },
       confirmButton = {
         TextButton(
           onClick = {
             pendingDelete = null
             scope.launch {
-              val ok = PrivateSpaceRepository.deleteVideo(context, item)
-              reloadKey++
-              val messageRes =
-                if (ok) {
-                  R.string.private_space_delete_done
+              busy = true
+              busyTotal = targets.size
+              busyDone = 0
+              var okCount = 0
+              var failCount = 0
+              for (video in targets) {
+                if (PrivateSpaceRepository.deleteVideo(context, video)) {
+                  okCount++
                 } else {
-                  R.string.private_space_delete_failed
+                  failCount++
                 }
-              Toast.makeText(context, messageRes, Toast.LENGTH_SHORT).show()
+                busyDone++
+              }
+              busy = false
+              clearSelection()
+              reloadKey++
+              val message =
+                when {
+                  targets.size == 1 && okCount == 1 ->
+                    context.getString(R.string.private_space_delete_done)
+                  targets.size == 1 ->
+                    context.getString(R.string.private_space_delete_failed)
+                  failCount == 0 ->
+                    context.getString(R.string.private_space_bulk_delete_done, okCount)
+                  okCount == 0 -> context.getString(R.string.private_space_delete_failed)
+                  else ->
+                    context.getString(
+                      R.string.private_space_bulk_delete_partial,
+                      okCount,
+                      failCount,
+                    )
+                }
+              Toast.makeText(context, message, Toast.LENGTH_LONG).show()
             }
           }
         ) {
@@ -803,6 +1011,21 @@ private fun PrivateSpaceVaultScreen(
           Text(stringResource(R.string.generic_cancel))
         }
       },
+    )
+  }
+
+  if (busy) {
+    AlertDialog(
+      onDismissRequest = {},
+      title = { Text(stringResource(R.string.private_space_working_title)) },
+      text = {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+          Spacer(Modifier.width(12.dp))
+          Text(stringResource(R.string.private_space_working_progress, busyDone, busyTotal))
+        }
+      },
+      confirmButton = {},
     )
   }
 
@@ -925,21 +1148,43 @@ private fun PrivateThumbnail(
   }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PrivateFolderRow(
   folder: String,
   videos: List<PrivateVideo>,
+  selectionMode: Boolean,
+  selectedCount: Int,
   onClick: () -> Unit,
+  onLongClick: () -> Unit,
 ) {
   val totalSize = remember(videos) { videos.sumOf { it.sizeBytes } }
+  val allSelected = videos.isNotEmpty() && selectedCount == videos.size
+  val checkState =
+    when {
+      allSelected -> ToggleableState.On
+      selectedCount > 0 -> ToggleableState.Indeterminate
+      else -> ToggleableState.Off
+    }
   Card(
-    modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = onLongClick),
+    colors =
+      CardDefaults.cardColors(
+        containerColor =
+          if (selectionMode && selectedCount > 0) {
+            MaterialTheme.colorScheme.secondaryContainer
+          } else {
+            MaterialTheme.colorScheme.surface
+          }
+      ),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
+      if (selectionMode) {
+        TriStateCheckbox(state = checkState, onClick = onClick)
+      }
       PrivateThumbnail(
         item = videos.first(),
         modifier = Modifier.size(width = 88.dp, height = 50.dp).clip(RoundedCornerShape(10.dp)),
@@ -960,26 +1205,38 @@ private fun PrivateFolderRow(
               R.string.private_space_folder_summary,
               videos.size,
               MediaFormatter.formatFileSize(totalSize),
-            ),
+            ) +
+              if (selectionMode && selectedCount > 0) {
+                " · " + stringResource(R.string.private_space_picker_selected_count, selectedCount)
+              } else {
+                ""
+              },
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.outline,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
       }
-      Icon(
-        imageVector = Icons.Rounded.ChevronRight,
-        contentDescription = stringResource(R.string.private_space_open_folder, folder),
-        tint = MaterialTheme.colorScheme.outline,
-      )
+      if (!selectionMode) {
+        Icon(
+          imageVector = Icons.Rounded.ChevronRight,
+          contentDescription = stringResource(R.string.private_space_open_folder, folder),
+          tint = MaterialTheme.colorScheme.outline,
+        )
+      }
     }
   }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PrivateVideoRow(
   item: PrivateVideo,
+  selectionMode: Boolean,
+  selected: Boolean,
   onPlay: () -> Unit,
+  onToggleSelect: () -> Unit,
+  onLongClick: () -> Unit,
   onRestore: () -> Unit,
   onDelete: () -> Unit,
 ) {
@@ -990,13 +1247,29 @@ private fun PrivateVideoRow(
     }
 
   Card(
-    modifier = Modifier.fillMaxWidth().clickable(onClick = onPlay),
-    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    modifier =
+      Modifier.fillMaxWidth()
+        .combinedClickable(
+          onClick = { if (selectionMode) onToggleSelect() else onPlay() },
+          onLongClick = onLongClick,
+        ),
+    colors =
+      CardDefaults.cardColors(
+        containerColor =
+          if (selected) {
+            MaterialTheme.colorScheme.secondaryContainer
+          } else {
+            MaterialTheme.colorScheme.surface
+          }
+      ),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth().padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
+      if (selectionMode) {
+        Checkbox(checked = selected, onCheckedChange = { onToggleSelect() })
+      }
       Box(
         modifier = Modifier.size(width = 104.dp, height = 58.dp).clip(RoundedCornerShape(10.dp)),
       ) {
@@ -1033,50 +1306,50 @@ private fun PrivateVideoRow(
           overflow = TextOverflow.Ellipsis,
         )
       }
-      Box {
-        IconButton(onClick = { menuOpen = true }) {
-          Icon(
-            imageVector = Icons.Rounded.MoreVert,
-            contentDescription = stringResource(R.string.private_space_more),
-          )
-        }
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-          DropdownMenuItem(
-            text = { Text(stringResource(R.string.private_space_play)) },
-            onClick = {
-              menuOpen = false
-              onPlay()
-            },
-          )
-          DropdownMenuItem(
-            text = { Text(stringResource(R.string.private_space_restore_action)) },
-            onClick = {
-              menuOpen = false
-              onRestore()
-            },
-          )
-          DropdownMenuItem(
-            text = { Text(stringResource(R.string.private_space_delete_action)) },
-            leadingIcon = {
-              Icon(
-                imageVector = Icons.Rounded.DeleteOutline,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.error,
-              )
-            },
-            onClick = {
-              menuOpen = false
-              onDelete()
-            },
-          )
+      if (!selectionMode) {
+        Box {
+          IconButton(onClick = { menuOpen = true }) {
+            Icon(
+              imageVector = Icons.Rounded.MoreVert,
+              contentDescription = stringResource(R.string.private_space_more),
+            )
+          }
+          DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(
+              text = { Text(stringResource(R.string.private_space_play)) },
+              onClick = {
+                menuOpen = false
+                onPlay()
+              },
+            )
+            DropdownMenuItem(
+              text = { Text(stringResource(R.string.private_space_restore_action)) },
+              onClick = {
+                menuOpen = false
+                onRestore()
+              },
+            )
+            DropdownMenuItem(
+              text = { Text(stringResource(R.string.private_space_delete_action)) },
+              leadingIcon = {
+                Icon(
+                  imageVector = Icons.Rounded.DeleteOutline,
+                  contentDescription = null,
+                  tint = MaterialTheme.colorScheme.error,
+                )
+              },
+              onClick = {
+                menuOpen = false
+                onDelete()
+              },
+            )
+          }
         }
       }
     }
   }
 }
 
-// ---------------------------------------------------------------------------------------------
-// PIN widgets
 // ---------------------------------------------------------------------------------------------
 
 @Composable
