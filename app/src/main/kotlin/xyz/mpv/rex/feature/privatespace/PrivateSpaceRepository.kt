@@ -1,10 +1,12 @@
 package xyz.mpv.rex.feature.privatespace
 
+import android.content.ContentResolver
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import android.media.MediaScannerConnection
+import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
@@ -42,6 +44,7 @@ object PrivateSpaceRepository {
   private const val VIDEOS_DIR = "videos"
   private const val THUMBS_DIR = "thumbs"
   private const val INDEX_FILE = "index.json"
+  private const val RESTORE_FALLBACK_FOLDER = "Movies/REX"
   private const val BUFFER_SIZE = 256 * 1024
   private const val THUMB_MAX_PX = 384
   private const val THUMB_QUALITY = 80
@@ -177,25 +180,28 @@ object PrivateSpaceRepository {
       }
     }
 
-  /** Copies [item] back to shared storage (Movies/REX) and removes it from Private Space. */
-  suspend fun restoreVideo(context: Context, item: PrivateVideo): Boolean =
+  /**
+   * Copies [item] back to shared storage (its original folder when possible, otherwise Movies/REX)
+   * and removes it from Private Space. Returns the folder that was used, or null on failure.
+   */
+  suspend fun restoreVideo(context: Context, item: PrivateVideo): String? =
     withContext(Dispatchers.IO) {
       val source = videoFile(context, item)
       if (!source.exists()) {
         removeFromIndex(context, item.id)
-        return@withContext false
+        return@withContext null
       }
-      val restored =
+      val destination =
         runCatching { exportToSharedStorage(context, source, item) }
           .getOrElse { error ->
             Log.e(TAG, "Restore failed", error)
-            false
+            null
           }
-      if (!restored) return@withContext false
+      if (destination == null) return@withContext null
       source.delete()
       thumbnailFile(context, item).delete()
       removeFromIndex(context, item.id)
-      true
+      destination
     }
 
   /** Permanently deletes the video. */
@@ -282,6 +288,32 @@ object PrivateSpaceRepository {
     }
     return source.bucketDisplayName.ifBlank { "Videos" }
   }
+
+  /**
+   * Relative folder (under the primary shared storage) the video should be restored to, taken from
+   * the folder it was imported from. Null when the origin is unknown (items imported before
+   * folders were recorded) or cannot be written to, in which case [RESTORE_FALLBACK_FOLDER] is used.
+   */
+  fun restoreFolderOrNull(item: PrivateVideo): String? {
+    val folder = item.folder.trim().trim('/')
+    if (folder.isEmpty() || folder.contains("..")) return null
+    val lower = folder.lowercase()
+    // Other apps' private dirs and Android's restricted trees can't be written through MediaStore.
+    if (
+      lower == "android" ||
+        lower.startsWith("android/data") ||
+        lower.startsWith("android/obb") ||
+        lower.startsWith("android/sandbox") ||
+        lower.startsWith("android/media")
+    ) {
+      return null
+    }
+    return folder
+  }
+
+  /** Human-readable destination shown in the restore dialog / toast. */
+  fun restoreTargetLabel(item: PrivateVideo): String =
+    restoreFolderOrNull(item) ?: RESTORE_FALLBACK_FOLDER
 
   /**
    * Extracts a representative frame from [video] and stores it as a small JPEG so the Private
@@ -372,53 +404,136 @@ object PrivateSpaceRepository {
     return scaled
   }
 
-  private fun exportToSharedStorage(context: Context, source: File, item: PrivateVideo): Boolean {
+  /** Returns the relative folder the file landed in, or null when nothing could be written. */
+  private fun exportToSharedStorage(context: Context, source: File, item: PrivateVideo): String? {
     val mime = item.mimeType.ifBlank { mimeFromExtension(item.displayName) }
     val name = safeDisplayName(item.displayName)
+    val preferred = restoreFolderOrNull(item)
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
       val resolver = context.contentResolver
-      val values =
-        ContentValues().apply {
-          put(MediaStore.Video.Media.DISPLAY_NAME, name)
-          put(MediaStore.Video.Media.MIME_TYPE, mime)
-          put(MediaStore.Video.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MOVIES}/REX")
-          put(MediaStore.Video.Media.IS_PENDING, 1)
-        }
-      val collection = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-      val uri = resolver.insert(collection, values) ?: return false
-      try {
-        val output = resolver.openOutputStream(uri) ?: error("No output stream")
-        FileInputStream(source).use { input ->
-          output.use { out -> copyWithCount(input, out) }
-        }
-        val done = ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }
-        resolver.update(uri, done, null, null)
-        true
-      } catch (e: Exception) {
-        Log.e(TAG, "Restore to MediaStore failed", e)
-        runCatching { resolver.delete(uri, null, null) }
-        false
+      val target = preferred ?: RESTORE_FALLBACK_FOLDER
+      if (exportToMediaStore(resolver, source, mime, target, name)) return target
+      // The original folder was rejected (restricted tree, read-only or missing volume): fall back once.
+      if (
+        target != RESTORE_FALLBACK_FOLDER &&
+          exportToMediaStore(resolver, source, mime, RESTORE_FALLBACK_FOLDER, name)
+      ) {
+        RESTORE_FALLBACK_FOLDER
+      } else {
+        null
       }
     } else {
       @Suppress("DEPRECATION")
-      val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "REX")
-      if (!dir.exists() && !dir.mkdirs()) return false
-      var target = File(dir, name)
-      if (target.exists()) {
-        val base = name.substringBeforeLast('.', name)
-        val ext = name.substringAfterLast('.', "")
-        var n = 1
-        while (target.exists()) {
-          target = File(dir, if (ext.isEmpty()) "$base ($n)" else "$base ($n).$ext")
-          n++
-        }
+      val root = Environment.getExternalStorageDirectory()
+      val preferredDir = preferred?.let { File(root, it) }
+      if (
+        preferred != null &&
+          preferredDir != null &&
+          exportToLegacyFolder(context, source, preferredDir, name, mime)
+      ) {
+        return preferred
       }
-      FileInputStream(source).use { input ->
-        target.outputStream().use { out -> copyWithCount(input, out) }
+      @Suppress("DEPRECATION")
+      val fallbackDir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "REX")
+      if (exportToLegacyFolder(context, source, fallbackDir, name, mime)) {
+        RESTORE_FALLBACK_FOLDER
+      } else {
+        null
       }
-      MediaScannerConnection.scanFile(context, arrayOf(target.absolutePath), arrayOf(mime), null)
-      true
     }
+  }
+
+  private fun exportToMediaStore(
+    resolver: ContentResolver,
+    source: File,
+    mime: String,
+    folder: String,
+    preferredName: String,
+  ): Boolean {
+    val relativePath = "$folder/"
+    val collection = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+    val name = uniqueDisplayName(resolver, collection, relativePath, preferredName)
+    val values =
+      ContentValues().apply {
+        put(MediaStore.Video.Media.DISPLAY_NAME, name)
+        put(MediaStore.Video.Media.MIME_TYPE, mime)
+        put(MediaStore.Video.Media.RELATIVE_PATH, relativePath)
+        put(MediaStore.Video.Media.IS_PENDING, 1)
+      }
+    val uri = runCatching { resolver.insert(collection, values) }.getOrNull() ?: return false
+    return try {
+      val output = resolver.openOutputStream(uri) ?: error("No output stream")
+      FileInputStream(source).use { input -> output.use { out -> copyWithCount(input, out) } }
+      val done = ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }
+      resolver.update(uri, done, null, null)
+      true
+    } catch (e: Exception) {
+      Log.e(TAG, "Restore to $relativePath failed", e)
+      runCatching { resolver.delete(uri, null, null) }
+      false
+    }
+  }
+
+  /** Appends " (1)", " (2)"... when [preferred] already exists in [relativePath]. */
+  private fun uniqueDisplayName(
+    resolver: ContentResolver,
+    collection: Uri,
+    relativePath: String,
+    preferred: String,
+  ): String {
+    val existing = mutableSetOf<String>()
+    runCatching {
+      resolver
+        .query(
+          collection,
+          arrayOf(MediaStore.Video.Media.DISPLAY_NAME),
+          "${MediaStore.Video.Media.RELATIVE_PATH} = ?",
+          arrayOf(relativePath),
+          null,
+        )
+        ?.use { cursor ->
+          while (cursor.moveToNext()) cursor.getString(0)?.let(existing::add)
+        }
+    }
+    if (preferred !in existing) return preferred
+    val base = preferred.substringBeforeLast('.', preferred)
+    val ext = preferred.substringAfterLast('.', "")
+    var n = 1
+    while (true) {
+      val candidate = if (ext.isEmpty()) "$base ($n)" else "$base ($n).$ext"
+      if (candidate !in existing) return candidate
+      n++
+    }
+  }
+
+  private fun exportToLegacyFolder(
+    context: Context,
+    source: File,
+    dir: File,
+    name: String,
+    mime: String,
+  ): Boolean {
+    if (!dir.exists() && !dir.mkdirs()) return false
+    var target = File(dir, name)
+    if (target.exists()) {
+      val base = name.substringBeforeLast('.', name)
+      val ext = name.substringAfterLast('.', "")
+      var n = 1
+      while (target.exists()) {
+        target = File(dir, if (ext.isEmpty()) "$base ($n)" else "$base ($n).$ext")
+        n++
+      }
+    }
+    return runCatching {
+        FileInputStream(source).use { input -> target.outputStream().use { out -> copyWithCount(input, out) } }
+        MediaScannerConnection.scanFile(context, arrayOf(target.absolutePath), arrayOf(mime), null)
+        true
+      }
+      .getOrElse { error ->
+        Log.e(TAG, "Restore to ${dir.absolutePath} failed", error)
+        runCatching { target.delete() }
+        false
+      }
   }
 
   private fun safeDisplayName(name: String): String {

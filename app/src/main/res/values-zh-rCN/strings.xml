@@ -1807,8 +1807,8 @@
     <string name="private_space_play">播放</string>
     <string name="private_space_restore_action">移出私密空间</string>
     <string name="private_space_restore_title">移出私密空间？</string>
-    <string name="private_space_restore_message">「%1$s」将移回 Movies/REX，并重新出现在媒体库中。</string>
-    <string name="private_space_restore_done">已移出到 Movies/REX</string>
+    <string name="private_space_restore_message">「%1$s」将移回 %2$s，并重新出现在媒体库中。</string>
+    <string name="private_space_restore_done">已移出到 %1$s</string>
     <string name="private_space_restore_failed">移出失败</string>
     <string name="private_space_delete_action">永久删除</string>
     <string name="private_space_delete_title">删除视频？</string>

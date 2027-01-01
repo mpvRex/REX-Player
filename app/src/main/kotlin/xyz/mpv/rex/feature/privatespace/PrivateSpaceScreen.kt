@@ -733,17 +733,29 @@ private fun PrivateSpaceVaultScreen(
     AlertDialog(
       onDismissRequest = { pendingRestore = null },
       title = { Text(stringResource(R.string.private_space_restore_title)) },
-      text = { Text(stringResource(R.string.private_space_restore_message, item.displayName)) },
+      text = {
+        Text(
+          stringResource(
+            R.string.private_space_restore_message,
+            item.displayName,
+            PrivateSpaceRepository.restoreTargetLabel(item),
+          )
+        )
+      },
       confirmButton = {
         TextButton(
           onClick = {
             pendingRestore = null
             scope.launch {
-              val ok = PrivateSpaceRepository.restoreVideo(context, item)
+              val destination = PrivateSpaceRepository.restoreVideo(context, item)
               reloadKey++
-              val messageRes =
-                if (ok) R.string.private_space_restore_done else R.string.private_space_restore_failed
-              Toast.makeText(context, messageRes, Toast.LENGTH_SHORT).show()
+              val message =
+                if (destination != null) {
+                  context.getString(R.string.private_space_restore_done, destination)
+                } else {
+                  context.getString(R.string.private_space_restore_failed)
+                }
+              Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
             }
           }
         ) {

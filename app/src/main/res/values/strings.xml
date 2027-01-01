@@ -3274,8 +3274,8 @@
     <string name="private_space_play">Play</string>
     <string name="private_space_restore_action">Move out of Private Space</string>
     <string name="private_space_restore_title">Move out of Private Space?</string>
-    <string name="private_space_restore_message">“%1$s” will be restored to Movies/REX and will show up in the media library again.</string>
-    <string name="private_space_restore_done">Restored to Movies/REX</string>
+    <string name="private_space_restore_message">“%1$s” will be moved back to %2$s and will show up in the media library again.</string>
+    <string name="private_space_restore_done">Restored to %1$s</string>
     <string name="private_space_restore_failed">Couldn’t restore video</string>
     <string name="private_space_delete_action">Delete permanently</string>
     <string name="private_space_delete_title">Delete video?</string>
