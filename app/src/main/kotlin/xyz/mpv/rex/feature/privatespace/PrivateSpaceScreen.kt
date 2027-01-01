@@ -1,0 +1,1010 @@
+package xyz.mpv.rex.feature.privatespace
+
+import android.content.Context
+import android.content.ContextWrapper
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Backspace
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.VideoLibrary
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import xyz.mpv.rex.R
+import xyz.mpv.rex.presentation.MotionStyle
+import xyz.mpv.rex.presentation.Screen
+import xyz.mpv.rex.presentation.components.CollapsibleHeaderScreen
+import xyz.mpv.rex.ui.browser.LocalNavigationBarHeight
+import xyz.mpv.rex.ui.utils.LocalBackStack
+import xyz.mpv.rex.ui.utils.navigateBack
+import xyz.mpv.rex.utils.history.HistoryManager
+import xyz.mpv.rex.utils.media.MediaFormatter
+import xyz.mpv.rex.utils.media.MediaUtils
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/**
+ * Private Space: videos moved here are copied into app-private storage (outside MediaStore), the
+ * originals are deleted from shared storage, and the whole list is guarded by a 4-digit PIN with
+ * optional fingerprint / face unlock. Entry point: Settings → Privacy & Security → Private Space.
+ *
+ * The files are hidden, not encrypted — see [PrivateSpaceRepository].
+ */
+@Serializable
+object PrivateSpaceScreen : Screen {
+  override val motion: MotionStyle
+    get() = MotionStyle.Default
+
+  @Composable
+  override fun Content() {
+    val context = LocalContext.current
+    val backstack = LocalBackStack.current
+    val lock = remember { PrivateSpaceLock(context) }
+    var pinConfigured by remember { mutableStateOf(lock.isPinSet()) }
+    var unlocked by remember { mutableStateOf(false) }
+
+    // Relock as soon as the app leaves the foreground.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+      val observer =
+        LifecycleEventObserver { _, event ->
+          if (event == Lifecycle.Event.ON_STOP) {
+            unlocked = false
+          }
+        }
+      lifecycleOwner.lifecycle.addObserver(observer)
+      onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    when {
+      !pinConfigured ->
+        PinFlowScreen(
+          title = stringResource(R.string.private_space_setup_title),
+          initialStep = PinFlowStep.EnterNew,
+          lock = lock,
+          onBack = { backstack.navigateBack() },
+          onFinished = {
+            pinConfigured = true
+            unlocked = true
+          },
+        )
+
+      !unlocked ->
+        PrivateSpaceLockScreen(
+          lock = lock,
+          onUnlocked = { unlocked = true },
+          onBack = { backstack.navigateBack() },
+          onWiped = {
+            pinConfigured = false
+            unlocked = false
+          },
+        )
+
+      else ->
+        PrivateSpaceVaultScreen(
+          lock = lock,
+          onBack = { backstack.navigateBack() },
+          onLockNow = { unlocked = false },
+        )
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// PIN flow: first-time setup, verifying the current PIN and changing it
+// ---------------------------------------------------------------------------------------------
+
+internal enum class PinFlowStep {
+  VerifyOld,
+  EnterNew,
+  ConfirmNew,
+}
+
+@Composable
+internal fun PinFlowScreen(
+  title: String,
+  initialStep: PinFlowStep,
+  lock: PrivateSpaceLock,
+  onBack: () -> Unit,
+  onFinished: () -> Unit,
+) {
+  val context = LocalContext.current
+  val scope = rememberCoroutineScope()
+  var step by remember { mutableStateOf(initialStep) }
+  var firstPin by remember { mutableStateOf("") }
+  var input by remember { mutableStateOf("") }
+  var error by remember { mutableStateOf<String?>(null) }
+  var busy by remember { mutableStateOf(false) }
+
+  fun complete(pin: String) {
+    when (step) {
+      PinFlowStep.VerifyOld -> {
+        busy = true
+        scope.launch {
+          when (val result = lock.verifyPin(pin)) {
+            is PinVerifyResult.Correct -> {
+              step = PinFlowStep.EnterNew
+              input = ""
+              error = null
+            }
+            is PinVerifyResult.Wrong -> {
+              input = ""
+              error = context.getString(R.string.private_space_pin_wrong, result.remainingAttempts)
+            }
+            is PinVerifyResult.LockedOut -> {
+              input = ""
+              error =
+                context.getString(
+                  R.string.private_space_pin_locked,
+                  (result.remainingMs / 1000L).coerceAtLeast(1L).toInt(),
+                )
+            }
+          }
+          busy = false
+        }
+      }
+
+      PinFlowStep.EnterNew -> {
+        firstPin = pin
+        input = ""
+        error = null
+        step = PinFlowStep.ConfirmNew
+      }
+
+      PinFlowStep.ConfirmNew -> {
+        if (pin == firstPin) {
+          busy = true
+          scope.launch {
+            lock.setPin(pin)
+            busy = false
+            onFinished()
+          }
+        } else {
+          input = ""
+          firstPin = ""
+          step = PinFlowStep.EnterNew
+          error = context.getString(R.string.private_space_pin_mismatch)
+        }
+      }
+    }
+  }
+
+  // System back walks back through the steps instead of leaving the screen.
+  BackHandler(enabled = step != initialStep) {
+    when (step) {
+      PinFlowStep.ConfirmNew -> {
+        step = PinFlowStep.EnterNew
+        input = ""
+        firstPin = ""
+        error = null
+      }
+      PinFlowStep.EnterNew -> {
+        if (initialStep == PinFlowStep.VerifyOld) {
+          step = PinFlowStep.VerifyOld
+          input = ""
+          firstPin = ""
+          error = null
+        } else {
+          onBack()
+        }
+      }
+      else -> onBack()
+    }
+  }
+
+  val isChange = initialStep == PinFlowStep.VerifyOld
+  val screenTitle =
+    when (step) {
+      PinFlowStep.VerifyOld -> title
+      PinFlowStep.EnterNew ->
+        if (isChange) stringResource(R.string.private_space_new_pin_title) else title
+      PinFlowStep.ConfirmNew -> stringResource(R.string.private_space_confirm_title)
+    }
+  val subtitle =
+    when (step) {
+      PinFlowStep.VerifyOld -> stringResource(R.string.private_space_verify_subtitle)
+      PinFlowStep.EnterNew ->
+        if (isChange) {
+          stringResource(R.string.private_space_new_pin_subtitle)
+        } else {
+          stringResource(R.string.private_space_setup_subtitle)
+        }
+      PinFlowStep.ConfirmNew -> stringResource(R.string.private_space_confirm_subtitle)
+    }
+
+  CollapsibleHeaderScreen(
+    title = screenTitle,
+    showBackButton = true,
+    onBackClick = onBack,
+    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+  ) { contentModifier ->
+    Column(
+      modifier =
+        contentModifier
+          .fillMaxSize()
+          .verticalScroll(rememberScrollState())
+          .padding(horizontal = 24.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+      Spacer(Modifier.height(28.dp))
+      Icon(
+        imageVector = Icons.Rounded.Lock,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(44.dp),
+      )
+      Spacer(Modifier.height(16.dp))
+      Text(
+        text = subtitle,
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+      )
+      Spacer(Modifier.height(28.dp))
+      PinDots(filled = input.length)
+      Spacer(Modifier.height(16.dp))
+      Text(
+        text = error ?: "",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.error,
+        textAlign = TextAlign.Center,
+        minLines = 1,
+      )
+      Spacer(Modifier.height(20.dp))
+      PinKeypad(
+        enabled = !busy,
+        canBackspace = input.isNotEmpty(),
+        onDigit = { digit ->
+          if (busy || input.length >= PrivateSpaceLock.PIN_LENGTH) return@PinKeypad
+          val next = input + digit
+          input = next
+          if (next.length == PrivateSpaceLock.PIN_LENGTH) {
+            complete(next)
+          }
+        },
+        onBackspace = {
+          if (!busy && input.isNotEmpty()) input = input.dropLast(1)
+        },
+      )
+      Spacer(Modifier.height(32.dp))
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Lock screen
+// ---------------------------------------------------------------------------------------------
+
+@Composable
+private fun PrivateSpaceLockScreen(
+  lock: PrivateSpaceLock,
+  onUnlocked: () -> Unit,
+  onBack: () -> Unit,
+  onWiped: () -> Unit,
+) {
+  val context = LocalContext.current
+  val scope = rememberCoroutineScope()
+  var input by remember { mutableStateOf("") }
+  var error by remember { mutableStateOf<String?>(null) }
+  var busy by remember { mutableStateOf(false) }
+  var showForgotDialog by remember { mutableStateOf(false) }
+  var lockoutRemaining by remember { mutableLongStateOf(lock.lockoutRemainingMs()) }
+
+  val biometricAvailable =
+    remember {
+      BiometricManager.from(context)
+        .canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) ==
+        BiometricManager.BIOMETRIC_SUCCESS
+    }
+
+  LaunchedEffect(Unit) {
+    while (true) {
+      lockoutRemaining = lock.lockoutRemainingMs()
+      delay(500)
+    }
+  }
+
+  // When a lockout just expired, clear the stale countdown message.
+  LaunchedEffect(lockoutRemaining > 0L) {
+    if (lockoutRemaining <= 0L) error = null
+  }
+
+  fun submit(pin: String) {
+    if (busy || lockoutRemaining > 0L) return
+    busy = true
+    scope.launch {
+      when (val result = lock.verifyPin(pin)) {
+        is PinVerifyResult.Correct -> {
+          busy = false
+          input = ""
+          onUnlocked()
+        }
+        is PinVerifyResult.Wrong -> {
+          input = ""
+          error = context.getString(R.string.private_space_pin_wrong, result.remainingAttempts)
+          busy = false
+        }
+        is PinVerifyResult.LockedOut -> {
+          input = ""
+          lockoutRemaining = result.remainingMs
+          busy = false
+        }
+      }
+    }
+  }
+
+  fun promptBiometric() {
+    val activity = context.findFragmentActivity() ?: return
+    val callback =
+      object : BiometricPrompt.AuthenticationCallback() {
+        override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+          input = ""
+          error = null
+          onUnlocked()
+        }
+      }
+    val prompt = BiometricPrompt(activity, ContextCompat.getMainExecutor(context), callback)
+    val info =
+      BiometricPrompt.PromptInfo.Builder()
+        .setTitle(context.getString(R.string.private_space_biometric_title))
+        .setSubtitle(context.getString(R.string.private_space_biometric_subtitle))
+        .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK)
+        .setNegativeButtonText(context.getString(R.string.private_space_biometric_negative))
+        .build()
+    runCatching { prompt.authenticate(info) }
+  }
+
+  CollapsibleHeaderScreen(
+    title = stringResource(R.string.private_space_title),
+    showBackButton = true,
+    onBackClick = onBack,
+    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+  ) { contentModifier ->
+    Column(
+      modifier =
+        contentModifier
+          .fillMaxSize()
+          .verticalScroll(rememberScrollState())
+          .padding(horizontal = 24.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+      Spacer(Modifier.height(24.dp))
+      Icon(
+        imageVector = Icons.Rounded.Lock,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(40.dp),
+      )
+      Spacer(Modifier.height(12.dp))
+      Text(
+        text = stringResource(R.string.private_space_unlock_subtitle),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+      )
+      Spacer(Modifier.height(20.dp))
+      PinDots(filled = input.length)
+      Spacer(Modifier.height(14.dp))
+      Text(
+        text =
+          if (lockoutRemaining > 0L) {
+            stringResource(
+              R.string.private_space_pin_locked,
+              (lockoutRemaining / 1000L).coerceAtLeast(1L).toInt(),
+            )
+          } else {
+            error ?: ""
+          },
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.error,
+        textAlign = TextAlign.Center,
+        minLines = 1,
+      )
+      Spacer(Modifier.height(8.dp))
+      PinKeypad(
+        enabled = !busy && lockoutRemaining <= 0L,
+        canBackspace = input.isNotEmpty(),
+        onDigit = { digit ->
+          if (busy || lockoutRemaining > 0L || input.length >= PrivateSpaceLock.PIN_LENGTH) {
+            return@PinKeypad
+          }
+          val next = input + digit
+          input = next
+          if (next.length == PrivateSpaceLock.PIN_LENGTH) {
+            submit(next)
+          }
+        },
+        onBackspace = {
+          if (!busy && input.isNotEmpty()) input = input.dropLast(1)
+        },
+      )
+      if (biometricAvailable) {
+        Spacer(Modifier.height(8.dp))
+        TextButton(onClick = { promptBiometric() }) {
+          Icon(
+            imageVector = Icons.Rounded.Fingerprint,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+          )
+          Spacer(Modifier.width(8.dp))
+          Text(stringResource(R.string.private_space_use_biometric))
+        }
+      }
+      Spacer(Modifier.height(4.dp))
+      TextButton(onClick = { showForgotDialog = true }) {
+        Text(stringResource(R.string.private_space_forgot_pin))
+      }
+      Spacer(Modifier.height(24.dp))
+    }
+  }
+
+  if (showForgotDialog) {
+    AlertDialog(
+      onDismissRequest = { showForgotDialog = false },
+      title = { Text(stringResource(R.string.private_space_forgot_title)) },
+      text = { Text(stringResource(R.string.private_space_forgot_message)) },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            showForgotDialog = false
+            scope.launch {
+              PrivateSpaceRepository.deleteAll(context)
+              lock.reset()
+              input = ""
+              error = null
+              lockoutRemaining = 0L
+              onWiped()
+            }
+          }
+        ) {
+          Text(
+            text = stringResource(R.string.private_space_wipe_confirm),
+            color = MaterialTheme.colorScheme.error,
+          )
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { showForgotDialog = false }) {
+          Text(stringResource(R.string.generic_cancel))
+        }
+      },
+    )
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Vault
+// ---------------------------------------------------------------------------------------------
+
+@Composable
+private fun PrivateSpaceVaultScreen(
+  lock: PrivateSpaceLock,
+  onBack: () -> Unit,
+  onLockNow: () -> Unit,
+) {
+  val context = LocalContext.current
+  val scope = rememberCoroutineScope()
+  val navBarHeight = LocalNavigationBarHeight.current
+
+  var items by remember { mutableStateOf<List<PrivateVideo>?>(null) }
+  var reloadKey by remember { mutableIntStateOf(0) }
+  var pickerOpen by remember { mutableStateOf(false) }
+  var changingPin by remember { mutableStateOf(false) }
+  var pendingDelete by remember { mutableStateOf<PrivateVideo?>(null) }
+  var pendingRestore by remember { mutableStateOf<PrivateVideo?>(null) }
+  var importSummary by remember { mutableStateOf<ImportSummary?>(null) }
+  var menuOpen by remember { mutableStateOf(false) }
+
+  LaunchedEffect(reloadKey) {
+    items = PrivateSpaceRepository.listVideos(context)
+  }
+
+  BackHandler(enabled = pickerOpen || changingPin) {
+    pickerOpen = false
+    changingPin = false
+  }
+
+  if (changingPin) {
+    PinFlowScreen(
+      title = stringResource(R.string.private_space_change_pin_title),
+      initialStep = PinFlowStep.VerifyOld,
+      lock = lock,
+      onBack = { changingPin = false },
+      onFinished = {
+        changingPin = false
+        Toast.makeText(context, R.string.private_space_pin_changed, Toast.LENGTH_SHORT).show()
+      },
+    )
+    return
+  }
+
+  if (pickerOpen) {
+    PrivateSpacePickerScreen(
+      onBack = { pickerOpen = false },
+      onFinished = { summary ->
+        pickerOpen = false
+        importSummary = summary
+        reloadKey++
+      },
+    )
+    return
+  }
+
+  CollapsibleHeaderScreen(
+    title = stringResource(R.string.private_space_title),
+    showBackButton = true,
+    onBackClick = onBack,
+    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    actions = {
+      Box {
+        IconButton(onClick = { menuOpen = true }) {
+          Icon(
+            imageVector = Icons.Rounded.MoreVert,
+            contentDescription = stringResource(R.string.private_space_more),
+          )
+        }
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+          DropdownMenuItem(
+            text = { Text(stringResource(R.string.private_space_change_pin_title)) },
+            onClick = {
+              menuOpen = false
+              changingPin = true
+            },
+          )
+          DropdownMenuItem(
+            text = { Text(stringResource(R.string.private_space_lock_now)) },
+            onClick = {
+              menuOpen = false
+              onLockNow()
+            },
+          )
+        }
+      }
+    },
+    floatingActionButton = {
+      if (!pickerOpen) {
+        ExtendedFloatingActionButton(
+          onClick = { pickerOpen = true },
+          icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
+          text = { Text(stringResource(R.string.private_space_add)) },
+        )
+      }
+    },
+  ) { contentModifier ->
+    Box(modifier = contentModifier.fillMaxSize()) {
+      val current = items
+      when {
+        current == null ->
+          CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+
+        current.isEmpty() ->
+          PrivateSpaceEmptyState(modifier = Modifier.align(Alignment.Center))
+
+        else ->
+          LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            contentPadding =
+              PaddingValues(
+                top = 8.dp,
+                bottom = navBarHeight + 96.dp,
+              ),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            item(key = "note") {
+              Text(
+                text = stringResource(R.string.private_space_vault_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.outline,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+              )
+            }
+            items(current, key = { it.id }) { item ->
+              PrivateVideoRow(
+                item = item,
+                onPlay = {
+                  val file = PrivateSpaceRepository.videoFile(context, item)
+                  if (file.exists() && file.length() > 0L) {
+                    MediaUtils.playFile(file.absolutePath, context, HistoryManager.PRIVATE_SPACE_LAUNCH_SOURCE)
+                  } else {
+                    Toast.makeText(context, R.string.private_space_file_missing, Toast.LENGTH_SHORT)
+                      .show()
+                    reloadKey++
+                  }
+                },
+                onRestore = { pendingRestore = item },
+                onDelete = { pendingDelete = item },
+              )
+            }
+          }
+      }
+    }
+  }
+
+  pendingRestore?.let { item ->
+    AlertDialog(
+      onDismissRequest = { pendingRestore = null },
+      title = { Text(stringResource(R.string.private_space_restore_title)) },
+      text = { Text(stringResource(R.string.private_space_restore_message, item.displayName)) },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            pendingRestore = null
+            scope.launch {
+              val ok = PrivateSpaceRepository.restoreVideo(context, item)
+              reloadKey++
+              val messageRes =
+                if (ok) R.string.private_space_restore_done else R.string.private_space_restore_failed
+              Toast.makeText(context, messageRes, Toast.LENGTH_SHORT).show()
+            }
+          }
+        ) {
+          Text(stringResource(R.string.private_space_restore_action))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { pendingRestore = null }) {
+          Text(stringResource(R.string.generic_cancel))
+        }
+      },
+    )
+  }
+
+  pendingDelete?.let { item ->
+    AlertDialog(
+      onDismissRequest = { pendingDelete = null },
+      title = { Text(stringResource(R.string.private_space_delete_title)) },
+      text = { Text(stringResource(R.string.private_space_delete_message, item.displayName)) },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            pendingDelete = null
+            scope.launch {
+              val ok = PrivateSpaceRepository.deleteVideo(context, item)
+              reloadKey++
+              val messageRes =
+                if (ok) {
+                  R.string.private_space_delete_done
+                } else {
+                  R.string.private_space_delete_failed
+                }
+              Toast.makeText(context, messageRes, Toast.LENGTH_SHORT).show()
+            }
+          }
+        ) {
+          Text(
+            text = stringResource(R.string.private_space_delete_action),
+            color = MaterialTheme.colorScheme.error,
+          )
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { pendingDelete = null }) {
+          Text(stringResource(R.string.generic_cancel))
+        }
+      },
+    )
+  }
+
+  importSummary?.let { summary ->
+    AlertDialog(
+      onDismissRequest = { importSummary = null },
+      title = { Text(stringResource(R.string.private_space_import_result_title)) },
+      text = {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          Text(
+            stringResource(R.string.private_space_import_result_message, summary.imported),
+          )
+          if (summary.deleteFailed > 0) {
+            Text(
+              text =
+                stringResource(
+                  R.string.private_space_import_result_delete_failed,
+                  summary.deleteFailed,
+                ),
+              color = MaterialTheme.colorScheme.error,
+            )
+          }
+          if (summary.failed > 0) {
+            Text(
+              text = stringResource(R.string.private_space_import_result_failed, summary.failed),
+              color = MaterialTheme.colorScheme.error,
+            )
+          }
+        }
+      },
+      confirmButton = {
+        TextButton(onClick = { importSummary = null }) {
+          Text(stringResource(R.string.close))
+        }
+      },
+    )
+  }
+}
+
+@Composable
+private fun PrivateSpaceEmptyState(modifier: Modifier = Modifier) {
+  Column(
+    modifier = modifier.padding(horizontal = 32.dp, vertical = 24.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+  ) {
+    Icon(
+      imageVector = Icons.Rounded.Lock,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.outline,
+      modifier = Modifier.size(52.dp),
+    )
+    Spacer(Modifier.height(16.dp))
+    Text(
+      text = stringResource(R.string.private_space_vault_empty_title),
+      style = MaterialTheme.typography.titleMedium,
+      fontWeight = FontWeight.SemiBold,
+    )
+    Spacer(Modifier.height(8.dp))
+    Text(
+      text = stringResource(R.string.private_space_vault_empty_desc),
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      textAlign = TextAlign.Center,
+    )
+    Spacer(Modifier.height(16.dp))
+    Text(
+      text = stringResource(R.string.private_space_vault_note),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.outline,
+      textAlign = TextAlign.Center,
+    )
+  }
+}
+
+@Composable
+private fun PrivateVideoRow(
+  item: PrivateVideo,
+  onPlay: () -> Unit,
+  onRestore: () -> Unit,
+  onDelete: () -> Unit,
+) {
+  var menuOpen by remember(item.id) { mutableStateOf(false) }
+  val added =
+    remember(item.addedAt) {
+      SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date(item.addedAt))
+    }
+
+  Card(
+    modifier = Modifier.fillMaxWidth().clickable(onClick = onPlay),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Box(
+        modifier =
+          Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.secondaryContainer),
+        contentAlignment = Alignment.Center,
+      ) {
+        Icon(
+          imageVector = Icons.Rounded.VideoLibrary,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.onSecondaryContainer,
+        )
+      }
+      Spacer(Modifier.width(12.dp))
+      Column(modifier = Modifier.weight(1f)) {
+        Text(
+          text = item.displayName,
+          style = MaterialTheme.typography.bodyLarge,
+          fontWeight = FontWeight.Medium,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+          text =
+            "${MediaFormatter.formatFileSize(item.sizeBytes)} · " +
+              "${MediaFormatter.formatDuration(item.durationMs)} · $added",
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.outline,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+      Box {
+        IconButton(onClick = { menuOpen = true }) {
+          Icon(
+            imageVector = Icons.Rounded.MoreVert,
+            contentDescription = stringResource(R.string.private_space_more),
+          )
+        }
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+          DropdownMenuItem(
+            text = { Text(stringResource(R.string.private_space_play)) },
+            onClick = {
+              menuOpen = false
+              onPlay()
+            },
+          )
+          DropdownMenuItem(
+            text = { Text(stringResource(R.string.private_space_restore_action)) },
+            onClick = {
+              menuOpen = false
+              onRestore()
+            },
+          )
+          DropdownMenuItem(
+            text = { Text(stringResource(R.string.private_space_delete_action)) },
+            leadingIcon = {
+              Icon(
+                imageVector = Icons.Rounded.DeleteOutline,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+              )
+            },
+            onClick = {
+              menuOpen = false
+              onDelete()
+            },
+          )
+        }
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// PIN widgets
+// ---------------------------------------------------------------------------------------------
+
+@Composable
+private fun PinDots(filled: Int) {
+  Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+    repeat(PrivateSpaceLock.PIN_LENGTH) { index ->
+      val isFilled = index < filled
+      Box(
+        modifier =
+          Modifier
+            .size(16.dp)
+            .clip(CircleShape)
+            .background(
+              if (isFilled) {
+                MaterialTheme.colorScheme.primary
+              } else {
+                MaterialTheme.colorScheme.surfaceContainerHighest
+              }
+            ),
+      )
+    }
+  }
+}
+
+@Composable
+private fun PinKeypad(
+  enabled: Boolean,
+  canBackspace: Boolean,
+  onDigit: (Char) -> Unit,
+  onBackspace: () -> Unit,
+) {
+  Column(
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(14.dp),
+  ) {
+    listOf("123", "456", "789").forEach { row ->
+      Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+        row.forEach { digit ->
+          PinKey(label = digit.toString(), enabled = enabled) { onDigit(digit) }
+        }
+      }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+      Spacer(Modifier.size(68.dp))
+      PinKey(label = "0", enabled = enabled) { onDigit('0') }
+      Box(modifier = Modifier.size(68.dp), contentAlignment = Alignment.Center) {
+        IconButton(
+          onClick = onBackspace,
+          enabled = enabled && canBackspace,
+          modifier = Modifier.size(68.dp),
+        ) {
+          Icon(
+            imageVector = Icons.AutoMirrored.Rounded.Backspace,
+            contentDescription = stringResource(R.string.private_space_pin_backspace),
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun PinKey(label: String, enabled: Boolean, onClick: () -> Unit) {
+  val bg = MaterialTheme.colorScheme.surfaceContainerHighest
+  Box(
+    modifier =
+      Modifier
+        .size(68.dp)
+        .clip(CircleShape)
+        .background(if (enabled) bg else bg.copy(alpha = 0.45f))
+        .clickable(enabled = enabled, onClick = onClick),
+    contentAlignment = Alignment.Center,
+  ) {
+    Text(
+      text = label,
+      style = MaterialTheme.typography.headlineSmall,
+      fontSize = 26.sp,
+      fontWeight = FontWeight.Medium,
+    )
+  }
+}
+
+private tailrec fun Context.findFragmentActivity(): FragmentActivity? =
+  when (this) {
+    is FragmentActivity -> this
+    is ContextWrapper -> baseContext.findFragmentActivity()
+    else -> null
+  }
