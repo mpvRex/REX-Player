@@ -18,6 +18,9 @@ import kotlinx.serialization.Serializable
  * @property durationMs Duration in milliseconds as reported by MediaStore when the file was moved.
  * @property addedAt Wall-clock time (ms) when the video was moved into Private Space.
  * @property mimeType MIME type reported when the video was moved.
+ * @property folder Folder the video came from (path relative to the storage volume, e.g.
+ *   "DCIM/Camera"), used to group private videos the same way they were organised on the device.
+ *   Blank for items imported before folders were recorded.
  */
 @Serializable
 data class PrivateVideo(
@@ -28,6 +31,7 @@ data class PrivateVideo(
   val durationMs: Long,
   val addedAt: Long,
   val mimeType: String = "",
+  val folder: String = "",
 )
 
 /** Result of moving one video into Private Space. */

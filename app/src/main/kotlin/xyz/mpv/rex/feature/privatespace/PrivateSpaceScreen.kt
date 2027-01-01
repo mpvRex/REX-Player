@@ -2,10 +2,12 @@ package xyz.mpv.rex.feature.privatespace
 
 import android.content.Context
 import android.content.ContextWrapper
+import android.graphics.BitmapFactory
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,12 +26,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.VideoLibrary
@@ -60,11 +65,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -72,8 +82,10 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import xyz.mpv.rex.R
 import xyz.mpv.rex.presentation.MotionStyle
@@ -560,14 +572,18 @@ private fun PrivateSpaceVaultScreen(
   var pendingRestore by remember { mutableStateOf<PrivateVideo?>(null) }
   var importSummary by remember { mutableStateOf<ImportSummary?>(null) }
   var menuOpen by remember { mutableStateOf(false) }
+  var openFolder by remember { mutableStateOf<String?>(null) }
 
   LaunchedEffect(reloadKey) {
     items = PrivateSpaceRepository.listVideos(context)
   }
 
-  BackHandler(enabled = pickerOpen || changingPin) {
-    pickerOpen = false
-    changingPin = false
+  BackHandler(enabled = pickerOpen || changingPin || openFolder != null) {
+    when {
+      changingPin -> changingPin = false
+      pickerOpen -> pickerOpen = false
+      else -> openFolder = null
+    }
   }
 
   if (changingPin) {
@@ -596,10 +612,21 @@ private fun PrivateSpaceVaultScreen(
     return
   }
 
+  val unknownFolder = stringResource(R.string.private_space_unknown_folder)
+  val grouped =
+    remember(items, unknownFolder) {
+      items
+        ?.groupBy { it.folder.ifBlank { unknownFolder } }
+        ?.toList()
+        ?.sortedByDescending { (_, videos) -> videos.maxOf { it.addedAt } }
+    }
+  // A folder that vanished (last video deleted/restored) falls back to the folder overview.
+  val activeFolder = openFolder?.takeIf { folder -> grouped?.any { it.first == folder } == true }
+
   CollapsibleHeaderScreen(
-    title = stringResource(R.string.private_space_title),
+    title = activeFolder ?: stringResource(R.string.private_space_title),
     showBackButton = true,
-    onBackClick = onBack,
+    onBackClick = { if (activeFolder != null) openFolder = null else onBack() },
     containerColor = MaterialTheme.colorScheme.surfaceContainer,
     actions = {
       Box {
@@ -639,14 +666,15 @@ private fun PrivateSpaceVaultScreen(
   ) { contentModifier ->
     Box(modifier = contentModifier.fillMaxSize()) {
       val current = items
+      val groups = grouped
       when {
-        current == null ->
+        current == null || groups == null ->
           CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
 
         current.isEmpty() ->
           PrivateSpaceEmptyState(modifier = Modifier.align(Alignment.Center))
 
-        else ->
+        activeFolder == null ->
           LazyColumn(
             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
             contentPadding =
@@ -656,15 +684,29 @@ private fun PrivateSpaceVaultScreen(
               ),
             verticalArrangement = Arrangement.spacedBy(8.dp),
           ) {
-            item(key = "note") {
-              Text(
-                text = stringResource(R.string.private_space_vault_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.outline,
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+            item(key = "note") { PrivateSpaceNote() }
+            items(groups, key = { it.first }) { (folder, videos) ->
+              PrivateFolderRow(
+                folder = folder,
+                videos = videos,
+                onClick = { openFolder = folder },
               )
             }
-            items(current, key = { it.id }) { item ->
+          }
+
+        else -> {
+          val videos = groups.first { it.first == activeFolder }.second
+          LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            contentPadding =
+              PaddingValues(
+                top = 8.dp,
+                bottom = navBarHeight + 96.dp,
+              ),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            item(key = "note") { PrivateSpaceNote() }
+            items(videos, key = { it.id }) { item ->
               PrivateVideoRow(
                 item = item,
                 onPlay = {
@@ -682,6 +724,7 @@ private fun PrivateSpaceVaultScreen(
               )
             }
           }
+        }
       }
     }
   }
@@ -823,6 +866,105 @@ private fun PrivateSpaceEmptyState(modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun PrivateSpaceNote() {
+  Text(
+    text = stringResource(R.string.private_space_vault_note),
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.outline,
+    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+  )
+}
+
+@Composable
+private fun PrivateThumbnail(
+  item: PrivateVideo,
+  modifier: Modifier = Modifier,
+  iconSize: Dp = 26.dp,
+) {
+  val context = LocalContext.current
+  var bitmap by remember(item.id) { mutableStateOf<ImageBitmap?>(null) }
+  LaunchedEffect(item.id) {
+    bitmap =
+      withContext(Dispatchers.IO) {
+        val file = PrivateSpaceRepository.ensureThumbnail(context, item) ?: return@withContext null
+        runCatching { BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap() }.getOrNull()
+      }
+  }
+  Box(
+    modifier = modifier.background(MaterialTheme.colorScheme.secondaryContainer),
+    contentAlignment = Alignment.Center,
+  ) {
+    val image = bitmap
+    if (image != null) {
+      Image(
+        bitmap = image,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize(),
+      )
+    } else {
+      Icon(
+        imageVector = Icons.Rounded.VideoLibrary,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = Modifier.size(iconSize),
+      )
+    }
+  }
+}
+
+@Composable
+private fun PrivateFolderRow(
+  folder: String,
+  videos: List<PrivateVideo>,
+  onClick: () -> Unit,
+) {
+  val totalSize = remember(videos) { videos.sumOf { it.sizeBytes } }
+  Card(
+    modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      PrivateThumbnail(
+        item = videos.first(),
+        modifier = Modifier.size(width = 88.dp, height = 50.dp).clip(RoundedCornerShape(10.dp)),
+        iconSize = 22.dp,
+      )
+      Spacer(Modifier.width(12.dp))
+      Column(modifier = Modifier.weight(1f)) {
+        Text(
+          text = folder,
+          style = MaterialTheme.typography.bodyLarge,
+          fontWeight = FontWeight.Medium,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+          text =
+            stringResource(
+              R.string.private_space_folder_summary,
+              videos.size,
+              MediaFormatter.formatFileSize(totalSize),
+            ),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.outline,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+      Icon(
+        imageVector = Icons.Rounded.ChevronRight,
+        contentDescription = stringResource(R.string.private_space_open_folder, folder),
+        tint = MaterialTheme.colorScheme.outline,
+      )
+    }
+  }
+}
+
+@Composable
 private fun PrivateVideoRow(
   item: PrivateVideo,
   onPlay: () -> Unit,
@@ -840,36 +982,39 @@ private fun PrivateVideoRow(
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
   ) {
     Row(
-      modifier = Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
+      modifier = Modifier.fillMaxWidth().padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Box(
-        modifier =
-          Modifier
-            .size(44.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.secondaryContainer),
-        contentAlignment = Alignment.Center,
+        modifier = Modifier.size(width = 104.dp, height = 58.dp).clip(RoundedCornerShape(10.dp)),
       ) {
-        Icon(
-          imageVector = Icons.Rounded.VideoLibrary,
-          contentDescription = null,
-          tint = MaterialTheme.colorScheme.onSecondaryContainer,
-        )
+        PrivateThumbnail(item = item, modifier = Modifier.fillMaxSize())
+        if (item.durationMs > 0L) {
+          Text(
+            text = MediaFormatter.formatDuration(item.durationMs),
+            style = MaterialTheme.typography.labelSmall,
+            color = Color.White,
+            maxLines = 1,
+            modifier =
+              Modifier.align(Alignment.BottomEnd)
+                .padding(4.dp)
+                .background(Color.Black.copy(alpha = 0.62f), RoundedCornerShape(4.dp))
+                .padding(horizontal = 4.dp, vertical = 1.dp),
+          )
+        }
       }
       Spacer(Modifier.width(12.dp))
       Column(modifier = Modifier.weight(1f)) {
         Text(
           text = item.displayName,
-          style = MaterialTheme.typography.bodyLarge,
+          style = MaterialTheme.typography.bodyMedium,
           fontWeight = FontWeight.Medium,
-          maxLines = 1,
+          maxLines = 2,
           overflow = TextOverflow.Ellipsis,
         )
+        Spacer(Modifier.height(2.dp))
         Text(
-          text =
-            "${MediaFormatter.formatFileSize(item.sizeBytes)} · " +
-              "${MediaFormatter.formatDuration(item.durationMs)} · $added",
+          text = "${MediaFormatter.formatFileSize(item.sizeBytes)} · $added",
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.outline,
           maxLines = 1,

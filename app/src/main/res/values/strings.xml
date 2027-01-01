@@ -3267,6 +3267,9 @@
     <string name="private_space_vault_empty_title">Private Space is empty</string>
     <string name="private_space_vault_empty_desc">Tap “Add videos” to move videos here. The originals are deleted from shared storage, so they disappear from Gallery and the media library.</string>
     <string name="private_space_vault_note">Videos are stored in the app’s private storage without encryption. Uninstalling the app deletes them, and forgetting the PIN means they can only be wiped.</string>
+    <string name="private_space_unknown_folder">Other</string>
+    <string name="private_space_folder_summary">%1$d videos · %2$s</string>
+    <string name="private_space_open_folder">Open folder %1$s</string>
     <string name="private_space_play">Play</string>
     <string name="private_space_restore_action">Move out of Private Space</string>
     <string name="private_space_restore_title">Move out of Private Space?</string>

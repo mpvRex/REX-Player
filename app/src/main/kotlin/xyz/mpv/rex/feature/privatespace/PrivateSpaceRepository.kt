@@ -2,6 +2,8 @@ package xyz.mpv.rex.feature.privatespace
 
 import android.content.ContentValues
 import android.content.Context
+import android.graphics.Bitmap
+import android.media.MediaMetadataRetriever
 import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.Environment
@@ -38,8 +40,11 @@ object PrivateSpaceRepository {
   private const val TAG = "PrivateSpace"
   private const val ROOT_DIR = "private_space"
   private const val VIDEOS_DIR = "videos"
+  private const val THUMBS_DIR = "thumbs"
   private const val INDEX_FILE = "index.json"
   private const val BUFFER_SIZE = 256 * 1024
+  private const val THUMB_MAX_PX = 384
+  private const val THUMB_QUALITY = 80
 
   private val json = Json {
     ignoreUnknownKeys = true
@@ -52,10 +57,35 @@ object PrivateSpaceRepository {
 
   private fun videosDir(context: Context): File = File(rootDir(context), VIDEOS_DIR)
 
+  private fun thumbsDir(context: Context): File = File(rootDir(context), THUMBS_DIR)
+
   private fun indexFile(context: Context): File = File(rootDir(context), INDEX_FILE)
 
   /** Absolute file backing [item]; only valid inside the app's private storage. */
   fun videoFile(context: Context, item: PrivateVideo): File = File(videosDir(context), item.fileName)
+
+  /** Preview image for [item], generated on first import (see [ensureThumbnail]). */
+  fun thumbnailFile(context: Context, item: PrivateVideo): File = File(thumbsDir(context), "${item.id}.jpg")
+
+  /**
+   * Returns the preview image for [item], generating it from the stored video if it doesn't exist
+   * yet (videos imported before thumbnails were introduced, or after a failed extraction).
+   * Blocking, disk-touching work: call from an IO coroutine.
+   */
+  suspend fun ensureThumbnail(context: Context, item: PrivateVideo): File? =
+    withContext(Dispatchers.IO) {
+      val thumb = thumbnailFile(context, item)
+      if (thumb.exists() && thumb.length() > 0L) return@withContext thumb
+      val video = videoFile(context, item)
+      if (!video.exists() || video.length() <= 0L) return@withContext null
+      val ok =
+        runCatching { generateThumbnail(context, item, video) }
+          .getOrElse { error ->
+            Log.w(TAG, "Thumbnail generation failed for ${item.displayName}", error)
+            false
+          }
+      if (ok) thumb else null
+    }
 
   /** All readable entries, newest first. Missing/empty files are skipped defensively. */
   suspend fun listVideos(context: Context): List<PrivateVideo> =
@@ -121,11 +151,16 @@ object PrivateSpaceRepository {
             durationMs = max(0L, source.duration),
             addedAt = System.currentTimeMillis(),
             mimeType = source.mimeType,
+            folder = folderOf(source),
           )
 
         indexMutex.withLock {
           writeIndexLocked(context, readIndexLocked(context) + item)
         }
+
+        // Best effort: a missing preview must never make the import fail.
+        runCatching { generateThumbnail(context, item, target) }
+          .onFailure { Log.w(TAG, "Thumbnail generation failed for ${item.displayName}", it) }
 
         val deleted =
           runCatching { PermissionUtils.StorageOps.deleteVideos(context, listOf(source)) }
@@ -158,6 +193,7 @@ object PrivateSpaceRepository {
           }
       if (!restored) return@withContext false
       source.delete()
+      thumbnailFile(context, item).delete()
       removeFromIndex(context, item.id)
       true
     }
@@ -167,7 +203,10 @@ object PrivateSpaceRepository {
     withContext(Dispatchers.IO) {
       val file = videoFile(context, item)
       val deleted = if (file.exists()) file.delete() else true
-      if (deleted) removeFromIndex(context, item.id)
+      if (deleted) {
+        thumbnailFile(context, item).delete()
+        removeFromIndex(context, item.id)
+      }
       deleted
     }
 
@@ -222,6 +261,115 @@ object PrivateSpaceRepository {
       }
     }
     return runCatching { context.contentResolver.openInputStream(source.uri) }.getOrNull()
+  }
+
+  /**
+   * Folder the video was imported from, as a path relative to its storage volume
+   * ("DCIM/Camera", "Download", ...). Falls back to the MediaStore bucket name.
+   */
+  private fun folderOf(source: Video): String {
+    val parent = source.path.substringBeforeLast('/', missingDelimiterValue = "")
+    if (parent.isNotBlank()) {
+      val candidate =
+        when {
+          parent.startsWith("/storage/emulated/0/") -> parent.removePrefix("/storage/emulated/0/")
+          parent.startsWith("/sdcard/") -> parent.removePrefix("/sdcard/")
+          else ->
+            Regex("^/storage/[^/]+/(.+)$").find(parent)?.groupValues?.get(1)
+              ?: parent.trim('/')
+        }
+      if (candidate.isNotBlank() && !candidate.startsWith("/")) return candidate
+    }
+    return source.bucketDisplayName.ifBlank { "Videos" }
+  }
+
+  /**
+   * Extracts a representative frame from [video] and stores it as a small JPEG so the Private
+   * Space list can show previews without exposing the video to the system media scanner.
+   */
+  private fun generateThumbnail(context: Context, item: PrivateVideo, video: File): Boolean {
+    val dir = thumbsDir(context)
+    if (!dir.exists() && !dir.mkdirs()) return false
+    val thumb = thumbnailFile(context, item)
+    val tmp = File(dir, "${item.id}.jpg.part")
+    val retriever = MediaMetadataRetriever()
+    try {
+      retriever.setDataSource(video.absolutePath)
+      val frame = extractFrame(retriever) ?: return false
+      val ok =
+        runCatching {
+            tmp.outputStream().use { out ->
+              frame.compress(Bitmap.CompressFormat.JPEG, THUMB_QUALITY, out)
+            }
+          }
+          .getOrDefault(false)
+      if (!ok || tmp.length() <= 0L) {
+        tmp.delete()
+        return false
+      }
+      if (thumb.exists()) thumb.delete()
+      if (!tmp.renameTo(thumb)) {
+        val copied = runCatching { tmp.copyTo(thumb, overwrite = true) }.isSuccess
+        tmp.delete()
+        if (!copied || !thumb.exists()) {
+          thumb.delete()
+          return false
+        }
+      }
+      return true
+    } finally {
+      runCatching { retriever.release() }
+    }
+  }
+
+  private fun extractFrame(retriever: MediaMetadataRetriever): Bitmap? {
+    val timeUsCandidates = longArrayOf(1_000_000L, 0L, -1L)
+    for (timeUs in timeUsCandidates) {
+      val frame =
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+              val w =
+                retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
+                  ?.toIntOrNull() ?: 0
+              val h =
+                retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
+                  ?.toIntOrNull() ?: 0
+              if (w > 0 && h > 0) {
+                val scale = minOf(1f, THUMB_MAX_PX.toFloat() / maxOf(w, h))
+                val tw = maxOf(1, (w * scale).toInt())
+                val th = maxOf(1, (h * scale).toInt())
+                retriever.getScaledFrameAtTime(
+                  timeUs,
+                  MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+                  tw,
+                  th,
+                )
+              } else {
+                null
+              }
+            } else {
+              null
+            }
+          }
+          .getOrNull()
+          ?: runCatching {
+              retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+            }
+            .getOrNull()
+      if (frame != null) return scaleDown(frame)
+    }
+    return null
+  }
+
+  private fun scaleDown(frame: Bitmap): Bitmap {
+    val longest = maxOf(frame.width, frame.height)
+    if (longest <= THUMB_MAX_PX) return frame
+    val scale = THUMB_MAX_PX.toFloat() / longest
+    val w = maxOf(1, (frame.width * scale).toInt())
+    val h = maxOf(1, (frame.height * scale).toInt())
+    val scaled = Bitmap.createScaledBitmap(frame, w, h, true)
+    if (scaled !== frame) frame.recycle()
+    return scaled
   }
 
   private fun exportToSharedStorage(context: Context, source: File, item: PrivateVideo): Boolean {

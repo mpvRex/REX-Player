@@ -1800,6 +1800,9 @@
     <string name="private_space_vault_empty_title">私密空间是空的</string>
     <string name="private_space_vault_empty_desc">点击「添加视频」把视频移进来。原文件会从共享存储中删除，相册和媒体库中不再显示。</string>
     <string name="private_space_vault_note">视频存放在应用私有目录中（未加密）。卸载应用会一并删除，忘记 PIN 只能清空重置。</string>
+    <string name="private_space_unknown_folder">未分类</string>
+    <string name="private_space_folder_summary">%1$d 个视频 · %2$s</string>
+    <string name="private_space_open_folder">打开文件夹 %1$s</string>
     <string name="private_space_play">播放</string>
     <string name="private_space_restore_action">移出私密空间</string>
     <string name="private_space_restore_title">移出私密空间？</string>
