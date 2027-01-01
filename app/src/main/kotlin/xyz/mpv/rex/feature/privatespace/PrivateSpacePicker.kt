@@ -1,12 +1,15 @@
 package xyz.mpv.rex.feature.privatespace
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.net.Uri
 import android.provider.MediaStore
 import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +27,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -47,11 +52,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -61,8 +71,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.koin.compose.koinInject
 import xyz.mpv.rex.R
 import xyz.mpv.rex.domain.media.model.Video
+import xyz.mpv.rex.domain.thumbnail.ThumbnailRepository
 import xyz.mpv.rex.presentation.components.CollapsibleHeaderScreen
 import xyz.mpv.rex.ui.browser.LocalNavigationBarHeight
 import xyz.mpv.rex.utils.media.MediaFormatter
@@ -98,6 +110,7 @@ internal fun PrivateSpacePickerScreen(
   var importing by remember { mutableStateOf(false) }
   var importCurrent by remember { mutableIntStateOf(0) }
   var importTotal by remember { mutableIntStateOf(0) }
+  var openFolder by remember { mutableStateOf<String?>(null) }
 
   val runtimePermissionLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { resumeTick++ }
@@ -130,9 +143,26 @@ internal fun PrivateSpacePickerScreen(
     selectedIds = selectedIds.filter { it in ids }.toSet()
   }
 
-  BackHandler(enabled = !importing) { onBack() }
+  val grouped =
+    remember(videos) {
+      videos
+        ?.groupBy { PrivateSpaceRepository.folderOf(it) }
+        ?.toList()
+        ?.sortedByDescending { (_, list) -> list.maxOf { it.dateModified } }
+    }
+  // A folder that disappeared (media rescanned/removed) falls back to the folder overview.
+  val activeFolder = openFolder?.takeIf { folder -> grouped?.any { it.first == folder } == true }
+  val folderVideos =
+    remember(grouped, activeFolder) {
+      if (activeFolder == null) emptyList()
+      else grouped?.firstOrNull { it.first == activeFolder }?.second.orEmpty()
+    }
 
-  val allSelected = videos != null && videos!!.isNotEmpty() && selectedIds.size == videos!!.size
+  BackHandler(enabled = !importing) {
+    if (activeFolder != null) openFolder = null else onBack()
+  }
+
+  val allSelected = folderVideos.isNotEmpty() && folderVideos.all { it.id in selectedIds }
 
   fun startImport() {
     val list = (videos ?: emptyList()).filter { it.id in selectedIds }
@@ -160,26 +190,34 @@ internal fun PrivateSpacePickerScreen(
   }
 
   CollapsibleHeaderScreen(
-    title = stringResource(R.string.private_space_picker_title),
+    title = activeFolder ?: stringResource(R.string.private_space_picker_title),
     showBackButton = true,
-    onBackClick = { if (!importing) onBack() },
+    onBackClick = {
+      if (!importing) {
+        if (activeFolder != null) openFolder = null else onBack()
+      }
+    },
     containerColor = MaterialTheme.colorScheme.surfaceContainer,
     actions = {
-      if (permissionGranted && !videos.isNullOrEmpty() && !importing) {
+      if (permissionGranted && activeFolder != null && folderVideos.isNotEmpty() && !importing) {
         TextButton(
           onClick = {
-            val all = videos.orEmpty()
+            val ids = folderVideos.map { it.id }.toSet()
             selectedIds =
               if (allSelected) {
-                emptySet()
+                selectedIds - ids
               } else {
-                all.map { it.id }.toSet()
+                selectedIds + ids
               }
           }
         ) {
           Text(
             stringResource(
-              if (allSelected) R.string.private_space_picker_clear_all else R.string.private_space_picker_select_all
+              if (allSelected) {
+                R.string.private_space_picker_clear_all
+              } else {
+                R.string.private_space_picker_select_all
+              }
             )
           )
         }
@@ -196,6 +234,7 @@ internal fun PrivateSpacePickerScreen(
     },
   ) { contentModifier ->
     Box(modifier = contentModifier.fillMaxSize()) {
+      val groups = grouped
       when {
         !permissionGranted ->
           StoragePermissionPrompt(
@@ -207,7 +246,7 @@ internal fun PrivateSpacePickerScreen(
             },
           )
 
-        loading || videos == null ->
+        loading || videos == null || groups == null ->
           CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
 
         videos!!.isEmpty() ->
@@ -218,13 +257,30 @@ internal fun PrivateSpacePickerScreen(
             modifier = Modifier.align(Alignment.Center),
           )
 
+        activeFolder == null ->
+          LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            contentPadding = PaddingValues(top = 8.dp, bottom = navBarHeight + 96.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            items(groups, key = { it.first }) { (folder, folderItems) ->
+              PickerFolderRow(
+                folder = folder,
+                videos = folderItems,
+                selectedCount = folderItems.count { it.id in selectedIds },
+                enabled = !importing,
+                onClick = { openFolder = folder },
+              )
+            }
+          }
+
         else ->
           LazyColumn(
             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
             contentPadding = PaddingValues(top = 8.dp, bottom = navBarHeight + 96.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
           ) {
-            items(videos.orEmpty(), key = { it.id }) { video ->
+            items(folderVideos, key = { it.id }) { video ->
               val checked = video.id in selectedIds
               val toggle = {
                 if (!importing) {
@@ -236,36 +292,7 @@ internal fun PrivateSpacePickerScreen(
                     }
                 }
               }
-              Card(
-                modifier = Modifier.fillMaxWidth().clickable(onClick = toggle),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-              ) {
-                Row(
-                  modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
-                  verticalAlignment = Alignment.CenterVertically,
-                ) {
-                  Checkbox(checked = checked, onCheckedChange = { toggle() })
-                  Spacer(Modifier.width(4.dp))
-                  Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                      text = video.displayName,
-                      style = MaterialTheme.typography.bodyLarge,
-                      fontWeight = FontWeight.Medium,
-                      maxLines = 1,
-                      overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                      text =
-                        "${video.bucketDisplayName.ifBlank { "Storage" }} · " +
-                          "${video.durationFormatted} · ${video.sizeFormatted}",
-                      style = MaterialTheme.typography.bodySmall,
-                      color = MaterialTheme.colorScheme.outline,
-                      maxLines = 1,
-                      overflow = TextOverflow.Ellipsis,
-                    )
-                  }
-                }
-              }
+              PickerVideoRow(video = video, checked = checked, onClick = toggle)
             }
           }
       }
@@ -338,6 +365,164 @@ private fun StoragePermissionPrompt(
     }
   }
 }
+
+@Composable
+private fun PickerThumbnail(
+  video: Video,
+  modifier: Modifier = Modifier,
+  iconSize: Dp = 24.dp,
+) {
+  val thumbnailRepository = koinInject<ThumbnailRepository>()
+  val density = LocalDensity.current
+  val widthPx = with(density) { THUMB_WIDTH.roundToPx() }
+  val heightPx = with(density) { THUMB_HEIGHT.roundToPx() }
+  var bitmap by remember(video.id) { mutableStateOf<Bitmap?>(null) }
+  LaunchedEffect(video.id) {
+    bitmap =
+      withContext(Dispatchers.IO) {
+        runCatching { thumbnailRepository.getThumbnail(video, widthPx, heightPx) }.getOrNull()
+      }
+  }
+  Box(
+    modifier = modifier.background(MaterialTheme.colorScheme.secondaryContainer),
+    contentAlignment = Alignment.Center,
+  ) {
+    val thumb = bitmap
+    if (thumb != null) {
+      Image(
+        bitmap = thumb.asImageBitmap(),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize(),
+      )
+    } else {
+      Icon(
+        imageVector = Icons.Rounded.VideoLibrary,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = Modifier.size(iconSize),
+      )
+    }
+  }
+}
+
+@Composable
+private fun PickerFolderRow(
+  folder: String,
+  videos: List<Video>,
+  selectedCount: Int,
+  enabled: Boolean,
+  onClick: () -> Unit,
+) {
+  val totalSize = remember(videos) { videos.sumOf { it.size } }
+  Card(
+    modifier = Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      PickerThumbnail(
+        video = videos.first(),
+        modifier = Modifier.size(width = 88.dp, height = 50.dp).clip(RoundedCornerShape(10.dp)),
+        iconSize = 22.dp,
+      )
+      Spacer(Modifier.width(12.dp))
+      Column(modifier = Modifier.weight(1f)) {
+        Text(
+          text = folder,
+          style = MaterialTheme.typography.bodyLarge,
+          fontWeight = FontWeight.Medium,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+          text =
+            stringResource(
+              R.string.private_space_folder_summary,
+              videos.size,
+              MediaFormatter.formatFileSize(totalSize),
+            ) +
+              if (selectedCount > 0) {
+                " · " +
+                  stringResource(R.string.private_space_picker_selected_count, selectedCount)
+              } else {
+                ""
+              },
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.outline,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+      Icon(
+        imageVector = Icons.Rounded.ChevronRight,
+        contentDescription = stringResource(R.string.private_space_open_folder, folder),
+        tint = MaterialTheme.colorScheme.outline,
+      )
+    }
+  }
+}
+
+@Composable
+private fun PickerVideoRow(
+  video: Video,
+  checked: Boolean,
+  onClick: () -> Unit,
+) {
+  Card(
+    modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Checkbox(checked = checked, onCheckedChange = { onClick() })
+      Box(modifier = Modifier.size(width = 96.dp, height = 54.dp).clip(RoundedCornerShape(10.dp))) {
+        PickerThumbnail(video = video, modifier = Modifier.fillMaxSize())
+        if (video.duration > 0L) {
+          Text(
+            text = video.durationFormatted,
+            style = MaterialTheme.typography.labelSmall,
+            color = androidx.compose.ui.graphics.Color.White,
+            maxLines = 1,
+            modifier =
+              Modifier.align(Alignment.BottomEnd)
+                .padding(4.dp)
+                .background(
+                  androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.62f),
+                  RoundedCornerShape(4.dp),
+                )
+                .padding(horizontal = 4.dp, vertical = 1.dp),
+          )
+        }
+      }
+      Spacer(Modifier.width(10.dp))
+      Column(modifier = Modifier.weight(1f)) {
+        Text(
+          text = video.displayName,
+          style = MaterialTheme.typography.bodyMedium,
+          fontWeight = FontWeight.Medium,
+          maxLines = 2,
+          overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+          text = video.sizeFormatted,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.outline,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+    }
+  }
+}
+
+private val THUMB_WIDTH = 96.dp
+private val THUMB_HEIGHT = 54.dp
 
 /** Queries every video in shared storage, newest first. */
 private suspend fun loadDeviceVideos(context: Context): List<Video> =

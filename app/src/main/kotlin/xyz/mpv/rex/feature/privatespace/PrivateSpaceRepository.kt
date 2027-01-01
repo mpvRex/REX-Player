@@ -267,7 +267,7 @@ object PrivateSpaceRepository {
    * Folder the video was imported from, as a path relative to its storage volume
    * ("DCIM/Camera", "Download", ...). Falls back to the MediaStore bucket name.
    */
-  private fun folderOf(source: Video): String {
+  fun folderOf(source: Video): String {
     val parent = source.path.substringBeforeLast('/', missingDelimiterValue = "")
     if (parent.isNotBlank()) {
       val candidate =
