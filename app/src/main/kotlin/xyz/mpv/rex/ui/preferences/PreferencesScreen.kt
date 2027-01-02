@@ -37,6 +37,7 @@ import kotlinx.serialization.Serializable
 import me.zhanghai.compose.preference.ProvidePreferenceLocals
 import org.koin.compose.koinInject
 import xyz.mpv.rex.R
+import xyz.mpv.rex.feature.privatespace.PrivateSpaceScreen
 import xyz.mpv.rex.preferences.AppearancePreferences
 import xyz.mpv.rex.preferences.preference.collectAsState
 import xyz.mpv.rex.presentation.Screen
@@ -186,6 +187,25 @@ object PreferencesScreen : Screen {
                   description = { Text(stringResource(R.string.pref_media_library_summary)) },
                   showChevron = true,
                   onClick = { backstack.add(MediaLibraryPreferencesScreen) }
+                )
+              )
+            )
+          }
+
+          // Privacy & Security Section
+          item {
+            RexSettingsGroup(
+              containerColor = cardColor,
+              title = stringResource(R.string.pref_category_privacy),
+              badgeShape = badgeShape,
+              items = listOf(
+                RexSettingsItem(
+                  icon = RexIcons.Security,
+                  palette = SettingsPalettes.Rose,
+                  title = { Text(stringResource(id = R.string.pref_private_space_title)) },
+                  description = { Text(stringResource(id = R.string.pref_private_space_summary)) },
+                  showChevron = true,
+                  onClick = { backstack.add(PrivateSpaceScreen) }
                 )
               )
             )

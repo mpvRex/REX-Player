@@ -36,6 +36,9 @@ class HistoryManager(
 ) {
     companion object {
         private const val TAG = "HistoryManager"
+
+        /** Launch source used when playing a video from the Private Space. */
+        const val PRIVATE_SPACE_LAUNCH_SOURCE = "private_space"
     }
 
     /**
@@ -47,6 +50,11 @@ class HistoryManager(
         launchSource: String,
         playlistId: Int? = null
     ) {
+        if (launchSource == PRIVATE_SPACE_LAUNCH_SOURCE) {
+            Log.d(TAG, "recordPlaybackStart: skipping history for private space")
+            return
+        }
+
         val isExternalOrShare = launchSource == "share" || launchSource == "open_file" || launchSource == "external"
         if (isExternalOrShare && advancedPreferences.excludeExternalPlaybackFromHistory.get()) {
             Log.d(TAG, "recordPlaybackStart: skipping history for external/share launchSource=$launchSource")
@@ -121,6 +129,7 @@ class HistoryManager(
         album: String = ""
     ) {
         if (!advancedPreferences.enableRecentlyPlayed.get()) return
+        if (launchSource == PRIVATE_SPACE_LAUNCH_SOURCE) return
         val isExternalOrShare = launchSource == "share" || launchSource == "open_file" || launchSource == "external"
         if (isExternalOrShare && advancedPreferences.excludeExternalPlaybackFromHistory.get()) return
         if (shouldSkipHistory(filePath)) return
@@ -397,6 +406,17 @@ class HistoryManager(
     // ==================== Private Helpers ====================
 
     private fun shouldSkipHistory(path: String): Boolean {
+        // Never record anything that lives inside the Private Space storage.
+        runCatching {
+            val privateDir = File(context.noBackupFilesDir, "private_space").canonicalPath
+            val localPath = when {
+                path.startsWith("file://") -> path.removePrefix("file://")
+                path.startsWith("/") -> path
+                else -> return@runCatching
+            }
+            if (File(localPath).canonicalPath.startsWith(privateDir)) return true
+        }
+
         if (path.startsWith("smb://") || path.startsWith("ftp://") || 
             path.startsWith("ftps://") || path.startsWith("webdav://")) return true
             

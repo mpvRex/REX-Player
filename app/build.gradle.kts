@@ -233,6 +233,7 @@ dependencies {
   implementation(libs.mediainfo.lib)
   implementation(libs.mpv.lib)
   implementation(libs.androidx.security.crypto)
+  implementation(libs.androidx.biometric)
 
   // Network protocol libraries
   implementation(libs.smbj)
