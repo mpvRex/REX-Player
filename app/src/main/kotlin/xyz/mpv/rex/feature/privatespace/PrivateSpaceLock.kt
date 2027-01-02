@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.security.MessageDigest
 import java.security.SecureRandom
+import java.util.Locale
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
@@ -16,12 +17,23 @@ sealed interface PinVerifyResult {
   data class LockedOut(val remainingMs: Long) : PinVerifyResult
 }
 
+/** How Private Space can be unlocked. */
+enum class UnlockMethod {
+  /** PIN only. */
+  PIN,
+  /** Fingerprint / face only; falls back to the PIN screen when biometrics are unavailable. */
+  BIOMETRIC,
+  /** PIN and fingerprint / face. */
+  PIN_AND_BIOMETRIC,
+}
+
 /**
  * PIN gate for Private Space.
  *
  * The PIN is never stored: only a random salt and a PBKDF2-HMAC-SHA256 hash kept in the app's
- * private SharedPreferences. This protects against a casual look at the device; the files
- * themselves are not encrypted and could be read with root access.
+ * private SharedPreferences. The same scheme protects the optional security-question answer, which
+ * is normalised (trimmed, lower-cased) before hashing. This protects against a casual look at the
+ * device; the files themselves are not encrypted and could be read with root access.
  */
 class PrivateSpaceLock(context: Context) {
   private val prefs =
@@ -88,10 +100,97 @@ class PrivateSpaceLock(context: Context) {
       }
     }
 
-  /** Removes the PIN. The caller is responsible for wiping the vault if desired. */
+  /** Removes the PIN, security question and unlock preference. The caller is responsible for wiping the vault if desired. */
   fun reset() {
     prefs.edit().clear().apply()
   }
+
+  // ---------------------------------------------------------------------------------------------
+  // Unlock method
+  // ---------------------------------------------------------------------------------------------
+
+  fun unlockMethod(): UnlockMethod {
+    val stored = prefs.getString(KEY_UNLOCK_METHOD, null)
+    return UnlockMethod.entries.firstOrNull { it.name == stored } ?: UnlockMethod.PIN_AND_BIOMETRIC
+  }
+
+  fun setUnlockMethod(method: UnlockMethod) {
+    prefs.edit().putString(KEY_UNLOCK_METHOD, method.name).apply()
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Security question (recovery)
+  // ---------------------------------------------------------------------------------------------
+
+  fun hasRecovery(): Boolean =
+    !prefs.getString(KEY_RECOVERY_HASH, null).isNullOrEmpty() &&
+      !prefs.getString(KEY_RECOVERY_QUESTION, null).isNullOrBlank()
+
+  fun recoveryQuestion(): String? =
+    prefs.getString(KEY_RECOVERY_QUESTION, null)?.takeIf { hasRecovery() && it.isNotBlank() }
+
+  /** Hashes and stores a new security question and answer, clearing any previous recovery lockout. */
+  suspend fun setRecovery(question: String, answer: String): Unit =
+    withContext(Dispatchers.Default) {
+      val salt = ByteArray(SALT_BYTES).also { SecureRandom().nextBytes(it) }
+      val hash = derive(normalizeAnswer(answer), salt, ITERATIONS)
+      prefs
+        .edit()
+        .putString(KEY_RECOVERY_QUESTION, question.trim())
+        .putString(KEY_RECOVERY_SALT, Base64.encodeToString(salt, Base64.NO_WRAP))
+        .putString(KEY_RECOVERY_HASH, Base64.encodeToString(hash, Base64.NO_WRAP))
+        .putInt(KEY_RECOVERY_ITERATIONS, ITERATIONS)
+        .remove(KEY_RECOVERY_FAILED)
+        .remove(KEY_RECOVERY_LOCK_UNTIL)
+        .apply()
+    }
+
+  /** Remaining recovery lockout in ms after too many wrong answers, or 0 when not locked out. */
+  fun recoveryLockoutRemainingMs(): Long {
+    val remaining = prefs.getLong(KEY_RECOVERY_LOCK_UNTIL, 0L) - System.currentTimeMillis()
+    return remaining.coerceAtLeast(0L)
+  }
+
+  /** Checks a security-question answer, with its own lockout counter independent of the PIN. */
+  suspend fun verifyRecovery(answer: String): PinVerifyResult =
+    withContext(Dispatchers.Default) {
+      val now = System.currentTimeMillis()
+      val lockUntil = prefs.getLong(KEY_RECOVERY_LOCK_UNTIL, 0L)
+      if (lockUntil > now) {
+        return@withContext PinVerifyResult.LockedOut(lockUntil - now)
+      }
+
+      val storedHash = prefs.getString(KEY_RECOVERY_HASH, null)
+      if (storedHash.isNullOrEmpty()) return@withContext PinVerifyResult.Wrong(0)
+      val salt =
+        runCatching { Base64.decode(prefs.getString(KEY_RECOVERY_SALT, "") ?: "", Base64.NO_WRAP) }
+          .getOrDefault(ByteArray(0))
+      val iterations = prefs.getInt(KEY_RECOVERY_ITERATIONS, ITERATIONS)
+      val actual = derive(normalizeAnswer(answer), salt, iterations)
+      val expected =
+        runCatching { Base64.decode(storedHash, Base64.NO_WRAP) }.getOrDefault(ByteArray(0))
+
+      if (actual.isNotEmpty() && MessageDigest.isEqual(actual, expected)) {
+        prefs.edit().remove(KEY_RECOVERY_FAILED).remove(KEY_RECOVERY_LOCK_UNTIL).apply()
+        PinVerifyResult.Correct
+      } else {
+        val failed = prefs.getInt(KEY_RECOVERY_FAILED, 0) + 1
+        if (failed >= MAX_ATTEMPTS) {
+          val until = now + LOCKOUT_MS
+          prefs
+            .edit()
+            .putLong(KEY_RECOVERY_LOCK_UNTIL, until)
+            .remove(KEY_RECOVERY_FAILED)
+            .apply()
+          PinVerifyResult.LockedOut(LOCKOUT_MS)
+        } else {
+          prefs.edit().putInt(KEY_RECOVERY_FAILED, failed).apply()
+          PinVerifyResult.Wrong(MAX_ATTEMPTS - failed)
+        }
+      }
+    }
+
+  private fun normalizeAnswer(answer: String): String = answer.trim().lowercase(Locale.ROOT)
 
   private fun derive(pin: String, salt: ByteArray, iterations: Int): ByteArray {
     if (salt.isEmpty()) return ByteArray(0)
@@ -116,6 +215,13 @@ class PrivateSpaceLock(context: Context) {
     private const val KEY_ITERATIONS = "pin_iterations"
     private const val KEY_FAILED = "failed_attempts"
     private const val KEY_LOCK_UNTIL = "lock_until"
+    private const val KEY_UNLOCK_METHOD = "unlock_method"
+    private const val KEY_RECOVERY_QUESTION = "recovery_question"
+    private const val KEY_RECOVERY_SALT = "recovery_salt"
+    private const val KEY_RECOVERY_HASH = "recovery_hash"
+    private const val KEY_RECOVERY_ITERATIONS = "recovery_iterations"
+    private const val KEY_RECOVERY_FAILED = "recovery_failed_attempts"
+    private const val KEY_RECOVERY_LOCK_UNTIL = "recovery_lock_until"
     private const val SALT_BYTES = 16
     private const val ITERATIONS = 100_000
     private const val KEY_BITS = 256

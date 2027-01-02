@@ -53,6 +53,8 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
@@ -126,6 +128,7 @@ object PrivateSpaceScreen : Screen {
     val lock = remember { PrivateSpaceLock(context) }
     var pinConfigured by remember { mutableStateOf(lock.isPinSet()) }
     var unlocked by remember { mutableStateOf(false) }
+    var settingUpRecovery by remember { mutableStateOf(false) }
 
     // Relock as soon as the app leaves the foreground.
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -142,16 +145,31 @@ object PrivateSpaceScreen : Screen {
 
     when {
       !pinConfigured ->
-        PinFlowScreen(
-          title = stringResource(R.string.private_space_setup_title),
-          initialStep = PinFlowStep.EnterNew,
-          lock = lock,
-          onBack = { backstack.navigateBack() },
-          onFinished = {
-            pinConfigured = true
-            unlocked = true
-          },
-        )
+        if (settingUpRecovery) {
+          RecoverySetupScreen(
+            lock = lock,
+            allowSkip = true,
+            onBack = {
+              settingUpRecovery = false
+              unlocked = true
+            },
+            onFinished = {
+              settingUpRecovery = false
+              unlocked = true
+            },
+          )
+        } else {
+          PinFlowScreen(
+            title = stringResource(R.string.private_space_setup_title),
+            initialStep = PinFlowStep.EnterNew,
+            lock = lock,
+            onBack = { backstack.navigateBack() },
+            onFinished = {
+              pinConfigured = true
+              settingUpRecovery = true
+            },
+          )
+        }
 
       !unlocked ->
         PrivateSpaceLockScreen(
@@ -191,6 +209,8 @@ internal fun PinFlowScreen(
   lock: PrivateSpaceLock,
   onBack: () -> Unit,
   onFinished: () -> Unit,
+  newPinCopy: Boolean = initialStep == PinFlowStep.VerifyOld,
+  verifyOnly: Boolean = false,
 ) {
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
@@ -207,6 +227,11 @@ internal fun PinFlowScreen(
         scope.launch {
           when (val result = lock.verifyPin(pin)) {
             is PinVerifyResult.Correct -> {
+              if (verifyOnly) {
+                busy = false
+                onFinished()
+                return@launch
+              }
               step = PinFlowStep.EnterNew
               input = ""
               error = null
@@ -276,7 +301,7 @@ internal fun PinFlowScreen(
     }
   }
 
-  val isChange = initialStep == PinFlowStep.VerifyOld
+  val isChange = newPinCopy
   val screenTitle =
     when (step) {
       PinFlowStep.VerifyOld -> title
@@ -373,6 +398,9 @@ private fun PrivateSpaceLockScreen(
   var busy by remember { mutableStateOf(false) }
   var showForgotDialog by remember { mutableStateOf(false) }
   var lockoutRemaining by remember { mutableLongStateOf(lock.lockoutRemainingMs()) }
+  val method = remember { lock.unlockMethod() }
+  var verifyingRecovery by remember { mutableStateOf(false) }
+  var resettingPin by remember { mutableStateOf(false) }
 
   val biometricAvailable =
     remember {
@@ -380,6 +408,9 @@ private fun PrivateSpaceLockScreen(
         .canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) ==
         BiometricManager.BIOMETRIC_SUCCESS
     }
+  val biometricAllowed = biometricAvailable && method != UnlockMethod.PIN
+  val startWithBiometric = method == UnlockMethod.BIOMETRIC && biometricAvailable
+  var pinPadVisible by remember { mutableStateOf(!startWithBiometric) }
 
   LaunchedEffect(Unit) {
     while (true) {
@@ -418,6 +449,7 @@ private fun PrivateSpaceLockScreen(
   }
 
   fun promptBiometric() {
+    if (!biometricAllowed) return
     val activity = context.findFragmentActivity() ?: return
     val callback =
       object : BiometricPrompt.AuthenticationCallback() {
@@ -436,6 +468,44 @@ private fun PrivateSpaceLockScreen(
         .setNegativeButtonText(context.getString(R.string.private_space_biometric_negative))
         .build()
     runCatching { prompt.authenticate(info) }
+  }
+
+  // "Biometric only" opens the system prompt as soon as the lock screen appears.
+  LaunchedEffect(Unit) {
+    if (startWithBiometric) {
+      delay(350)
+      promptBiometric()
+    }
+  }
+
+  BackHandler(enabled = verifyingRecovery) { verifyingRecovery = false }
+  BackHandler(enabled = resettingPin) { resettingPin = false }
+
+  if (resettingPin) {
+    PinFlowScreen(
+      title = stringResource(R.string.private_space_new_pin_title),
+      initialStep = PinFlowStep.EnterNew,
+      lock = lock,
+      newPinCopy = true,
+      onBack = { resettingPin = false },
+      onFinished = {
+        resettingPin = false
+        onUnlocked()
+      },
+    )
+    return
+  }
+
+  if (verifyingRecovery) {
+    RecoveryVerifyScreen(
+      lock = lock,
+      onBack = { verifyingRecovery = false },
+      onVerified = {
+        verifyingRecovery = false
+        resettingPin = true
+      },
+    )
+    return
   }
 
   CollapsibleHeaderScreen(
@@ -461,50 +531,85 @@ private fun PrivateSpaceLockScreen(
       )
       Spacer(Modifier.height(12.dp))
       Text(
-        text = stringResource(R.string.private_space_unlock_subtitle),
+        text =
+          stringResource(
+            if (pinPadVisible) {
+              R.string.private_space_unlock_subtitle
+            } else {
+              R.string.private_space_unlock_biometric_hint
+            }
+          ),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
       )
-      Spacer(Modifier.height(20.dp))
-      PinDots(filled = input.length)
-      Spacer(Modifier.height(14.dp))
-      Text(
-        text =
-          if (lockoutRemaining > 0L) {
-            stringResource(
-              R.string.private_space_pin_locked,
-              (lockoutRemaining / 1000L).coerceAtLeast(1L).toInt(),
-            )
-          } else {
-            error ?: ""
-          },
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.error,
-        textAlign = TextAlign.Center,
-        minLines = 1,
-      )
-      Spacer(Modifier.height(8.dp))
-      PinKeypad(
-        enabled = !busy && lockoutRemaining <= 0L,
-        canBackspace = input.isNotEmpty(),
-        onDigit = { digit ->
-          if (busy || lockoutRemaining > 0L || input.length >= PrivateSpaceLock.PIN_LENGTH) {
-            return@PinKeypad
-          }
-          val next = input + digit
-          input = next
-          if (next.length == PrivateSpaceLock.PIN_LENGTH) {
-            submit(next)
-          }
-        },
-        onBackspace = {
-          if (!busy && input.isNotEmpty()) input = input.dropLast(1)
-        },
-      )
-      if (biometricAvailable) {
+      if (method == UnlockMethod.BIOMETRIC && !biometricAvailable) {
         Spacer(Modifier.height(8.dp))
-        TextButton(onClick = { promptBiometric() }) {
+        Text(
+          text = stringResource(R.string.private_space_biometric_unavailable),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.outline,
+          textAlign = TextAlign.Center,
+        )
+      }
+      Spacer(Modifier.height(20.dp))
+      if (pinPadVisible) {
+        PinDots(filled = input.length)
+        Spacer(Modifier.height(14.dp))
+        Text(
+          text =
+            if (lockoutRemaining > 0L) {
+              stringResource(
+                R.string.private_space_pin_locked,
+                (lockoutRemaining / 1000L).coerceAtLeast(1L).toInt(),
+              )
+            } else {
+              error ?: ""
+            },
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.error,
+          textAlign = TextAlign.Center,
+          minLines = 1,
+        )
+        Spacer(Modifier.height(8.dp))
+        PinKeypad(
+          enabled = !busy && lockoutRemaining <= 0L,
+          canBackspace = input.isNotEmpty(),
+          onDigit = { digit ->
+            if (busy || lockoutRemaining > 0L || input.length >= PrivateSpaceLock.PIN_LENGTH) {
+              return@PinKeypad
+            }
+            val next = input + digit
+            input = next
+            if (next.length == PrivateSpaceLock.PIN_LENGTH) {
+              submit(next)
+            }
+          },
+          onBackspace = {
+            if (!busy && input.isNotEmpty()) input = input.dropLast(1)
+          },
+        )
+        if (biometricAllowed) {
+          Spacer(Modifier.height(8.dp))
+          TextButton(onClick = { promptBiometric() }) {
+            Icon(
+              imageVector = Icons.Rounded.Fingerprint,
+              contentDescription = null,
+              modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.private_space_use_biometric))
+          }
+        }
+      } else {
+        Icon(
+          imageVector = Icons.Rounded.Fingerprint,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.primary,
+          modifier = Modifier.size(72.dp),
+        )
+        Spacer(Modifier.height(20.dp))
+        Button(onClick = { promptBiometric() }, enabled = !busy) {
           Icon(
             imageVector = Icons.Rounded.Fingerprint,
             contentDescription = null,
@@ -513,9 +618,27 @@ private fun PrivateSpaceLockScreen(
           Spacer(Modifier.width(8.dp))
           Text(stringResource(R.string.private_space_use_biometric))
         }
+        Spacer(Modifier.height(4.dp))
+        TextButton(
+          onClick = {
+            input = ""
+            error = null
+            pinPadVisible = true
+          }
+        ) {
+          Text(stringResource(R.string.private_space_use_pin))
+        }
       }
       Spacer(Modifier.height(4.dp))
-      TextButton(onClick = { showForgotDialog = true }) {
+      TextButton(
+        onClick = {
+          if (lock.hasRecovery()) {
+            verifyingRecovery = true
+          } else {
+            showForgotDialog = true
+          }
+        }
+      ) {
         Text(stringResource(R.string.private_space_forgot_pin))
       }
       Spacer(Modifier.height(24.dp))
@@ -560,6 +683,13 @@ private fun PrivateSpaceLockScreen(
 // Vault
 // ---------------------------------------------------------------------------------------------
 
+private enum class VaultLockFlow {
+  None,
+  ChangePin,
+  VerifyForRecovery,
+  SetupRecovery,
+}
+
 @Composable
 private fun PrivateSpaceVaultScreen(
   lock: PrivateSpaceLock,
@@ -573,7 +703,9 @@ private fun PrivateSpaceVaultScreen(
   var items by remember { mutableStateOf<List<PrivateVideo>?>(null) }
   var reloadKey by remember { mutableIntStateOf(0) }
   var pickerOpen by remember { mutableStateOf(false) }
-  var changingPin by remember { mutableStateOf(false) }
+  var lockFlow by remember { mutableStateOf(VaultLockFlow.None) }
+  var unlockMethod by remember { mutableStateOf(lock.unlockMethod()) }
+  var showUnlockMethodDialog by remember { mutableStateOf(false) }
   var pendingDelete by remember { mutableStateOf<List<PrivateVideo>?>(null) }
   var pendingRestore by remember { mutableStateOf<List<PrivateVideo>?>(null) }
   var importSummary by remember { mutableStateOf<ImportSummary?>(null) }
@@ -594,26 +726,52 @@ private fun PrivateSpaceVaultScreen(
     items = PrivateSpaceRepository.listVideos(context)
   }
 
-  BackHandler(enabled = pickerOpen || changingPin || openFolder != null || selectionMode) {
+  BackHandler(
+    enabled = pickerOpen || lockFlow != VaultLockFlow.None || openFolder != null || selectionMode
+  ) {
     when {
-      changingPin -> changingPin = false
+      lockFlow != VaultLockFlow.None -> lockFlow = VaultLockFlow.None
       pickerOpen -> pickerOpen = false
       selectionMode -> clearSelection()
       else -> openFolder = null
     }
   }
 
-  if (changingPin) {
-    PinFlowScreen(
-      title = stringResource(R.string.private_space_change_pin_title),
-      initialStep = PinFlowStep.VerifyOld,
-      lock = lock,
-      onBack = { changingPin = false },
-      onFinished = {
-        changingPin = false
-        Toast.makeText(context, R.string.private_space_pin_changed, Toast.LENGTH_SHORT).show()
-      },
-    )
+  if (lockFlow != VaultLockFlow.None) {
+    when (lockFlow) {
+      VaultLockFlow.ChangePin ->
+        PinFlowScreen(
+          title = stringResource(R.string.private_space_change_pin_title),
+          initialStep = PinFlowStep.VerifyOld,
+          lock = lock,
+          onBack = { lockFlow = VaultLockFlow.None },
+          onFinished = {
+            lockFlow = VaultLockFlow.None
+            Toast.makeText(context, R.string.private_space_pin_changed, Toast.LENGTH_SHORT)
+              .show()
+          },
+        )
+
+      VaultLockFlow.VerifyForRecovery ->
+        PinFlowScreen(
+          title = stringResource(R.string.private_space_verify_pin_title),
+          initialStep = PinFlowStep.VerifyOld,
+          lock = lock,
+          verifyOnly = true,
+          onBack = { lockFlow = VaultLockFlow.None },
+          onFinished = { lockFlow = VaultLockFlow.SetupRecovery },
+        )
+
+      VaultLockFlow.SetupRecovery ->
+        RecoverySetupScreen(
+          lock = lock,
+          allowSkip = false,
+          onBack = { lockFlow = VaultLockFlow.None },
+          onFinished = { lockFlow = VaultLockFlow.None },
+        )
+
+      VaultLockFlow.None -> Unit
+    }
     return
   }
 
@@ -688,7 +846,21 @@ private fun PrivateSpaceVaultScreen(
               text = { Text(stringResource(R.string.private_space_change_pin_title)) },
               onClick = {
                 menuOpen = false
-                changingPin = true
+                lockFlow = VaultLockFlow.ChangePin
+              },
+            )
+            DropdownMenuItem(
+              text = { Text(stringResource(R.string.private_space_unlock_method)) },
+              onClick = {
+                menuOpen = false
+                showUnlockMethodDialog = true
+              },
+            )
+            DropdownMenuItem(
+              text = { Text(stringResource(R.string.private_space_recovery_title)) },
+              onClick = {
+                menuOpen = false
+                lockFlow = VaultLockFlow.VerifyForRecovery
               },
             )
             DropdownMenuItem(
@@ -1063,6 +1235,20 @@ private fun PrivateSpaceVaultScreen(
       },
     )
   }
+
+  if (showUnlockMethodDialog) {
+    UnlockMethodDialog(
+      current = unlockMethod,
+      onDismiss = { showUnlockMethodDialog = false },
+      onSelect = { method ->
+        lock.setUnlockMethod(method)
+        unlockMethod = method
+        showUnlockMethodDialog = false
+        Toast.makeText(context, R.string.private_space_unlock_method_updated, Toast.LENGTH_SHORT)
+          .show()
+      },
+    )
+  }
 }
 
 @Composable
@@ -1429,6 +1615,388 @@ private fun PinKey(label: String, enabled: Boolean, onClick: () -> Unit) {
       fontSize = 26.sp,
       fontWeight = FontWeight.Medium,
     )
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Unlock method and security question (recovery)
+// ---------------------------------------------------------------------------------------------
+
+@Composable
+private fun UnlockMethodDialog(
+  current: UnlockMethod,
+  onDismiss: () -> Unit,
+  onSelect: (UnlockMethod) -> Unit,
+) {
+  val context = LocalContext.current
+  val biometricAvailable =
+    remember {
+      BiometricManager.from(context)
+        .canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) ==
+        BiometricManager.BIOMETRIC_SUCCESS
+    }
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(R.string.private_space_unlock_method)) },
+    text = {
+      Column {
+        UnlockMethodRow(
+          labelRes = R.string.private_space_unlock_method_both,
+          selected = current == UnlockMethod.PIN_AND_BIOMETRIC,
+          enabled = true,
+        ) {
+          onSelect(UnlockMethod.PIN_AND_BIOMETRIC)
+        }
+        UnlockMethodRow(
+          labelRes = R.string.private_space_unlock_method_pin,
+          selected = current == UnlockMethod.PIN,
+          enabled = true,
+        ) {
+          onSelect(UnlockMethod.PIN)
+        }
+        UnlockMethodRow(
+          labelRes = R.string.private_space_unlock_method_biometric,
+          selected = current == UnlockMethod.BIOMETRIC,
+          enabled = biometricAvailable,
+        ) {
+          onSelect(UnlockMethod.BIOMETRIC)
+        }
+        if (!biometricAvailable) {
+          Text(
+            text = stringResource(R.string.private_space_biometric_unavailable),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.padding(top = 4.dp),
+          )
+        }
+      }
+    },
+    confirmButton = {
+      TextButton(onClick = onDismiss) {
+        Text(stringResource(R.string.generic_cancel))
+      }
+    },
+  )
+}
+
+@Composable
+private fun UnlockMethodRow(
+  labelRes: Int,
+  selected: Boolean,
+  enabled: Boolean,
+  onClick: () -> Unit,
+) {
+  Row(
+    modifier =
+      Modifier.fillMaxWidth()
+        .clickable(enabled = enabled, onClick = onClick)
+        .padding(vertical = 4.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    RadioButton(selected = selected, onClick = onClick, enabled = enabled)
+    Text(
+      text = stringResource(labelRes),
+      style = MaterialTheme.typography.bodyLarge,
+      color =
+        if (enabled) {
+          MaterialTheme.colorScheme.onSurface
+        } else {
+          MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        },
+    )
+  }
+}
+
+@Composable
+internal fun RecoverySetupScreen(
+  lock: PrivateSpaceLock,
+  allowSkip: Boolean,
+  onBack: () -> Unit,
+  onFinished: () -> Unit,
+) {
+  val context = LocalContext.current
+  val scope = rememberCoroutineScope()
+  val presetQuestions =
+    listOf(
+      stringResource(R.string.private_space_recovery_q_pet),
+      stringResource(R.string.private_space_recovery_q_nickname),
+      stringResource(R.string.private_space_recovery_q_city),
+    )
+  val existing = remember { lock.recoveryQuestion() }
+  val initialSelection =
+    remember(existing) {
+      val presetIndex = presetQuestions.indexOf(existing)
+      when {
+        presetIndex >= 0 -> presetIndex
+        existing != null -> presetQuestions.size
+        else -> 0
+      }
+    }
+  var selectedIndex by remember { mutableIntStateOf(initialSelection) }
+  var customQuestion by remember {
+    mutableStateOf(if (existing != null && existing !in presetQuestions) existing else "")
+  }
+  var answer by remember { mutableStateOf("") }
+  var error by remember { mutableStateOf<String?>(null) }
+  var busy by remember { mutableStateOf(false) }
+
+  fun save() {
+    if (busy) return
+    val question =
+      if (selectedIndex < presetQuestions.size) {
+        presetQuestions[selectedIndex]
+      } else {
+        customQuestion.trim()
+      }
+    if (question.isBlank() || answer.isBlank()) {
+      error = context.getString(R.string.private_space_recovery_empty)
+      return
+    }
+    busy = true
+    scope.launch {
+      lock.setRecovery(question, answer)
+      busy = false
+      Toast.makeText(context, R.string.private_space_recovery_saved, Toast.LENGTH_SHORT).show()
+      onFinished()
+    }
+  }
+
+  BackHandler { onBack() }
+
+  CollapsibleHeaderScreen(
+    title = stringResource(R.string.private_space_recovery_title),
+    showBackButton = true,
+    onBackClick = onBack,
+    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+  ) { contentModifier ->
+    Column(
+      modifier =
+        contentModifier
+          .fillMaxSize()
+          .verticalScroll(rememberScrollState())
+          .padding(horizontal = 24.dp),
+    ) {
+      Spacer(Modifier.height(8.dp))
+      Text(
+        text = stringResource(R.string.private_space_recovery_subtitle),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      Spacer(Modifier.height(16.dp))
+      Text(
+        text = stringResource(R.string.private_space_recovery_question_label),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+      )
+      Spacer(Modifier.height(4.dp))
+      presetQuestions.forEachIndexed { index, question ->
+        RecoveryChoiceRow(
+          label = question,
+          selected = selectedIndex == index,
+        ) {
+          selectedIndex = index
+          error = null
+        }
+      }
+      RecoveryChoiceRow(
+        label = stringResource(R.string.private_space_recovery_custom_question),
+        selected = selectedIndex == presetQuestions.size,
+      ) {
+        selectedIndex = presetQuestions.size
+        error = null
+      }
+      if (selectedIndex == presetQuestions.size) {
+        OutlinedTextField(
+          value = customQuestion,
+          onValueChange = {
+            customQuestion = it
+            error = null
+          },
+          modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+          label = { Text(stringResource(R.string.private_space_recovery_custom_hint)) },
+          singleLine = true,
+        )
+      }
+      Spacer(Modifier.height(16.dp))
+      OutlinedTextField(
+        value = answer,
+        onValueChange = {
+          answer = it
+          error = null
+        },
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.private_space_recovery_answer_label)) },
+        placeholder = { Text(stringResource(R.string.private_space_recovery_answer_hint)) },
+        singleLine = true,
+      )
+      Text(
+        text = error ?: stringResource(R.string.private_space_recovery_answer_note),
+        style = MaterialTheme.typography.bodySmall,
+        color =
+          if (error != null) {
+            MaterialTheme.colorScheme.error
+          } else {
+            MaterialTheme.colorScheme.outline
+          },
+        modifier = Modifier.padding(top = 8.dp),
+      )
+      Spacer(Modifier.height(16.dp))
+      Button(onClick = { save() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.save))
+      }
+      if (allowSkip) {
+        Spacer(Modifier.height(4.dp))
+        TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
+          Text(stringResource(R.string.private_space_recovery_skip))
+        }
+        Text(
+          text = stringResource(R.string.private_space_recovery_skip_hint),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.outline,
+        )
+      }
+      Spacer(Modifier.height(32.dp))
+    }
+  }
+}
+
+@Composable
+private fun RecoveryChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
+  Row(
+    modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 2.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    RadioButton(selected = selected, onClick = onClick)
+    Text(
+      text = label,
+      style = MaterialTheme.typography.bodyMedium,
+      modifier = Modifier.padding(start = 4.dp),
+    )
+  }
+}
+
+@Composable
+internal fun RecoveryVerifyScreen(
+  lock: PrivateSpaceLock,
+  onBack: () -> Unit,
+  onVerified: () -> Unit,
+) {
+  val context = LocalContext.current
+  val scope = rememberCoroutineScope()
+  val question = remember { lock.recoveryQuestion().orEmpty() }
+  var answer by remember { mutableStateOf("") }
+  var error by remember { mutableStateOf<String?>(null) }
+  var busy by remember { mutableStateOf(false) }
+  var lockoutRemaining by remember { mutableLongStateOf(lock.recoveryLockoutRemainingMs()) }
+
+  LaunchedEffect(Unit) {
+    while (true) {
+      lockoutRemaining = lock.recoveryLockoutRemainingMs()
+      delay(500)
+    }
+  }
+
+  LaunchedEffect(lockoutRemaining > 0L) {
+    if (lockoutRemaining <= 0L) error = null
+  }
+
+  fun submit() {
+    if (busy || lockoutRemaining > 0L || answer.isBlank()) return
+    busy = true
+    scope.launch {
+      when (val result = lock.verifyRecovery(answer)) {
+        is PinVerifyResult.Correct -> {
+          busy = false
+          onVerified()
+        }
+        is PinVerifyResult.Wrong -> {
+          busy = false
+          error = context.getString(R.string.private_space_recovery_wrong, result.remainingAttempts)
+        }
+        is PinVerifyResult.LockedOut -> {
+          busy = false
+          lockoutRemaining = result.remainingMs
+        }
+      }
+    }
+  }
+
+  BackHandler { onBack() }
+
+  CollapsibleHeaderScreen(
+    title = stringResource(R.string.private_space_recovery_verify_title),
+    showBackButton = true,
+    onBackClick = onBack,
+    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+  ) { contentModifier ->
+    Column(
+      modifier =
+        contentModifier
+          .fillMaxSize()
+          .verticalScroll(rememberScrollState())
+          .padding(horizontal = 24.dp),
+    ) {
+      Spacer(Modifier.height(8.dp))
+      Text(
+        text = stringResource(R.string.private_space_recovery_verify_subtitle),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      Spacer(Modifier.height(16.dp))
+      Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+      ) {
+        Text(
+          text = question,
+          style = MaterialTheme.typography.titleMedium,
+          modifier = Modifier.padding(16.dp),
+        )
+      }
+      Spacer(Modifier.height(16.dp))
+      OutlinedTextField(
+        value = answer,
+        onValueChange = {
+          answer = it
+          error = null
+        },
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.private_space_recovery_answer_label)) },
+        singleLine = true,
+        enabled = lockoutRemaining <= 0L && !busy,
+      )
+      Spacer(Modifier.height(8.dp))
+      Text(
+        text =
+          if (lockoutRemaining > 0L) {
+            stringResource(
+              R.string.private_space_recovery_locked,
+              (lockoutRemaining / 1000L).coerceAtLeast(1L).toInt(),
+            )
+          } else {
+            error ?: ""
+          },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error,
+        minLines = 1,
+      )
+      Spacer(Modifier.height(16.dp))
+      Button(
+        onClick = { submit() },
+        enabled = !busy && lockoutRemaining <= 0L && answer.isNotBlank(),
+        modifier = Modifier.fillMaxWidth(),
+      ) {
+        Text(stringResource(R.string.private_space_recovery_verify_action))
+      }
+      Spacer(Modifier.height(8.dp))
+      Text(
+        text = stringResource(R.string.private_space_recovery_forgot_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.outline,
+      )
+      Spacer(Modifier.height(32.dp))
+    }
   }
 }
 
