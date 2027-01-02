@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Base64
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Locale
@@ -31,8 +33,8 @@ enum class UnlockMethod {
  * PIN gate for Private Space.
  *
  * The PIN is never stored: only a random salt and a PBKDF2-HMAC-SHA256 hash kept in the app's
- * private SharedPreferences. The same scheme protects the optional security-question answer, which
- * is normalised (trimmed, lower-cased) before hashing. This protects against a casual look at the
+ * private SharedPreferences. The same scheme protects the optional security-question answers, which
+ * are normalised (trimmed, lower-cased) before hashing. This protects against a casual look at the
  * device; the files themselves are not encrypted and could be read with root access.
  */
 class PrivateSpaceLock(context: Context) {
@@ -119,27 +121,102 @@ class PrivateSpaceLock(context: Context) {
   }
 
   // ---------------------------------------------------------------------------------------------
-  // Security question (recovery)
+  // Security questions (recovery)
   // ---------------------------------------------------------------------------------------------
 
-  fun hasRecovery(): Boolean =
-    !prefs.getString(KEY_RECOVERY_HASH, null).isNullOrEmpty() &&
-      !prefs.getString(KEY_RECOVERY_QUESTION, null).isNullOrBlank()
+  /**
+   * A stored security question: the question text plus the salted hash of its normalised answer.
+   * The answer itself is never stored.
+   */
+  internal data class RecoveryEntry(
+    val question: String,
+    val salt: String,
+    val hash: String,
+    val iterations: Int,
+  )
 
-  fun recoveryQuestion(): String? =
-    prefs.getString(KEY_RECOVERY_QUESTION, null)?.takeIf { hasRecovery() && it.isNotBlank() }
+  /**
+   * Input for [setRecovery]. When [answer] is blank and [existing] is given with the same question
+   * text, the existing hash is kept (used when editing questions without retyping every answer).
+   */
+  internal data class RecoveryInput(
+    val question: String,
+    val answer: String,
+    val existing: RecoveryEntry? = null,
+  )
 
-  /** Hashes and stores a new security question and answer, clearing any previous recovery lockout. */
-  suspend fun setRecovery(question: String, answer: String): Unit =
+  fun hasRecovery(): Boolean = recoveryEntries().isNotEmpty()
+
+  fun recoveryQuestions(): List<String> = recoveryEntries().map { it.question }
+
+  /** All stored security questions. Falls back to the legacy single-question keys when present. */
+  internal fun recoveryEntries(): List<RecoveryEntry> {
+    val raw = prefs.getString(KEY_RECOVERY_ENTRIES, null)
+    if (!raw.isNullOrBlank()) {
+      val parsed =
+        runCatching {
+            val array = JSONArray(raw)
+            buildList {
+              for (i in 0 until array.length()) {
+                val obj = array.optJSONObject(i) ?: continue
+                val question = obj.optString("q")
+                val salt = obj.optString("salt")
+                val hash = obj.optString("hash")
+                if (question.isNotBlank() && salt.isNotEmpty() && hash.isNotEmpty()) {
+                  add(RecoveryEntry(question, salt, hash, obj.optInt("it", ITERATIONS)))
+                }
+              }
+            }
+          }
+          .getOrDefault(emptyList())
+      if (parsed.isNotEmpty()) return parsed
+    }
+    val question = prefs.getString(KEY_RECOVERY_QUESTION, null)
+    val salt = prefs.getString(KEY_RECOVERY_SALT, null)
+    val hash = prefs.getString(KEY_RECOVERY_HASH, null)
+    if (!question.isNullOrBlank() && !salt.isNullOrEmpty() && !hash.isNullOrEmpty()) {
+      return listOf(
+        RecoveryEntry(question, salt, hash, prefs.getInt(KEY_RECOVERY_ITERATIONS, ITERATIONS))
+      )
+    }
+    return emptyList()
+  }
+
+  /** Replaces the stored security questions, clearing any previous recovery lockout. */
+  internal suspend fun setRecovery(inputs: List<RecoveryInput>): Unit =
     withContext(Dispatchers.Default) {
-      val salt = ByteArray(SALT_BYTES).also { SecureRandom().nextBytes(it) }
-      val hash = derive(normalizeAnswer(answer), salt, ITERATIONS)
+      val array = JSONArray()
+      inputs.forEach { input ->
+        val question = input.question.trim()
+        val existing = input.existing
+        val entry =
+          if (input.answer.isBlank() && existing != null && existing.question == question) {
+            existing
+          } else {
+            val salt = ByteArray(SALT_BYTES).also { SecureRandom().nextBytes(it) }
+            val hash = derive(normalizeAnswer(input.answer), salt, ITERATIONS)
+            RecoveryEntry(
+              question = question,
+              salt = Base64.encodeToString(salt, Base64.NO_WRAP),
+              hash = Base64.encodeToString(hash, Base64.NO_WRAP),
+              iterations = ITERATIONS,
+            )
+          }
+        array.put(
+          JSONObject()
+            .put("q", entry.question)
+            .put("salt", entry.salt)
+            .put("hash", entry.hash)
+            .put("it", entry.iterations)
+        )
+      }
       prefs
         .edit()
-        .putString(KEY_RECOVERY_QUESTION, question.trim())
-        .putString(KEY_RECOVERY_SALT, Base64.encodeToString(salt, Base64.NO_WRAP))
-        .putString(KEY_RECOVERY_HASH, Base64.encodeToString(hash, Base64.NO_WRAP))
-        .putInt(KEY_RECOVERY_ITERATIONS, ITERATIONS)
+        .putString(KEY_RECOVERY_ENTRIES, array.toString())
+        .remove(KEY_RECOVERY_QUESTION)
+        .remove(KEY_RECOVERY_SALT)
+        .remove(KEY_RECOVERY_HASH)
+        .remove(KEY_RECOVERY_ITERATIONS)
         .remove(KEY_RECOVERY_FAILED)
         .remove(KEY_RECOVERY_LOCK_UNTIL)
         .apply()
@@ -151,8 +228,11 @@ class PrivateSpaceLock(context: Context) {
     return remaining.coerceAtLeast(0L)
   }
 
-  /** Checks a security-question answer, with its own lockout counter independent of the PIN. */
-  suspend fun verifyRecovery(answer: String): PinVerifyResult =
+  /**
+   * Checks the answers to all stored security questions in a single attempt, with its own lockout
+   * counter independent of the PIN. Every question must be answered correctly.
+   */
+  suspend fun verifyRecovery(answers: List<String>): PinVerifyResult =
     withContext(Dispatchers.Default) {
       val now = System.currentTimeMillis()
       val lockUntil = prefs.getLong(KEY_RECOVERY_LOCK_UNTIL, 0L)
@@ -160,17 +240,23 @@ class PrivateSpaceLock(context: Context) {
         return@withContext PinVerifyResult.LockedOut(lockUntil - now)
       }
 
-      val storedHash = prefs.getString(KEY_RECOVERY_HASH, null)
-      if (storedHash.isNullOrEmpty()) return@withContext PinVerifyResult.Wrong(0)
-      val salt =
-        runCatching { Base64.decode(prefs.getString(KEY_RECOVERY_SALT, "") ?: "", Base64.NO_WRAP) }
-          .getOrDefault(ByteArray(0))
-      val iterations = prefs.getInt(KEY_RECOVERY_ITERATIONS, ITERATIONS)
-      val actual = derive(normalizeAnswer(answer), salt, iterations)
-      val expected =
-        runCatching { Base64.decode(storedHash, Base64.NO_WRAP) }.getOrDefault(ByteArray(0))
+      val entries = recoveryEntries()
+      if (entries.isEmpty()) return@withContext PinVerifyResult.Wrong(0)
 
-      if (actual.isNotEmpty() && MessageDigest.isEqual(actual, expected)) {
+      // Evaluate every answer (no short-circuit) so a failure can't be pinned to one question.
+      val checks =
+        entries.mapIndexed { index, entry ->
+          val answer = answers.getOrNull(index).orEmpty()
+          val salt =
+            runCatching { Base64.decode(entry.salt, Base64.NO_WRAP) }.getOrDefault(ByteArray(0))
+          val expected =
+            runCatching { Base64.decode(entry.hash, Base64.NO_WRAP) }.getOrDefault(ByteArray(0))
+          val actual = derive(normalizeAnswer(answer), salt, entry.iterations)
+          actual.isNotEmpty() && MessageDigest.isEqual(actual, expected)
+        }
+      val allCorrect = entries.size == answers.size && checks.all { it }
+
+      if (allCorrect) {
         prefs.edit().remove(KEY_RECOVERY_FAILED).remove(KEY_RECOVERY_LOCK_UNTIL).apply()
         PinVerifyResult.Correct
       } else {
@@ -208,6 +294,7 @@ class PrivateSpaceLock(context: Context) {
     const val PIN_LENGTH = 4
     const val MAX_ATTEMPTS = 5
     const val LOCKOUT_MS = 30_000L
+    const val MAX_RECOVERY_QUESTIONS = 5
 
     private const val PREFS_NAME = "private_space_lock"
     private const val KEY_SALT = "pin_salt"
@@ -222,6 +309,7 @@ class PrivateSpaceLock(context: Context) {
     private const val KEY_RECOVERY_ITERATIONS = "recovery_iterations"
     private const val KEY_RECOVERY_FAILED = "recovery_failed_attempts"
     private const val KEY_RECOVERY_LOCK_UNTIL = "recovery_lock_until"
+    private const val KEY_RECOVERY_ENTRIES = "recovery_entries"
     private const val SALT_BYTES = 16
     private const val ITERATIONS = 100_000
     private const val KEY_BITS = 256

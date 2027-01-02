@@ -33,6 +33,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Backspace
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Fingerprint
@@ -54,6 +55,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
@@ -64,6 +66,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -1707,6 +1710,13 @@ private fun UnlockMethodRow(
   }
 }
 
+private data class RecoveryDraft(
+  val questionIndex: Int,
+  val customQuestion: String = "",
+  val answer: String = "",
+  val original: PrivateSpaceLock.RecoveryEntry? = null,
+)
+
 @Composable
 internal fun RecoverySetupScreen(
   lock: PrivateSpaceLock,
@@ -1721,40 +1731,81 @@ internal fun RecoverySetupScreen(
       stringResource(R.string.private_space_recovery_q_pet),
       stringResource(R.string.private_space_recovery_q_nickname),
       stringResource(R.string.private_space_recovery_q_city),
+      stringResource(R.string.private_space_recovery_q_school),
+      stringResource(R.string.private_space_recovery_q_movie),
+      stringResource(R.string.private_space_recovery_q_friend),
+      stringResource(R.string.private_space_recovery_q_phone),
+      stringResource(R.string.private_space_recovery_q_book),
     )
-  val existing = remember { lock.recoveryQuestion() }
-  val initialSelection =
-    remember(existing) {
-      val presetIndex = presetQuestions.indexOf(existing)
-      when {
-        presetIndex >= 0 -> presetIndex
-        existing != null -> presetQuestions.size
-        else -> 0
+  val maxQuestions = PrivateSpaceLock.MAX_RECOVERY_QUESTIONS
+  val drafts = remember {
+    mutableStateListOf<RecoveryDraft>().apply {
+      val existing = lock.recoveryEntries()
+      if (existing.isEmpty()) {
+        add(RecoveryDraft(questionIndex = 0))
+      } else {
+        existing.forEach { entry ->
+          val presetIndex = presetQuestions.indexOf(entry.question)
+          if (presetIndex >= 0) {
+            add(RecoveryDraft(questionIndex = presetIndex, original = entry))
+          } else {
+            add(
+              RecoveryDraft(
+                questionIndex = presetQuestions.size,
+                customQuestion = entry.question,
+                original = entry,
+              )
+            )
+          }
+        }
       }
     }
-  var selectedIndex by remember { mutableIntStateOf(initialSelection) }
-  var customQuestion by remember {
-    mutableStateOf(if (existing != null && existing !in presetQuestions) existing else "")
   }
-  var answer by remember { mutableStateOf("") }
   var error by remember { mutableStateOf<String?>(null) }
   var busy by remember { mutableStateOf(false) }
 
+  fun questionOf(draft: RecoveryDraft): String =
+    if (draft.questionIndex < presetQuestions.size) {
+      presetQuestions[draft.questionIndex]
+    } else {
+      draft.customQuestion.trim()
+    }
+
   fun save() {
     if (busy) return
-    val question =
-      if (selectedIndex < presetQuestions.size) {
-        presetQuestions[selectedIndex]
-      } else {
-        customQuestion.trim()
+    val inputs = mutableListOf<PrivateSpaceLock.RecoveryInput>()
+    val seen = HashSet<String>()
+    var hasEmpty = false
+    var hasDuplicate = false
+    for (draft in drafts) {
+      val question = questionOf(draft)
+      val keep =
+        draft.original != null &&
+          draft.answer.isBlank() &&
+          draft.original.question == question
+      if (question.isBlank() || (!keep && draft.answer.isBlank())) {
+        hasEmpty = true
+        continue
       }
-    if (question.isBlank() || answer.isBlank()) {
-      error = context.getString(R.string.private_space_recovery_empty)
-      return
+      if (!seen.add(question)) {
+        hasDuplicate = true
+        continue
+      }
+      inputs.add(PrivateSpaceLock.RecoveryInput(question, draft.answer, draft.original))
+    }
+    when {
+      hasEmpty || inputs.isEmpty() -> {
+        error = context.getString(R.string.private_space_recovery_empty)
+        return
+      }
+      hasDuplicate -> {
+        error = context.getString(R.string.private_space_recovery_duplicate)
+        return
+      }
     }
     busy = true
     scope.launch {
-      lock.setRecovery(question, answer)
+      lock.setRecovery(inputs)
       busy = false
       Toast.makeText(context, R.string.private_space_recovery_saved, Toast.LENGTH_SHORT).show()
       onFinished()
@@ -1778,57 +1829,66 @@ internal fun RecoverySetupScreen(
     ) {
       Spacer(Modifier.height(8.dp))
       Text(
-        text = stringResource(R.string.private_space_recovery_subtitle),
+        text = stringResource(R.string.private_space_recovery_subtitle, maxQuestions),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       Spacer(Modifier.height(16.dp))
-      Text(
-        text = stringResource(R.string.private_space_recovery_question_label),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-      )
-      Spacer(Modifier.height(4.dp))
-      presetQuestions.forEachIndexed { index, question ->
-        RecoveryChoiceRow(
-          label = question,
-          selected = selectedIndex == index,
-        ) {
-          selectedIndex = index
-          error = null
-        }
-      }
-      RecoveryChoiceRow(
-        label = stringResource(R.string.private_space_recovery_custom_question),
-        selected = selectedIndex == presetQuestions.size,
-      ) {
-        selectedIndex = presetQuestions.size
-        error = null
-      }
-      if (selectedIndex == presetQuestions.size) {
-        OutlinedTextField(
-          value = customQuestion,
-          onValueChange = {
-            customQuestion = it
+      drafts.forEachIndexed { index, draft ->
+        RecoveryDraftCard(
+          index = index,
+          draft = draft,
+          presetQuestions = presetQuestions,
+          canRemove = drafts.size > 1,
+          onQuestionSelected = { selected ->
+            drafts[index] =
+              draft.copy(
+                questionIndex = selected,
+                customQuestion = if (selected == presetQuestions.size) draft.customQuestion else "",
+              )
             error = null
           },
-          modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-          label = { Text(stringResource(R.string.private_space_recovery_custom_hint)) },
-          singleLine = true,
+          onCustomQuestionChange = {
+            drafts[index] = draft.copy(customQuestion = it)
+            error = null
+          },
+          onAnswerChange = {
+            drafts[index] = draft.copy(answer = it)
+            error = null
+          },
+          onRemove = {
+            drafts.removeAt(index)
+            error = null
+          },
+        )
+        Spacer(Modifier.height(12.dp))
+      }
+      if (drafts.size < maxQuestions) {
+        OutlinedButton(
+          onClick = {
+            val used = drafts.map { it.questionIndex }.toSet()
+            val nextIndex = presetQuestions.indices.firstOrNull { it !in used } ?: presetQuestions.size
+            drafts.add(RecoveryDraft(questionIndex = nextIndex))
+            error = null
+          },
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Icon(
+            imageVector = Icons.Rounded.Add,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+          )
+          Spacer(Modifier.width(6.dp))
+          Text(stringResource(R.string.private_space_recovery_add))
+        }
+      } else {
+        Text(
+          text = stringResource(R.string.private_space_recovery_limit, maxQuestions),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.outline,
         )
       }
-      Spacer(Modifier.height(16.dp))
-      OutlinedTextField(
-        value = answer,
-        onValueChange = {
-          answer = it
-          error = null
-        },
-        modifier = Modifier.fillMaxWidth(),
-        label = { Text(stringResource(R.string.private_space_recovery_answer_label)) },
-        placeholder = { Text(stringResource(R.string.private_space_recovery_answer_hint)) },
-        singleLine = true,
-      )
+      Spacer(Modifier.height(12.dp))
       Text(
         text = error ?: stringResource(R.string.private_space_recovery_answer_note),
         style = MaterialTheme.typography.bodySmall,
@@ -1838,9 +1898,8 @@ internal fun RecoverySetupScreen(
           } else {
             MaterialTheme.colorScheme.outline
           },
-        modifier = Modifier.padding(top = 8.dp),
       )
-      Spacer(Modifier.height(16.dp))
+      Spacer(Modifier.height(12.dp))
       Button(onClick = { save() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.save))
       }
@@ -1861,17 +1920,126 @@ internal fun RecoverySetupScreen(
 }
 
 @Composable
-private fun RecoveryChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
-  Row(
-    modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 2.dp),
-    verticalAlignment = Alignment.CenterVertically,
+private fun RecoveryDraftCard(
+  index: Int,
+  draft: RecoveryDraft,
+  presetQuestions: List<String>,
+  canRemove: Boolean,
+  onQuestionSelected: (Int) -> Unit,
+  onCustomQuestionChange: (String) -> Unit,
+  onAnswerChange: (String) -> Unit,
+  onRemove: () -> Unit,
+) {
+  val customIndex = presetQuestions.size
+  val isCustom = draft.questionIndex >= customIndex
+  val currentQuestion =
+    if (isCustom) draft.customQuestion.trim() else presetQuestions.getOrElse(draft.questionIndex) { "" }
+  val hasSavedAnswer = draft.original != null && draft.original.question == currentQuestion
+  var menuExpanded by remember { mutableStateOf(false) }
+
+  Surface(
+    modifier = Modifier.fillMaxWidth(),
+    shape = RoundedCornerShape(14.dp),
+    color = MaterialTheme.colorScheme.surfaceContainerHigh,
   ) {
-    RadioButton(selected = selected, onClick = onClick)
-    Text(
-      text = label,
-      style = MaterialTheme.typography.bodyMedium,
-      modifier = Modifier.padding(start = 4.dp),
-    )
+    Column(modifier = Modifier.padding(16.dp)) {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+          text = stringResource(R.string.private_space_recovery_question_n, index + 1),
+          style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.primary,
+          modifier = Modifier.weight(1f),
+        )
+        if (canRemove) {
+          TextButton(
+            onClick = onRemove,
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+          ) {
+            Icon(
+              imageVector = Icons.Rounded.DeleteOutline,
+              contentDescription = null,
+              modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(4.dp))
+            Text(stringResource(R.string.private_space_recovery_remove))
+          }
+        }
+      }
+      Spacer(Modifier.height(8.dp))
+      Box {
+        Row(
+          modifier =
+            Modifier.fillMaxWidth()
+              .clip(RoundedCornerShape(10.dp))
+              .background(MaterialTheme.colorScheme.surfaceContainer)
+              .clickable { menuExpanded = true }
+              .padding(horizontal = 12.dp, vertical = 12.dp),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Text(
+            text =
+              if (isCustom) {
+                stringResource(R.string.private_space_recovery_custom_question)
+              } else {
+                presetQuestions.getOrElse(draft.questionIndex) { "" }
+              },
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f),
+          )
+          Icon(
+            imageVector = Icons.Rounded.ArrowDropDown,
+            contentDescription = null,
+            modifier = Modifier.size(22.dp),
+          )
+        }
+        DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+          presetQuestions.forEachIndexed { i, question ->
+            DropdownMenuItem(
+              text = { Text(question) },
+              onClick = {
+                menuExpanded = false
+                onQuestionSelected(i)
+              },
+            )
+          }
+          DropdownMenuItem(
+            text = { Text(stringResource(R.string.private_space_recovery_custom_question)) },
+            onClick = {
+              menuExpanded = false
+              onQuestionSelected(customIndex)
+            },
+          )
+        }
+      }
+      if (isCustom) {
+        OutlinedTextField(
+          value = draft.customQuestion,
+          onValueChange = onCustomQuestionChange,
+          modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+          label = { Text(stringResource(R.string.private_space_recovery_custom_hint)) },
+          singleLine = true,
+        )
+      }
+      Spacer(Modifier.height(8.dp))
+      OutlinedTextField(
+        value = draft.answer,
+        onValueChange = onAnswerChange,
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.private_space_recovery_answer_label)) },
+        placeholder = {
+          Text(
+            stringResource(
+              if (hasSavedAnswer) {
+                R.string.private_space_recovery_answer_keep
+              } else {
+                R.string.private_space_recovery_answer_hint
+              }
+            )
+          )
+        },
+        singleLine = true,
+      )
+    }
   }
 }
 
@@ -1883,8 +2051,10 @@ internal fun RecoveryVerifyScreen(
 ) {
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
-  val question = remember { lock.recoveryQuestion().orEmpty() }
-  var answer by remember { mutableStateOf("") }
+  val questions = remember { lock.recoveryQuestions() }
+  val answers = remember {
+    mutableStateListOf<String>().apply { repeat(questions.size) { add("") } }
+  }
   var error by remember { mutableStateOf<String?>(null) }
   var busy by remember { mutableStateOf(false) }
   var lockoutRemaining by remember { mutableLongStateOf(lock.recoveryLockoutRemainingMs()) }
@@ -1901,10 +2071,15 @@ internal fun RecoveryVerifyScreen(
   }
 
   fun submit() {
-    if (busy || lockoutRemaining > 0L || answer.isBlank()) return
+    if (busy || lockoutRemaining > 0L) return
+    if (answers.size != questions.size || answers.any { it.isBlank() }) {
+      error = context.getString(R.string.private_space_recovery_verify_incomplete)
+      return
+    }
+    val submitted = answers.toList()
     busy = true
     scope.launch {
-      when (val result = lock.verifyRecovery(answer)) {
+      when (val result = lock.verifyRecovery(submitted)) {
         is PinVerifyResult.Correct -> {
           busy = false
           onVerified()
@@ -1938,35 +2113,41 @@ internal fun RecoveryVerifyScreen(
     ) {
       Spacer(Modifier.height(8.dp))
       Text(
-        text = stringResource(R.string.private_space_recovery_verify_subtitle),
+        text = stringResource(R.string.private_space_recovery_verify_subtitle, questions.size),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       Spacer(Modifier.height(16.dp))
-      Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-      ) {
-        Text(
-          text = question,
-          style = MaterialTheme.typography.titleMedium,
-          modifier = Modifier.padding(16.dp),
+      questions.forEachIndexed { index, question ->
+        Surface(
+          modifier = Modifier.fillMaxWidth(),
+          shape = RoundedCornerShape(14.dp),
+          color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+          Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+              text = stringResource(R.string.private_space_recovery_question_n, index + 1),
+              style = MaterialTheme.typography.labelLarge,
+              color = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(text = question, style = MaterialTheme.typography.titleMedium)
+          }
+        }
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(
+          value = answers.getOrElse(index) { "" },
+          onValueChange = {
+            if (index in answers.indices) answers[index] = it
+            error = null
+          },
+          modifier = Modifier.fillMaxWidth(),
+          label = { Text(stringResource(R.string.private_space_recovery_answer_label)) },
+          singleLine = true,
+          enabled = lockoutRemaining <= 0L && !busy,
         )
+        Spacer(Modifier.height(16.dp))
       }
-      Spacer(Modifier.height(16.dp))
-      OutlinedTextField(
-        value = answer,
-        onValueChange = {
-          answer = it
-          error = null
-        },
-        modifier = Modifier.fillMaxWidth(),
-        label = { Text(stringResource(R.string.private_space_recovery_answer_label)) },
-        singleLine = true,
-        enabled = lockoutRemaining <= 0L && !busy,
-      )
-      Spacer(Modifier.height(8.dp))
       Text(
         text =
           if (lockoutRemaining > 0L) {
@@ -1975,16 +2156,21 @@ internal fun RecoveryVerifyScreen(
               (lockoutRemaining / 1000L).coerceAtLeast(1L).toInt(),
             )
           } else {
-            error ?: ""
+            error ?: stringResource(R.string.private_space_recovery_answer_note)
           },
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.error,
+        color =
+          if (lockoutRemaining > 0L || error != null) {
+            MaterialTheme.colorScheme.error
+          } else {
+            MaterialTheme.colorScheme.outline
+          },
         minLines = 1,
       )
       Spacer(Modifier.height(16.dp))
       Button(
         onClick = { submit() },
-        enabled = !busy && lockoutRemaining <= 0L && answer.isNotBlank(),
+        enabled = !busy && lockoutRemaining <= 0L,
         modifier = Modifier.fillMaxWidth(),
       ) {
         Text(stringResource(R.string.private_space_recovery_verify_action))
